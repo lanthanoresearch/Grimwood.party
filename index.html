@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="f2f02660c1a0">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="296e7755357b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -4682,7 +4682,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
  rescale(r){const m=p=>p&&p.length==3?mul(p,r):p;if(this.hy!=null)this.hy*=r;/* the last ground height the body followed (pose: hyP) is in the same scale; left behind, the next frame took the whole change of scale for a drop or a climb and the feet came off the ground */if(this.hyP!=null)this.hyP*=r;if(this.lx!=null){this.lx*=r;this.lz*=r}for(const F of this.ft){F.p=m(F.p);F.f=m(F.f);F.v=m(F.v);F.ra=m(F.ra);if(F.tg)F.tg=[F.tg[0]*r,F.tg[1]*r];if(F.ty!=null)F.ty*=r;if(F.gs!=null)F.gs*=r}/* and what absorb remembers of each joint (else the change of scale reads as a jump and the feet and knees are flung off their place) */if(this.ab)for(const q in this.ab){const S=this.ab[q];S.p=m(S.p);S.pp=m(S.pp);S.off=m(S.off)}for(const H of this.hd){H.p=m(H.p);H.f=m(H.f)}/* a body on the ground in the ragdoll is carried over to the new scale too: otherwise its limbs outgrow the body */if(this.rag){const R=this.rag;for(const q in R.p){R.p[q]=m(R.p[q]);R.o[q]=m(R.o[q]);R.pp[q]=m(R.pp[q]||R.p[q])}for(const c of R.c)c[2]*=r;for(const q in R.rad)R.rad[q]*=r;if(R.lay)for(const l of R.lay)l[2]*=r;if(R.open)for(const l of R.open)l[2]*=r}}
  get w(){return this.W||this.P}
  pose(e,dt,G){this.rdt=this.first||e.id!==this.rid?0:dt;this.rid=e.id;if(this.rag)this.hdR=null;/* the creature's big changes of pose (onto a trunk, off it) are crossfaded (45-climb xfade) */const xs=this.mon?this.xfSnap(e):0;this.CF=null;this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt);if(this.xfB)this.xfade(dt,xs);this.climbHands(dt)}
- pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=this.unscaled();/* the joint positions blend too (what hands hold, where the eyes are) */this.mixP={};for(const q in this.P){const v=this.P[q];if(Array.isArray(v)&&v.length==3)this.mixP[q]=[...v]}this.mix=1;/* out of a fall onto the feet the body is standing, not lying (only a crawl starts from the ground) */this.down=e.state=='crawl'||e.prone?1:0;this.lowU=this.down;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
+ pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(dnR&&this.DO){this.DO=null;for(const q in this.SP)if(q.startsWith('do'))this.SP[q]=[0,0]}/* knocked over in the middle of something: they get up from the ground, not from that work (11d) */if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=this.unscaled();/* the joint positions blend too (what hands hold, where the eyes are) */this.mixP={};for(const q in this.P){const v=this.P[q];if(Array.isArray(v)&&v.length==3)this.mixP[q]=[...v]}this.mix=1;/* out of a fall onto the feet the body is standing, not lying (only a crawl starts from the ground) */this.down=e.state=='crawl'||e.prone?1:0;this.lowU=this.down;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
   this.pose2(e,dt,G);if(this.mix>0){this.mix-=dt/.6;const k=smooth(0,1,max(0,this.mix)),A=this.mixB,B=this.B;for(let i=0;i<BN*16;i++)B[i]=lerp(B[i],A[i],k);const MP=this.mixP;if(MP)for(const q in MP){const v=this.P[q];if(v&&v.length==3)this.P[q]=mix3(v,MP[q],k)}}}
  pose2(e,dt,G){
   const J=this.J,M=this.mon,P=this.P;this.clk+=dt;const c=this.clk;const[x,y,z]=e.pos;const tele=this.first||hypot(x-(this.lx??x),z-(this.lz??z))>6;this.lx=x;this.lz=z;
@@ -4690,7 +4690,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* a brief drop (off a curb, a root, a stair) is walked through; only real airtime takes the legs off the ground */const air0=!e.ground&&e.state!='tree';this.airT=air0?(this.airT||0)+dt:0;const air=air0&&(e.vel[1]>.8||this.airT>(e.offEdge?.13:.05)),tree=e.state=='tree';this.air=damp(this.air||0,air?1:0,12,dt);/* stepped off an edge: the reaction starts as the foot finds nothing, before the legs leave the ground */const oe=this.spr('oe',!M&&air0&&e.offEdge?smooth(.03,.2,this.airT):0,16,dt);
   const crawl=e.state=='crawl'||!!e.prone,dn=e.state=='down'||e.state=='dead'||crawl||e.state=='pinned';this.down=e.state=='dead'?min(1,this.down+dt*1.7):damp(this.down,dn?1:0,dn?5:2.6,dt);/* people getting down onto the ground and up again take their time (11b-crawl) */if(!M&&(crawl||this.lowU>0)&&(e.state=='ok'||e.state=='crawl'))this.down=this.lowStep(e,dt,crawl);else if(!M)this.lowU=0;const dw=smooth(0,1,this.down);
   this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);/* the creature stoops where the ceiling is low (22f) */this.lowR=damp(this.lowR||0,M&&lowRoof(mul(e.pos,this.k))?1:0,7,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&e.state!='hold'&&!(e.anim&&MUP[e.anim.n])&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
-  if(this.hy==null||tele)this.hy=this.hyP=y;{/* the body height follows the ground: steady motion (a fall, a run up a slope) is followed as it goes, with no lag that leaves the body floating above where it is; only a sudden change (a step, a landing) is eased */const dy=y-(this.hyP??y),vm=(air||tree?40:3.2)*dt;this.hyP=y;this.hy+=clamp(dy,-vm,vm);this.hy=air||tree?damp(this.hy,y,30,dt):damp(this.hy,y,11,dt)}
+  if(this.hy==null||tele)this.hy=this.hyP=y;{/* the body height follows the ground: steady motion (a fall, a run up a slope) is followed as it goes, with no lag that leaves the body floating above where it is; only a sudden change (a step, a landing) is eased */const dy=y-(this.hyP??y),vm=(air||tree?40:3.2)*dt;this.hyP=y;if(!e.seat)this.hy+=clamp(dy,-vm,vm);this.hy=air||tree?damp(this.hy,y,30,dt):damp(this.hy,y,e.seat&&this.seatK<.95?5:11,dt)}
   const held=e.state=='held';this.held=damp(this.held,held?1:0,10,dt);/* wading and swimming (48-water-look) */const WA=dn||held||e.state=='kill'?null:this.water(e,dt);
   /* skidding down ground too steep to stand on (42b-ground e.sv): the feet stop stepping and slide with the body, which sits back into it */const svl=e.sv?hypot(e.sv[0],e.sv[1]):0;this.skd=damp(this.skd||0,!M&&e.state=='ok'&&!air&&!tree&&dw<.3&&!held&&svl>(this.skd>.5?.6:1)?1:0,6,dt);
   /* gait */
@@ -4721,17 +4721,18 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(crawl)this.cw=(this.cw||0)+v*dt*5.5;const cw=this.cw||0;
   let pitch=lerp(this.lean,lerp(.74+.03*sin(w2*2),1.02+.17*sin(w2+1.2),qr),qd),hipH=J.pel[1]-(M?.06:.022)-this.crouch*(M?.2:.33)-run*(M?.1:.05);
   let bob=M?.03*walk*cos(w2*2):walk*(.0115*(1-run)*cos(w2*2)+.026*run*cos(w2*2+2.6))*(1-.35*this.crouch);if(M)bob=lerp(bob,lerp(.022*cos(w2*2)*walk,.12*sin(w2+.6),qr),qd);if(qd)hipH=lerp(hipH,lerp(.97,.93,qr)-this.crouch*.16,qd);
+  if(M){/* what it picks up: it bends and a hand goes down for it (a boulder, both), and it comes up with it */const id=e.tool?e.tool.id??e.tool.k:null;if(id!==this.mpI){if(this.mpI!==undefined&&id!=null&&e.state=='ok'&&e.ground&&!e.anim)this.mpT=0;this.mpI=id}this.mpT=(this.mpT??9)+dt;const q=this.mpK=e.anim?damp(this.mpK||0,0,14,dt):smooth(0,.16,this.mpT)*smooth(.80,.27,this.mpT);if(q>0){pitch+=.42*q;hipH-=.17*q}}
   if(M&&this.lowR>.01){const k=smooth(0,1,this.lowR);pitch=lerp(pitch,max(pitch,1.2),k);hipH=lerp(hipH,min(hipH,.80),k);bob*=1-.5*k}
   const br=M?sin(c*1.6+(e.seed||0))*.012:this.breathe(e,dt)/* 16c-breath */;let sway=-sin(w2+(M?0:.4))*.028*walk*(1-run*.6);
   if(v<.2)sway+=sin(c*.7)*.008;/* standing still, the weight settles onto one leg and later the other, and other people glance about */this.idl=v<.25&&!air&&!tree&&dw<.1&&!e.anim&&!e.act?(this.idl||0)+dt:0;const idw=!M&&this.idl>1.4;if(idw){if(!(this.wsT>0)){this.wsT=3.5+random()*4.5;this.wsG=this.wsG>0?-1:1}this.wsT-=dt;if(e!==G.me&&!(this.glT>0)){this.glT=2.5+random()*5;this.glA=(random()-.5)*1.9}this.glT-=dt}this.wsh=damp(this.wsh||0,idw?this.wsG:0,1.5,dt);this.gl=damp(this.gl||0,idw&&e!==G.me&&this.glT<1.3?this.glA:0,2.6,dt);sway+=(this.wsh||0)*.032;
-  const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,kne=!M&&e.use&&(e.use.k=='treat'||e.use.k=='setup'||e.use.k=='tag'||e.use.k=='mkfire'||e.use.k=='feed')?1:0;this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=damp(this.kn||0,kne||(e.act&&(e.act.k=='take'&&(e.act.y??.2)<.75||e.act.k=='snuff'&&e.act.t<.7))?1:0,e.act?9:6,dt);const sit=smooth(0,1,this.sit),kn=smooth(0,1,this.kn),lgk=M?0:this.lgK=damp(this.lgK||0,e.lgt>.35?1:0,e.lgt>.35?16:5,dt),ovk=M?0:overPose(this,e,dt),sdk=M?0:this.sdK=damp(this.sdK||0,e.strd?1:0,e.strd?4:5,dt);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms<0?-1:1;
+  const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,DO=M?null:this.doing(e,dt,yaw,gy);this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=DO?DO.w*smooth(.95,.5,DO.ho):0;/* how low the work has them (the camera: 85) */const sit=smooth(0,1,this.sit),dow=DO?DO.w:0,lgk=M?0:this.lgK=damp(this.lgK||0,e.lgt>.35?1:0,e.lgt>.35?16:5,dt),ovk=M?0:overPose(this,e,dt),sdk=M?0:this.sdK=damp(this.sdK||0,e.strd?1:0,e.strd?4:5,dt);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms<0?-1:1;
   this.seatK=damp(this.seatK||0,seat,seat?5:6,dt);const sk=smooth(0,1,this.seatK);if(!M&&sk>0){hipH=lerp(hipH,.10+(e.seat?e.seat[1]-e.pos[1]:.44),sk);pitch=lerp(pitch,.10+.02*sin(c*.6),sk);bob*=1-sk;sway*=1-sk}
   if(!M&&stu>0){pitch+=.62*sin(PI*min(1,stu*1.1));hipH-=.10*stu;sway+=.07*sin(c*13)*stu}
-  if(!M){pitch+=hu*.24+fl*-.35+ant*.35+(e.land||0)*.3;hipH-=ant*.16+hu*.045+(e.land||0)*.36;hipH=lerp(hipH,.52,kn);pitch=lerp(pitch,.62,kn);/* a leg through a bridge up to the thigh; sitting astride a log (88-crossings) */hipH=lerp(hipH,.44,lgk);pitch=lerp(pitch,.62,lgk);hipH=lerp(hipH,.1,sdk);pitch=lerp(pitch,.4,sdk);/* over a fence (88l-over) */if(ovk>.01){const u=overUp(this.ovS.q);hipH=lerp(hipH,this.ovS.r[1]-y+.27,u*ovk);pitch+=.5*u*ovk;bob*=1-ovk;sway*=1-ovk}bob*=1-sdk;sway*=1-sdk;hipH=lerp(hipH,.17,sit);pitch=lerp(pitch,e.use&&e.use.limb<2?.28:.62,sit);bob*=1-sit;sway=sway*(1-sit)+hu*.03*sin(w2);}
+  if(!M){pitch+=hu*.24+fl*-.35+ant*.35+(e.land||0)*.3;hipH-=ant*.16+hu*.045+(e.land||0)*.36;/* a leg through a bridge up to the thigh; sitting astride a log (88-crossings) */hipH=lerp(hipH,.44,lgk);pitch=lerp(pitch,.62,lgk);hipH=lerp(hipH,.1,sdk);pitch=lerp(pitch,.4,sdk);/* over a fence (88l-over) */if(ovk>.01){const u=overUp(this.ovS.q);hipH=lerp(hipH,this.ovS.r[1]-y+.27,u*ovk);pitch+=.5*u*ovk;bob*=1-ovk;sway*=1-ovk}bob*=1-sdk;sway*=1-sdk;hipH=lerp(hipH,.17,sit);this.sitP=damp(this.sitP??.40,e.use&&e.use.limb<2?.28:e.use||this.sit<.05?.40:this.sitP,8,dt);pitch=lerp(pitch,this.sitP,sit);bob*=1-sit;sway=sway*(1-sit)+hu*.03*sin(w2);if(dow>.001){/* at work with the hands (11d) */hipH=lerp(hipH,DO.ho,dow);pitch=lerp(pitch,DO.pi,dow);bob*=1-dow;sway*=1-dow}}
   if(!M){const sk_=smooth(0,1,this.skd||0);if(sk_>0&&svl>.1){const ab=(fw[0]*e.sv[0]+fw[2]*e.sv[1])/svl;hipH-=.13*sk_;pitch-=.3*sk_*ab;sway+=.04*sk_*sin(c*7)}/* scrambling up a slope too steep to walk: bent right over into it, low */const scr=this.spr('scr',e.scram||0,9,dt);if(scr>0){pitch+=.55*scr;hipH-=.16*scr}}
   /* the hips carry the weight of the body: they follow, they never jump */if(tele||this.hh==null)this.hh=hipH;this.hh=damp(this.hh,hipH,M?16:13,dt);hipH=this.hh;
   let pel=[x+lf[0]*sway,this.hy+hipH+bob,z+lf[2]*sway],cy=yaw,cp=pitch,pr=this.roll+(this.wsh||0)*.045+sin(w2)*.035*walk+hu*(.05+.07*sin(w2)*walk)+fl*.2*sin(e.seed*9)+bmp*.30*bms;
-  let hipY=yaw+sin(w2+.9)*.13*walk*(1-qd);let spin=0;
+  let hipY=yaw+sin(w2+.9)*.13*walk*(1-qd);let spin=0;if(dow>.001){const q=DO.an*dow,a_=yaw+q;pel=add(pel,[sin(a_)*DO.sf*dow,0,cos(a_)*DO.sf*dow]);cy+=q*.95;hipY+=q*.8}if(DO){DO.tws=damp(DO.tws||0,DO.k=='swap'?DO.tw||0:0,16,dt);cy+=DO.tws}
   const a=e.anim||{},at=a.cx!=null?min(a.cx,.3)*cxK(a)/* a wind-up called off goes back the way it came (40b monCancel) */:a.t||0;/* one blow running into another (a swipe wound up into a smash, a combo, a stomp): the arms take a moment to get there */if(M){if(e.anim&&e.anim!==this.anO&&(!this.anO||e.anim.n!=this.anO.n||e.anim.v!=this.anO.v))this.anSw=.16;this.anO=e.anim;this.anSw=max(0,(this.anSw||0)-dt);/* onto a trunk or off it, someone taken into its hands or let go: the arms change their whole pose, and take a moment to do it */if(e.state!==this.stO){if(this.stO!=null&&/tree|hold|kill/.test(this.stO+e.state))this.trSw=.4;this.stO=e.state}/* something big goes up over its head, or is put down: the same */if(!e.carryBig!==!this.cbO){if(this.cbO!=null&&(e.carryBig||!e.anim))this.trSw=.4;this.cbO=!!e.carryBig}this.trSw=max(0,(this.trSw||0)-dt)}
   /* what the blows do to the whole body (lean, twist, weight) is measured from here, so that one blow cut short by the next eases over instead of snapping (the trunk, and with it both arms) */const bs0=M?[cy,cp,pr,hipY,...pel]:null;
   if(M&&e.state=='kill'){const u=smooth(0,.5,at);cp=lerp(cp,e.kv==2?1.02:.16,u);if(e.kv==2){pel[1]-=.42*smooth(.1,.55,at);cp+=.10*smooth(1.2,1.6,at)+.07*sin(at*12)*smooth(1.5,1.9,at)*smooth(3.9,3.3,at)}else cp+=e.kv==0?.30*smooth(1.85,2.3,at)*smooth(2.95,2.55,at):-.16*smooth(2.0,2.4,at)*smooth(3.3,2.8,at);pr+=.05*sin(at*7)*u}
@@ -4746,8 +4747,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(M){const tg=[cy,cp,pr,hipY,...pel].map((v,j)=>v-bs0[j]),o=this.aBD||tg,w=clamp((this.anSw||0)/.16),d=tg.map((v,j)=>lerp(v,damp(o[j],v,10,dt),w));this.aBD=d;cy=bs0[0]+d[0];cp=bs0[1]+d[1];pr=bs0[2]+d[2];hipY=bs0[3]+d[3];pel=[bs0[4]+d[4],bs0[5]+d[5],bs0[6]+d[6]]}
   if(stg>0){cp-=.35*stg;pr+=sin(c*23)*.1*stg}
   /* pulling at a branch: weight back and down, the body shaking with it */
-  if(!M&&e.brb&&e.brb.ph>0){const B=e.brb,q=B.ph==2?smooth(0,.3,B.t):0,up=B.ph==1?smooth(0,.4,B.t):1,hy=clamp(B.g[1]-e.pos[1]-1.75,0,.5);
-   cp-=.2*q+.12*hy*up;pel=add(pel,[-fw[0]*.07*q,-.08*q+.06*hy*up*(1-q),-fw[2]*.07*q]);pr+=.04*sin(c*9.5)*q}
+  if(!M){const B=e.brb&&e.brb.ph>0?brkView(e,this,dt):this.bE=null,Z=this.bz||(this.bz=[0,0,0]);/* (it lets go of them over a moment when the branch comes off or is left) */if(B){Z[0]=B.ph==2?smooth(0,.3,B.t):0;Z[1]=B.ph==1?smooth(0,.4,B.t):1;Z[2]=clamp(B.g[1]-e.pos[1]-1.75,0,.5);Z[3]=1}else Z[3]=this.spr('bz',0,9,dt);if(B)(this.SP||(this.SP={})).bz=[1,0];if(Z[3]>.005){const w=Z[3],q=Z[0]*w,hy=Z[2],up=Z[1]*w;
+   cp-=.2*q+.12*hy*up;pel=add(pel,[-fw[0]*.07*q,-.08*q+.06*hy*up*(1-q),-fw[2]*.07*q]);pr+=.04*sin(c*9.5)*q}}
   /* off balance: the body leans the way it is going over and the hips chase it; a dazed head wanders */
   const BK=M?null:this.bonkPose(e);if(BK){/* the head hit a trunk (88e-bonk) */cp+=.34*BK.bend-.40*BK.back;pr+=.10*BK.bend*sin(c*3.3);pel=add(pel,[-fw[0]*.10*BK.back,-.05*BK.bend,-fw[2]*.10*BK.back])}
   let flail=max(stu,oe);/* stepped off into nothing: arms go out, the body pitches to look for the ground */cp+=.22*oe;
@@ -4778,10 +4779,10 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(WA)({pel,cp,pr}=WA.body(this,e,pel,cp,pr,fw,lf,walk,dt));
   pel=add(pel,[0,br*(1-dw),0]);
   /* keep legs reachable: settle pelvis over planted feet on slopes */
-  if(!air&&!tree&&dw<.5&&!held&&sit<.3&&sk<.2&&lgk<.3&&sdk<.3&&ovk<.3){let lim=1e9,need=-1e9;for(let i=0;i<2;i++){const F=this.ft[i];const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*.985,Dm=(this.l[2]+this.l[3])*.62;/* a foot up on something high (a ledge, a log) lifts the hips with it: the leg folds no further than a big step up */need=max(need,(an[1]+sqrt(max(0,Dm*Dm-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1])-pel[1])*smooth(.12,.36,an[1]-this.hy));if(F.s>=0&&mv)continue;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}const up=max(0,need);this.rz=damp(this.rz||0,up,up>(this.rz||0)?14:5,dt);if(up>0)lim=1e9;{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */const d0=this.drop||0;this.drop=damp(d0,q,q>d0?9:(M?3:.9),dt);/* and never sinks faster than legs give way (a foot left down in a hole would drag the hips down a metre in a frame; the leg stretches and the foot comes up instead) */if(this.drop>d0)this.drop=min(this.drop,d0+(M?1.5:1.1)*dt)}pel[1]+=this.rz-this.drop}else{/* leaving the ground (or sitting, lying) lets the hips back up over a moment, not in a frame */this.drop=tele?0:damp(this.drop||0,0,7,dt);this.rz=damp(this.rz||0,0,6,dt);pel[1]+=this.rz-this.drop}
+  if(!air&&!tree&&dw<.5&&!held&&!(dow>.3&&DO.kn>.3)&&sit<.3&&sk<.2&&lgk<.3&&sdk<.3&&ovk<.3){let lim=1e9,need=-1e9;for(let i=0;i<2;i++){const F=this.ft[i];const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*.985,Dm=(this.l[2]+this.l[3])*.62;/* a foot up on something high (a ledge, a log) lifts the hips with it: the leg folds no further than a big step up */need=max(need,(an[1]+sqrt(max(0,Dm*Dm-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1])-pel[1])*smooth(.12,.36,an[1]-this.hy));if(F.s>=0&&mv)continue;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}const up=max(0,need);this.rz=damp(this.rz||0,up,up>(this.rz||0)?14:5,dt);if(up>0)lim=1e9;{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */const d0=this.drop||0;this.drop=damp(d0,q,q>d0?9:(M?3:.9),dt);/* and never sinks faster than legs give way (a foot left down in a hole would drag the hips down a metre in a frame; the leg stretches and the foot comes up instead) */if(this.drop>d0)this.drop=min(this.drop,d0+(M?1.5:1.1)*dt)}pel[1]+=this.rz-this.drop}else{/* leaving the ground (or sitting, lying) lets the hips back up over a moment, not in a frame */this.drop=tele?0:damp(this.drop||0,0,7,dt);this.rz=damp(this.rz||0,0,6,dt);pel[1]+=this.rz-this.drop}
   /* round a heavy gun the body stands turned, the far shoulder forward; the head goes on looking ahead (40b mgBlade) */const mgk=M?0:this.mgK=damp(this.mgK||0,mgBlade(e)*(e.hold&&e.hold[0]&&e.hold[0].r=='tool'?1:-1),7,dt);if(mgk){cy+=mgk;hipY+=mgk*.3}
   const sw_=WA?WA.sw:0,Rp=rotYXZ(hipY,cp*(M?.55:.4)+(dw>0?cp*(M?.45:.6)*dw:0)+cp*(M?.45:.6)*sw_,pr),Rc=rotYXZ(cy-sin(w2+.9)*.16*walk*(1-qd)+(a.tw||0),cp+br*2,-pr*.6),Rs=rotYXZ((hipY+cy)/2,cp*lerp(.75,1,max(dw,sw_)),pr*.3);
-  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);/* the phone held up to read or type (96h-phone): the head bows to it */this.mpK=damp(this.mpK||0,mapUp(e)?1:0,9,dt);/* a map open before them (36d): the head bows to it */if(this.mpK>.01&&!e.fpv)hp=lerp(hp,.30,smooth(0,1,this.mpK)*.8);this.phK=damp(this.phK||0,!M&&!e.fpv&&e.state=='ok'&&!e.prone&&typeof phUpOn=='function'&&phUpOn(e)?1:0,6,dt);if(this.phK>.01)hp=lerp(hp,.5,smooth(0,1,this.phK)*.85);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(kn>.02)hp=lerp(hp,.45,kn);if(mgk)hy-=mgk/.9;hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
+  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);/* the phone held up to read or type (96h-phone): the head bows to it */this.mpK=damp(this.mpK||0,mapUp(e)?1:0,9,dt);/* a map open before them (36d): the head bows to it */if(this.mpK>.01&&!e.fpv)hp=lerp(hp,.30,smooth(0,1,this.mpK)*.8);this.phK=damp(this.phK||0,!M&&!e.fpv&&e.state=='ok'&&!e.prone&&typeof phUpOn=='function'&&phUpOn(e)?1:0,6,dt);if(this.phK>.01)hp=lerp(hp,.5,smooth(0,1,this.phK)*.85);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(DO&&DO.lkw>.01&&DO.lp!=null){/* the eyes on the work */hp=lerp(hp,DO.lp,DO.lkw);hy=lerp(hy,clamp(wrapA(DO.ly-cy+(mgk||0))/.9,-1.15,1.15),DO.lkw)}if(mgk)hy-=mgk/.9;hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
   /* a nod, a shake of the head (52v) */if(e.nod&&!M){const q=nodOf(e);hp+=q[0];hy+=q[1]}
   if(M&&e.state=='kill'){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
@@ -4792,10 +4793,10 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   this.set(0,Rp,J.pel,P.pel);this.set(1,Rs,J.spi,P.spi);this.set(2,Rc,J.che,P.che);this.set(3,Rn,J.nec,P.nec);this.set(4,Rh,J.hea,P.hea);
   const jaw=!M?this.mouth(e,c):clamp((e.jaw||0)+(e.state=='kill'?(e.kv==2?.25+.3*smooth(1.2,1.6,at)+.3*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?smooth(1.5,2.1,at)*(at<2.38?1.1:.1):.6*smooth(1.6,2.2,at)):0)+.1+.04*sin(c*1.6),0,1);const JP=J.jaw||[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,jaw*(M?.75:.42),0)),JP,add(P.hea,m3v(Rh,sub(JP,J.hea))));
   /* legs */
-  for(let i=0;i<2;i++){const s=i?'R':'L',F=this.ft[i],sg=i?-1:1;const hip=rel(pel,Rp,'pel','hi'+s);P['hi'+s]=hip;let an,ba,up=[0,1,0],pole=norm(add(fw,mul(lf,sg*.12)));
+  for(let i=0;i<2;i++){const s=i?'R':'L',F=this.ft[i],sg=i?-1:1;const hip=rel(pel,Rp,'pel','hi'+s);P['hi'+s]=hip;const DL=dow>.004&&!LB&&!air&&!tree&&!held&&dw<.1&&sit<.05&&sk<.1;let an,ba,up=[0,1,0],pole=norm(add(fw,mul(lf,sg*.12)));
    if(LB&&!air){const q=this.lowLeg(e,i,LB,hip,fw,lf,gy,this.ankle(F,yaw,gy,1),pole);an=q.an;ba=q.ba;pole=q.pole}
    else if(sk>.35){const q=add(hip,add(mul(fw,.44),mul(lf,sg*.05)));q[1]=gy(q[0],q[2])+.095;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sk);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.13),[0,-.065,0])),k);pole=norm(add(mul(fw,1),[0,.35,0]))}
-   else if(sit>.35){const L_=.62+(i?.06:0),q=add(hip,add(mul(fw,L_),mul(lf,sg*.12)));q[1]=gy(q[0],q[2])+.07;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sit);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.08),[0,.11,0])),k);pole=norm(add([0,1,0],mul(fw,.3)))}
+   else if(sit>.35){const SL=this.siL||(this.siL=[0,0]);SL[i]=damp(SL[i],e.use&&e.use.k=='self'&&(e.use.limb??2)==i+2?1:e.use?0:SL[i],6,dt);/* (the hurt leg lies nearly straight, where both hands get to it) */const L_=.62+(i?.06:0)*(1-SL[i])+.18*SL[i],q=add(hip,add(mul(fw,L_),mul(lf,sg*.12)));q[1]=gy(q[0],q[2])+.07;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sit);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.08),[0,.11,0])),k);pole=norm(mix3(pole,add([0,1,0],mul(fw,.3)),smooth(.35,.7,sit)))}
    else if(dw>.3||tree||held||air){const dwn=dw>.3;
     if(tree&&CF){/* feet on the bark, either side of the trunk, at their own hold along it */const lf_=cgF.lift[i],g=CF.grip(cgF.y[i],1.05,sg,.06+.14*lf_),q=g.d;ba=g.p;an=add(ba,sub(mul(q,.26),mul(g.U,.05)));pole=norm(add(mul(q,1.2),mul(g.U,.9)));up=q}
     else if(held){const k=sin(c*15+i*2.4);an=add(hip,[fw[0]*k*.28+lf[0]*sg*.08,-.74+.12*abs(k),fw[2]*k*.28+lf[2]*sg*.08]);ba=add(an,add(mul(fw,.11),[0,-.08,0]))}
@@ -4806,14 +4807,15 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    if(lgk>.02&&i==(e.lgi||0)){/* straight down through the boards */const l_=(this.l[2]+this.l[3])*.95,q=add(hip,add([0,-l_,0],mul(fw,.05)));an=mix3(an,q,lgk);ba=mix3(ba,add(q,add(mul(fw,.09),[0,-.09,0])),lgk)}if(sdk>.02){/* a leg down each side */const l_=this.l[2]+this.l[3],q=add(hip,add([0,-l_*.8,0],add(mul(lf,sg*.27),mul(fw,.2-.03*sin(c*2+i)))));an=mix3(an,q,sdk);ba=mix3(ba,add(q,add(mul(fw,.1),[0,-.05,0])),sdk);pole=norm(mix3(pole,add(mul(fw,.9),mul(lf,sg*.8)),sdk))}
    if(ovk>.02){const q=overLeg(this,i,sg,lf,gy);an=mix3(an,q[0],ovk);ba=mix3(ba,q[1],ovk);pole=norm(mix3(pole,q[2],ovk))}
    if(sw_>.01){const q=WA.leg(this,i,sg,hip,fw,lf);an=mix3(an,q[0],sw_);ba=mix3(ba,q[1],sw_);pole=norm(mix3(pole,q[2],sw_))}
+   if(DL){const q=this.doLeg(i,DO,hip,an,ba,up,pole,yaw,gy);an=q.an;ba=q.ba;up=q.up;pole=q.pole}
    /* a foot never sweeps round the hip faster than a leg can swing it: a swing that would cross from behind the hip to in front of it in a frame (a gallop after a hard turn, a catch-up step) is spread over the next frames; measured against the hip, so the body's own speed passes */{const AP=this.anP||(this.anP=[null,null]);if((e.state=='ok'||M)&&!tele&&!air&&AP[i]&&(F.s>=0||M&&a.n=='stomp')){const d=sub(sub(an,hip),AP[i]),l=len(d),cap=(sp*1.5+(M?6:5))*dt;if(l>cap){const c=mul(d,1-cap/l);an=sub(an,c);ba=sub(ba,c);/* held back, it still never goes into the ground */const gA=max(gy(an[0],an[2])+J.anL[1]*.75-an[1],gy(ba[0],ba[2])+J.baL[1]*.9-ba[1]);if(gA>0){an[1]+=gA;ba[1]+=gA}}}AP[i]=sub(an,hip)}/* a leg never pops: a sudden jump of the foot's target (a landing, a step changing its mind) is taken up and let out over a moment */if(e.state=='ok'||M){const a0=an;an=this.absorb('an'+i,an,dt,tele,.06,(x_,z_)=>gy(x_,z_)+J.anL[1]*.8);ba=add(ba,sub(an,a0))}else this.absorb('an'+i,an,dt,1);
    if(M&&a.n=='stomp'&&i==a.leg){/* the stomp: this foot up and down onto the body (46c Rig.stompFoot) */const q=this.stompFoot(e,a,F,an,ba,fw,gy);an=q[0];ba=q[1];pole=mix3(pole,q[2],q[3])}
-   /* a foot up in front of the hip (a high step, a climb) bends the knee up, not out to the side */{const L_=this.l[2]+this.l[3],r=sub(an,hip),hi=smooth(-.8,-.4,r[1]/L_),q=clamp(dot(r,fw)/L_*2.5,0,1)*hi,qb=clamp(-dot(r,fw)/L_*2.5,0,1)*hi;/* and a foot kicked up behind (a gallop) keeps the knee pointing down, never flipping through the line of the leg */if(!LB&&(q>0||qb>0))pole=norm(add(pole,[0,2.2*q-1.6*qb,0]))}pole=this.kneeTurn(i,hip,an,pole,dt,tele||!(e.state=='ok'||M));let[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole,1);/* the knee too (a change of the knee's direction): aimed where it was heading and solved again, so the bones keep their lengths */if(e.state=='ok'||M){const k2=this.absorb('kn'+i,kn,dt,tele);if(dist(k2,kn)>.003){pole=norm(sub(k2,mix3(hip,a2,.5)));[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole,1)}}else this.absorb('kn'+i,kn,dt,1);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));this.kneeSet(i,hip,a2,kn);P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;F.v=ba;P['up'+s]=up;
+   /* a foot up in front of the hip (a high step, a climb) bends the knee up, not out to the side */{const L_=this.l[2]+this.l[3],r=sub(an,hip),hi=smooth(-.8,-.4,r[1]/L_),q=clamp(dot(r,fw)/L_*2.5,0,1)*hi,qb=clamp(-dot(r,fw)/L_*2.5,0,1)*hi;/* and a foot kicked up behind (a gallop) keeps the knee pointing down, never flipping through the line of the leg */if(!LB&&!(DL&&DO.kn*dow>.02)&&(q>0||qb>0))pole=norm(add(pole,[0,2.2*q-1.6*qb,0]))}pole=this.kneeTurn(i,hip,an,pole,dt,tele||!(e.state=='ok'||M));let[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole,1);/* the knee too (a change of the knee's direction): aimed where it was heading and solved again, so the bones keep their lengths */if(e.state=='ok'||M){const k2=this.absorb('kn'+i,kn,dt,tele);if(dist(k2,kn)>.003){pole=norm(sub(k2,mix3(hip,a2,.5)));[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole,1)}}else this.absorb('kn'+i,kn,dt,1);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));this.kneeSet(i,hip,a2,kn);P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;F.v=ba;P['up'+s]=up;
    /* thigh and shin are turned by the plane the knee bends in: the pole itself may lie along the thigh (a knee pulled up in front) */const kp=norm(madd(pole,norm(sub(a2,hip)),-dot(pole,norm(sub(a2,hip)))));this.limb(i?14:11,hip,kn,kp);this.limb(i?15:12,kn,a2,kp);this.limb(i?16:13,a2,ba,up)}
   /* arms */
   const CR=(v)=>add(P.che,m3v(Rc,v));
   if(!M&&inHand(e))this.carryStep(e,dt,yaw,tele);else if(!M)this.cy=null;
-  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,gmin=0;
+  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,hdP=null,gmin=0;
    const sw=sin(w2+(i?0:PI))*walk;
    if(M){const reach=this.l[0]+this.l[1];t=CR([sg*(.62-.1*walk),-.74,.34+sw*.3]);hd=[0,-1,.1];
     /* the hand that takes up something small leaves the ground over a moment */const kc=this.kc||(this.kc=[1,1]);kc[i]=damp(kc[i],e.carry&&i==1&&!e.carryBig?0:1,8,dt);const qh=qd*kc[i];if(qh>.02){/* knuckles: the long arms carry half the weight */const H=this.hd[i],p2=frac(ph+lerp(.75-i*.5,.52+i*.16,qr)),d2=lerp(.62,.4,qr),lead=lerp(.16,.42,qr),WH=.17;const hm=[sh[0]+fw[0]*lead+lf[0]*sg*.05,0,sh[2]+fw[2]*lead+lf[2]*sg*.05];const ev=e.vel;
@@ -4853,6 +4855,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(stg>0)t=mix3(t,CR([sg*.35,.3,.35]),stg);
     if(e.state=='ok'&&(e.psh||this.psK>.02)){const q=crossArm(this,e,i,sg,sh,t,pole,null,null,CR,fw,lf,c,dt);t=q[0];pole=q[1]}
     if(this.mbal>.02)t=mix3(t,CR([sg*.88,-.5,.5+.18*sin(c*8+i*PI)]),smooth(0,.7,this.mbal)*.75);
+    if(this.mpK>.01&&(i==1||e.carryBig)){const g=[sh[0]+fw[0]*.62-lf[0]*sg*.12,0,sh[2]+fw[2]*.62-lf[2]*sg*.12];g[1]=gy(g[0],g[2])+(e.carryBig?.40:.25);t=mix3(t,g,this.mpK)}
     if(dw>0){const by=e.deadDir??1,g=[sh[0]+fw[0]*by*.45+lf[0]*sg*.5,0,sh[2]+fw[2]*by*.45+lf[2]*sg*.5];g[1]=gy(g[0],g[2])+.06+.05*max(0,sin(c*4+i*2))*(e.state=='dead'?0:1);t=mix3(t,g,dw)}
    }else{const H=typeof phMine=='function'&&phMine(e,i)?null:(e.hold||[])[i],role=H&&H.r,k=H&&H.k,fpv=e.fpv?1:0;const atk=a.n=='stab',sl_=a.sl||1,at2=at/sl_;const lk=yaw+clamp(wrapA((e.look??yaw)-yaw),-1.2,1.2),pt_=e.pitch||0,D=norm([sin(lk)*cos(pt_),sin(pt_)+.04,cos(lk)*cos(pt_)]);
     if(role=='light'){const fl=k=='flash';if(fl){t=fpv?this.ownHand(e,sg,'flash',lk,sw,run,bob)/* (15f) */:CR([sg*(.27+.03*(e.fat||0)+.02*sin(c*1.3)),-.14,.36]);grip=D}else{/* a torch is held up and out to the side, its flame clear of your own eyes (48-torch) */const T=torchHold(this,e,sg,run,sw,c,fpv,dt);/* in your own view the torch is placed by where you face, not by the lean of the chest: leaning into a run must not swing a raised torch down in front of your eyes */t=fpv?add(P.che,add(add(mul(lf,T.t[0]),[0,T.t[1],0]),mul(fw,T.t[2]))):CR(T.t);grip=norm(add([0,T.g[1],0],add(mul(fw,T.g[2]),mul(lf,sg*T.g[0]))));gmin=.98;if(fpv)t=torchFpClear(add(P.hea,[0,.1,0]),D,t,grip,mul(lf,sg),smooth(.75,.15,this.thS??1)*(1-run));if(fpv){/* unless it is held high, your fist round the torch is in view at the edge, the shaft leaning out so that the flame is not (15f) */const V=this.ownView(e,lk),q=smooth(1.75,1.1,this.thS??1);t=mix3(t,this.ownHand(e,sg,'torch',lk,sw,run,bob),q);grip=norm(mix3(grip,this.ownLean(V,t,sg),q))}}t[1]+=bob*.6;pole=m3v(Rc,[sg*.8,-.75,-.35]);
@@ -4867,42 +4870,41 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
        else if(k=='shotgun'&&((e.hold||[])[1-i]||0).r=='off'){/* with the butt, both hands on it: drawn back at the hip, then the butt comes round and forward into them while the barrels go back past the other shoulder, clear of your own head (owner message 218) */const q0=smooth(0,.2,at2)*(1-smooth(.22,.36,at2)),q=smooth(.22,.36,at2)*(1-smooth(.46,.85,at2)),dn=clamp(pt_,-.9,.5);t=mix3(mix3(t,CR([sg*.27,-.12,.08]),q0),CR([sg*.05,.09+.28*dn+(fpv?.17:0)/* (up into your own view) */,.54]),q);grip=norm(add(mul(grip,max(0,1-q0-q)),add(mul(m3v(Rc,[-sg*.55,-.16,.82]),q0),mul(m3v(Rc,[-sg*.84,.24-.3*dn,-.42]),q))));pole=mix3(pole,m3v(Rc,[sg*.95,-.35,-.1]),max(q0,q))}
        else{const q0=smooth(0,.22,at2)*(1-smooth(.24,.36,at2)),q=smooth(.24,.38,at2)*(1-smooth(.46,.8,at2));t=mix3(mix3(t,CR([sg*.36,.3,-.14]),q0),CR([-sg*.16,-.1,.52]),q);/* up by way of the front, never across your own face; back over the shoulder on its own side */grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(mix3(m3v(Rc,[sg*.1,.6,.8]),m3v(Rc,[sg*.34,.95,-.5]),smooth(.45,1,q0)),q0),mul(add(D,mul(lf,-sg*.5)),q))))}/* and whatever it is, it goes round your head and chest, not through them (owner message 218) */[t,grip]=swingClear(t,grip,add(P.hea,[0,.09,0]),add(P.che,[0,.04,0]),k,smooth(0,.12,at2)*smooth(.95,.7,at2))}}
     else{/* (a long coat stands out from the hips, and the hands hang outside it) */t=CR([sg*(.2+(e.ap?[0,0,0,.05,.05,.10][e.ap.ol]||0:0)),-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]);grip=m3v(Rc,[0,-.2,1]);pole=m3v(Rc,[sg*.6,-.5,-.8]);t[1]+=bob*.5;}
-    if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:POKE[k]?.42:.34;{/* the second hand goes to where the thing is held, not beside it: its palm on the shaft (its own turn a frame ago says where that is from the wrist) */const G0=GRIPS[k]||{},G2=GRIPOFF[k]||{},q=dirQM(norm(g)),c0=G0.c||[0,0,0],rc=(this.l[0]+this.l[1])*.95+.06,at_=z=>add(P.haR,m3v(q,sub([0,0,z],c0)));let z=(G2.z??sl)+c0[2];/* no further along it than the arm reaches */while(z>.12+c0[2]&&dist(at_(z),sh)>rc)z-=.02;const ax=at_(z),R0=P['hR'+s];t=R0?sub(ax,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,G2.r?G2:{r:.017}))):madd(P.wrR,g,sl)}grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
+    if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:POKE[k]?.42:.34;{/* the second hand goes to where the thing is held, not beside it: its palm on the shaft (its own turn a frame ago says where that is from the wrist) */const G0=GRIPS[k]||{},G2=GRIPOFF[k]||{},q=dirQM(norm(g)),c0=G0.c||[0,0,0],rc=(this.l[0]+this.l[1])*.95+.06,at_=z=>add(P.haR,m3v(q,sub([0,0,z],c0)));let z=(G2.z??sl)+c0[2];/* no further along it than the arm reaches */while(z>.12+c0[2]&&dist(at_(z),sh)>rc)z-=.02;/* (it slides along it, it does not change its hold in one go) */if(!M){z=this.ofZ=tele||this.ofZ==null||e.anim?z:damp(this.ofZ,z,9,dt)}const ax=at_(z),R0=P['hR'+s];t=R0?sub(ax,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,G2.r?G2:{r:.017}))):madd(P.wrR,g,sl)}grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(!M&&this.mpK>.01){/* the map, at its edges (36d) */const q=this.mapHand(e,i,P,fw);if(q){t=mix3(t,q.t,q.q);grip=norm(mix3(grip||fw,q.grip,q.q));pole=m3v(Rc,[sg*.95,-.8,-.15]);if(!q.lamp)this.fcSet(i,.86,.1)}}
     if(this.phK>.01&&i==phHand(e)){/* the phone (96h-phone): in front of the chest, its screen turned up to the face */const q=smooth(0,1,this.phK);t=mix3(t,CR([sg*.06,.12+.008*sin(c*1.6),.33]),q);grip=norm(mix3(grip||fw,add([0,1,0],mul(fw,.75)),q));pole=m3v(Rc,[sg*.9,-.7,-.3])}else if(this.phK>.01&&role=='off'){/* the other hand lets go of the two-handed thing that is put away meanwhile */t=mix3(t,CR([sg*.2,-.36,.1]),smooth(0,1,this.phK));grip=null}
-    if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
+    if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.27,.31,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){/* over the shoulder, not through it */t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q);if(at<.31)t=add(t,m3v(Rc,[sg*.05,.26*sin(PI*q),0]));pole=mix3(norm(pole),m3v(Rc,[sg,-.25,.05]),max(q0,q))}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(POKE[k]||k=='shotgun'||k=='lmg'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
     if(flail>.02){/* windmilling: wider and slower circles when the ground has gone from under you */const ow=oe||0,w=c*(11-3*ow)+i*PI,am=1+.9*ow;t=mix3(t,CR([sg*(.42+.12*am*sin(w)),.18+.1*ow+.2*am*cos(w),.30+.15*am*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
     if(e.state=='ok'){const q=crossArm(this,e,i,sg,sh,t,pole,grip,role,CR,fw,lf,c,dt);t=q[0];pole=q[1];grip=q[2]}
     if(sk>.1&&!role){t=mix3(t,add(P['kn'+s]||sh,[0,.07,0]),sk);grip=null}
     if(hu>.25&&!role&&e.limb&&e.limb[i]&&!(this.rpK>.3&&this.rpI==i||this.psK>.3)/* (not the hand that holds a rope or pushes a tree: 88b) */)t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
-    if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if((A.k=='give'||A.k=='recv')&&i==(A.w??1)&&A.p){t=mix3(t,mul(A.p,1/(this.k||1)),q);grip=A.k=='give'?grip:null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q);if(A.k=='swap'&&i==(A.w??1)){/* over the shoulder, or down to the belt (39m-slots) */const bk=A.sl=='back';t=mix3(t,CR(slotReach(A.sl,sg)),q);pole=mix3(pole,m3v(Rc,bk?[sg*.9,.75,-.1]:[sg*.9,-.2,-.5]),q)}}
     if(e.brb&&e.brb.ph>0&&role!='light'){/* both free hands round the branch; pulling, they work it down and back */
-     const B=e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,bs=(B.dir[0]*lf[0]+B.dir[2]*lf[2]>=0?1:-1)*sg/* each hand on its own side of the hold */,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
+     const B=this.bE||e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,bs=(B.dir[0]*lf[0]+B.dir[2]*lf[2]>=0?1:-1)*sg/* each hand on its own side of the hold */,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
      const g=add(B.g,[B.dir[0]*bs*.075-fw[0]*.01*pl,(-.012+j*.25)*pl+B.dir[1]*bs*.075,B.dir[2]*bs*.075-fw[2]*.01*pl]);/* the palm on the wood, not the wrist (as for a second hand on a shaft) */const R0=P['hR'+s],gg=R0?sub(g,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,brkGrip(e,i)))):g;
-     t=mix3(t,gg,u);pole=[lf[0]*sg*.6,-.6,lf[2]*sg*.6];grip=mul(B.dir,-bs*sg);
+     t=mix3(t,gg,u);if(B.ph==1)t=madd(t,fw,.30*sin(PI*u));/* (up in front of the face, not past its own shoulder) */pole=[lf[0]*sg*.6,-.6,lf[2]*sg*.6];grip=mul(B.dir,-bs*sg);
      /* open while reaching, then the fingers close hard round the wood */this.fcSet(i,B.ph==1?(B.t<.32?.04:.92):.97,.08)}
-    if(e.use&&e.use.k!='self'){const g=e.useP||add(e.pos,add(mul(fw,.5),[0,1,0])),u=smooth(0,.35,e.use.t),wb=sin(c*5.2+i*2.4);const free=role!='light'||e.use.k=='relight'||e.use.k=='lightit'||e.use.k=='kindle'||e.use.k=='mkfire'&&e.use.b;if(e.use.k=='branch'){t=mix3(t,add(g,add(mul(lf,sg*.12),[0,.06*i-.05*abs(sin(c*2.6)),0])),u);grip=null}else if(e.use.k=='relight'||e.use.k=='lightit'||e.use.k=='kindle'){if(role=='light')t=mix3(t,mix3(sh,g,min(1,.52/max(.1,dist(sh,g)))),u)}else if(e.use.k=='tag'){/* one hand takes it, the other rests on the knee */if(i==tagHand(e)){t=mix3(t,g,u);grip=null}}else if(e.use.k=='mkfire'&&!e.use.b){/* the fire kit: the stick held high in both hands, snapped in half, the halves laid down, then the flint struck on the steel (g is just above the ground) */const kk=e.use.t/(e.use.len||MKF.t),A=(x,y,z)=>add(g,[lf[0]*sg*x+fw[0]*z,y,lf[2]*sg*x+fw[2]*z]);let p;if(kk<.15)p=A(.05,.10+.012*sin(c*3.2+i),.40);else if(kk<.22){const q=smooth(.15,.22,kk);p=A(lerp(.05,.17,q),.10-.10*q,lerp(.40,.30,q))}else if(kk<.46){if(i==0){if(kk<.32){const q=smooth(.22,.32,kk);p=A(lerp(-.17,-.20,q),lerp(0,-.10,q),.30)}else{const q=smooth(.32,.42,kk);p=A(lerp(-.20,-.10,q),lerp(-.10,-.06,q),lerp(.30,.25,q))}}else{if(kk<.33)p=A(.17,0,.30);else if(kk<.43){const q=smooth(.33,.43,kk);p=A(lerp(.17,.20,q),lerp(0,-.10,q),.30)}else{const q=smooth(.43,.46,kk);p=A(lerp(.20,.14,q),lerp(-.10,.12,q),lerp(.30,.24,q))}}}else{if(i==0)p=A(-.10,-.06+.004*sin(c*38),.25);else{const f=frac((kk-.46)/.053),q=smooth(0,.35,f)*(1-smooth(.62,.98,f));/* up between strikes, down on each one */p=A(.14+.04*q,-.06+.18*q,.24-.02*q)}}const w=kk<.88?1:1-smooth(.88,1,kk);t=mix3(t,p,w);grip=norm([fw[0]*.7+lf[0]*sg*.25,.8,fw[2]*.7+lf[2]*sg*.25])}else if(free||i==1){t=mix3(t,add(g,add(mul(lf,sg*.06+.035*wb),[0,.05+.035*cos(c*5.2+i*2),0])),u);grip=null}}
-    if(sit>.02&&e.use){/* hands work the belt round their own stump */const L4=e.use.limb??2;let g;if(L4>=2){const S=L4==2?'L':'R';g=mix3(P['hi'+S],P['kn'+S],.5);g=add(g,[0,.05,0])}else{const S=L4==0?'L':'R',q=L4==0?1:-1;g=add(rel(P.che,Rc,'che','sh'+S),m3v(Rc,[q*.05,-.12,.06]))}if(L4!=i){const ph3=c*3.4,pl=max(0,sin(c*1.15));t=mix3(t,add(g,add(mul(lf,(sg*.05+.06*sin(ph3+i*PI))),add([0,.03+.05*cos(ph3+i*PI)+pl*.07,0],mul(fw,.03)))),sit);grip=null;pole=m3v(Rc,[sg*.9,-.2,-.2])}}
     if(BK&&BK.hand>0&&i==(!(e.hold||[])[1]?1:!(e.hold||[])[0]?0:-1)){/* a free hand to the forehead */const q=BK.hand;t=mix3(t,add(P.hea,m3v(P.Rh,[sg*.125,.045,.125])),q);if(q>.3){grip=null;hdW=norm(m3v(P.Rh,[-sg*.80,.50,.22]))}pole=mix3(pole,m3v(Rc,[sg*.8,-.7,.1]),q)}
     if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
-    const t0_=t,p0_=pole;
+    const t0_=t,p0_=pole;let DA=null;
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}
-    if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=LB.flat>.5&&!(e.hold||[])[i]?null/* an empty hand lies open on the ground */:norm(mix3(grip,fw,LB.kneel))}}
+    if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=LB.flat>.5&&!(e.hold||[])[i]?null/* an empty hand lies open on the ground */:norm(mix3(grip,fw,LB.kneel))}
+    if(DO&&!held){/* the work, last: it goes before everything the arm does otherwise (11d) */DA=this.doArm(i,sh,t,pole,grip,lf);if(DA){t=DA.t;pole=DA.pole;const w=DA.w;if(DA.n){grip=norm(mix3(grip||DA.n,DA.n,w));gmin=lerp(gmin,.45,w)}else if(!DA.keep&&(w>.35||!grip)){grip=null;if(DA.d){hdW=DA.d;hdP=DA.pm}}}}this.dA=this.dA||[null,null];this.dA[i]=DA}
    if(WA){const q=WA.arm(this,e,i,sg,sh,t,pole,grip,CR,M?null:(e.hold||[])[i],fw,lf,c),k=!M&&this.rpI==i?this.rpK||0:0;/* (the hand on a rope keeps its hold: 88b) */t=k?mix3(q[0],t,k):q[0];pole=k?mix3(q[1],pole,k):q[1];if(k<.5)grip=q[2]}
-   /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv&&(((e.hold||[])[i]||0).r=='light'||e.act||e.use)?0:e.fpv&&this.cy&&this.cy.k>0?1-smooth(0,1,this.cy.k):LB?1-LB.kneel:1-(!M&&this.rpI==i?smooth(.4,.9,this.rpK||0):0)/* (a hand on a rope stays where it holds, it does not trail behind) */;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?(this.anSw>0?9:this.trSw>0?7:24):a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
-   /* and no hand ever jumps (a knuckle hand re-planting, an arm pose switching): only real pops are taken up, a swing keeps its speed */t=this.absorb('ha'+i,t,dt,tele||!(e.state=='ok'||M),.1);
-   if(!tree&&!(e.use||e.act)&&!e.fpv){/* the creature's hands stop at the bark along their reach (46c trunkStop), never flick round a trunk */if(M){/* the stop eases in and out over a few frames: a wrist that meets the bark at a gallop does not jerk the arm (clearOf keeps it out of the wood meanwhile) */const C=sub(trunkStop(add(e.pos,[0,1.5/this.k,0]),t,this.k,.10),t),S=this.tsC||(this.tsC=[[0,0,0],[0,0,0]]);S[i]=tele?C:mix3(C,S[i],exp(-30*dt));t=add(t,S[i])}t=clearOf([...t],M?.10:.05,this.k)}/* what the bark did to the reach is taken up the same way: a leap that glances off a trunk at speed moves the hand there over a few frames, never in one (46c monFlop) */if(M&&!tree)t=this.absorb('hs'+i,t,dt,tele||!(e.state=='ok'||e.state=='down'),.08);/* and the creature's hands have weight in the air: out of a blow (and not on a trunk, holding someone or knuckle-walking, where a hand is planted) a hand speeds up and slows down over a few frames instead of starting or stopping dead, so a leap that glances off a trunk never snaps an elbow (a critically damped follow, eased in and out; otherwise it only tracks the hand, keeping its speed for later) */if(M){const SP=this.wsp||(this.wsp=[null,null]),rel=sub(t,sh),fr=!e.ground&&!e.anim&&!tree&&this.trK<.01&&e.state=='ok';if(i==0)this.wspK=damp(this.wspK||0,fr?1:0,fr?14:8,dt);const K=this.wspK;let q=SP[i];if(!q||tele||!(dt>0))q=SP[i]={p:rel,v:[0,0,0]};else if(K<.01){q.v=mul(sub(rel,q.p),1/dt);q.p=rel}else{/* implicit step: steady at any frame rate */const w=28,D=1+2*w*dt+w*w*dt*dt;for(let j=0;j<3;j++){q.v[j]=(q.v[j]+w*w*(rel[j]-q.p[j])*dt)/D;q.p[j]+=q.v[j]*dt}t=add(sh,mix3(rel,q.p,K))}}/* the creature's claws meet a wall, they never pass through it (46c wallStop): last, so nothing eased above carries a hand into the boards */if(M&&!tree)t=wallStop(add(e.pos,[0,1.5/this.k,0]),t,this.k);
+   /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);/* what it holds changes: from where it was to its new place with weight, not at once */if(!M&&e.state=='ok'){const X=this.hx||(this.hx=[null,null]),H_=(e.hold||[])[i],ky=(H_?H_.r+(H_.k||''):'')+(e.brb&&e.brb.ph>0?'b':'');let x=X[i];if(!x||tele||!K[i])x=X[i]={k:ky,o:[0,0,0],t:9};if(x.k!==ky){x.k=ky;if(!a.n){/* (from where the hand is: no further off than the arm is long) */const n=len(K[i]),L_=(this.l[0]+this.l[1])*.985;if(n>L_)K[i]=mul(K[i],L_/n);x.o=sub(K[i],l);x.t=0;x.T=clamp(len(x.o)*.8,.34,.5);x.b=K[i][1]>.05&&l[1]<-.05?smooth(.3,.6,len(x.o)):0/* from above the shoulder to below it: in front of it, not through it */}}if(x.t<(x.T||.34)){x.t+=dt;const q=1-smooth(0,x.T||.34,x.t);for(let j=0;j<3;j++)l[j]+=x.o[j]*q;if(x.b){const w=x.b*sin(PI*q);l[0]+=sg*.08*w;l[2]+=.24*w}{/* and never close by its own shoulder on the way (a folded arm turns right over there) */const n=len(l),w=max(0,.30-n)*sin(PI*q);l[0]+=sg*.35*w;l[2]+=1.1*w}K[i]=[...l]}}const dA_=!M&&this.dA&&this.dA[i]?1-smooth(.05,.95,this.dA[i].w):1;const fr=dA_*(M?1-qd:e.fpv&&(((e.hold||[])[i]||0).r=='light'||e.act||e.use)?0:e.fpv&&this.cy&&this.cy.k>0?1-smooth(0,1,this.cy.k):LB?1-LB.kneel:1-(!M&&this.rpI==i?smooth(.4,.9,this.rpK||0):0)/* (a hand on a rope stays where it holds, it does not trail behind) */);if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?(this.anSw>0?9:this.trSw>0?7:24):a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
+   /* and no hand ever jumps (a knuckle hand re-planting, an arm pose switching): only real pops are taken up, a swing keeps its speed */t=this.absorb('ha'+i,t,dt,tele||!(e.state=='ok'||M),!M&&(DO.w>.03||this.dA&&this.dA[i])?.3:.1);
+   if(!tree&&!(e.use||e.act||this.dA&&this.dA[i])&&!e.fpv){/* the creature's hands stop at the bark along their reach (46c trunkStop), never flick round a trunk */if(M){/* the stop eases in and out over a few frames: a wrist that meets the bark at a gallop does not jerk the arm (clearOf keeps it out of the wood meanwhile) */const C=sub(trunkStop(add(e.pos,[0,1.5/this.k,0]),t,this.k,.10),t),S=this.tsC||(this.tsC=[[0,0,0],[0,0,0]]);S[i]=tele?C:mix3(C,S[i],exp(-30*dt));t=add(t,S[i])}t=clearOf([...t],M?.10:.05,this.k)}/* what the bark did to the reach is taken up the same way: a leap that glances off a trunk at speed moves the hand there over a few frames, never in one (46c monFlop) */if(M&&!tree)t=this.absorb('hs'+i,t,dt,tele||!(e.state=='ok'||e.state=='down'),.08);/* and the creature's hands have weight in the air: out of a blow (and not on a trunk, holding someone or knuckle-walking, where a hand is planted) a hand speeds up and slows down over a few frames instead of starting or stopping dead, so a leap that glances off a trunk never snaps an elbow (a critically damped follow, eased in and out; otherwise it only tracks the hand, keeping its speed for later) */if(M){const SP=this.wsp||(this.wsp=[null,null]),rel=sub(t,sh),fr=!e.ground&&!e.anim&&!tree&&this.trK<.01&&e.state=='ok';if(i==0)this.wspK=damp(this.wspK||0,fr?1:0,fr?14:8,dt);const K=this.wspK;let q=SP[i];if(!q||tele||!(dt>0))q=SP[i]={p:rel,v:[0,0,0]};else if(K<.01){q.v=mul(sub(rel,q.p),1/dt);q.p=rel}else{/* implicit step: steady at any frame rate */const w=28,D=1+2*w*dt+w*w*dt*dt;for(let j=0;j<3;j++){q.v[j]=(q.v[j]+w*w*(rel[j]-q.p[j])*dt)/D;q.p[j]+=q.v[j]*dt}t=add(sh,mix3(rel,q.p,K))}}/* the creature's claws meet a wall, they never pass through it (46c wallStop): last, so nothing eased above carries a hand into the boards */if(M&&!tree)t=wallStop(add(e.pos,[0,1.5/this.k,0]),t,this.k);
    /* the creature's elbows never flip over in a frame: onto and off a trunk they swing round to their new side at a limited rate (as its knees do); otherwise (taking someone into its hands, a blow) the way an elbow points turns over a moment */if(M){const PL=this.plA||(this.plA=[null,null]);if(tree||this.trK>.01){pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);PL[i]=norm(pole)}else{/* both fists or a club over its head and down: the elbows stand out to the sides, square to the swing, so they never cross in front of its face */if(a.n=='smash'||a.n=='slam'||a.n=='mthrow'||a.n=='bash'&&(e.carryBig||i==1))pole=[lf[0]*sg,-.3,lf[2]*sg];const pn=norm(pole);if(!PL[i]||tele)PL[i]=pn;else{const q=mix3(pn,PL[i],exp(-24*dt));PL[i]=len(q)>1e-3?norm(q):pn}pole=this.kneeTurn(i+2,sh,t,PL[i],dt,tele)/* (fists going up over its head: the elbow swings round, it does not jump across) */}}
    /* a heavy person's arms hang outside their hips and belly, not in them (12b-build-shape): the hand out to the side, the elbow turned out with it; only for a hand that is down beside the body */
-   if(!M&&!tree&&e.ap&&!e.fpv&&!dw){const fat=max(0,shapeOf(e.ap))/SHAPE_END;if(fat>.02){const o=sub(t,P.pel),x=(o[0]*lf[0]+o[2]*lf[2])*sg,z=o[0]*fw[0]+o[2]*fw[2],k=fat*smooth(.42,.24,x)*smooth(.34,.12,abs(z))*smooth(.36,.1,o[1]);t=madd(t,lf,sg*.085*k);pole=madd(pole,lf,sg*.55*k*len(pole))}}
-   if(!M&&e.state=='ok'&&!e.fpv)/* a person's elbow swings round to its other side as well, it does not jump there */pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);/* the creature's elbow bends away from a wall beside it, never through it (46c wallElbow) */if(M&&!tree){const pw=wallElbow(e,el,pole,this.k);if(pw){pole=pw;[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole)}}this.kneeSet(i+2,sh,wr,el);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));if(M)this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));/* (a person's forearm is turned with the hand: foreTwist) */
-   const fd=norm(sub(wr,el));let rh=sub(J['ha'+s],J['wr'+s]);const GH=!M?brkGrip(e,i)||gripOf((e.hold||[])[i]):null;/* what is held lies against the palm, however thick it is; a handgun is held by its handle, not its barrel (15g-grip) */if(GH)rh=gripAt(rh,i,GH);const g0_=grip;if(GH&&GH.a&&grip&&!(this.phK>.5)){const q=dirQM(norm(grip));grip=m3v(q,GH.a)}
-   if(grip&&gmin){/* a fist holds a rod across the palm, so the shaft can only come so close to the line of the forearm: a torch held straight up over a raised forearm would need the hand bent flat back like a waiter's tray (the torch seeming to balance on an open palm). The shaft leans off the forearm instead, the way it does in a real raised fist */const gn=norm(grip),c=dot(gn,fd),cm=cos(gmin);if(c>cm){let ax=madd(gn,fd,-c);if(len(ax)<.05)ax=madd(mul(lf,-sg),fd,-dot(mul(lf,-sg),fd));ax=norm(ax);const sn=sqrt(1-cm*cm);grip=add(mul(fd,cm),mul(ax,sn))}}
+   if(!M&&!tree&&e.ap&&!e.fpv&&!dw){const fat=max(0,shapeOf(e.ap))/SHAPE_END*(1-(this.dA&&this.dA[i]?this.dA[i].w:0));if(fat>.02){const o=sub(t,P.pel),x=(o[0]*lf[0]+o[2]*lf[2])*sg,z=o[0]*fw[0]+o[2]*fw[2],k=fat*smooth(.42,.24,x)*smooth(.34,.12,abs(z))*smooth(.36,.1,o[1]);t=madd(t,lf,sg*.085*k);pole=madd(pole,lf,sg*.55*k*len(pole))}}
+   if(!M&&e.state=='ok'&&DO.k!='swap'){/* a hand on its way past the shoulder goes round the outside of it, or the elbow is flung about */const o=sub(t,sh),x=(o[0]*lf[0]+o[2]*lf[2])*sg,q=sqrt(max(0,dot(o,o)-x*x));if(q<.30&&x<.16)t=madd(t,lf,sg*(.16-x)*smooth(.30,.09,q)*smooth(-.14,-.02,x))}
+   if(!M&&e.state=='ok'&&(!e.fpv||this.dA&&this.dA[i]))/* a person's elbow swings round to its other side as well, it does not jump there */pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);/* the creature's elbow bends away from a wall beside it, never through it (46c wallElbow) */if(M&&!tree){const pw=wallElbow(e,el,pole,this.k);if(pw){pole=pw;[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole)}}this.kneeSet(i+2,sh,wr,el);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));if(M)this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));/* (a person's forearm is turned with the hand: foreTwist) */
+   const fd=norm(sub(wr,el));let rh=sub(J['ha'+s],J['wr'+s]);const DG=M?null:doGrip(this.DO?{DO:this.DO}:e,i),GH=M?null:DG?DG.none?null:DG:brkGrip(e,i)||gripOf((e.hold||[])[i]);/* what is held lies against the palm, however thick it is; a handgun is held by its handle, not its barrel (15g-grip) */if(GH)rh=gripAt(rh,i,GH);const g0_=grip;if(GH&&GH.a&&grip&&!(this.phK>.5)){const q=dirQM(norm(grip));grip=m3v(q,GH.a)}
+   if(grip&&gmin){/* a fist holds a rod across the palm, so the shaft can only come so close to the line of the forearm: a torch held straight up over a raised forearm would need the hand bent flat back like a waiter's tray (the torch seeming to balance on an open palm). The shaft leans off the forearm instead, the way it does in a real raised fist */const gn=norm(grip),c=dot(gn,fd),cm=cos(gmin);if(c>cm){let ax=madd(gn,fd,-c);if(this.dA&&this.dA[i]){/* at work the thing may point right along the forearm: then it leans up from it, or the lean would go round and round */const n=len(ax);if(n<.45)ax=add(ax,mul(sub([0,1,0],mul(fd,fd[1])),.5*(1-smooth(.12,.45,n))))}if(len(ax)<.05)ax=madd(mul(lf,-sg),fd,-dot(mul(lf,-sg),fd));ax=norm(ax);const sn=sqrt(1-cm*cm);grip=add(mul(fd,cm),mul(ax,sn))}}
    if(grip&&GH&&GH.fwd&&g0_!==grip){const gn=norm(grip),R=m3m(basis(gn,norm(madd(g0_,gn,-dot(g0_,gn)))),i?this.hbR:this.hb);this.handTurn(i,R,tele);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh));P['gr'+s]=norm(g0_);P['hR'+s]=R}
    else if(grip){/* the hand's twist round what it holds follows the forearm, and keeps its last twist when the forearm lines up with the grip (a torch held straight up over a raised arm): there the forearm says nothing about it, and the hand would spin about from frame to frame */const gn=norm(grip),Hg=this.gh||(this.gh=[null,null]),pf=madd(fd,gn,-dot(fd,gn)),ph=Hg[i]&&!tele?madd(Hg[i],gn,-dot(Hg[i],gn)):[0,0,0],hn=add(pf,mul(ph,.25));if(GH&&GH.under){/* under the wood: palm up, the fingers round its far side */const X=dirQM(gn),q=norm([X[3]*.30-X[0]*sg,X[4]*.30-X[1]*sg,X[5]*.30-X[2]*sg]);for(let j=0;j<3;j++)hn[j]=q[j]+pf[j]*.35}Hg[i]=len(hn)>1e-4?norm(hn):fd;const R=m3m(basis(grip,Hg[i]),i?this.hbR:this.hb);this.handTurn(i,R,tele);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,[rh[0],rh[1],rh[2]]));P['gr'+s]=g0_!==grip&&GH?norm(g0_):grip;P['hR'+s]=R}
-   else{let d=hdW?norm(mix3(fd,hdW,.82)):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;if(M){/* the wrist bends into a blow and out of it, it does not click over */const HO=this.hOf||(this.hOf=[null,null]),w=sub(d,fd);HO[i]=HO[i]&&!tele?mix3(w,HO[i],exp(-17*dt)):w;const q=add(fd,HO[i]);if(len(q)>.2)d=norm(q)}else if(LB&&LB.flat>0){/* lying down an open hand lies on the ground, it does not point into it: its fingertips stay on top */const F_=.17,y_=(gy(wr[0]+d[0]*F_,wr[2]+d[2]*F_)+.032-wr[1])/F_;if(d[1]<y_)d=norm([d[0],lerp(d[1],min(y_,.7),LB.flat),d[2]])}let R=m3m(this.turnOf(i?10:7,d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);this.handTurn(i,R,tele);if(M&&!tree)R=wallHand(e,R,rh,wr,this.k);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}if(!M)this.foreTwist(i,el,wr,Rc)}
+   else{const dq=hdP?this.dA[i].w:1;let d=hdW?norm(mix3(fd,hdW,.82*(hdP?dq:1))):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;if(M){/* the wrist bends into a blow and out of it, it does not click over */const HO=this.hOf||(this.hOf=[null,null]),w=sub(d,fd);HO[i]=HO[i]&&!tele?mix3(w,HO[i],exp(-17*dt)):w;const q=add(fd,HO[i]);if(len(q)>.2)d=norm(q)}else if(LB&&LB.flat>0){/* lying down an open hand lies on the ground, it does not point into it: its fingertips stay on top */const F_=.17,y_=(gy(wr[0]+d[0]*F_,wr[2]+d[2]*F_)+.032-wr[1])/F_;if(d[1]<y_)d=norm([d[0],lerp(d[1],min(y_,.7),LB.flat),d[2]])}let R=m3m(this.turnOf(i?10:7,d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);if(hdP&&HUMHAND.back)/* an open hand laid on something, the palm to it (11d) */R=turnBy(R,m3m(basis(d,hdP),m3t(basis(handDir(i),palmN(i)))),dq);this.handTurn(i,R,tele);if(M&&!tree)R=wallHand(e,R,rh,wr,this.k);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}if(!M)this.foreTwist(i,el,wr,Rc)}
   if(e.torn&&!this.rag){/* split body: shift lower bones */const o=e.torn,b=this.B;for(const i of[0,11,12,13,14,15,16]){b[i*16+12]+=o[0];b[i*16+13]+=o[1];b[i*16+14]+=o[2]}}
   this.first=0;this.duty=duty;P.mv=mv}
  /* pop absorption for a joint target: motion that keeps its pace passes untouched; a jump bigger than thr (per
@@ -4925,13 +4927,13 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     sharp turn, a foot kicked up) swings the pole through half a turn in a frame or two, and the knee would flip
     across with it. The bend direction is carried from the last frame and turned toward the wanted one */
  kneeTurn(i,hip,an,pole,dt,reset){const KB=this.kb||(this.kb=[null,null]),b=KB[i];if(reset||!b||!(dt>0))return pole;const n=sub(an,hip),nl=len(n);if(nl<1e-3)return pole;const u=mul(n,1/nl);
-  let w=madd(pole,u,-dot(pole,u)),p0=i>1&&b.u?carryV(b,b.u,u):madd(b,u,-dot(b,u));const wl=len(w),pl=len(p0);if(wl<1e-3||pl<1e-3)return pole;w=mul(w,1/wl);p0=mul(p0,1/pl);
-  const c=clamp(dot(p0,w),-1,1),ang=acos(c),mx=(this.mon?11:15)*dt;if(ang<=mx)return pole;
+  let w=madd(pole,u,-dot(pole,u)),el=i>1&&!this.mon&&b.d,p0=i>1&&b.u?carryV(b,b.u,u):madd(b,u,-dot(b,u));/* a person's elbow: from the place on its new circle that is nearest to where it was (a hand that passes close by the shoulder turns the line of the arm right round, and the elbow stays) */if(el){const q=madd(b.d,u,-dot(b.d,u)),l=len(q);if(l>.02){const a=mul(p0,1/max(len(p0),1e-3)),b_=mul(q,1/l);p0=dot(a,b_)<0?b_:mix3(a,b_,smooth(.02,.10,l))}}const wl=len(w),pl=len(p0);if(wl<1e-3||pl<1e-3)return pole;w=mul(w,1/wl);p0=mul(p0,1/pl);
+  const c=clamp(dot(p0,w),-1,1),ang=acos(c),mx=(this.mon?11:el?(b.r=clamp(min((b.r0||0)+90*dt,ang*13),0,11)):15)*dt;if(ang<=mx)return pole;
   let side=madd(w,p0,-c);if(len(side)<1e-3)side=cross(u,p0);side=norm(side);return add(mul(p0,cos(mx)),mul(side,sin(mx)))}
- kneeSet(i,hip,an,kn){const KB=this.kb||(this.kb=[null,null]),u=norm(sub(an,hip)),d=sub(kn,hip),p=madd(d,u,-dot(d,u));KB[i]=len(p)>1e-3?norm(p):KB[i];if(KB[i])KB[i].u=u}
+ kneeSet(i,hip,an,kn){const KB=this.kb||(this.kb=[null,null]),u=norm(sub(an,hip)),d=sub(kn,hip),p=madd(d,u,-dot(d,u));const r=KB[i]&&KB[i].r||0;KB[i]=len(p)>1e-3?norm(p):KB[i];if(KB[i]){KB[i].u=u;KB[i].d=d;KB[i].r0=r;KB[i].r=0}}
  limb(i,a,b,h){const R=m3m(this.turnOf(i,sub(b,a),h),this.rb[i]);this.set(i,R,this.J[LIMB[i][0]],a)}
  /* a wrist never snaps from one hold to another in a frame (something taken, put down, changed over; a handle lining up with the forearm): R is let go only so far from the last frame's */
- handTurn(i,R,tele){const H=this.hdR||(this.hdR=[null,null]),O=H[i],mx=26*(this.rdt||0);if(O&&!tele&&mx>0){const q=m3q(m3m(R,m3t(O))),an=2*acos(min(1,abs(q[3])));if(an>mx){const g=q[3]<0?-1:1,N=m3m(turnM(norm([q[0]*g,q[1]*g,q[2]*g]),mx),O);for(let j=0;j<9;j++)R[j]=N[j]}}H[i]=[...R]}
+ handTurn(i,R,tele){const H=this.hdR||(this.hdR=[null,null]),O=H[i],mx=(!this.mon&&this.dA&&this.dA[i]?13:26)*(this.rdt||0);if(O&&!tele&&mx>0){const q=m3q(m3m(R,m3t(O))),an=2*acos(min(1,abs(q[3])));if(an>mx){const g=q[3]<0?-1:1,N=m3m(turnM(norm([q[0]*g,q[1]*g,q[2]*g]),mx),O);for(let j=0;j<9;j++)R[j]=N[j]}}H[i]=[...R]}
  /* which way round a limb is turned about its own length. The hint says it, and says nothing when the limb points along
     it (an arm straight ahead of the chest): from one side of that to the other the skin spun half round in one frame.
     The turn is carried from the last frame and goes to the wanted one at a limited rate, slower the less the hint says */
@@ -4939,6 +4941,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(q&&dt>0){const p0=q.y?carryV(q,q.y,y):madd(q,y,-dot(q,y)),pl=len(p0);if(pl>.2){const p=mul(p0,1/pl),an=atan2(dot(cross(p,x),y),dot(p,x)),sure=len(cross(y,norm(h))),mx=(this.mon?13:17)*dt*(.2+.8*smooth(.08,.45,sure));if(abs(an)>mx){const w=an<0?-mx:mx;x=norm(add(mul(p,cos(w)),mul(cross(y,p),sin(w))))}}}
   Q[i]=x;x.y=y;return[...x,...y,...cross(x,y)]}}
 /* a direction v square to the line a, taken along as that line turns to b by the shortest way (both of length 1) */
+/* the turn A taken the share w of the way to B */
+function turnBy(A,B,w){if(w>.999)return B;const q=m3q(m3m(B,m3t(A))),g=q[3]<0?-1:1,s=hypot(q[0],q[1],q[2]);return s<1e-5?B:m3m(turnM([q[0]*g/s,q[1]*g/s,q[2]*g/s],2*atan2(s,q[3]*g)*w),A)}
 function carryV(v,a,b){const c=dot(a,b);if(c<-.98)return madd(v,b,-dot(v,b));const k=dot(v,b)/(1+c);return[v[0]-k*(a[0]+b[0]),v[1]-k*(a[1]+b[1]),v[2]-k*(a[2]+b[2])]}
 
 
@@ -5182,7 +5186,10 @@ Rig.prototype.legClear = function (t, g, how, k, e) {
   C.push([P.pel, P.che, .15 + .05 * f + h, .13 + .02 * f + h]);
   /* and the arm that holds it: the butt goes past the elbow, not into it */
   if (how == 'two' && P['el' + s0]) { const S0 = P['sh' + s0], E0 = P['el' + s0]; C.push([S0, E0, .058 + .012 * f + h, .05 + .01 * f + h, 1], [E0, mix3(E0, P['wr' + s0], .45), .05 + .01 * f + h, .04 + h, 1]) }
-  const w = P.fw || [0, 0, 0], q = rodClear(add(t, o), g, L, C, [w[0] * .75, .66, w[2] * .75]); return [sub(q[0], o), q[1]];
+  const w = P.fw || [0, 0, 0], q = rodClear(add(t, o), g, L, C, [w[0] * .75, .66, w[2] * .75]);
+  /* bent down over something the thighs come up against it from below: it is moved off them over a moment, not flicked from one side of a knee to the other (11d) */
+  const wk = this.DO ? smooth(0, .15, this.DO.w) : 0, A = sub(q[0], add(t, o)), B = sub(q[1], g), Z = this.lcZ, r = 1 - exp(-lerp(90, 13, wk) * (this.rdt || .02)); this.lcZ = Z && wk > .01 ? [mix3(Z[0], A, r), mix3(Z[1], B, r)] : [A, B];
+  if (wk > .01) return [add(t, this.lcZ[0]), norm(add(g, this.lcZ[1]))]; return [sub(q[0], o), q[1]];
 };
 /* a rod (held at t, pointing along g, L[0] behind the hand and L[1] ahead of it) moved clear of round limbs [a, b, ra, rb] */
 function rodClear(t, g, L, C, out) {
@@ -5210,6 +5217,460 @@ function swingClear(t, g, head, chest, kind, k) {
     if (h > 0) { const e = add(madd(t, g, s), mul(m, h)), w = mul(sub(e, t), s < 0 ? -1 : 1); if (len(w) > .02) g = norm(w) }
   }
   return [t, g];
+}
+/* ===== Everything people do with their hands (docs/work/doing-things.md) =====
+   Setting up, making and feeding a fire, tying a wound, helping up, searching, mending, picking up, handing over, loading:
+   each kind is one function in DOK that says, for how far along the work is, where each hand is, what the eyes are on and how
+   low the work lies. The rig (11-rig pose2) finds the body for it: one knee down with the weight on it, bent over, or standing
+   with a step toward it, leaning just as far as the arms need. Everything runs through springs and every hand leaves and
+   comes back over a moment, so any of it can be broken off anywhere without a jump.
+   It is worked out from what every page already knows of a person (use, act, what they hold), so all see the same. The kinds change
+   nothing in the game: how long things take and what they do is in 40-sim. All lengths in here are the rig's own (a person
+   of average height, 11-rig update); D.k turns them into metres of the world.
+   rig.DO: {k: kind, t, len, u: 0..1, w: how much of the body does it, kn, ho, pi, sf, an: kneeling, hips, lean, forward, turned;
+   H: the two hands}. */
+const DOK = {}, DO_TIP = .47;   // (from the fist to a torch's flame: 48-torch)
+const doNew = () => ({k: null, key: null, t: 0, st: 0, u: 0, w: 0, kn: 0, ho: .9, pi: .1, sf: 0, an: 0, k2: 0, lay: 0, ks: 1, H: [0, 1].map(() => ({w: 0, p: null, v: [0, 0, 0], n: null, d: null, el: null, f: null, r: 0})), ge: null});
+/* how far along something is: the host counts every step, the others hear of it now and then and count on in between */
+function doClock(D, key, t, len, dt) {
+  if (D.key !== key || t < D.st - .3) { D.key = key; D.t = D.st = t; D.len = len; D.q = 0; D.fresh = 1; return }
+  D.fresh = 0; D.len = len;
+  if (t !== D.st) { const er = t - D.t; D.t = abs(er) > .3 || abs(er) < 2.6 * dt ? t : D.t + er * .35; D.st = t; D.q = 0 }
+  else if ((D.q += dt) < .4) D.t = min(D.t + dt, len || 1e9);
+}
+/* the clock of what somebody does, for whoever draws a part of it (39i, 54d) */
+const doU = e => { const D = e.rig && e.rig.DO, u = e.use; return D && u && D.k == u.k ? D.u : u ? clamp(u.t / (u.len || 1)) : 0 };
+/* with what a wound is tied: the time it takes says so (40-sim, 39d) */
+const doTie = u => u.k == 'treat' ? u.len < 3 ? 'tq' : u.len < 3.8 ? 'med' : 'own' : [['tq', TIE_T.tq], ['med', TIE_T.med], ['own', TIE_T.own]].map(q => [q[0], min(abs(u.len - q[1]), abs(u.len - q[1] * 2.35))]).sort((a, b) => a[1] - b[1])[0][0];
+/* the task of the night's mode at this place (55-modes) */
+function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } } catch (x) {} return b }
+
+/* ---------- small things nobody has to wait for: seen from what changed on the person ----------
+   A gun loaded, goggles pushed up or down, a helmet put on, a flare struck, something put away at the belt. */
+const DOGE = {load: .95, gog: .75, helm: .85, strike: .9, stow: .5};
+function doWatch(R, e, D, dt) {
+  const t = inHand(e), p = e.pk || {}, W = D.wa, N = D.wa = {id: t && t.id, a: t && t.ammo | 0, up: e.nvg ? e.nvg.up ? 1 : 2 : 0, hm: e.helm ? 1 : 0, fl: e.fh && e.fh.k == 'flare' ? e.fh.id : 0, fg: p.fg | 0, pk: (p.med | 0) + (p.tq | 0) + (p.fkit | 0) + (p.rv | 0) + (p.sg | 0) + (p.hf | 0)};
+  if (D.ge && ((D.ge.t += dt) >= D.ge.len || e.use || e.anim || e.brb || e.aim || e.state != 'ok' || e.act && D.ge.k != 'stow')) D.ge = null;
+  if (!W || R.first || e.state != 'ok' || e.wsw) return;
+  const go = (k, o) => { D.ge = {k, t: 0, len: DOGE[k], n: (D.gn = (D.gn || 0) + 1), ...o} };
+  if (t && N.id === W.id && GUNS[t.k] && N.a > W.a) go('load', {it: t.k, n2: N.a - W.a});
+  else if (e.fh && e.fh.k == 'flaregun' && N.fg > W.fg) go('load', {it: 'flaregun', n2: 1});
+  else if (N.up != W.up && N.up && W.up) go('gog', {up: N.up == 1});
+  else if (N.hm > W.hm || N.up && !W.up) go('helm');
+  else if (N.fl && N.fl !== W.fl) go('strike');
+  else if (N.pk > W.pk) go('stow', {a: e.act ? 1 : 0});
+}
+
+/* ---------- what is being done now, and the body for it ---------- */
+Rig.prototype.doing = function (e, dt, yaw, gy) {
+  const D = this.DO || (this.DO = doNew()), J = this.J, P = this.P, k = this.k || 1, h = e.hold || [];
+  if (this.first && D.w) { this.DO = null; return this.doing(e, dt, yaw, gy) }
+  D.sc = k; D.y0 = e.pos[1]; D.gy = gy; doWatch(this, e, D, dt);
+  const u = e.use, a = e.act, g = D.ge, lie = e.state == 'crawl' || e.prone, can = e.state == 'ok' || e.state == 'crawl';
+  let K = null; const prev = D.k;
+  if (can && a) { K = a.k; doClock(D, 'a' + a.k + a.w + a.sl, a.t, a.len, dt) }
+  else if (can && u) { K = u.k; doClock(D, 'u' + u.k + u.h + u.b + (u.limb || 0), u.t, u.len, dt) }
+  else if (can && g) { K = g.k; doClock(D, 'g' + g.n, g.t, g.len, dt) }
+  else { const q = this.doPatient(e); if (q) { K = 'patient'; doClock(D, 'p' + q.id, 0, 0, dt); D.by = q } }
+  if (!DOK[K]) K = null;
+  D.k = K; D.u = clamp(D.t / (D.len || 1)); D.on = !!K;
+  let S = null;
+  if (K) {
+    if (D.fresh) { D.it = D.task = null; D.r0 = random() }
+    const role = i => (h[i] || {}).r, tool = [0, 1].findIndex(i => role(i) == 'tool'), fr = i => e.limb && okL(e, i) && role(i) != 'light';
+    const m = tool >= 0 ? tool : fr(1) ? 1 : fr(0) ? 0 : okL(e, 1) ? 1 : 0;
+    D.mm = m; const C = {e, D, R: this, P, k, u: D.u, t: D.t, len: D.len || 1, c: this.clk, y: e.pos[1], m, o: 1 - m, free: [fr(0), fr(1)], light: [0, 1].findIndex(i => role(i) == 'light' && okL(e, i)), gy, lie, g: e.useP ? [...e.useP] : null, use: u, act: a, fw: [sin(yaw), 0, cos(yaw)], lf: [cos(yaw), 0, -sin(yaw)]};
+    /* the work's own frame: f from the person to it, l to their left of that */
+    C.at = p => { const v = [p[0] - e.pos[0], 0, p[2] - e.pos[2]], l = len(v); C.g = p; C.f = l > .12 ? mul(v, 1 / l) : C.fw; C.l = [C.f[2], 0, -C.f[0]]; return C };
+    C.A = (x, y, z) => [C.g[0] + C.l[0] * x + C.f[0] * z, C.g[1] + y, C.g[2] + C.l[2] * x + C.f[2] * z];
+    C.dir = (x, y, z) => norm([C.l[0] * x + C.f[0] * z, y, C.l[2] * x + C.f[2] * z]);
+    if (a && !u) C.g = a.p ? mul(a.p, 1 / k) : a.y != null ? add(e.pos, add(mul(C.fw, .5), [0, a.y, 0])) : null;
+    C.at(C.g || madd(add(e.pos, [0, 1, 0]), C.fw, .5));
+    S = DOK[K](C); if (S) this.doBody(C, S, D, e, dt, yaw);
+  }
+  D.S = S;
+  const bw = S && S.st != 'sit' && !S.arms && !lie ? 1 : 0, mv = hypot(e.vel[0], e.vel[2]) > .5, quick = a || g;
+  /* a quick thing says itself when they are down and when up again; everything else goes by weight */
+  if (S && S.bw != null) { if (D.fresh) D.wo = D.w - S.bw; D.wo = (D.wo || 0) * exp(-9 * dt); D.w = damp(D.w, lie ? 0 : clamp(S.bw + D.wo), 70, dt); this.SP.dow = [D.w, 0] } else D.w = clamp(this.spr('dow', bw, bw ? quick ? 20 : 9.5 : mv ? 13 : quick || prev && /take|drop|swap/.test(prev) ? 11 : 8, dt));
+  D.act = K; D.lay = damp(D.lay, S && S.lay && tool_(h) ? 1 : 0, S ? 13 : 9, dt); if (D.lay < .004) D.lay = 0;
+  D.lkw = clamp(this.spr('dolk', S && S.look !== 0 && !lie ? 1 : 0, S ? 10 : 7, dt));
+  /* both hands: where they go, open or closed on what */
+  for (let i = 0; i < 2; i++) this.doHand(e, D, i, S && S.h && S.h[i], dt, h[i], S);
+  return D;
+};
+/* through their own eyes: when they set to work the view goes to it, as far as it takes to see their hands, and comes back after; the mouse or the
+   stick turns it as ever (85 camFor) */
+function doGlance(e, dt) {
+  const D = e.rig && e.rig.DO; if (!D) return null; const G_ = D.gl || (D.gl = [0, 0]), S = D.S, on = fpNow(e) && e === G.me && D.on && S && S.look && S.look.length && e.use && !S.arms && !S.own && CAMV.eo;
+  const v = on ? sub(mul(S.look, D.sc), add(e.pos, CAMV.eo)) : null, y = on ? clamp(wrapA(atan2(v[0], v[2]) - IN.yaw), -.6, .6) * .8 : 0, p = on ? clamp(atan2(v[1], max(.08, hypot(v[0], v[2]))) + .06 - IN.pitch, -1.3, .35) * (IN.pitch > -.1 ? .92 : 1) : 0;
+  G_[0] = damp(G_[0], y, on ? 4 : 5, dt); G_[1] = damp(G_[1], p, on ? 4 : 5, dt); if (!on && abs(G_[0]) + abs(G_[1]) < 1e-3) G_[0] = G_[1] = 0; return G_[0] || G_[1] ? G_ : null;
+}
+const tool_ = h => (h || []).some(q => q && q.r == 'tool');
+/* who is tying this person's wound now (their arm is held out for it, their eyes are on it) */
+Rig.prototype.doPatient = function (e) {
+  if (!(e.wound && (e.wound[0] > 0 || e.wound[1] > 0 || e.wound[2] > 0 || e.wound[3] > 0)) || typeof G == 'undefined' || !G.ents || hypot(e.vel[0], e.vel[2]) > .4) return null;
+  for (const h of G.ents) if (!h.mon && h.use && h.use.k == 'treat' && h.use.h === e.id) return h; return null;
+};
+/* the body for it: the least bent, nearest pose in which the hands reach the middle of the work (S.foc) */
+Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
+  const F = S.foc || C.g, y = F[1] - e.pos[1], v = [F[0] - e.pos[0], F[2] - e.pos[2]], d = hypot(v[0], v[1]), kz = D.kz;
+  /* high work is done standing, low work on one knee; something quick on the ground with bent legs (S.st says which, else by its height) */
+  D.vq = S.quick ? 1 : 0;   // (own eyes: how far they go along, 85 camFor)
+  D.kz = S.st == 'kneel' ? 1 : S.st == 'stand' || S.st == 'stoop' ? 0 : y < (D.fresh || kz == null ? .8 : kz ? .92 : .74) ? 1 : 0;
+  const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 + .16 * deep : max(kn ? .36 : .30, min(kn ? .80 : .6, d - (kn ? .60 - .10 * smooth(.3, .1, y) : .85))));   // (what is far off is stepped or knelt up to)
+  let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.40, .93, smooth(0, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
+  if (S.ho != null) ho = S.ho;
+  const Z = D.sk, key = [y, d, ho, R, p0, mx, deep, S.back === 0 ? 1 : 0]; if (Z && key.every((v, i) => abs(v - Z[0][i]) < .002)) [pi, sf] = Z[1];   // (the same work in the same place: as just found)
+  else for (let a = 0; a <= 1.2 + .3 * deep; a += .075) for (let q = kn && S.back !== 0 ? -.14 : -.04; q <= mx + .001; q += max(.05, mx / 9)) {
+    const fx = q + .455 * sin(a * .82), fy = ho + .455 * cos(a * .82), l = hypot(d - fx, y - fy), c = 60 * max(0, l - R) ** 2 + 30 * max(0, .43 - l) ** 2 + .16 * (a - p0) ** 2 + .5 * q * q;
+    if (c < best) { best = c; pi = a; sf = q }
+  }
+  if (best < 1e9) D.sk = [key, [pi, sf]];
+  const T = {kn, k2, ho, pi: pi + (S.pi || 0), sf, an}, f0 = D.w < .02 && !(this.first && 0), w = S.quick ? 19 : S.w || 8;
+  for (const q in T) { if (f0) (this.SP || (this.SP = {}))['do' + q] = [T[q], 0]; D[q] = this.spr('do' + q, T[q], q == 'kn' && f0 ? 60 : w, dt) }
+  if (f0) D.ks = C.free[1] ? C.m : C.m;   // the knee on the side of the hand that works goes down
+  const L = S.look && S.look.length ? S.look : F, H = this.P.hea || add(e.pos, [0, 1.5, 0]), r = [L[0] - H[0], L[1] - H[1] - .1, L[2] - H[2]], z = hypot(r[0], r[2]);
+  const lp = clamp(atan2(-r[1], max(.12, z)) * .92, -.5, 1.15), ly = z > .1 ? wrapA(atan2(r[0], r[2]) - yaw) : an;
+  if (D.lkw < .02 || D.lp == null) { D.lp = lp; D.ly = ly } D.lp = damp(D.lp, lp, 7, dt); D.ly = D.ly + wrapA(ly - D.ly) * (1 - exp(-7 * dt));
+};
+/* a hand: s = {p: where (the middle of what is in the fist, or the palm), n: the way a held shaft runs, r: how thick, f: how far closed,
+   d: where an open hand points, pm: what way its palm faces, el: where the elbow points, tip: p is where the end of what it already holds goes, w: how much, keep} */
+Rig.prototype.doHand = function (e, D, i, s, dt, H, S) {
+  const Q = D.H[i], P = this.P, sh = P['sh' + (i ? 'R' : 'L')]; if (s && (!okL(e, i) || !s.p || !isFinite(s.p[0] + s.p[1] + s.p[2]))) s = null;
+  const w1 = s ? s.w ?? 1 : 0; /* (what follows straight on something else takes over from where the hand is) */ if (D.fresh) Q.wo = clamp(Q.w - w1, -1, 1); Q.wo = (Q.wo || 0) * exp(-9 * dt); Q.w = s && s.w != null ? damp(Q.w, clamp(w1 + Q.wo), 60, dt) : clamp(this.spr('doh' + i, w1, s ? s.tip ? 9 : 13 : 10, dt)); if (s && s.w != null && this.SP && this.SP['doh' + i]) this.SP['doh' + i] = [Q.w, 0];
+  if (s) {
+    if (Q.p && !!s.tip != !!Q.tip) Q.p = madd(Q.p, Q.n || s.n, (s.tip ? 1 : -1) * DO_TIP / D.sc), Q.t = [...Q.p], this.doO && (this.doO[i] = null);   // (the same place, said of the torch's head instead of the fist, or back)
+    if (!s.tip && s.p[1] < e.pos[1] + .3) { const y = D.gy(s.p[0], s.p[2]) + .03; if (s.p[1] < y) s.p = [s.p[0], y, s.p[2]] }   // (never into the ground)
+    if (!Q.p || Q.w < .03) { Q.p = [...s.p]; Q.t = [...s.p]; Q.v = [0, 0, 0] }
+    else { /* it goes there with weight: a spring, stepped so that it is steady at any frame rate */
+      const W = s.q || (S.quick ? 44 : 30), z = s.q ? 0 : exp(-W * dt), G1 = 1 + 2 * W * dt + W * W * dt * dt; for (let j = 0; j < 3; j++) { Q.t[j] = s.p[j] + (Q.t[j] - s.p[j]) * z; Q.v[j] = (Q.v[j] + W * W * (Q.t[j] - Q.p[j]) * dt) / G1; Q.p[j] += Q.v[j] * dt } }
+    const mixd = (a, b) => { if (!b) return null; b = norm(b); if (!a) return b; const q = mix3(b, a, exp(-15 * dt)); return len(q) > .1 ? norm(q) : b };
+    Q.pm = mixd(Q.w > .05 && Q.pm, s.pm); Q.n = mixd(Q.w > .05 && Q.n, s.n); Q.d = mixd(Q.w > .05 && Q.d, s.d); Q.el = mixd(Q.w > .05 && Q.el, s.el); Q.r = s.r || 0; Q.G = s.r ? {r: s.r} : null; Q.f = s.f; Q.tip = s.tip ? DO_TIP / D.sc : 0; Q.keep = s.keep; Q.on = 1;
+    if (sh) Q.o = sub(Q.p, sh);
+  } else { Q.on = 0; if (Q.o && sh) { Q.o = mul(Q.o, exp(-3 * (1 - Q.w) * dt)); Q.p = add(sh, Q.o) } if (Q.w < .01) { Q.p = null; Q.n = Q.d = Q.pm = Q.el = Q.G = null } }
+  if (Q.f != null && Q.w > .15 && s) this.fcSet(i, Q.f, .08);
+};
+/* what this hand is closed on for the work, instead of what it holds (15g gripOf) */
+const doGrip = (e, i) => { const D = e.rig && e.rig.DO || e.DO; const Q = D && D.H[i]; return Q && Q.w > .3 && !Q.keep && (Q.G || Q.f != null) ? Q.G || {none: 1} : null };
+/* (11-rig, arms) the hand's target with the work mixed in: [t, pole, grip, open hand's way] */
+Rig.prototype.doArm = function (i, sh, t, pole, grip, lf) {
+  const D = this.DO, Q = D && D.H[i]; if (!Q || Q.w < .004 || !Q.p) return null;
+  const s = i ? 'R' : 'L', P = this.P, sg = i ? -1 : 1, w = Q.w; let g = Q.p;
+  /* the palm on it, not the wrist: from where the hand was turned a frame ago */
+  if (P['ha' + s] && P['wr' + s]) { let o = sub(P['ha' + s], P['wr' + s]); if (Q.tip && P['gr' + s]) o = madd(o, P['gr' + s], Q.tip); this.doO = this.doO || [null, null]; o = this.doO[i] = this.doO[i] && w > .05 ? mix3(this.doO[i], o, .5) : o; g = sub(g, o) }
+  const by = sin(PI * w) * (Q.on ? .07 : .04); let T = add(mix3(t, g, w), mul(lf, sg * by));
+  /* the arm does not shoot out straight for what the body has yet to get down to: it reaches with a bent elbow and the body brings it there */
+  if (!(D.S && (D.S.arms || D.S.st == 'sit') || this.sit > .02 || this.down > .02)) { const L = this.l[0] + this.l[1], m = L * lerp(.70, 1, smooth(.45, .95, D.w)), k = L * .16, o = sub(T, sh), d = len(o); if (m < L * .995 && d > m) T = mix3(T, add(sh, mul(o, (m + k * (1 - exp(-(d - m) / k))) / d)), smooth(0, .35, w)) }
+  return {t: T, pole: mix3(norm(pole), Q.el || add(mul(lf, sg * .75), [0, -.75, 0]), w), n: Q.n, d: Q.d, pm: Q.pm, w, keep: Q.keep, tip: Q.tip};
+};
+/* (11-rig, legs) one knee on the ground, the other foot flat before them; or a step toward the work */
+Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
+  const a = yaw + D.an * .8, f = [sin(a), 0, cos(a)], l = [cos(a), 0, -sin(a)], sg = i ? -1 : 1, w = D.w, kw = w * clamp(D.kn), sw = w * (1 - clamp(D.kn)) * smooth(.12, .30, D.sf);
+  if (kw > .005) {
+    let A, B, U, Pl;
+    /* the thigh from the hip to a knee on the ground, as far ahead as it reaches from that height, the shin back from there */
+    const k0 = (D.kx || (D.kx = [null, null]))[i], k1 = D.kz ? sqrt(max(.0, .43 ** 2 - max(0, D.y0 + D.ho - gy(hip[0], hip[2]) - .055) ** 2)) : k0 || 0 /* (from how low they kneel, not from where the hip is while getting up) */, kx = D.kx[i] = w < .3 || k0 == null ? k1 : k0 + clamp(k1 - k0, -2.6 * (this.rdt || 0), 2.6 * (this.rdt || 0)) /* (it slides there: nearly upright on it, a hair of height is a hand of way) */, kneel = () => {
+      A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); const gh = D.y0; A[1] = clamp(gy(A[0], A[2]), gh - .3, gh + .22) + .155; B = add(A, mul(f, -.05)); B[1] = clamp(gy(B[0], B[2]), gh - .3, gh + .22) + .028; U = norm(add(f, [0, .15, 0]));
+      const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = clamp(gy(K[0], K[2]), gh - .2, gh + .2) + .055; Pl = sub(K, mix3(hip, A, .5));
+    };
+    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ let r = .33 + .12 * D.sf; const at = r => add(hip, add(mul(f, r), mul(l, sg * .06))); for (; r > .06; r -= .11) { A = at(r); if (max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } D.fr = D.fr == null || w < .03 ? r : damp(D.fr, r, 9, this.rdt || 0); A = at(D.fr); let g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); { /* (over an edge: up or down over a moment) */ const q = D.fg = D.fg && w >= .03 ? [damp(D.fg[0], g0 - D.y0, 9, this.rdt || 0), damp(D.fg[1], g1 - D.y0, 9, this.rdt || 0)] : [g0 - D.y0, g1 - D.y0]; g0 = D.y0 + q[0]; g1 = D.y0 + q[1] } A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
+    const q = smooth(0, 1, kw), arc = .07 * sin(PI * q) * (i == D.ks ? .5 : 1); an = add(mix3(an, A, q), [0, arc, 0]); ba = add(mix3(ba, B, q), [0, arc, 0]); up = norm(mix3(up, U, q)); pole = norm(mix3(pole, norm(Pl), q));
+  }
+  const st_ = i == D.ks ? max(0, D.sf - .3) : D.sf * 1.25; if (sw > .005 && st_ > 0) { const s = mul(f, st_ * sw), g0 = gy(an[0], an[2]), g1 = gy(an[0] + s[0], an[2] + s[2]), A = [s[0], g1 - g0 + .05 * sin(PI * sw), s[2]]; an = add(an, A); ba = add(ba, A) }
+  return {an, ba, up, pole};
+};
+
+/* ---------- the kinds ---------- */
+/* a spec for both hands, by which hand works (m) and which helps (o); a hand that holds the light keeps it unless given keep */
+/* no nearer to its own shoulder than a folded arm lets a hand come */
+const doRoom = (C, h, R = .35) => { for (let i = 0; i < 2; i++) { const sh = C.P[i ? 'shR' : 'shL']; if (!h[i] || !h[i].p || !sh) continue; const v = sub(h[i].p, sh), d = len(v); if (d < R && d > .01) h[i].p = add(sh, mul(v, R / d)) } return h };
+const doTwo = (C, m, o) => { const h = [null, null]; if (m && (C.free[C.m] || m.keep)) h[C.m] = m; if (o && (C.free[C.o] || o.keep)) h[C.o] = o; return doLight(C, doRoom(C, h)) };
+/* the light stays up beside the work and shines on it */
+function doLight(C, h) {
+  const i = C.light; if (i < 0 || h[i]) return h; const s = i ? 'R' : 'L', sh = C.P['sh' + s], sg = i ? -1 : 1, H = C.e.hold[i]; if (!sh || C.lie) return h;
+  if (H.k == 'flash') h[i] = {p: add(sh, add(mul(C.l, sg * .16), add(mul(C.f, .20), [0, .02, 0]))), n: sub(C.g, add(sh, [0, .02, 0])), keep: 1};
+  else h[i] = {p: add(sh, add(mul(C.l, sg * .24), add(mul(C.f, .20), [0, .05, 0]))), n: add(mul(C.l, sg * .35), add(mul(C.f, .12), [0, 1, 0])), keep: 1};
+  return h;
+}
+const sgOf = i => i ? -1 : 1, doSeg = (x, a, b) => clamp((x - a) / (b - a)), doBell = (a, b, x) => { const q = doSeg(x, a, b); return sin(PI * q) ** 2 };
+
+/* the heat decoy: the canister stood on the ground, its legs swung out and trodden in one after another, the column drawn up by its cap in five
+   pulls, the cap turned to set it going (the same steps as decoyProps draws: 39i decoyShape) */
+DOK.setup = C => {
+  const {D, k, u, m, o, c, P} = C; let it = D.it;
+  if (!it) { let bd = 1.2; for (const q of G.items) if (q.k == 'decoy' && !q.up) { const d = hypot(q.p[0] / k - C.g[0], q.p[2] / k - C.g[2]); if (d < bd) { bd = d; it = q } } D.it = it }
+  const b = it ? mul(it.p, 1 / k) : [C.g[0], C.gy(C.g[0], C.g[2]), C.g[2]]; C.at(b); if (it) { it.su = u; it.sut = T0 }
+  const Z = decoyShape(u), A = C.A, sm = sgOf(m), so = sgOf(o), q = 1 / k, y = v => v * q; let M, O, foc, sf;
+  if (u < .21) {
+    /* the hand goes to each foot, swings it out and presses it into the ground; the other keeps the canister upright */
+    const i = min(2, floor(max(0, u - .03) / .06)), v = doSeg(u, .03 + i * .06, .09 + i * .06), a = (it && it.yaw || 0) + i * TAU / 3 + .5, L = decoyFoot(Z.legs[i], a), end = add(b, mul(L, q));
+    const near = add(mix3(add(b, [0, y(.235), 0]), end, .62), [0, .02, 0]), press = doBell(.7, 1, v) * .02, hd = dot(L, C.l) > 0 ? 0 : 1;   // (held by its middle, with the hand of that side)
+    M = {p: add(near, [0, .05 * (1 - smooth(0, .18, v)) - press, 0]), d: add(C.f, [0, -1.3, 0]), pm: add(mul(C.f, .6), mul(C.l, -sm * .4)), f: v < .1 ? .1 : .62};
+    O = {p: A(so * .035, y(.255), -.02), d: C.dir(-so * .3, -.8, .5), pm: C.dir(-so, 0, .3), f: .55}; foc = A(0, .16, -.04); if (hd != m && C.free[hd]) { const q_ = M; M = {...O, p: A(sm * .035, y(.255), -.02), d: C.dir(-sm * .3, -.8, .5), pm: C.dir(-sm, 0, .3)}; O = {...q_, pm: add(mul(C.f, .6), mul(C.l, -so * .4))} }
+  } else if (u < .27) {
+    /* both hands on top: pushed down, so that the feet bite */
+    const v = doBell(.21, .26, u); M = {p: A(sm * .055, y(.30) - .015 * v, -.01), d: C.dir(-sm * .4, -.2, .7), pm: [0, -1, 0], f: .3}; O = {p: A(so * .055, y(.30) - .015 * v, -.01), d: C.dir(-so * .4, -.2, .7), pm: [0, -1, 0], f: .3}; foc = A(0, .25 - .08 * v, -.02);
+  } else {
+    const top = y(Z.top + .03), hv = Z.heave, r = y(.125); foc = A(0, top - .05 * hv, -.03);
+    /* (somebody short holds the last of it as high up as they reach) */ const hi = (P.shL ? min(P.shL[1], P.shR[1]) : C.y + 1.3) - C.g[1] + .40, low = max(0, top - .012 - hi);
+    const rim = s => ({p: A(s * r, top - .012 - low, -.045 - .02 * smooth(0, .05, low)), d: C.dir(-s * .25, .10 + .3 * hv, .9), pm: C.dir(-s, .25, .1), f: .42});
+    M = rim(sm); O = rim(so);
+    if (u > .935 && low < .04) { /* the cap's handle turned a quarter round: it is on */ const v = smooth(.94, .985, u), a = lerp(-.7, .8, v) * sm; M = {p: A(sin(a) * .035, top + y(.085), -cos(a) * .035), n: C.dir(cos(a), 0, sin(a)), r: .012, f: .9}; }
+  }
+  return {h: doTwo(C, M, O), foc, look: u < .27 ? A(0, .1, 0) : A(0, y(Z.top), 0), lay: 1, w: 7, pi: u > .27 && u < .94 ? .10 * (1 - Z.heave) : 0};
+};
+/* a fire with the kit: the stick broken over the spot, the halves laid, flint on steel over the grass, and then blown on, low down, until it burns
+   (54d: mfWork's sounds, MF_HIT and mfDraw go by the same shares) */
+DOK.mkfire = C => {
+  const {u, m, o, c, k} = C, b = add(C.g, [0, -.1 / k, 0]); C.at(b); const A = C.A, sm = sgOf(m), so = sgOf(o);
+  if (C.use && C.use.b) return DOK.torchfire(C);
+  let M, O, foc = A(0, .12, -.08), look = A(0, .06, 0), pi = 0;
+  if (u < .20) { /* held in both fists before the knee, bent until it gives, and the hands fly apart */
+    const q = smooth(.03, .165, u), br = u > .17 ? smooth(.17, .185, u) : 0, tr = q * (1 - br) * .004 * sin(c * 31), y = .33 - .05 * q - .06 * br, x = .15 + .045 * br;
+    const R = s => ({p: A(s * x, y + tr, -.22), n: C.dir(s, -.55 * q * (1 - br) - .25 * br, .1), r: .015, f: .96}); M = R(sm); O = R(so); foc = A(0, .22, -.16); look = A(0, .3, -.2);
+  } else if (u < .435) { /* one half laid, then the other, then both hands set the pieces up against each other; the tin's steel and flint taken up */
+    const p1 = smooth(.20, .245, u), p2 = smooth(.255, .305, u), re = smooth(.375, .405, u);
+    const lay = (s, q) => mix3(A(s * .195, .22, -.22), A(s * .09, .10, -.06), q), st = i => { const v = doSeg(u, .305, .375), w = sin(v * TAU * 1.5 + i * 2.4); return A(sgOf(i) * (.085 + .02 * w), .12 + .05 * abs(w), -.05 + .03 * w) };
+    const N = s => C.dir(s * .35, -.8, .5);
+    O = {p: u < .305 ? lay(so, p1) : st(o), n: N(-so), r: .015, f: u < .245 ? .96 : u < .26 ? .3 : .6};
+    M = {p: u < .305 ? lay(sm, p2) : u < .375 ? st(m) : mix3(st(m), A(sm * .34, .06, -.02), re), n: N(-sm), r: .015, f: u < .30 ? .96 : .5};
+    if (u > .375) M = {...M, f: u < .4 ? .1 : .9};
+  } else if (u < .855) { /* the steel held close over the grass, the flint struck down across it */
+    let hit = 1, up = 0; for (const q of MF_HIT) { const z = (u - q) * C.len; if (z > -.21 && z < .30) { up = z < 0 ? smooth(-.21, -.085, z) * smooth(.012, -.085, z) : smooth(.06, .28, z) * .25; hit = z } }
+    const jog = hit > 0 && hit < .1 ? sin(hit * 60) * .006 : 0;
+    O = {p: A(so * .045, .135 + jog, -.075), n: C.dir(-so * .8, -.15, .55), r: .012, f: .93};
+    M = {q: u < .456 ? 0 : 60, p: A(sm * (.055 + .02 * up) - so * 0, .15 + .13 * up - (hit > 0 && hit < .06 ? .035 : 0), -.10 - .03 * up), n: C.dir(-sm * .5, -.55, .6), r: .014, f: .95}; foc = A(0, .13, -.09);
+  } else { /* down with the face to it: hands cupped round, blowing */
+    const v = doBell(.87, .925, u) + doBell(.93, .99, u); O = {p: A(so * .135, .075, -.06), d: C.dir(-so * .35, .15, .8), pm: C.dir(-so, .1, .1), f: .22}; M = {p: A(sm * .135, .075, -.06), d: C.dir(-sm * .35, .15, .8), pm: C.dir(-sm, .1, .1), f: .22}; foc = A(0, .04, -.16); pi = .24 + .03 * v; look = A(0, .05, .02);
+  }
+  C.D.blow = u > .865 && u < .995 ? 1 : 0;
+  return {h: doTwo(C, M, O), foc, look, st: 'kneel', k2: 1, w: u > .84 ? 11 : 8, pi};
+};
+/* with a burning torch: wood laid with one hand, the flame held under it with the other */
+DOK.torchfire = C => {
+  const {u, c} = C, A = C.A, li = C.light, i = li < 0 ? C.m : 1 - li, s = sgOf(i), h = [null, null];
+  const v = doSeg(u, .03, .42) * 4, q = v - floor(v), on = u < .42, dn = on ? smooth(0, .45, q) * smooth(1, .6, q) : 0;
+  if (okL(C.e, i)) h[i] = on ? {p: mix3(A(s * .16, .30, -.26), A(s * .05, .13, -.08), dn), n: C.dir(-s * .4, -.7, .5), r: .015, f: q < .5 ? .95 : .4} : {p: A(s * .20, .20, -.24), d: C.dir(-s * .5, .5, .6), pm: C.dir(-s * .3, .1, .9), f: .15};
+  if (li >= 0) { const z = smooth(.38, .52, u), sl = sgOf(li); h[li] = z < .02 ? doLight(C, [null, null])[li] : {p: A(sl * lerp(.24, .06, z) + .012 * sin(c * 2.3), lerp(.42, .10, z), lerp(-.10, -.02, z)), n: C.dir(-sl * .55, lerp(.2, -.42, z), .75), tip: 1, keep: 1} }
+  return {h, foc: A(0, .15, -.15), look: A(0, .08, 0), st: 'kneel', k2: 1};
+};
+/* a branch laid on a fire: from the side, the face turned a little from the heat, the hand quickly back */
+DOK.feed = C => {
+  const {u, m, o} = C, A = C.A, s = sgOf(m), y = -.12, q = smooth(.05, .72, u), kn = C.P[o ? 'knR' : 'knL'];   // (the other hand on the knee)
+  return {h: doTwo(C, {p: mix3(A(s * .16, .32 + y, -.44), A(s * .07, .15 + y, -.30), q), n: C.dir(-s * .35, -.28 - .3 * q, .9), keep: 1}, kn ? {p: add(kn, [0, .09, 0]), d: C.dir(0, -.5, .8), pm: [0, -1, 0], f: .35} : null), foc: A(0, .22 + y, -.42), look: A(0, 0, 0), st: 'stoop', quick: 0, w: 8.4};
+};
+/* a torch's head brought to a flame, or its flame to what shall burn: turned there until it has caught */
+const doFlame = (C, y, z) => {
+  const {u, c} = C, li = C.light; if (li < 0) return null; const s = sgOf(li), q = smooth(0, .30, u), rl = sin(c * 2.6) * .018 * q, h = [null, null];
+  h[li] = {p: C.A(s * .02 + rl, y + lerp(.18, 0, q), z + .5 * rl), n: C.dir(-s * .35 + rl * 3, -.40, .85), tip: 1, keep: 1};
+  const i = 1 - li; if (C.free[i]) h[i] = {p: C.A(sgOf(i) * .22, y + .30, -.52), d: C.dir(-sgOf(i) * .5, .8, .1), pm: C.dir(-sgOf(i) * .2, -.1, 1), f: .15};
+  return {h, foc: C.A(0, y + .22, -.42), look: C.A(0, y, 0), quick: 0, w: 9};
+};
+DOK.relight = C => doFlame(C, .06, -.05);
+DOK.kindle = C => doFlame(C, -.02, -.10);
+DOK.lightit = C => { let it = C.D.it; if (!it) { let b = .6; for (const q of G.items) if (q.k == 'torch' && !q.lit) { const d = dist(mul(q.p, 1 / C.k), C.g); if (d < b) { b = d; it = q } } C.D.it = it } if (it) C.at(mul(madd(it.p, itAxis(it), .44), 1 / C.k)); return doFlame(C, .03, -.02) };
+
+/* ---------- wounds ---------- */
+/* a limb with a wound: its middle there, its line, how thick, and what of it faces the one who ties it. In the rig's own scale. h: the hurt one */
+function doLimb(h, i, k, from) {
+  const P = h.rig && h.rig.w; if (!P || !P.hiL) return null; const s = i == 1 || i == 3 ? 'R' : 'L', a = mul(P[(i < 2 ? 'sh' : 'hi') + s], 1 / k), b = mul(P[(i < 2 ? 'el' : 'kn') + s], 1 / k), kk = (h.rig.k || 1) / k;
+  const ax = norm(sub(b, a)), c = mix3(a, b, i < 2 ? h.own ? .52 : .4 : h.own ? .72 : .5), v = sub(from, c); let x = madd(v, ax, -dot(v, ax)); x = len(x) > .02 ? norm(x) : [0, 1, 0];
+  const big = h.ap ? [0, 0, .008, .012, .012, .018][h.ap.ol] || 0 : 0, fat = h.fat || 0;
+  return {c, ax, x, z: cross(ax, x), r: ((i < 2 ? .052 + .006 * fat : .082 + .012 * fat) + big) * kk};
+}
+/* round the limb: q radians from its front, out from it by o */
+const doRing = (L, q, o = 0) => { const r = L.r + o; return add(L.c, add(mul(L.x, cos(q) * r), mul(L.z, sin(q) * r))) };
+/* the hands of whoever ties it. sd: +1 where the ring's left is their left. Band laid on, passed round behind, drawn tight; then the rod twisted
+   (a tourniquet), or a roll of bandage carried round and round, or a belt pulled through and knotted. D.tie tells doProps how far each is */
+function doTieHands(C, L, kind) {
+  const {u, c, m, o, D} = C, sd = dot(L.z, C.l) >= 0 ? 1 : -1, sm = sgOf(m) * sd, so = sgOf(o) * sd, T = D.tie = {L, kind, arc: 0, tw: 0, turn: 0, lo: 1}; let M, O;
+  /* an open hand lies round the limb: the palm to it, the fingers on round it */
+  const lie = q => { const s = q < 0 ? -1 : 1, x = add(mul(L.x, cos(q)), mul(L.z, sin(q))), t = add(mul(L.x, -sin(q) * s), mul(L.z, cos(q) * s)); return {d: norm(madd(t, x, -.25)), pm: mul(x, -1)} };
+  const on = doSeg(u, .06, .14), rd = smooth(.12, .32, u);
+  if (u < .34) { /* on, and round behind it: the hands go down the two sides and meet at the back */
+    const q = .25 + rd * 1.6, e_ = .035 * (1 - on); M = {p: doRing(L, sm * q, .012 + e_), ...lie(sm * q), f: .5}; O = {p: doRing(L, so * q, .012 + e_), ...lie(so * q), f: .5}; T.arc = lerp(.12, .95, rd) * on;
+  } else if (kind == 'med') { /* the roll carried round and round, from hand to hand */
+    const v = doSeg(u, .42, .88) * 3, z = v - floor(v), q = 2.6 * cos(z * TAU), fr = .5 + .5 * cos(z * TAU); T.arc = 1; T.turn = 1 + v; const e_ = u > .88 ? 0 : .02;
+    if (u < .88) { M = {p: doRing(L, sm * (.35 + 1.65 * (1 - fr)), .015 + e_), ...lie(sm), f: .7}; O = {p: doRing(L, so * (.35 + 1.65 * fr), .015), ...lie(so), f: .45} } else { const p = doBell(.9, .99, u) * .012; M = {p: doRing(L, sm * .3, .012 - p), ...lie(sm * .3), f: .35}; O = {p: doRing(L, so * .9, .012), ...lie(so * .9), f: .5} } T.turn = min(4, T.turn);
+  } else { /* drawn tight with both hands, a heave out to the sides; then the rod, or a knot */
+    const pl = doBell(.38, .52, u), tw = kind == 'tq' ? smooth(.52, .90, u) * TAU * 1.5 : 0; T.arc = 1; T.tight = smooth(.36, .46, u); T.tw = tw; T.rod = kind == 'tq' && u > .46 ? smooth(.46, .5, u) : 0;
+    if (u < .5) { M = {p: add(doRing(L, sm * 1.2, .03 + .09 * pl), mul(L.x, .03)), ...lie(sm * .4), f: .95}; O = {p: add(doRing(L, so * 1.2, .03 + .09 * pl), mul(L.x, .03)), ...lie(so * .4), f: .95} }
+    else if (kind == 'tq') { const rr = .045, q = add(doRing(L, 0, .034), add(mul(L.z, sin(tw) * rr * .8), mul(L.ax, cos(tw) * rr))); const lock = smooth(.9, .97, u); M = {p: mix3(q, doRing(L, sm * .3, .02), lock), n: add(mul(L.x, .55), mul(L.z, sm * .8)), r: .0065, f: .92}; O = {p: doRing(L, so * 1.35, .008), ...lie(so * 1.35), f: .6} }
+    else { const v = sin(doSeg(u, .5, .92) * TAU * 2), y = doBell(.86, .98, u); M = {p: add(doRing(L, sm * (.22 + .1 * v + .5 * y), .018 + .03 * y), mul(L.ax, .02 * v)), ...lie(0), f: .85}; O = {p: add(doRing(L, so * (.22 - .1 * v + .5 * y), .018 + .03 * y), mul(L.ax, -.02 * v)), ...lie(0), f: .85} }
+  }
+  /* from the back of it round to the front again, along the limb and not through it */
+  if (u >= .34 && u < .46) { const z = smooth(.34, .46, u), via = s => { const q = lerp(1.85, 1.1, z), e_ = .012 + .03 * sin(PI * z); return {p: doRing(L, s * q, e_), ...lie(s * q), f: .6} }, mx_ = (a, b) => ({...b, p: mix3(a.p, b.p, z), pm: b.pm ? mix3(a.pm, b.pm, z) : a.pm, d: b.d ? mix3(a.d, b.d, z) : a.d}); M = mx_(via(sm), M); O = mx_(via(so), O) }
+  return [M, O];
+}
+/* with what, for the whole of it: no belt left on either of them, then it is a strip off a sleeve (40-sim doUse) */
+const doWith = (C, h) => { const D = C.D; if (D.fresh || !D.tk) { D.tk = doTie(C.use); if (D.tk == 'own' && !h.belt && !C.e.belt) D.tk = 'slv' } return D.tk };
+/* the tourniquet in the hand is the one that goes on: it is not laid down first */
+const doHeldTq = C => { const t = inHand(C.e); return !!t && t.k == 'tq' };
+DOK.treat = C => {
+  const h = G.ents.find(x => x.id === C.use.h), L = h && doLimb(h, C.use.limb || 0, C.k, (C.P.che || add(C.e.pos, [0, 1.3, 0]))); if (!L) return null; C.at(L.c); C.D.who = h;
+  const [M, O] = doTieHands(C, L, doWith(C, h));
+  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: doHeldTq(C) ? 0 : 1, reach: .46, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .33, .10, .75), pi: -.10 * doBell(.34, .5, C.u)};
+};
+/* one's own: sitting on the ground with the leg before them; an arm with the other hand and the teeth */
+DOK.self = C => {
+  const {e, P, R, k, u, m} = C, i = C.use.limb ?? 2; if (!P.hiL) return null; const S = i == 1 || i == 3 ? 'R' : 'L';
+  const L = doLimb({own: 1, rig: {w: Object.fromEntries(['shL', 'shR', 'elL', 'elR', 'hiL', 'hiR', 'knL', 'knR'].map(q => [q, mul(P[q], k)])), k}, ap: e.ap, fat: e.fat}, i, k, add(P.hea, [0, .05, 0])); C.at(L.c); C.f = C.fw; C.l = C.lf; C.D.who = e;
+  if (i >= 2) { const [M, O] = doTieHands(C, L, doWith(C, e)), h = doTwo(C, M, O); return {h, st: 'sit', foc: L.c, look: L.c, lay: doHeldTq(C) ? 0 : 1} }
+  const j = 1 - i, kind = doWith(C, e), T = C.D.tie = {L, kind, arc: smooth(.06, .3, u), turn: kind == 'med' ? 1 + 3 * doSeg(u, .34, .88) : 0, tw: 0, tight: smooth(.36, .5, u), rod: kind == 'tq' ? smooth(.5, .54, u) : 0}, h = [null, null];
+  /* the hurt arm rests on the thigh, still */ { const s = i ? 'R' : 'L'; if (!(e.hold || [])[i]) h[i] = {p: add(add(mix3(P['hi' + s], P['kn' + s], .55), [0, .12, 0]), mul(C.lf, -sgOf(i) * .13)), el: norm(add(mul(C.fw, .7), add(mul(C.lf, sgOf(i) * .25), [0, -.65, 0]))), d: C.dir(-sgOf(i) * .35, -.1, .9), pm: [0, -1, 0], f: .4} }
+  const mouth = add(P.hea, m3v(P.Rh, [0, .045, .135])), sg = sgOf(j), q = u < .34 ? lerp(-1, 1.1, doSeg(u, .05, .3)) : u < .52 ? 0 : sin(doSeg(u, .52, .92) * TAU * (kind == 'med' ? 3 : 2)) * .9, th = doBell(.33, .54, u);
+  if (kind == 'tq' && u > .55) { const tw = T.tw = smooth(.55, .92, u) * TAU * 1.5; h[j] = {p: add(doRing(L, 0, .034), add(mul(L.z, sin(tw) * .036), mul(L.ax, cos(tw) * .045))), n: add(mul(L.x, .55), mul(L.z, .6 * sg)), r: .0065, f: .92} }
+  else h[j] = {p: mix3(doRing(L, q, .014), madd(mouth, m3v(P.Rh, [0, 0, 1]), .05), th), ...(th > .4 ? {d: m3v(P.Rh, [-sg * .8, .3, -.4])} : {d: norm(add(mul(L.z, q < 0 ? -1 : 1), mul(L.x, -.3))), pm: norm(sub(L.c, doRing(L, q, .2)))}), f: .8};
+  return {h, st: 'sit', foc: L.c, look: L.c, lay: doHeldTq(C) ? 0 : 1};
+};
+/* being tied up by somebody: the arm held out to them; a hurt leg eased; the eyes on it */
+DOK.patient = C => {
+  const b = C.D.by, e = C.e, P = C.P, i = b.use ? b.use.limb || 0 : 0, h = [null, null]; if (!P.shL || !b.rig) return null; const v = sub(mul(b.pos, 1 / C.k), e.pos), d = norm([v[0], 0, v[2]]);
+  if (i < 2 && !(e.hold || [])[i]) { const sh = P[i ? 'shR' : 'shL'], sg = sgOf(i); h[i] = {p: add(sh, add(add(mul(d, .30), mul(C.lf, sg * .16)), [0, -.36, 0])), d: add(d, [0, -.1, 0]), f: .4} }
+  return {h, arms: 1, look: mul(woundP(e, i), 1 / C.k), foc: C.g};
+};
+
+/* ---------- people ---------- */
+/* a hand under each arm of somebody who gets up, and up with them */
+DOK.help = C => {
+  const {m, o, u, c} = C, A = C.A, w = .16 / 1; const x = s => ({p: A(s * w, -.03 + .01 * sin(c * 2.2), -.02), d: C.dir(-s * .25, -.15, .9), pm: C.dir(-s, .35, 0), f: .35});
+  return {h: doTwo(C, x(sgOf(m)), x(sgOf(o))), foc: A(0, 0, -.05), look: A(0, .15, 0), lay: 1, w: 7, st: C.g[1] - C.y < .75 ? 'kneel' : 'stand'};
+};
+/* a name read off a tag (52t): down on one knee, a hand to the neck, the tag held up before the eyes, the other hand on the knee */
+DOK.tag = C => {
+  const {e, u, P} = C, i = tagHand(e), j = 1 - i, h = [null, null], up = smooth(.40, .85, C.t); h[i] = {p: C.g, n: up > .5 ? null : null, ...(up < .5 ? {d: C.dir(0, -.8, .6), pm: C.dir(0, -.6, -.6)} : {d: C.dir(-sgOf(i) * .75, .55, .15), pm: C.dir(0, .15, -1)}), f: C.t < .35 ? .15 : .82, q: 16};
+  const sj = P[j ? 'shR' : 'shL'], b = G.ents.find(x => x.id === C.use.b); if (b) { const p = mul(tagPos(b), 1 / C.k); C.at(p) } const kn = P[j ? 'knR' : 'knL'];
+  if (kn && (C.free[j] || !(e.hold || [])[j])) { /* (bent far over it: further down, on the shin) */ const q = sj ? smooth(.42, .20, dist(kn, sj)) : 0; h[j] = {p: add(kn, add(add(mul(C.f, -.03 + .10 * q), mul(C.l, sgOf(j) * .10 * q)), [0, .085 - .32 * q, 0])), d: C.dir(-sgOf(j) * .2, -.35, .9), pm: [0, -1, 0], f: .35} }
+  return {h: doLight(C, doRoom(C, h, .30)), foc: mix3(C.g, h[i].p, up), reach: lerp(.56, .44, up), /* (up with it, not bent over it) */ own: up > .3, w: 6, look: up > .5 ? h[i].p : C.g, st: C.lie ? null : 'kneel', lay: 0};
+};
+/* a hand held out for what somebody carries: come on, give it here */
+DOK.ask = C => { const {P, u, m, c} = C, i = C.free[C.m] ? C.m : C.o, s = sgOf(i), sh = P[i ? 'shR' : 'shL'], h = [null, null], v = sin(doSeg(u, .35, 1) * TAU * 1.5) * .02; if (sh && C.free[i] && !(C.e.hold || [])[i]) h[i] = {p: add(sh, add(mul(C.fw, .44), add(mul(C.lf, -s * .06), [0, -.20 + v, 0]))), d: add(C.fw, [0, .12 + v * 6, 0]), pm: [0, 1, 0], f: .1 + max(0, v) * 6}; else if (sh && C.free[i]) h[i] = {p: add(sh, add(mul(C.fw, .34), [0, -.22, 0])), keep: 1}; return {h: h, arms: 1, look: add(C.e.pos, add(mul(C.fw, 1.1), [0, 1.45, 0]))} };
+/* a wave to an AI teammate, or the way pointed out */
+DOK.team = C => { const {P, u} = C, i = C.free[C.m] && !(C.e.hold || [])[C.m] ? C.m : C.o, s = sgOf(i), sh = P[i ? 'shR' : 'shL'], h = [null, null]; if (sh && C.free[i] && !(C.e.hold || [])[i]) { const v = sin(u * TAU * 1.6); h[i] = {p: add(sh, add(mul(C.fw, .27 - .05 * v), add(mul(C.lf, s * .12), [0, .20 + .06 * v, 0]))), d: add(mul(C.fw, .5 - .7 * v), [0, 1, 0]), pm: add(mul(C.fw, -1), [0, .3, 0]), f: .12 + .3 * max(0, v)} } return {h, arms: 1, look: add(C.e.pos, add(mul(C.fw, 1.1), [0, 1.45, 0]))} };
+
+/* ---------- places ---------- */
+/* a task of the night: gone through (search), mended with a tool that turns and pulls, or a set worked and spoken into */
+DOK.mode = C => {
+  const {c, u, m, o, D, t} = C, A = C.A, T = D.task || (D.task = doTask(mul(C.g, C.k)) || {k: 'search'}), sm = sgOf(m), so = sgOf(o), th = T.p && tkOf(T); if (th) C.at([C.g[0], th.y / C.k, C.g[2]]); /* (on top of the thing that stands there: 55h) */ let M, O, foc = A(0, .05, -.10), look = A(0, 0, .02), lay = 1;
+  if (T.k == 'search') { /* one hand moves things aside while the other goes in after what is under them */
+    const v = t * .85 + D.r0, z = floor(v), q = v - z, s = z & 1 ? 1 : -1, r = i => hsh(z, i, 77) - .5, H = (i, sg, f0) => { const w = (f0 + q) % 1, up = doBell(0, 1, w), n = r(i), n1 = hsh(z + 1, i, 77) - .5, x = lerp(n, n1, smooth(.1, .9, q)); return {p: A(sg * (.13 + .06 * up) + x * .12, .045 + .10 * up, -.05 + .10 * lerp(r(i + 2), hsh(z + 1, i + 2, 77) - .5, smooth(.1, .9, q))), d: C.dir(-sg * .25, -.45 + .35 * up, .85), pm: C.dir(-sg * (.3 + .3 * up), -1, 0), f: up > .5 ? .7 : .25} }; M = H(1, sm, 0); O = H(5, so, .5);
+  } else if (T.k == 'fix' && /valve/.test(T.w || '')) { /* both hands on the wheel: round with it, back, round again. The wheel goes with them (55h) */
+    const v = t * .62, z = floor(v), q = v - z, on = smooth(.08, .60, q), bk = smooth(.70, .97, q), a = -.55 + 1.1 * (on - bk), up = .035 * sin(PI * smooth(.62, 1, q)); if (th) T.wv = -1.1 * (z + on);
+    const R = s => ({p: A(s * .13 * cos(a), .012 + up, s * .13 * sin(a)), n: C.dir(-sin(a), 0, cos(a)), r: .0115, f: up > .008 ? .45 : .94}); M = R(sm); O = R(so); foc = A(0, .03, -.06);
+  } else if (T.k == 'fix' && /dig/.test(T.w || '')) { /* earth clawed away from the lid with one hand after the other, toward them and off to the side */
+    const S = (s, f0) => { const w = (max(0, t - .5) * .58 + f0) % 1, dn = smooth(0, .22, w) * smooth(.80, .62, w), z = lerp(.10, -.12, smooth(.18, .66, w)) + .22 * smooth(.70, 1, w), x = .07 + .13 * smooth(.4, .7, w) * smooth(1, .8, w); return {p: A(s * x, .11 - .085 * dn, z), d: C.dir(-s * .2, -.75, .6), pm: C.dir(-s * .15, -.45, -.9), f: .42} }; M = S(sm, 0); O = S(so, .5); foc = A(0, .04, .02); look = A(0, 0, 0);
+  } else if (T.k == 'fix' && /fuse|radio|telephone/.test(T.w || '')) { /* small parts pushed home one after another, the set held steady */
+    const v = t * .9 + .3, z = floor(v), q = v - z, x = (z % 3 - 1) * .05, dn = smooth(.25, .5, q) * smooth(1, .72, q); D.wr = 0; M = {p: A(sm * .07 + x, .10 - .055 * dn, -.09 + .05 * dn + .006 * sin(c * 23) * dn), d: C.dir(-sm * .25, -.5, .8), pm: C.dir(-sm * .4, -.7, -.3), f: .72}; O = {p: A(so * .15, .05, -.03), d: C.dir(-so * .3, -.1, .9), pm: C.dir(-so * .8, -.5, 0), f: .4};
+  } else if (T.k == 'fix') { /* a wrench: set, pulled round, set again; now and then the other hand tries a wire */
+    const v = t * .72, q = v - floor(v), a = lerp(-.75, .55, smooth(.18, .62, q)) * lerp(1, 0, smooth(.72, .98, q)) + lerp(0, -.75, smooth(.72, .98, q)), n = floor(v) % 3; M = {p: A(sm * (.10 + .13 * cos(a)), .06 + .15 * sin(a), -.08), n: C.dir(-sm * cos(a), -sin(a), .25), r: .011, f: .95}; D.wr = M; O = {p: n == 2 ? A(so * (.12 + .02 * sin(c * 5)), .10 + .03 * sin(c * 7), -.02) : A(so * .15, .02, -.05), d: C.dir(-so * .4, -.2, .9), pm: C.dir(-so * .5, -.8, 0), f: n == 2 ? .7 : .4};
+  } else if (T.eng) { /* the key turned and held while it catches, a hand on the wheel */
+    const v = t * .55, q = v - floor(v), tw = smooth(.1, .25, q) * smooth(.92, .75, q), j = tw * .006 * sin(c * 47); M = {p: A(sm * .06 + j, .02 + j, -.05), n: C.dir(-sm * (.4 + .5 * tw), .5 - .9 * tw, .8), r: .009, f: .9}; O = {p: A(so * .22, .10 + j, -.10), n: C.dir(so * .3, 1, .1), r: .016, f: .92};
+  } else { /* the set: a dial turned, the microphone at the mouth */
+    const h = C.P.hea, Rh = C.P.Rh, tk = smooth(.12, .24, u); O = {p: A(so * (.14 + .008 * sin(c * 3.1)), .06, -.05), d: C.dir(-so * .3, -.1, .9), pm: C.dir(-so * .8, -.5, 0), f: .6}; M = h && Rh ? {p: mix3(A(sm * .12, .03, -.06), add(h, m3v(Rh, [sm * .035, .02, .175])), tk), n: C.dir(-sm * .5, .8, .3), r: .017, f: .92} : null; D.mic = tk > .02 ? 1 : 0; look = A(0, .1, .3); foc = A(0, .10, -.12);
+  }
+  return {h: doTwo(C, M, O), foc, look, lay, w: 7, st: C.g[1] - C.y > .62 ? 'stand' : 'kneel'};
+};
+/* the caved-in tent: taken hold of low, lifted and shaken out over its pole, then its pegs trodden back in */
+DOK.pitch = C => {
+  const {u, m, o, c} = C, sm = sgOf(m), so = sgOf(o); const v0 = [C.g[0] - C.e.pos[0], C.g[2] - C.e.pos[2]], d = hypot(v0[0], v0[1]) || 1, b = [C.e.pos[0] + v0[0] / d * .62, 0, C.e.pos[2] + v0[1] / d * .62]; b[1] = C.gy(b[0], b[2]); C.at(b); const A = C.A; let M, O, foc, look;
+  if (u < .62) { const q = smooth(.08, .5, u), sh = .03 * sin(c * 13) * doBell(.40, .62, u), y = lerp(.16, 1.32, q); M = {p: A(sm * .20, y + sh, -.04 - .06 * q), n: C.dir(-sm, .15, .1), r: .012, f: .95}; O = {p: A(so * .20, y - sh, -.04 - .06 * q), n: C.dir(-so, .15, .1), r: .012, f: .95}; foc = A(0, y - .04, -.05); look = A(0, y, .3) }
+  else { const v = doSeg(u, .84, 1) * 2, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
+    /* (down with it from where it was held up) */ const z = smooth(.64, .89, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, smooth(.62, .78, u)) } }
+  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7, reach: u > .645 ? .46 : null, st: u > .645 ? 'kneel' : null};
+};
+
+/* ---------- one moment ---------- */
+/* picked up: down to it with the legs, the hand open on the way and closed on it, and up again (the thing is in the hand from 45 % on) */
+DOK.take = C => {
+  const {u, act: a, e, D} = C, H = e.hold || []; /* the hand that is free for it, when the other has a tool in it */
+  if (D.fresh || D.ih == null) { D.ih = a.w ?? 1; const j = 1 - D.ih; if (H[D.ih] && H[D.ih].r == 'tool' && okL(e, j) && (!H[j] || H[j].r == 'off')) D.ih = j }
+  const i = D.ih, y = (a.y ?? .2), h = [null, null], w = smooth(0, .42, u) * smooth(1, .60, u), s = sgOf(i), j = 1 - i, P = C.P; if (!C.g) return null;
+  h[i] = {p: add(C.g, [0, .02 + .25 * smooth(.5, 1, u), 0]), w: w > .985 ? 1 : w, d: C.dir(-s * .25, y < .75 ? -.75 : -.2, .7), pm: y < .75 ? C.dir(-s * .3, -.7, -.5) : C.dir(-s * .4, -.8, 0), q: 60};
+  /* the other hand on the knee, if it has nothing to hold */ const kn = P[j ? 'knR' : 'knL']; if (kn && y < .5 && !(e.hold || [])[j] && okL(e, j)) h[j] = {p: add(kn, [0, .09, 0]), w: w * .9, d: C.dir(0, -.5, .8), pm: [0, -1, 0], f: .35};
+  /* a long thing in the other hand is held out beside them meanwhile, level */
+  if (H[j] && H[j].r == 'tool' && P['sh' + (j ? 'R' : 'L')]) h[j] = {p: add(P['sh' + (j ? 'R' : 'L')], add(mul(C.lf, sgOf(j) * .24), add(mul(C.fw, .06), [0, lerp(-.30, -.44, smooth(.3, .9, y)), 0]))), n: add(mul(C.fw, .95), add(mul(C.lf, sgOf(j) * .25), [0, -.05, 0])), keep: 1, w: w * .95};
+  return {h, foc: C.g, look: C.g, st: y < .75 ? 'stoop' : 'stand', quick: 1, reach: .57, bw: smooth(0, .34, u) * smooth(1, .56, u)};
+};
+/* let go of: held out low and put down, not dropped from the chest */
+DOK.drop = C => {
+  const {u, act: a} = C, i = a.w ?? 1, s = sgOf(i), P = C.P, h = [null, null], w = smooth(0, .42, u) * lerp(1, .2, smooth(.6, 1, u)); if (!P.pel) return null;
+  C.at(add(C.e.pos, add(mul(C.fw, .34), add(mul(C.lf, s * .24), [0, .50, 0])))); h[i] = {p: C.g, w, keep: 1, q: 60}; return {h, foc: C.g, look: add(C.g, [0, -.4, .1]), st: 'stoop', quick: 1, ho: .80, sf: .06, bw: smooth(0, .44, u) * smooth(1, .56, u)};
+};
+/* handed over: both reach and look each other in the eye */
+DOK.give = C => { const {u, act: a, k, e} = C; if (!a.p) return null; const i = a.w ?? 1, p = mul(a.p, 1 / k), w = smooth(0, .42, u) * smooth(1, .62, u), h = [null, null]; C.at(p); h[i] = {p: add(p, mul(C.f, -.03)), w, keep: a.k == 'give', d: a.k == 'give' ? null : C.dir(0, .15, 1), pm: C.dir(-sgOf(i), .4, 0), f: a.k == 'recv' ? u < .42 ? .08 : .9 : null, q: 40}; if (((e.hold || [])[i] || {}).k == 'torch') { /* (a flame stays upright from hand to hand) */ h[i].n = C.dir(0, 1, .22); h[i].keep = 1; h[i].d = h[i].pm = null; h[i].f = null } return {h, foc: p, look: add(p, add(mul(C.f, .5), [0, .3, 0])), st: 'stand', quick: 1, sf: .12, bw: smooth(0, .42, u) * smooth(1, .58, u)} };
+DOK.recv = DOK.give;
+/* a torch put out: its head pressed into the ground and turned */
+DOK.snuff = C => {
+  const {u, act: a, c, y} = C, i = a.w ?? 0, s = sgOf(i), h = [null, null], q = smooth(0, .36, u), w = smooth(0, .3, u) * smooth(1, .72, u), b = add(C.e.pos, add(mul(C.fw, .62), mul(C.lf, s * .20))); b[1] = C.gy(b[0], b[2]); C.at(b);
+  const tw = .018 * sin(c * 15) * doBell(.34, .72, u); h[i] = {p: C.A(tw, .035 + .30 * (1 - q), tw * .6), n: C.dir(-s * .16, -.92, .42), tip: 1, keep: 1, w}; return {h, foc: C.A(0, .40, -.14), look: b, st: 'stoop', quick: 1, w: 12, bw: smooth(0, .34, u) * smooth(1, .70, u)};
+};
+/* over the shoulder, or down to the belt (39m): the trunk turns after the hand */
+DOK.swap = C => {
+  const {u, act: a, P} = C, i = a.w ?? 1, s = sgOf(i), bk = a.sl == 'back', w = bk ? smooth(0, .30, u) * smooth(1, .70, u) : smooth(0, .42, u) * smooth(1, .6, u), h = [null, null], sh = P[i ? 'shR' : 'shL']; if (!P.che || !P.Rc) return null;
+  /* over the shoulder by way of the outside: past the joint, never through it, or the elbow flings about */ let p = add(P.che, m3v(P.Rc, slotReach(a.sl, s))); if (bk) p = mix3(add(sh, m3v(P.Rc, [s * .30, .10, .06])), p, smooth(.12, .42, u) * smooth(.88, .58, u));
+  C.D.tw = smooth(0, .42, u) * smooth(1, .6, u) * (bk ? .16 : -.14) * s; h[i] = {p, w, el: norm(m3v(P.Rc, bk ? [s * .9, -.3, .5] : [s * .9, -.2, -.5])), q: 70, keep: 1, bare: 1}; return {h, arms: 1, look: bk ? 0 : add(P.pel, add(mul(C.fw, .3), mul(C.lf, s * .35)))};
+};
+/* rounds pushed into a gun: it is brought up before the chest and tipped, the other hand goes to the belt and back to it, once or twice */
+DOK.load = C => {
+  const {u, P, D, e} = C, H = e.hold || [], i = H.findIndex(q => q && q.r == 'tool'); if (i < 0 || !P.che) return null; const j = 1 - i, s = sgOf(i), k = H[i].k, lg = k == 'shotgun' || k == 'lmg', h = [null, null], Y = [0, 1, 0], w = smooth(0, .2, u) * smooth(1, .82, u);
+  const g = add(P.che, add(mul(C.fw, lg ? .24 : .34), add(mul(C.lf, s * (lg ? .10 : .05)), [0, lg ? -.06 : .02, 0]))), n = lg ? add(mul(C.lf, -s * .75), add(mul(C.fw, .55), [0, .35, 0])) : add(mul(C.lf, -s * .55), add(mul(C.fw, .75), [0, .35, 0]));
+  h[i] = {p: g, n, keep: 1, w}; const hip = add(P.pel, add(mul(C.lf, -s * .20), add(mul(C.fw, .08), [0, -.02, 0]))), m = madd(add(g, [0, lg ? -.05 : .045, 0]), norm(n), lg ? .06 : .02), v = doSeg(u, .12, .86) * 2, q = v - floor(v), z = v >= 2 ? 1 : smooth(.18, .62, q) * smooth(1.02, .86, q);
+  if (okL(e, j) && (!H[j] || H[j].r == 'off')) h[j] = {p: mix3(hip, m, z), d: norm(add(mul(C.lf, s * .7), add(mul(C.fw, .3), [0, z > .5 ? .5 : -.7, 0]))), pm: z > .5 ? [0, lg ? 1 : -1, 0] : mul(C.lf, s), f: .75, w}; else h[i].n = add(n, [0, .3, 0]);
+  return {h, arms: 1, look: m};
+};
+/* goggles pushed up or drawn down; a helmet or goggles put on with both hands */
+DOK.gog = C => { const {u, P, e} = C, i = [C.m, C.o].find(q => C.free[q] && !(e.hold || [])[q]) ?? (C.free[1] ? 1 : 0), s = sgOf(i), h = [null, null], w = smooth(0, .4, u) * smooth(1, .66, u); if (!P.hea || !P.Rh || !okL(e, i)) return null; const up = D => D.ge && D.ge.up, y = lerp(up(C.D) ? .05 : .16, up(C.D) ? .16 : .06, smooth(.35, .65, u)); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .115, y, .155])), w, el: norm(add(mul(C.lf, s), [0, -.55, 0])), d: norm(m3v(P.Rh, [-s * .85, .35, -.2])), pm: m3v(P.Rh, [0, 0, -1]), f: .4, keep: (e.hold || [])[i] ? 1 : 0, q: 60}; return {h, arms: 1, look: 0} };
+DOK.helm = C => { const {u, P, e} = C, h = [null, null], w = smooth(0, .35, u) * smooth(1, .7, u); if (!P.hea || !P.Rh) return null; for (let i = 0; i < 2; i++) if (okL(e, i) && !(e.hold || [])[i]) { const s = sgOf(i); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .135, lerp(.24, .12, smooth(.3, .6, u)), .04])), w, d: norm(m3v(P.Rh, [-s * .3, .9, .1])), pm: m3v(P.Rh, [-s, 0, 0]), f: .3, q: 60} } return {h, arms: 1, look: 0} };
+/* a hand flare struck: held out, its cap drawn across the end */
+DOK.strike = C => { const {u, P, e} = C, H = e.hold || [], i = H.findIndex(q => q && q.r == 'tool'); if (i < 0 || !P.che) return null; const j = 1 - i, s = sgOf(i), h = [null, null], g = add(P.che, add(mul(C.fw, .42), add(mul(C.lf, s * .10), [0, -.02, 0]))), w = smooth(0, .22, u) * smooth(1, .7, u), n = norm(add(mul(C.lf, -s * .35), add(mul(C.fw, .7), [0, .55, 0]))); h[i] = {p: g, n, keep: 1, w}; if (okL(e, j) && !H[j]) h[j] = {p: add(madd(g, n, .16), add(mul(C.lf, -s * lerp(.03, .16, smooth(.35, .55, u))), [0, .03 + .06 * smooth(.35, .55, u), 0])), d: norm(add(mul(C.lf, s), mul(C.fw, .4))), f: .85, w}; return {h, arms: 1, look: g} };
+/* what was picked up goes to its place at the belt */
+DOK.stow = C => { const {u, P, e, D} = C, i = [C.m, C.o].find(q => C.free[q] && !(e.hold || [])[q]); if (i == null || !P.pel) return {h: [null, null], arms: 1, look: 0}; const s = sgOf(i), h = [null, null], w = smooth(0, .4, u) * smooth(1, .65, u); h[i] = {p: add(P.pel, add(mul(C.lf, s * .19), add(mul(C.fw, .09), [0, .03, 0]))), w, d: norm(add(mul(C.fw, .3), [0, -.9, 0])), pm: mul(C.lf, -s), f: .6, el: norm(add(mul(C.lf, s), mul(C.fw, -.6))), q: 50}; return {h, arms: 1, look: 0} };
+
+/* ---------- what is in the hands meanwhile, and on the limb (85 heldProps) ---------- */
+function doingMeshes() {
+  const o = {}, arc = (n, f) => { const m = new Mesh(), N = 6, P = []; for (let i = 0; i <= N; i++) { const a = (i / N) * TAU / 8 * 1.08; P.push([sin(a), 0, cos(a)]) } m.tube(P, P.map(() => .5), 6, n, {ur: 1, cap: n, flare: f}); return m };
+  /* an eighth of a band round a limb, a unit wide and thick (drawn flat and as wide as it is) */
+  const flat = lay => { const m = new Mesh(), N = 5, V = []; for (let i = 0; i <= N; i++) { const a = (i / N) * TAU / 8 * 1.06, s = sin(a), c = cos(a); V.push([s, c]) }
+    const quad = (a, b, c, d, n) => { const q = [a, b, c, d].map((p, i) => m.vt(p, n, i & 1, i >> 1, 1, 0, lay)); m.i.push(q[0], q[1], q[2], q[1], q[3], q[2]) };
+    for (let i = 0; i < N; i++) { const [s0, c0] = V[i], [s1, c1] = V[i + 1], n = norm([s0 + s1, 0, c0 + c1]); quad([s0, -.5, c0], [s1, -.5, c1], [s0, .5, c0], [s1, .5, c1], n); quad([s0, .5, c0], [s1, .5, c1], [s0 * .9, .5, c0 * .9], [s1 * .9, .5, c1 * .9], [0, 1, 0]); quad([s0 * .9, -.5, c0 * .9], [s1 * .9, -.5, c1 * .9], [s0, -.5, c0], [s1, -.5, c1], [0, -1, 0]) }
+    for (const i of [0, N]) { const [s, c] = V[i], n = i ? [c, 0, -s] : [-c, 0, s]; quad([s, -.5, c], [s * .9, -.5, c * .9], [s, .5, c], [s * .9, .5, c * .9], n) } return m };
+  o.doStrap = flat(24).build(); o.doWrap = flat(29).build(); o.doBelt = flat(30).build();
+  const r = new Mesh(); r.tube([[0, 0, -.055], [0, 0, .055]], [.0055, .0055], 8, 20, {cap: 20}); box(r, [0, -.008, 0], [.013, .006, .016], I3, 21); o.doRod = r.build();
+  const b = new Mesh(); b.tube([[0, 0, -.026], [0, 0, .026]], [.021, .021], 12, 29, {cap: 29}); o.doRoll = b.build();
+  const w = new Mesh(); w.tube([[0, 0, -.03], [0, 0, .14]], [.0075, .0065], 8, 20, {cap: 20}); for (const s of [-1, 1]) box(w, [s * .012, 0, .158], [.006, .005, .020], I3, 20); o.doWrench = w.build();
+  const c = new Mesh(); c.tube([[0, 0, -.06], [0, 0, .045], [0, 0, .058]], [.014, .016, .026], 12, 21, {cap: 21}); c.tube([[0, 0, .058], [0, 0, .095], [0, 0, .108]], [.029, .029, .020], 12, 20, {cap: 20}); o.doMic = c.build();
+  return o;
+}
+/* a band on a limb: how much of the way round (arc 0..1), how wide, how many turns lie on it */
+function doBand(props, L, k, kind, T) {
+  const n = ceil(8 * clamp(T.arc)); if (!n) return; const m = kind == 'med' || kind == 'slv' ? 'doWrap' : kind == 'tq' ? 'doStrap' : 'doBelt', loose = .010 * (1 - (T.tight || 0)) * (kind == 'med' ? 0 : 1), r = (L.r + .004 + loose + .0015 * (T.turn || 0)) * k, h = (kind == 'med' ? .045 + .012 * min(3, T.turn || 0) : kind == 'tq' ? .036 : .032) * k, c = mul(L.c, k);
+  for (let i = 0; i < n; i++) { const a = (i & 1 ? -1 : 1) * ceil(i / 2) * TAU / 8 - TAU / 16, x = add(mul(L.x, cos(a)), mul(L.z, sin(a))), z = cross(x, L.ax); /* (its first edge at a, the arc running on from there) */const X = cross(L.ax, x); props.push({m, p: c, q: m3q([...X, ...L.ax, ...x]), s: [r, h, r], ts: 1}) }
+  if (T.rod > .01) { const q = T.tw || 0, d = add(mul(L.ax, cos(q)), mul(L.z, sin(q))); props.push({m: 'doRod', p: add(c, mul(L.x, r + .010 * k)), q: m3q(basisZ(d, L.x)), s: [T.rod, T.rod, T.rod], ts: 1}) }
+}
+/* turned so that z runs along d and y is as near up as can be */
+const basisZ = (d, up) => { const z = norm(d); let y = madd(up, z, -dot(up, z)); y = len(y) > 1e-3 ? norm(y) : norm(cross(z, [.3, .1, .9])); return [...cross(y, z), ...y, ...z] };
+function doProps(e, props) {
+  const R = e.rig, D = R.DO, P = R.w; if (!D || !P) return; const k = D.sc || 1, u = e.use;
+  if (u && (D.k == 'treat' || D.k == 'self') && D.tie && D.on) {
+    const T = D.tie; doBand(props, T.L, k, T.kind, T);
+    if (T.kind == 'med' && D.u < .88 && D.u > .3) { const i = R.DO.H[1].on && okL(e, 1) ? 1 : 0, q = P[i ? 'haR' : 'haL']; if (q) props.push({m: 'doRoll', p: q, q: m3q(basisZ(T.L.ax, T.L.x)), s: [1, 1, 1].map(v => v * (1.05 - .4 * D.u)), ts: 1}) }
+  }
+  if (u && u.k == 'mode' && D.on && D.task) { const i = tool_(e.hold) ? handOfSlot(e, 'tool') : D.H[1].on ? 1 : 0, s = i ? 'R' : 'L', q = P['ha' + s], g = P['gr' + s]; if (q && g && D.H[i].w > .6 && D.H[i].n) { if (D.task.k == 'fix' && D.wr) props.push({m: 'doWrench', p: q, q: dirQ(g), ts: 1}); else if (D.task.k == 'call' && !D.task.eng && D.mic) props.push({m: 'doMic', p: q, q: dirQ(g), ts: 1}) } }
+  doBands(e, props);
+}
+/* what was tied stays on until it is torn open again, on the dead too. e.bnd: for each limb what it is tied with (40-sim doUse, goes with the person: 70-net) */
+const BANDS = ['', 'tq', 'med', 'own', 'slv'], bandOn = (h, i, v) => { (h.bnd || (h.bnd = [0, 0, 0, 0]))[i] = v };
+function doBands(e, props) {
+  const R = e.rig, P = R && R.w, k = P && R.k || 1; if (!e.bnd || !P || !P.hiL || !P.shL || !P.che || e.mon) return; const u = e.use;
+  for (let i = 0; i < 4; i++) {
+    const n = BANDS[e.bnd[i]]; if (!n || e.wound && e.wound[i] > .3 || u && u.k == 'self' && u.limb == i) continue;
+    const L = doLimb(e, i, k, add(mul(P.che, 1 / k), mul(P.fw || [0, 0, 1], 2))); if (L) doBand(props, L, k, n, {arc: 1, tight: 1, turn: n == 'med' ? 3 : 0, rod: n == 'tq' ? 1 : 0, tw: .3});
+  }
+}
+/* what was in the hand lies beside the knee while both hands are busy: [where, how it is turned] on the way from the hand (85) */
+function doLaid(e, p, q) {
+  const D = e.rig.DO; if (!D || !(D.lay > 0) || D.k == 'mkfire') return null; const k = D.sc || 1, y = e.yaw, s = -1; if (!D.lp0 || D.lay < .03) { const x = e.pos[0] + (cos(y) * s * .40 - sin(y) * .05) * k, z = e.pos[2] + (-sin(y) * s * .40 - cos(y) * .05) * k; D.lp0 = [x, surf(x, z, e.pos[1] + .5) + .03, z]; D.lq0 = dirQ(norm([sin(y + .5), 0, cos(y + .5)])) }
+  const w = smooth(0, 1, D.lay); let b = D.lq0; if (q[0] * b[0] + q[1] * b[1] + q[2] * b[2] + q[3] * b[3] < 0) b = b.map(v => -v); const r = q.map((v, i) => lerp(v, b[i], w)), l = hypot(...r) || 1; return [add(mix3(p, D.lp0, w), [0, .10 * sin(PI * w), 0]), r.map(v => v / l)];
 }
 /* People: the body is the CC0 MakeHuman base mesh, baked by scripts/human/bake_human.py into
    assets/models/human.bin (skinned to 48 bones, morphs, clothing/hair region fields, 4 levels of detail).
@@ -5411,7 +5872,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
        the light clothes with their open seams, the plain hands and shoes were all that showed (owner message 246) */
     const far = cam ? dist(e.pos, cam) : 0, d = e.show ? min(far, SHOWN_D) : far;
     /* only your own first-person view hides your head, and only once the camera is inside it */
-    const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
+    const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < (e.fpv && r.DO && r.DO.w > .02 ? .9 /* bent over something, the eyes a little above the head */ : .5) * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});
@@ -8335,7 +8796,7 @@ Rig.prototype.fingers = function (e, dt) {
   for (let s = 0; s < 2; s++) {
     const H = (e.hold || [])[s], role = H && H.r;
     let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
-    const GR = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s);   // (15g-grip)
+    const GR0 = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s), DG = doGrip(e, s), GR = DG ? DG.none ? null : DG : GR0;   // (15g-grip; 11d-doing: closed on what the work needs, not on what it holds)
     if (GR) g = .95;
     if (e.state == 'tree') g = .72;
     if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
@@ -8343,7 +8804,7 @@ Rig.prototype.fingers = function (e, dt) {
     if (e.cut && e.cut[s]) g = .5;
     /* reaching for something: open, then close on it */
     const A = e.act;
-    if (A && (A.k == 'take' || A.k == 'snuff') && s == (A.w ?? (A.k == 'snuff' ? 0 : 1))) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
+    if (A && A.k == 'take' && s == (A.w ?? 1)) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
     if (e.use && e.use.k == 'branch' && !role) g = .2 + .7 * smooth(.25, .5, e.use.t || 0);
     if (a.n == 'claw' || (a.n == 'stab' && !role)) g = .95;
     const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }
@@ -20350,7 +20811,7 @@ function gearMeshes() {
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
   const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
   tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
-  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes()};
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes(), ...doingMeshes()};
 }
 
 /* what you carry out of sight, small in a corner while playing. Not what is in your hands, and never how many bullets
@@ -21282,18 +21743,26 @@ function decoyMeshes() {
   h.tube([[-.055, .035, 0], [-.05, .072, 0], [-.025, .088, 0], [.025, .088, 0], [.05, .072, 0], [.055, .035, 0]], [.007, .007, .0085, .0085, .007, .007], 7, 20); o.dcCap = h;
   return Object.fromEntries(Object.entries(o).map(([k, m]) => [k, m.build()]));
 }
-/* its parts at stage u, for the picture (85). it.su is where the picture has got to: it follows it.set smoothly */
+/* how each part of it stands at stage u: its legs one after another, the cap drawn up in five pulls (heave: how hard it is being pulled just
+   now). The hands of whoever works at it go by the same (11d-doing DOK.setup) */
+function decoyShape(u) {
+  const S = (a, b) => smooth(a, b, u), base = DCY.hub - .02, x = clamp((u - .27) / .66) * 5, k = floor(x), z = x - k;
+  const pull = (min(k, 5) + (k < 5 ? smooth(.12, .8, z) : 0)) / 5;
+  return {legs: [0, 1, 2].map(i => S(.045 + i * .06, .083 + i * .06)), up: S(.21, .26), col: S(.22, .28), base, top: base + lerp(.05, DCY.top - base - .04, pull), heave: k < 5 && u > .27 ? sin(PI * clamp((z - .12) / .68)) ** 2 : 0};
+}
+/* where the foot of a leg is that is s of the way out, from the middle of the decoy (a: which way that leg goes) */
+function decoyFoot(s, a) { const w = lerp(.06, 1.02, s), l = .41 * lerp(.52, 1, s), r = .035 + l * sin(w); return [sin(a) * r, max(.02, .235 - l * cos(w)), cos(a) * r] }
+/* its parts at stage u, for the picture (85). it.su is where the picture has got to: the clock of whoever works at it (11d), else it follows it.set smoothly */
 function decoyProps(it, props) {
-  const T = it.up || it.cut ? 1 : it.set || 0; it.su = it.su == null || abs(it.su - T) < .002 ? T : it.su + (T - it.su) * .12;
-  const u = it.su, q0 = qY(it.yaw || 0), Y = rotYXZ(it.yaw || 0, 0, 0), S = (a, b) => smooth(a, b, u);
+  const T = it.up || it.cut ? 1 : it.set || 0; if (!(it.sut > T0 - .1 && it.sut <= T0)) it.su = it.su == null || abs(it.su - T) < .002 ? T : it.su + (T - it.su) * .12;
+  const u = it.su, q0 = qY(it.yaw || 0), Y = rotYXZ(it.yaw || 0, 0, 0), Z = decoyShape(u);
   /* torn: what is left of it lies there */
   const D = it.cut ? rotYXZ(it.yaw || 0, 1.42, 0) : Y, sc = it.cut ? [1.15, 1, .5] : [1, 1, 1];
   const put = (m, o, R, s) => props.push({m, p: add(it.p, m3v(D, o)), q: R ? m3q(m3m(D, R)) : it.cut ? m3q(D) : q0, s: s ? s.map((v, i) => v * sc[i]) : sc, ts: 1});
-  /* legs out, the collar down on them, then the column in five pulls, a hand's breadth or two each */
-  const splay = 1.02 * S(.02, .2), base = DCY.hub - .02, x = clamp((u - .24) / .7) * 5, k = floor(x), pull = (min(k, 5) + (k < 5 ? smooth(.12, .8, x - k) : 0)) / 5, top = base + lerp(.05, DCY.top - base - .04, pull);
-  put('dcCan', [0, .02 + .06 * S(.02, .2), 0], null, [1, 1, 1]);
-  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5, d = [sin(a), 0, cos(a)]; put('dcLeg', [d[0] * .035, .245, d[2] * .035], m3m(rotYXZ(a, 0, 0), rotYXZ(0, -splay * .98 - .06 * (1 - splay), 0)), [1, lerp(.52, 1, S(.02, .2)), 1]) }
-  const o_ = S(.16, .26); if (o_ > .02) { const w = lerp(.3, 1, o_); put('dcCol', [0, base, 0], null, [w, 1, w]); put('dcBody', [0, base + .03, 0], null, [w, max(.02, top - base - .03), w]); put('dcCap', [0, top + .03, 0], null, [w, 1, w]) }
+  /* legs out one by one, the foot pushed down on them, then the column in five pulls, a hand's breadth or two each */
+  const {base, top} = Z; put('dcCan', [0, .02 + .06 * max(Z.up, .5 * (Z.legs[0] + Z.legs[1] + Z.legs[2]) / 3), 0], null, [1, 1, 1]);
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5, d = [sin(a), 0, cos(a)]; put('dcLeg', [d[0] * .035, .245, d[2] * .035], m3m(rotYXZ(a, 0, 0), rotYXZ(0, -lerp(.06, 1.02, Z.legs[i]), 0)), [1, lerp(.52, 1, Z.legs[i]), 1]) }
+  const o_ = Z.col; if (o_ > .02) { const w = lerp(.3, 1, o_); put('dcCol', [0, base, 0], null, [w, 1, w]); put('dcBody', [0, base + .03, 0], null, [w, max(.02, top - base - .03), w]); put('dcCap', [0, top + .03, 0], null, [w, 1, w]) }
 }
 /* ===== The helmet: an old steel one (docs/work/gear-rules.md) =====
    A pressed steel shell, higher over the brow than over the neck so a mask or goggles have room under it, with a lip
@@ -21923,7 +22392,7 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  if(e.state=='held'||e.state=='pinned'){if(e.act||e.use)cancelAct(e);e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
  mapStep(e,I);/* 36d */e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null)e.th=I.th;e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
- if(e.lad&&ladderStep(e,I,wx,wz,dt))return;/* on a ladder (45b-ladder) */if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(e.act)useStep(e,{...I,use:0,h:0},dt);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
+ if(e.lad&&ladderStep(e,I,wx,wz,dt))return;/* on a ladder (45b-ladder) */if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);{/* over to it as a step, not flung there */const V=e.stv&&e.stv[2]===e.seat?e.stv:(e.stv=[0,0,e.seat]),q=1+14*dt+49*dt*dt;for(const j of[0,2]){const o=j>>1;V[o]=(V[o]+49*(e.seat[j]+f[j]*.10-e.pos[j])*dt)/q;e.pos[j]+=V[o]*dt}}e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(e.act)useStep(e,{...I,use:0,h:0},dt);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(stillAct(e)){wx*=.35;wz*=.35}
  if(e.state=='down'){if(e.act||e.use)cancelAct(e);downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}
@@ -22000,13 +22469,13 @@ function useStep(e,I,dt){const self=I.h&&arms(e)>0&&bleeding(e)&&(e.belt||e.slee
  if(e.act){const A=e.act,t0=A.t;A.t+=dt;e.useP=A.p||null;if(A.p)e.yaw=dampA(e.yaw,atan2(A.p[0]-e.pos[0],A.p[2]-e.pos[2]),7,dt);if(t0<A.len*.45&&A.t>=A.len*.45){if(A.k=='snuff'){if(e.lt){e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}else if(A.k=='swap')slotDo(e,A);else if(A.k=='drop')e[A.sl]&&dropItem(e,A.sl);else if(A.k=='give')askHand(e,A);else if(A.x&&(A.x.r?A.x.r.loose?!GONE.has(rkey(A.x.r)):cAt(A.x.r.x,A.x.r.z).rocks.includes(A.x.r):G.items.includes(A.x.it)&&!A.x.it.fly))doUse(e,A.x)}if(A.t>=A.len){e.act=null;e.useP=null}return}
  if(!x){if(I.use&&jOk(e,'mkfire'))mfWhy(e);/* a short press at an AI teammate: ask for the light they carry, if you want one; else the command (51-team) */if(e.use&&e.use.k=='team'&&!I.use){const ak=e.use.na?null:askFor(e)/* (asking has a control of its own: 80b) */,tf=teamFor(e);if(tf)if(ak&&ak.h===tf)askStart(e,tf,ak.sl);else teamCmd(e,tf)}if(e.use){e.dis=max(e.dis||0,{self:.7,treat:.42,relight:.2}[e.use.k]||.2)}e.use=null;if(!e.act)e.useP=null;return}if(x.a=='ladder'){if(!e.usedE){e.usedE=1;doUse(e,x)}return}if(e.dis>0)return;if(x.a=='over'){if(!e.usedE&&!e.act&&!e.brb&&!e.ov){e.usedE=1;overStart(e,x.o,0)}return}if(x.a=='branch'){if(!e.usedE&&!e.act&&!e.brb){e.usedE=1;brkStart(e,x.b)}return}if(x.a=='tell'){if(!e.usedE){e.usedE=1;tagTell(e)}return}if(x.t==0){if(!e.usedE&&!e.act&&!(e.dis>0)){e.usedE=1;const P=x.it?x.it.p:[x.r.x,x.r.y+x.r.k[1],x.r.z];const lt=x.it&&LIGHTK[x.it.k];e.act={k:'take',x,t:0,len:.62,y:P[1]-e.pos[1],p:[...P],w:lt?(okL(e,0)?0:1):(okL(e,1)?1:0)}}return}
  if(!e.use||e.use.key!=key){if(e.usedE&&!self)return;const wi=h=>h.wound.findIndex(w=>w==max(...h.wound));e.use={key,k:x.a,t:0,len:x.t,h:x.h&&x.h.id,limb:x.a=='self'?wi(e):x.h?wi(x.h):0,na:jOk(e,'ask')?0:1};if(x.a=='help')helpStart(e,x.b);if(x.a=='tag'){e.use.b=x.b.id;emit('snd',{n:'cloth',p:x.p})}if(x.a=='setup')decoyBegin(e,x.it);if(x.a=='mkfire')mfBegin(e,x);if(x.a=='self')emit('snd',{n:'grunt',p:e.pos,id:e.id});if(x.a=='treat'||x.a=='self')emit('snd',{n:'cloth',p:e.pos})}
- /* quick, careful hands get it done sooner (39c-body-sim) */const du=dt*handsOf(e,x.a);e.use.t+=du;if(x.a=='setup')decoyWork(e,x.it,dt);if(x.a=='mkfire')mfWork(e,x,du);if(e.use.k=='self'&&floor(e.use.t/2.6)!=floor((e.use.t-du)/2.6))emit('snd',{n:random()<.5?'grunt':'cloth',p:e.pos,id:e.id});e.useP=x.a=='tag'?tagHandP(e,x.b,e.use.t):x.h?woundP(x.h,e.use.limb):x.a=='relight'||x.a=='lightit'||x.a=='kindle'||x.a=='mode'||x.a=='help'||x.a=='setup'||x.a=='mkfire'?x.p:null;const tg=x.h?x.h.pos:x.p;if(tg&&!self)e.yaw=dampA(e.yaw,atan2(tg[0]-e.pos[0],tg[2]-e.pos[2]),8,dt);if(e.use.t>=x.t){doUse(e,x);if(x.a!='tag')e.use=null;e.usedE=1}}
+ /* quick, careful hands get it done sooner (39c-body-sim) */const du=dt*handsOf(e,x.a);e.use.t+=du;if(x.a=='setup')decoyWork(e,x.it,dt);if(x.a=='mkfire')mfWork(e,x,du);if(e.use.k=='self'&&floor(e.use.t/2.6)!=floor((e.use.t-du)/2.6))emit('snd',{n:random()<.5?'grunt':'cloth',p:e.pos,id:e.id});e.useP=x.a=='tag'?tagHandP(e,x.b,e.use.t):x.h?woundP(x.h,e.use.limb):x.a=='relight'||x.a=='lightit'||x.a=='kindle'||x.a=='mode'||x.a=='help'||x.a=='setup'||x.a=='mkfire'||x.a=='feed'||x.a=='pitch'?x.p:null;const tg=x.h?x.h.pos:x.p;if(tg&&!self)e.yaw=dampA(e.yaw,atan2(tg[0]-e.pos[0],tg[2]-e.pos[2]),8,dt);if(e.use.t>=x.t){doUse(e,x);if(x.a!='tag')e.use=null;e.usedE=1}}
 function woundP(h,i){const P=h.rig.w;if(!P||!P.hiL)return add(h.pos,[0,.3,0]);return i<2?mix3(P[i?'shR':'shL'],P[i?'elR':'elL'],.4):mix3(P[i==3?'hiR':'hiL'],P[i==3?'knR':'knL'],.5)}
 function doUse(e,x){if(x.a=='mkfire'&&!mfCatch(e,x))return;achNote(e,'u',{a:x.a,it:x.it?x.it.k:x.r&&x.a=='rock'?x.r.loose==3?'stick':'rock':undefined,h:x.h&&x.h!==e?x.h.id:undefined,f:x.from?x.from.id:undefined});if(x.a=='take')takeItem(e,x.it);if(x.a=='ladder')ladStart(e,x.lad);if(x.a=='sit'){e.seat=x.seat;emit('snd',{n:'cloth',p:e.pos})}if(x.a=='ask')askStart(e,x.tm,x.sl);
  if(x.a=='rock'){takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});takeItem(e,{id:G.nid++,k:x.r.loose==3?'stick':'rock',vr:x.r.vr??clamp(round(max(...x.r.k)*62),5,9)})}
  if(x.a=='team')teamCmd(e,x.tm);if(x.a=='tag')tagRead(e,x.b);if(x.a=='setup')decoyUp(x.it);if(x.a=='kindle')kindle(e,x);if(x.a=='mkfire')mfMake(e,x);if(x.a=='feed')mfFeed(e,x);if(x.a=='pitch')pitch(e,x);if(x.a=='mode')modeDo(e,x);if(x.a=='lightit'){x.it.lit=1;itemDirty(x.it);emit('snd',{n:'ignite',p:x.it.p})}
  if(x.a=='relight'){e.lt.fuel=x.full?TORCH_T:max(e.lt.fuel,90);e.lt.lit=1;emit('snd',{n:'ignite',p:e.pos})}
- if(x.a=='treat'||x.a=='self'){const h=x.h||e;const tq=e.tool&&e.tool.k=='tq'||!x.med&&pkTq(e)>0;/* a first-aid kit: every wound dressed, bleeding stopped; no life back (39b-gear) */if(x.med&&!tq&&medN(e)){e.pk.med--;h.wound=h.wound.map(()=>0);h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos});return}if(tq){if(e.tool&&e.tool.k=='tq'){e.tool=null;refreshHold(e)}else e.pk.tq--;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=0;h.wound=h.wound.map(w=>w>.2?w:w*.5)}else{const s=h.belt?[h,'belt']:e.belt?[e,'belt']:h.sleeve?[h,'sleeve']:[e,'sleeve'];s[0][s[1]]=0;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=s[1]=='belt'?.12:.17}h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos})}}
+ if(x.a=='treat'||x.a=='self'){const h=x.h||e;const tq=e.tool&&e.tool.k=='tq'||!x.med&&pkTq(e)>0;/* a first-aid kit: every wound dressed, bleeding stopped; no life back (39b-gear) */if(x.med&&!tq&&medN(e)){e.pk.med--;h.wound.forEach((w,i)=>w>.2&&bandOn(h,i,2));h.wound=h.wound.map(()=>0);h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos});return}if(tq){if(e.tool&&e.tool.k=='tq'){e.tool=null;refreshHold(e)}else e.pk.tq--;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=0;bandOn(h,i,1);h.wound=h.wound.map(w=>w>.2?w:w*.5)}else{const s=h.belt?[h,'belt']:e.belt?[e,'belt']:h.sleeve?[h,'sleeve']:[e,'sleeve'];s[0][s[1]]=0;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=s[1]=='belt'?.12:.17;bandOn(h,i,s[1]=='belt'?3:4)}h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos})}}
 /* --- monster body --- */
 const treeTop=t=>t.H*.84;
 /* the trunk nearest the creature's body, measured to the real (leaning, curving) trunk at its own height */
@@ -24366,9 +24835,16 @@ function brkBend(e, B) {
   B.bd = smooth(0, .3, B.t) * (.05 + .13 * k * k + (.018 + .03 * k) * (1 - cos(w)) * .5);
   B.g = add(B.base, turnV(sub(B.g0, B.base), B.ax, B.bd)); B.dir = turnV(B.d0, B.ax, B.bd);
 }
+/* what the body shows of it. Another player's comes over the wire in steps: its clock runs on between them and the hold glides, so the arms do not go up in jerks */
+function brkView(e, rig, dt) {
+  const B = e.brb, V = rig.bE; if (!V || V.id != B.id || V.ph != B.ph) return rig.bE = {...B, t: min(B.t, dt), bt: -1, rm: V && V.id == B.id ? V.rm : 0, g: V && V.id == B.id ? V.g : B.g, bd: V && V.id == B.id ? V.bd : B.bd};
+  if (dt > 0 && B.t === V.bt) V.rm = 1;
+  const k = V.rm ? 1 - exp(-18 * dt) : 1; V.bt = B.t; V.t += dt; V.t += abs(B.t - V.t) > .3 ? B.t - V.t : (B.t - V.t) * (V.rm ? 1 - exp(-8 * dt) : 1);
+  V.g = mix3(V.g, B.g, k); V.bd = lerp(V.bd || 0, B.bd || 0, k); V.dir = B.dir; V.ax = B.ax; V.th = B.th; return V;
+}
 /* the turn of a branch somebody is pulling at, for drawing it; null if nobody is */
 function brkBent(b) {
-  for (const e of G.ents) { const B = e.brb; if (B && B.ph == 2 && B.bd && B.id == b.id) { const h = B.bd / 2, s = sin(h), [x, y, z] = B.ax, a = [x * s, y * s, z * s, cos(h)], q = b.q;
+  for (const e of G.ents) { const B = e.brb; if (B && B.ph == 2 && B.bd && B.id == b.id) { const V = e.rig && e.rig.bE, h = (V && V.id == B.id && V.ph == 2 && V.rm ? V.bd : B.bd) / 2, s = sin(h), [x, y, z] = B.ax, a = [x * s, y * s, z * s, cos(h)], q = b.q;
     return [a[3] * q[0] + a[0] * q[3] + a[1] * q[2] - a[2] * q[1], a[3] * q[1] - a[0] * q[2] + a[1] * q[3] + a[2] * q[0], a[3] * q[2] + a[0] * q[1] - a[1] * q[0] + a[2] * q[3], a[3] * q[3] - a[0] * q[0] - a[1] * q[1] - a[2] * q[2]] } }
   return null;
 }
@@ -24393,7 +24869,8 @@ function brkStop(e) { e.brb = null }
 /* each step while breaking a branch; returns the move input to use instead of the player's */
 function brkStep(e, I, dt) {
   const B = e.brb;
-  if (e.state != 'ok' || GONE.has(B.id) || e.tool || arms(e) == 0) { brkStop(e); return null }
+  /* (what the other pages know of it is not enough to go on with: a new host lets go of the branch) */
+  if (e.state != 'ok' || GONE.has(B.id) || e.tool || arms(e) == 0 || !B.g0 || !B.sp) { brkStop(e); return null }
   /* pushing hard in another direction lets go */
   const wl = hypot(I.mx || 0, I.mz || 0);
   if (wl > .6 && (B.ph > 0 || B.t > .3)) {
@@ -29656,21 +30133,22 @@ function mfDraw(cam, LC, parts, dt, props, flame) {
   /* being made: the stick is broken in half and laid, the flint is struck on the steel, sparks fall on the wood, smoke, the first small flame */
   for (const e of G.ents) {
     const u = e.use; if (!u || u.k != 'mkfire' || !e.useP || dist(e.pos, cam) > 90) continue;
-    const k = clamp(u.t / (u.len || 4)), p = add(e.useP, [0, -.1, 0]), kit = !u.b, W = e.rig && e.rig.w, hL = W && W.haL, hR = W && W.haR;
+    const k = doU(e) /* (smooth on every page, and the hands go by the same: 11d) */, p = add(e.useP, [0, -.1, 0]), kit = !u.b, W = e.rig && e.rig.w, hL = W && W.haL, hR = W && W.haR;
     const yaw = e.yaw || 0, fwx = sin(yaw), fwz = cos(yaw), rtx = fwz, rtz = -fwx, sd = stickOf(e.wt && e.wt.k == 'stick' ? e.wt : {id: e.id});
     if (kit) {
+      const mm = e.rig && e.rig.DO && e.rig.DO.mm === 0 ? 0 : 1, hM = mm ? hR : hL, hO = mm ? hL : hR, gM = W && W[mm ? 'grR' : 'grL'], gO = W && W[mm ? 'grL' : 'grR'], ts = mm ? -.36 : .36;
       /* the tin is set down beside the spot while the hands are busy with the stick and the flint */
-      props.push({m: 'fkit', p: [p[0] + rtx * .36 + fwx * .06, p[1] + .022, p[2] + rtz * .36 + fwz * .06], q: qY(yaw + 1.3), s: [.82, .82, .82], ts: 1});
+      props.push({m: 'fkit', p: [p[0] + rtx * ts + fwx * .02, p[1] + .022, p[2] + rtz * ts + fwz * .02], q: qY(yaw + 1.3), s: [.82, .82, .82], ts: 1});
       if (k < .17 && hL && hR) { /* the whole stick, held between the two hands above the spot */
-        const mid = mix3(hL, hR, .5), d = norm(sub(hR, hL)); mfStick(props, mid, d, max(.3, dist(hR, hL) + .2), .95, sd);
-      } else if (k >= .17 && k < .36) { /* the two halves, one in each hand, going down onto the spot */
-        const sc = 1 - smooth(.30, .36, k); if (sc > .02) for (const h of [hL, hR]) if (h) mfStick(props, h, norm(sub(p, h)), .26 * sc, .9, sd);
+        const mid = mix3(hL, hR, .5), d = norm(sub(hR, hL)); mfStick(props, mid, d, .52, .95, sd);
+      } else if (k >= .17 && k < .335) { /* the two halves, one in each hand, going down onto the spot */
+        for (const [h, g, q] of [[hO, gO, .245], [hM, gM, .305]]) if (h && k < q + .03) mfStick(props, h, norm(g || sub(p, h)), .27 * (1 - smooth(q, q + .03, k)) + .01, .9, sd);
       }
       mfWood(props, p, e.id, e.id * 7 + 3, 5, smooth(.22, .44, k), 0);
-      if (k >= .44 && k < .88 && hL && hR) { /* the steel in the left hand, the flint struck across it with the right */
-        props.push({m: 'mfsteel', p: add(hL, [0, .01, 0]), q: dirQ(norm(sub(p, hL))), s: [1, 1, 1], ts: 1}, {m: 'mfflint', p: hR, q: dirQ(norm(sub(p, hR))), s: [1, 1, 1], ts: 1});
+      if (k >= .405 && k < .862 && hL && hR) { /* the steel in one hand, the flint struck across it with the other */
+        props.push({m: 'mfsteel', p: madd(hO, norm(gO || [0, 1, 0]), .035), q: dirQ(norm(gO || sub(p, hO))), s: [1, 1, 1], ts: 1}, {m: 'mfflint', p: madd(hM, norm(gM || [0, 1, 0]), .03), q: dirQ(norm(gM || sub(p, hM))), s: [1, 1, 1], ts: 1});
         if (MF_HIT.some(q => k >= q - .004 && k < q + .026)) {
-          const sp = mix3(hL, hR, .68); LC.push({p: sp, c: [8, 5.4, 2.2], r: 5, i: e.id * 5 + 62});
+          const sp = mix3(hO, hM, .5); sp[1] -= .03; LC.push({p: sp, c: [8, 5.4, 2.2], r: 5, i: e.id * 5 + 62});
           if (random() < dt * 140) for (let i = 0; i < 2; i++) part({p: add(sp, [random() * .05 - .025, random() * .04 - .02, random() * .05 - .025]), v: [(random() - .5) * 1.7, .25 + random() * .8, (random() - .5) * 1.7], g: 5, life: .16 + random() * .26, s: .0028 + random() * .0034, t: 2, c: [10, 6.2, 2.4, 1]});
         }
       }
@@ -29679,6 +30157,9 @@ function mfDraw(cam, LC, parts, dt, props, flame) {
       const hand = add(p, [0, .16, 0]), st = frac(k * 12.5); if (k > .45 && k < .86 && st >= 0 && st < .35 && random() < dt * 90) for (let i = 0; i < 2; i++) part({p: add(hand, [random() * .08 - .04, random() * .05, random() * .08 - .04]), v: [(random() - .5) * 1.4, .3 + random() * .6, (random() - .5) * 1.4], g: 5, life: .18 + random() * .3, s: .003 + random() * .004, t: 2, c: [10, 6, 2.4, 1]});
     }
     if (k > .55 && random() < dt * lerp(4, 14, k)) part({p: add(p, [random() * .1 - .05, .14, random() * .1 - .05]), v: [WX.wd[0] * .3, .5 + random() * .3, WX.wd[1] * .3], life: 1.8, s: .06, gr: .3, t: 3, c: [.075, .072, .07, .3 * k]});
+    if (k > .80) { /* embers in the grass: they brighten with every breath blown on them, before the flame and under it */
+      const b = smooth(.80, .86, k) * (.35 + .65 * max(doBell(.87, .925, k), doBell(.93, .99, k))); if (dist(p, cam) < 40) for (let i = 0; i < 6; i++) { const a = i * 2.4 + e.id, r = .02 + .05 * hsh(e.id, i, 925), g = b * (.6 + .4 * hsh(e.id, i, 926)); parts.push({p: add(p, [sin(a) * r, .05 + .03 * hsh(e.id, i, 927), cos(a) * r]), s: .022, t: 0, c: [5 * g, 1.3 * g, .16 * g, 1]}) }
+    }
     if (k > .86) { const g = smooth(.86, 1, k); flame(add(p, [0, .08, 0]), .10 + .14 * g, e.id * 5 + 60, .6 + .4 * g); LC.push({p: add(p, [0, .35, 0]), c: [6 * g, 2.3 * g, .7 * g], r: 14, i: e.id * 5 + 61}) }
   }
 }
@@ -30360,7 +30841,7 @@ function lanternAt(x) {
 /* lights at the tasks: the lanterns, and red flares where the way out is (seen from far off) */
 function modeLights(cam, LC, parts, dt, props) {
   if (G.phase != 'play' || !G.md) return;
-  const S = curStage(); if (!S || !S.T) return;
+  const S = curStage(); taskThings(cam, LC, parts, props); if (!S || !S.T) return;
   S.T.forEach((x, i) => {
     if (G.md.d[i]) return;
     const d = dist(x.p, cam), id = i * 7 + G.md.st * 13;
@@ -30948,6 +31429,78 @@ function taskSigns(p, d, cam, parts, LC, i, warm) {
   if (q > .01) for (const [y, s, b] of [[1.6, 2.2, .8], [5, 4, .24]]) parts.push({p: [p[0], p[1] + y, p[2]], s, t: 0, c: [c[0] * b * q, c[1] * b * q, c[2] * b * q, 1]});
   if (d < 90) LC.push({p: [p[0], p[1] + 1.6, p[2]], c: warm ? [9 * fl, 5 * fl, 2 * fl] : [3.5 * fl, 8 * fl, 17 * fl], r: 17, i: 940 + i});
 }
+/* ===== What stands at the places of tonight's tasks (docs/work/doing-things.md) =====
+   A box of odds and ends to go through, the radio, a generator, a gas valve, a telephone junction, a beacon, a lid half dug out:
+   what the hands of whoever is at it work on (11d DOK.mode). Laid out from the plan of the night, which every page has, so all
+   see the same without a word about it over the net; it stands there before the task comes up and after it is done.
+   Nothing here can be bumped into or picked up. */
+const TKH = {tkTray: .07, tkRadio: .06, tkGen: .22, tkPhone: .06, tkValve: .24, tkBeacon: .10, tkDig: .03};
+const tkKind = x => {
+  const w = x.w || '';
+  if (x.k == 'search') return 'tkTray';
+  if (x.k != 'fix' && x.k != 'call') return null;
+  if (/valve/.test(w)) return 'tkValve'; if (/telephone/.test(w)) return 'tkPhone'; if (/beacon/.test(w)) return 'tkBeacon'; if (/dig/.test(w)) return 'tkDig';
+  if (/engine|car|truck/.test(w)) { const r = x.ri && reg(x.ri[0], x.ri[1]); return r && r.t == 'wreck' ? null : 'tkGen' }   // (at the old car they work on the car)
+  return /radio|help/.test(w) ? 'tkRadio' : 'tkGen';
+};
+/* the thing of one task: which, where it stands, what it stands on when the place has nothing there, and how high the hands are */
+function tkOf(x) {
+  if (x.th !== undefined) return x.th; const m = tkKind(x); if (!m || !x.p) return x.th = null;
+  const r = x.ri && reg(x.ri[0], x.ri[1]), b = surf(x.p[0], x.p[2], x.p[1] + .02), H = TKH[m], gap = x.p[1] - b - H, up = gap > .06 ? gap : 0, yaw = r ? r.yaw || 0 : hsh(round(x.p[0]), round(x.p[2]), 41) * TAU;
+  return x.th = {m, p: [x.p[0], b + up, x.p[2]], q: qY(yaw), y: b + up + H, st: up ? {m: up > .6 ? 'tkDrum' : 'tkBox', p: [x.p[0], b - .02, x.p[2]], q: qY(yaw), s: [1, up + .02, 1]} : null, key: m + round(x.p[0] * 4) + '_' + round(x.p[2] * 4)};
+}
+function taskThings(cam, LC, parts, props) {
+  if (!props || !G.mp || !G.mp.S) return; const S = G.mp.S, n = S.length, seen = new Set();
+  for (let i = max(0, G.md.st - 6); i < n; i++) for (let j = 0; j < (S[i].T || []).length; j++) {
+    const x = S[i].T[j]; if (dist2(x.p, cam) > 70) continue; const t = tkOf(x); if (!t || seen.has(t.key)) continue; seen.add(t.key); tkMesh(t.m); if (t.st) tkMesh(t.st.m);
+    props.push({m: t.m, p: t.p, q: t.q, ts: 1}); if (t.st) props.push({m: t.st.m, p: t.st.p, q: t.st.q, s: t.st.s, ts: 1});
+    if (t.m == 'tkValve') { const a = x.wv || (i < G.md.st || i == G.md.st && G.md.d[j] ? 4 : 0), c = cos(a / 2), s = sin(a / 2); props.push({m: 'tkWheel', p: add(t.p, [0, .24, 0]), q: [0, s, 0, c], ts: 1}) }
+    if (t.m == 'tkBeacon' && (i < G.md.st || i == G.md.st && G.md.d[j])) { const f = max(0, sin(T0 * 3.2)) ** 6, p = add(t.p, [0, .21, 0]); LC.push({p: add(p, [0, .15, 0]), c: [26 * f, 2.6 * f, 1.4 * f], r: 22, i: 900 + i}); parts.push({p, s: .07 + dist(p, cam) * .004, t: 0, c: [9 * f, .7 * f, .3 * f, 1]}) }
+  }
+}
+/* made one kind at a time, when it first comes near */
+const tkMesh = m => { if (!MS[m]) TKM[m == 'tkWheel' ? 'tkValve' : m](rng(77)) };
+const TKM = (() => {
+  const I = 26, ST = 20, W = L.PLANK, can = (m, x, y, z, r, h, l) => m.tube([[x, y, z], [x, y + h, z]], [r, r], 9, l, {cap: l});
+  return {
+  /* an open crate: slats round it, and in it what somebody left: cloth, tins, a bottle, a coil of rope, papers */
+  tkTray: R => { const m = new Mesh(); box(m, [0, .01, 0], [.19, .01, .25], I3, W, {us: .7});
+    for (const s of [-1, 1]) { box(m, [s * .198, .05, 0], [.010, .042, .258], I3, W, {us: .8, ou: R()}); box(m, [0, .05, s * .256], [.206, .042, .010], I3, W, {us: .8, ou: R()}) }
+    box(m, [-.07, .045, .10], [.105, .028, .095], rotYXZ(.25, .05, .06), 28); box(m, [-.055, .072, .115], [.080, .010, .072], rotYXZ(.5, 0, .05), 29);
+    can(m, .10, .02, -.12, .036, .075, ST); can(m, .125, .02, .06, .030, .060, 12); can(m, .02, .02, -.17, .032, .058, ST); m.tube([[-.13, .045, -.20], [-.10, .047, -.06], [-.09, .048, -.02], [-.085, .049, .02]], [.030, .030, .013, .012], 9, 21, {cap: 21});
+    const ring = []; for (let i = 0; i <= 26; i++) { const a = i / 26 * TAU * 2; ring.push([.02 + cos(a) * (.055 + .004 * sin(i)), .060 + .006 * i / 13, -.04 + sin(a) * .055]) } m.tube(ring, ring.map(() => .008), 5, 23, {}); box(m, [.10, .064, .16], [.060, .003, .045], rotYXZ(.4, .1, 0), 29); MS.tkTray = m.build() },
+  /* the radio: a steel case on its back, its deck of dials and fuses up, a whip aerial, a lead over the side */
+  tkRadio: R => { const m = new Mesh(); box(m, [0, .024, 0], [.125, .024, .180], I3, I); box(m, [0, .050, 0], [.112, .003, .166], I3, ST);
+    for (const x of [-.05, 0, .05]) { m.tube([[x, .058, -.02], [x, .058, .03]], [.0085, .0085], 7, 29, {cap: ST}); for (const z of [-.024, .034]) box(m, [x, .056, z], [.011, .006, .005], I3, ST) }
+    for (const [x, z, r] of [[-.06, .115, .026], [.045, .115, .020], [-.055, -.105, .020], [.055, -.105, .026]]) { can(m, x, .052, z, r, .014, 21); box(m, [x, .068, z + r * .5], [.002, .002, r * .45], I3, 29) }
+    for (const s of [-1, 1]) m.tube([[s * .125, .03, -.06], [s * .150, .045, -.04], [s * .150, .045, .04], [s * .125, .03, .06]], [.006, .006, .006, .006], 5, I, {});
+    m.tube([[.105, .05, .165], [.107, .30, .175], [.115, .62, .20]], [.005, .003, .0015], 5, I, {}); can(m, .105, .048, .165, .012, .03, 21);
+    m.tube([[-.125, .02, .12], [-.17, .008, .14], [-.20, .006, .07], [-.18, .006, -.02]], [.005, .005, .005, .005], 5, 21, {}); MS.tkRadio = m.build() },
+  /* a small generator: an iron frame, the motor in it with its ribs, the tank, the silencer, bolts round the head */
+  tkGen: R => { const m = new Mesh(); for (const x of [-.17, .17]) { m.tube([[x, .014, -.24], [x, .014, .24]], [.012, .012], 7, I, {cap: I}); m.tube([[x, .014, -.21], [x, .16, -.21], [x, .19, -.18], [x, .19, .18], [x, .16, .21], [x, .014, .21]], [.011, .011, .011, .011, .011, .011], 7, I, {}) }
+    for (const z of [-.21, .21]) m.tube([[-.17, .10, z], [.17, .10, z]], [.010, .010], 6, I, {}); box(m, [0, .085, -.02], [.115, .06, .13], I3, ST); m.tube([[0, .09, .10], [0, .09, .195]], [.085, .080], 14, 12, {cap: 12});
+    for (let i = 0; i < 4; i++) can(m, 0, .142 + i * .020, -.02, .098, .010, ST); can(m, 0, .13, -.02, .078, .150, I); can(m, 0, .275, -.02, .045, .018, 12); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; can(m, cos(a) * .088, .218, -.02 + sin(a) * .088, .011, .020, ST) }
+    m.tube([[.12, .10, -.10], [.150, .11, -.10], [.155, .13, .02], [.152, .13, .12]], [.014, .020, .032, .030], 9, 12, {cap: 12}); m.tube([[-.10, .05, .19], [-.16, .02, .26], [-.12, .008, .31], [-.02, .006, .30]], [.007, .007, .007, .007], 5, 21, {}); MS.tkGen = m.build() },
+  /* the telephone line's junction: an open box with a drum of wire in it, ends sticking out */
+  tkPhone: R => { const m = new Mesh(); box(m, [0, .012, 0], [.13, .012, .17], I3, W, {us: .9}); for (const s of [-1, 1]) { box(m, [s * .124, .036, 0], [.006, .024, .17], I3, ST); box(m, [0, .036, s * .165], [.128, .024, .006], I3, ST) }
+    const c = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 5; c.push([cos(a) * .062, .028 + .034 * i / 60, .05 + sin(a) * .062]) } m.tube(c, c.map(() => .0058), 5, 23, {}); can(m, 0, .024, .05, .026, .046, W);
+    for (let i = 0; i < 4; i++) { const x = -.075 + i * .05; can(m, x, .024, -.10, .013, .036, 29); m.tube([[x, .062, -.10], [x * 1.1, .080, -.06], [x * .7, .066, -.01]], [.0035, .0035, .0035], 4, i & 1 ? 12 : 21, {}) }
+    for (const s of [-1, 1]) m.tube([[s * .05, .03, s * .165], [s * .10, .02, s * .24], [s * .06, -.02, s * .34], [s * .12, -.10, s * .40]], [.006, .006, .006, .006], 5, 21, {}); MS.tkPhone = m.build() },
+  /* a gas pipe that comes up and goes down again, a valve on it; its wheel turns */
+  tkValve: R => { const m = new Mesh(); m.tube([[0, .0, .22], [0, .045, .20], [0, .06, .14], [0, .06, -.14], [0, .045, -.20], [0, .0, -.22]], [.032, .032, .032, .032, .032, .032], 10, 12, {}); for (const z of [-.085, .085]) m.tube([[0, .06, z - .012], [0, .06, z + .012]], [.060, .060], 12, I, {cap: I});
+    m.tube([[0, .06, 0], [0, .13, 0], [0, .15, 0]], [.052, .044, .026], 12, 12, {cap: 12}); m.tube([[0, .14, 0], [0, .262, 0]], [.011, .011], 8, ST, {cap: ST}); MS.tkValve = m.build();
+    const w = new Mesh(), P = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU; P.push([cos(a) * .13, 0, sin(a) * .13]) } w.tube(P, P.map(() => .0115), 7, 47, {}); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; w.tube([[0, .004, 0], [cos(a) * .125, 0, sin(a) * .125]], [.010, .008], 6, 47, {}) } w.tube([[0, -.012, 0], [0, .014, 0]], [.024, .022], 10, 47, {cap: 47}); MS.tkWheel = w.build() },
+  /* a beacon: a squat steel box with a lamp under a guard */
+  tkBeacon: R => { const m = new Mesh(); box(m, [0, .045, 0], [.15, .045, .15], I3, 12); box(m, [0, .094, 0], [.135, .006, .135], I3, I); m.tube([[0, .10, 0], [0, .16, 0], [0, .205, 0], [0, .225, 0]], [.062, .060, .044, .012], 14, 25, {cap: 25});
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, c = cos(a), s = sin(a); m.tube([[c * .078, .10, s * .078], [c * .078, .18, s * .078], [c * .045, .236, s * .045], [0, .248, 0]], [.0045, .0045, .0045, .0045], 5, I, {}); can(m, c * .105, .098, s * .105, .010, .014, ST) } MS.tkBeacon = m.build() },
+  /* a lid coming out of the ground, loose earth all round it */
+  tkDig: R => { const m = new Mesh(); box(m, [0, .0, 0], [.17, .030, .115], rotYXZ(.3, .03, .04), W, {us: .8}); for (const x of [-.10, .10]) box(m, [x * cos(.3), .012, -x * sin(.3)], [.014, .026, .118], rotYXZ(.3, .03, .04), I);
+    for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + R() * .3, d = .21 + .17 * R(), s = (.075 + .05 * R()) * (1.25 - 1.3 * abs(d - .27)), [v, f] = icosphere(1), b = m.n; v.forEach(p => { const q = 1 + .55 * n3(p[0] * 2.3 + i, p[1] * 2.3, p[2] * 2.3); m.vt([cos(a) * d + p[0] * s * q, -.02 + p[1] * s * .52 * q, sin(a) * d + p[2] * s * q], p, p[0] * .3 + i * .3, p[2] * .3, .22 + .20 * smooth(-.4, .6, p[1]), 0, L.DIRT) }); f.forEach(t => m.i.push(t[0] + b, t[1] + b, t[2] + b)) } MS.tkDig = m.build() },
+  /* what they stand on where the place has no table: a crate, or an oil drum beside the old car (one high, set to the height needed) */
+  tkBox: R => { const m = new Mesh(); for (const x of [-1, 1]) for (const z of [-1, 1]) box(m, [x * .19, .5, z * .245], [.018, .5, .018], I3, W, {us: .8, ou: R()}); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const y = .17 + i * .32; box(m, [s * .208, y, 0], [.008, .13, .262], I3, W, {us: .8, ou: R()}); box(m, [0, y, s * .262], [.200, .13, .008], I3, W, {us: .8, ou: R()}) } box(m, [0, .985, 0], [.216, .015, .270], I3, W, {us: .7}); MS.tkBox = m.build() },
+  tkDrum: () => { const d = new Mesh(); d.tube([[0, 0, 0], [0, .33, 0], [0, .345, 0], [0, .36, 0], [0, .65, 0], [0, .665, 0], [0, .68, 0], [0, .985, 0], [0, 1, 0]], [.27, .27, .282, .27, .27, .282, .27, .27, .276], 18, 12, {cap: 12}); MS.tkDrum = d.build() },
+  };
+})();
 /* ===== Sound lab =====
    Every sound is synthesized while the game loads, so the game always has sound, at once and offline; real recordings
    take over one by one as they arrive (64b-audio-rec). Voices run through a model of a throat and mouth
@@ -32770,8 +33323,8 @@ const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.cha
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[floor(random()*31)]).join('');
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,sl:a.k=='swap'?a.sl:undefined,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h,b:u.b}:0};
-function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
-function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,sore:o.so||0,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
+function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,bn:e.bnd&&e.bnd.some(v=>v)?e.bnd:undefined/* what their limbs are tied with (11d) */,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
+function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,sore:o.so||0,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),BR:smashPack(),HL:hurlPack(),WL:wallPack(),CR:carPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,FL:flarePack(),MF:mfPack(),X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(flareIn(v))}
@@ -34620,11 +35173,11 @@ function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
   if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||gogOn(e))continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=sizeOf(e);for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}if(hurlOf(e.tool.k)){const h=hurlHeld(e,P);props.push({m:'p_'+e.tool.k.slice(2),p:h.p,q:h.q,ts:1});return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):sizeIt(e.tool);const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:meshOf(e.tool),p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
- const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e))continue;if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:inHand(e);if(!it||!H)continue;if(it.k=='stick'&&e.use&&e.use.k=='mkfire'&&e.use.t>.35)continue;/* it is on the ground now (54d) */if(it.k=='fkit'&&e.use&&e.use.k=='mkfire'&&!e.use.b)continue;/* the tin is set down beside the fire while the stick and flint are used (54d) */if(it.k=='lmg'){mgProps(e,H,g,props);continue}const gc=GRIPS[it.k]&&GRIPS[it.k].c,Hc=gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H;
+ const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e))continue;if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:inHand(e);if(!it||!H)continue;if(it.k=='stick'&&e.use&&e.use.k=='mkfire'&&e.use.t>.35)continue;/* it is on the ground now (54d) */if(it.k=='fkit'&&e.use&&e.use.k=='mkfire'&&!e.use.b)continue;/* the tin is set down beside the fire while the stick and flint are used (54d) */if(it.k=='tq'&&e.use&&(e.use.k=='treat'||e.use.k=='self')&&e.rig.DO&&e.rig.DO.on&&e.rig.DO.u>.06)continue;/* it is round the limb now (11d) */if(it.k=='lmg'&&!(e.rig.DO&&e.rig.DO.lay>.5)){mgProps(e,H,g,props);continue}const gc=GRIPS[it.k]&&GRIPS[it.k].c,Hc=gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H;const LD=h.r=='tool'?doLaid(e,Hc,dirQ(g)):null;/* laid down beside them while both hands are busy (11d) */
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
   else if(it.k=='map'&&mapSheet(e,P,props))0;/* open: 36d */
-  else props.push({m:it.k=='tq'?'tqr':meshOf(it),p:Hc,q:dirQ(g),s:it.k=='rock'&&it.vr?stoneGrip(it.vr).s:GRIPS[it.k]&&GRIPS[it.k].s,ts:it.k=='flare'&&it.lit?0:1});if(it.k=='flare')e.flp=madd(Hc,g,.118);if(it.k=='flaregun'&&fgN(e)>0)props.push({m:'fgs'+min(3,fgN(e)),p:Hc,q:dirQ(g),s:GRIPS.flaregun&&GRIPS.flaregun.s,ts:1})}carriedProps(e,P,props);/* the belt and the back: 39n-slot-looks */
- if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
+  else props.push({m:it.k=='tq'?'tqr':meshOf(it),p:LD?LD[0]:Hc,q:LD?LD[1]:dirQ(g),s:it.k=='rock'&&it.vr?stoneGrip(it.vr).s:GRIPS[it.k]&&GRIPS[it.k].s,ts:it.k=='flare'&&it.lit?0:1});if(it.k=='flare')e.flp=madd(Hc,g,.118);if(it.k=='flaregun'&&fgN(e)>0)props.push({m:'fgs'+min(3,fgN(e)),p:LD?LD[0]:Hc,q:LD?LD[1]:dirQ(g),s:GRIPS.flaregun&&GRIPS.flaregun.s,ts:1})}carriedProps(e,P,props);/* the belt and the back: 39n-slot-looks */
+ doProps(e,props);/* what is in the hands for the work, a band on a limb: 11d */if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
  headProps(e,props);/* goggles and a helmet: 39f-goggles */}
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
@@ -34635,13 +35188,13 @@ const CAMV={pos:[0,60,0],yaw:0,pitch:0,roll:0,fov:.62,hide:null,dst:3,spec:0};
 const IN={e:{},yaw:0,pitch:0,mx:0,my:0,lock:false,d:{}};
 /* a point kept out of the logs: lifted over it like over a wave (never flipped from one side to the other), or let down under it when it is well below the middle */
 function offLogs(p,rad){let o=p;solids(p[0],p[2],3,c=>{for(const l of c.clogs||c.logs){const ab=sub(l.b,l.a),q=clamp(dot(sub(o,l.a),ab)/dot(ab,ab)),d=sub(o,madd(l.a,ab,q)),R=l.r*(1-.25*q)+rad;if(len(d)<R){const w=hypot(d[0],d[2]);if(d[1]>-R*.35)o=[o[0],o[1]-d[1]+sqrt(max(0,R*R-w*w)),o[2]];else o=madd(madd(l.a,ab,q),norm(d),R)}}});return o}
-function camFor(e,dt){const m=e.mon,y=IN.yaw,p=IN.pitch;const D=norm([sin(y)*cos(p),sin(p),cos(y)*cos(p)]),rt=[-cos(y),0,sin(y)];
+function camFor(e,dt){const m=e.mon,gl=m?null:doGlance(e,dt)/* down at the work in their hands (11d) */,y=IN.yaw+(gl?gl[0]:0),p=IN.pitch+(gl?gl[1]:0);const D=norm([sin(y)*cos(p),sin(p),cos(y)*cos(p)]),rt=[-cos(y),0,sin(y)];
  const held=e.state=='held'||e.state=='pinned',lowd=e.state=='crawl'||e.state=='down'||e.state=='pinned';CAMV.hide=null;CAMV.nearR=1.15;for(const q of G.ents)q.fpv=0;const over=rimOver(e.pos,e.ground||!alive(e)?1.5:.3);if(over&&e.state=='dead')return rimFallCam(e,dt);/* over the edge of the world (21c) */const P=e.rig.w,own=e===G.me,ht=sizeOf(e)/* a tall person sees over the grass, a short one does not */;
  /* the camera has its own weight: it trails the body a little and dips when it lands */
  const ey0=camBase(e),jy=abs((CAMV.y??ey0)-ey0)>4,jx=!CAMV.bp||hypot(CAMV.bp[0]-e.pos[0],CAMV.bp[1]-e.pos[2])>5;CAMV.y=damp(jy?ey0:CAMV.y??ey0,ey0,e.ground?13:e.wsw?6:30,dt);if(jx)CAMV.bp=[e.pos[0],e.pos[2]];const rg=e.rig.rag&&P.pel?P.pel:null;CAMV.bp=[damp(CAMV.bp[0],rg?rg[0]:e.pos[0],fpNow(e)&&own?60:13,dt),damp(CAMV.bp[1],rg?rg[2]:e.pos[2],fpNow(e)&&own?60:13,dt)];if(rg&&held)CAMV.y=damp(CAMV.y,rg[1]-.9,12,dt);
- if(fpNow(e)&&own&&e.state!='dead'&&P.hea&&!(m&&e.state=='kill')){CAMV.hide=e;e.fpv=1;/* the creature's eyes are high and its shoulders wide: clear more leaves from in front of them */CAMV.nearR=m?3.1:1.15;const hp=add(P.hea,m3v(P.Rh,m?[0,.2*MK,.62*MK]:[0,.125*ht,.085*ht]));const fw=[sin(y),0,cos(y)];const sit=(e.rig.sit||0)>.1||lowd||held||e.rig.mix>0;/* the eyes go down and up with the body (11b-crawl lowU), and onto a seat in a moment (a new person, or a new place, starts there) */const nw=jx||CAMV.lyId!==e.id;CAMV.lyId=e.id;CAMV.ly=smooth(.05,1,e.rig.lowU||0);CAMV.se=nw?+!!e.seat:damp(CAMV.se,+!!e.seat,6,dt);const ey=m?lerp(2.75,2.2,e.rig.quad):lerp(lerp((1.665-.40*e.rig.crouch-.95*(e.rig.kn||0))*ht-.12*(e.land||0)-.05*(e.rig.hurt||0),.42+.78*ht,CAMV.se),.32*ht,CAMV.ly);/* looking down, the head goes forward over the chest (else you look down your own collar) */const ff=m?1:.10+.15*ht*smooth(.5,1.1,-p)*(1-CAMV.ly);const st=[CAMV.bp[0]+fw[0]*ff,CAMV.y+ey,CAMV.bp[1]+fw[2]*ff];CAMV.fk=damp(CAMV.fk??0,sit?1:m?.35:.22*S.shake,6,dt);/* eyes steady themselves: only the slow part of the head's movement gets through */const ho=sub(hp,st);CAMV.ho=sit||!CAMV.ho||len(sub(ho,CAMV.ho))>1?ho:CAMV.ho.map((q,i)=>damp(q,ho[i],16,dt));const o=madd(st,CAMV.ho,CAMV.fk);if(!m&&CAMV.ly>.01){/* lying down, the head is well in front of the feet's place: the eyes are with it, not in the back of the shirt */const f=max(CAMV.fk,CAMV.ly)-CAMV.fk,q=[CAMV.ho[0]*f,0,CAMV.ho[2]*f],k=(sweep.cloth=1,sweep(o,add(o,q),.04));sweep.cloth=0;o[0]+=q[0]*k;o[2]+=q[2]*k}
+ if(fpNow(e)&&own&&e.state!='dead'&&P.hea&&!(m&&e.state=='kill')){CAMV.hide=e;e.fpv=1;/* the creature's eyes are high and its shoulders wide: clear more leaves from in front of them */CAMV.nearR=m?3.1:1.15;const hp=add(P.hea,m3v(P.Rh,m?[0,.2*MK,.62*MK]:[0,.125*ht,.085*ht]));const fw=[sin(y),0,cos(y)];const sit=(e.rig.sit||0)>.1||lowd||held||e.rig.mix>0||!m&&!!e.rig.DO&&e.rig.DO.w>.12&&!e.rig.DO.vq/* bent over their work: the eyes are in the head, wherever it goes */;const vq=!m&&e.rig.DO&&e.rig.DO.vq?.80:0,dw=m||!e.rig.DO?0:(vq?clamp(e.rig.DO.w):smooth(0,.5,e.rig.DO.w));/* the eyes go down and up with the body (11b-crawl lowU), and onto a seat in a moment (a new person, or a new place, starts there) */const nw=jx||CAMV.lyId!==e.id;CAMV.lyId=e.id;CAMV.ly=smooth(.05,1,e.rig.lowU||0);CAMV.se=nw?+!!e.seat:damp(CAMV.se,+!!e.seat,6,dt);const ey=m?lerp(2.75,2.2,e.rig.quad):lerp(lerp((1.665-.40*e.rig.crouch-(vq?0:.95)*(e.rig.kn||0))*ht-.12*(e.land||0)-.05*(e.rig.hurt||0),.42+.78*ht,CAMV.se),.32*ht,CAMV.ly);/* looking down, the head goes forward over the chest (else you look down your own collar) */const ff=m?1:.10+.15*ht*smooth(.5,1.1,-p)*(1-CAMV.ly);const st=[CAMV.bp[0]+fw[0]*ff,CAMV.y+ey,CAMV.bp[1]+fw[2]*ff];CAMV.fk=damp(CAMV.fk??0,sit?1:m?.35:.22*S.shake,6,dt);/* eyes steady themselves: only the slow part of the head's movement gets through */const ho=sub(hp,st);CAMV.ho=sit||!CAMV.ho||len(sub(ho,CAMV.ho))>1?ho:CAMV.ho.map((q,i)=>damp(q,ho[i],lerp(16,160,dw),dt));/* as quickly as they bend: else the head goes down and the eyes stay behind in the collar. Something quick (picked up, put down) does not take them quite as far down as the head */const fd=max(CAMV.fk,dw),o=add(st,[CAMV.ho[0]*fd,CAMV.ho[1]*(vq?max(CAMV.fk,vq*dw):fd),CAMV.ho[2]*fd]);if(!m&&CAMV.ly>.01){/* lying down, the head is well in front of the feet's place: the eyes are with it, not in the back of the shirt */const f=max(CAMV.fk,CAMV.ly)-CAMV.fk,q=[CAMV.ho[0]*f,0,CAMV.ho[2]*f],k=(sweep.cloth=1,sweep(o,add(o,q),.04));sweep.cloth=0;o[0]+=q[0]*k;o[2]+=q[2]*k}
   /* a person leans into a walk, a run or a crouch and the neck comes forward with it: looking down, the eyes stay in front of it (they were right over the open collar, and you looked into your own neck) */
-  if(!m){const a=(o[0]-P.hea[0])*fw[0]+(o[2]-P.hea[2])*fw[2],w=held?0:clamp(.225*ht-a,0,.34)*smooth(.35,1,-p)*(1-CAMV.ly);CAMV.nf=nw?w:damp(CAMV.nf||0,w,9,dt);if(CAMV.nf>.003){const q=[fw[0]*CAMV.nf,0,fw[2]*CAMV.nf],k=sweep(o,add(o,q),.1);o[0]+=q[0]*k;o[2]+=q[2]*k}}
+  if(!m){const a=(o[0]-P.hea[0])*fw[0]+(o[2]-P.hea[2])*fw[2],dw_=e.rig.DO?max(e.rig.DO.w*smooth(.2,.6,e.rig.DO.pi),e.rig.DO.k=='self'?1:0):0,w=held?0:(clamp(.225*ht-a,0,.34)*smooth(.35,1,-p)*(1-dw_)-.07*dw_*smooth(.5,1,-p))*(1-CAMV.ly);CAMV.nf=nw?w:damp(CAMV.nf||0,w,9,dt);if(abs(CAMV.nf)>.003){const q=[fw[0]*CAMV.nf,0,fw[2]*CAMV.nf],k=sweep(o,add(o,q),.1);o[0]+=q[0]*k;o[2]+=q[2]*k}/* down for something quick and looking there: the eyes keep ahead of the collar from the first moment */if(vq){const l=max(0,.21*ht*smooth(.3,.9,-p)-((o[0]-P.hea[0])*fw[0]+(o[2]-P.hea[2])*fw[2]))*smooth(0,.3,e.rig.DO.w);o[0]+=fw[0]*l;o[2]+=fw[2]*l}}
   if(over)rimEye(o,dt,e.id);else if(!rimClear(o,.5)){const g=terrainH(o[0],o[2])+.12;o[1]=max(o[1],g)}CAMV.dst=0;CAMV.eo=sub(o,e.pos);/* the eye from the feet: where your own hands are carried (15f) */
   if(e.state=='down'||held){/* the fall takes your view with it */const f=m3v(P.Rh,[0,0,1]);const k=.55*S.shake+.15;return[o,norm(mix3(D,f,k))]}return[o,D]}
  const h=(m?(e.state=='kill'||e.state=='hold'?2.9:lerp(3.6,3.3,e.rig.quad)):lowd||e.prone?.75:e.rig.sit>.3?1.0:e.seat?max(1.15/ht,.42/ht+.73)/* over the back of the bench, however short */:1.6-.45*e.rig.crouch-.4*(e.rig.kn||0))*(m?1:ht),aim=e.aim?1:0;CAMV.h=damp(CAMV.h??h,h,5,dt);CAMV.ai=damp(CAMV.ai||0,aim,7,dt);const bob=(m?.035:.007)*S.shake*smooth(1,5.5,e.rig.sp)*sin(e.rig.ph*TAU*2);const T=[CAMV.bp[0],CAMV.y+CAMV.h+bob-.16*(e.land||0),CAMV.bp[1]];
@@ -34719,7 +35272,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  /* lights, flames, props */const props=[],parts=[],LC=[];const fpos=foc&&foc.pos||cam;
  const flame=(p,s,i,fu=1)=>{const f=flick(i)*fu,d=dist(p,cam);if(d<150){/* a flame right by your eyes (your own torch, looking down) is drawn a little smaller and softer so it never fills the view */const nf=.62+.38*smooth(.35,1.4,d);/* the flame stands on its wick along the view's own up: a billboard lifted along world up drifts off a torch seen close and from above */const U=CAMV.up||[0,1,0],wg=d<60&&!wxUnder(p)?wxGust(p[0],p[2]):0/* the wind leans it over and carries its smoke (31b) */,lw=min(.45,wg*.2),uo=k=>add(p,[(U[0]+WX.wd[0]*lw)*s*k,U[1]*s*k,(U[2]+WX.wd[1]*lw)*s*k]);parts.push({p:uo(.80),s:s*.82*nf,r:1.75,a:0,t:1,c:[1,1,1,min(1,fu*1.2)*nf],sd:frac(i*.37)});parts.push({p:add(uo(.66),[s*.06,0,s*.05]),s:s*.66*nf,r:1.6,a:0,t:1,c:[1,1,1,min(1,fu)*.8*nf],sd:frac(i*.37+.43)});/* the glow round a flame shrinks right in front of the eyes: your own torch never becomes a blob over the view */const nk=(.3+.7*smooth(.5,1.8,d))*1.4/max(1.4,WX.adapt||1)/* nor a pale disc round it for eyes open to the dark */;parts.push({p:uo(.4),s:s*(2.4+d*.05)*nk,t:0,c:[.55*f*nk,.20*f*nk,.05*f*nk,.5]});if(random()<dt*7&&d<30)part({p:add(p,[(random()-.5)*s*.5,s*.5,(random()-.5)*s*.5]),v:[(random()-.5)*.5+WX.wd[0]*wg*1.6,.7+random()*1.2,(random()-.5)*.5+WX.wd[1]*wg*1.6],g:-.3,life:.6+random()*1.3,s:.006+random()*.008,t:2,c:[8,2.6,.5,1]});if(random()<dt*2.2&&d<25)part({p:add(p,[0,s*1.5,0]),v:[.05+WX.wd[0]*wg*1.1,.7,.03+WX.wd[1]*wg*1.1],life:2.2,s:s*.5,gr:.28,t:3,c:[.012,.011,.011,.22]})}};
  const torchL=(p,i,fuel,s=1)=>{const wr=wxAt().r,wk=wr>.1&&!wxUnder(p)?(1-.3*wr*(.6+.4*sin(T0*7.7+i)*sin(T0*3.1)))*(1-.32*wxAt().s*smooth(.8,2.2,wxGust(p[0],p[2]))*(.75+.25*sin(T0*13+i))):1/* rain beats the flame down: it spits and burns low; a storm's gusts nearly take it */;if(wk<1&&random()<dt*.5*wr)sfx('hiss',p,.22);const fu=(smooth(0,45,fuel)*.62+.38)*wk,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,s<.5?.03:.12,cos(T0*11+i)*.02]),c:[19*f,9.2*f,3.3*f],r:29,i,tor:1});flame(p,.21*s,i,fu)};
- for(const e of G.ents){try{if(dist(e.pos,cam)<130&&e.state!='dead')heldProps(e,props);if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel,/* under a bed or a table it burns low, beneath the boards (42d-lying) */!e.mon&&(e.prone||e.state=='crawl')&&(e.inT||underAt(e.lp[0],e.pos[1],e.lp[2],.1))?.45:1);else{/* the beam's direction comes from the hand item when it was drawn; a flashlight not drawn this frame (out of a hand pose, just switched from a torch) aims where the person faces, never undefined (that threw every frame and froze the screen) */const ld=e.ld||[sin(e.yaw||0),0,cos(e.yaw||0)];const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;const ml=mapLamp(e,b*w)/* on the map they read: 36d */;LC.push(ml||{p:e.lp,c:[21*b*w,19.8*b*w,16.6*b*w],r:62,d:ld,own:e});const gf=ml?0:smooth(-.15,.9,dot(norm(sub(cam,e.lp)),ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
+ for(const e of G.ents){try{if(dist(e.pos,cam)<130){if(e.state!='dead')heldProps(e,props);else if(e.bnd)doBands(e,props)}if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel,/* under a bed or a table it burns low, beneath the boards (42d-lying) */!e.mon&&(e.prone||e.state=='crawl')&&(e.inT||underAt(e.lp[0],e.pos[1],e.lp[2],.1))?.45:1);else{/* the beam's direction comes from the hand item when it was drawn; a flashlight not drawn this frame (out of a hand pose, just switched from a torch) aims where the person faces, never undefined (that threw every frame and froze the screen) */const ld=e.ld||[sin(e.yaw||0),0,cos(e.yaw||0)];const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;const ml=mapLamp(e,b*w)/* on the map they read: 36d */;LC.push(ml||{p:e.lp,c:[21*b*w,19.8*b*w,16.6*b*w],r:62,d:ld,own:e});const gf=ml?0:smooth(-.15,.9,dot(norm(sub(cam,e.lp)),ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
   if(e.mon&&e.tool&&e.tool.k=='torch'&&e.tool.lit&&e.lp&&e.state!='dead')torchL(e.lp,e.id,e.tool.fuel);
   if(e.mon&&max(e.eye||0,e.gl||0)>.03&&e.rig.w.hea&&e.state!='dead'){const P=e.rig.w,R=P.Rh;for(const s of[-1,1]){const q=add(P.hea,m3v(R,mul([s*.058,.06,.132],MK)));const f=dot(norm(sub(cam,q)),m3v(R,[0,0,1]));const on=e.eye||0,v=max(on,e.gl||0)*smooth(-.1,.4,f),d=dist(q,cam);const bk=me&&gogOn(me)=='nvg'?4:1;
    /* small and subtle: up close a glow round each eye; farther off it never grows past a pin dot (about a pixel), and it
@@ -38892,7 +39445,7 @@ function keptPack() {
     put('go', r2(e.gore || 0)); put('cx', r2(e.chr || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
-    put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
+    put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('bn', e.bnd && e.bnd.some(v => v) && e.bnd); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
     /* a body that has no line in the results (someone who left and came back as somebody new, 94c-leave) */
     if (!rows.has(e.id)) o.x = {n: e.name, ap: e.ap};
     return o;
@@ -38943,7 +39496,7 @@ function keptBuild(R, K) {
 function keptLay(e, o) {
   const moved = dist(e.pos, o.p) > .05 || e.rig.first;
   e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.chr = o.cx || 0; e.brn = 0; e.anim = null;
-  if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1; e.tagAt = Array.isArray(o.tg) && o.tg.length == 4 && o.tg.every(isFinite) ? o.tg.slice(0, 3) : null; e.tagA = o.tg ? o.tg[3] : 0 }
+  if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.bnd = Array.isArray(o.bn) ? [...o.bn] : null; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1; e.tagAt = Array.isArray(o.tg) && o.tg.length == 4 && o.tg.every(isFinite) ? o.tg.slice(0, 3) : null; e.tagA = o.tg ? o.tg[3] : 0 }
   if (!o.b) { if (moved) keptStand(e, o.y); return }
   e.state = o.s; bodyLay(e, o.p, o.b);
   e.brA = 0;   // (no breath in it yet: keptBreath)
@@ -47685,6 +48238,14 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30b', date: '2026-12-30', title: 'See what everyone is doing', items: [
+    'Everything you do with your hands is now shown, step by step: setting up the heat decoy, building and lighting a fire, tying a wound, helping somebody up, putting up a tent, searching, fixing and calling for help.',
+    'Through your own eyes you see your hands do the work, and the view goes down with you when you pick something up.',
+    'Picking up, handing over, loading and changing what you carry have real movements, and stopping halfway no longer snaps.',
+    'Every task has something real to work on: a radio, a generator, a gas valve, a telephone line, a beacon, a buried box and crates to search.',
+    'A tourniquet, belt or bandage stays where it was tied, and everybody can see it.',
+    'The monster bends down for what it picks up.'
+  ]},
   {id: '2026-12-30a', date: '2026-12-30', title: 'New sounds, and menus that fit together', items: [
     'Better sounds for nearly everything: real screams, steps, shots, wind, rain, water, fires and animals. The monster sounds more real, and its roar echoes through the woods.',
     'Quiet, eerie music under the night. Turn it up, down or off in Settings, Audio.',
