@@ -78,7 +78,7 @@ const howBusy = mon => ACTS.filter(A => !A.job && (mon ? /[amu]/ : /[ahu]/).test
 function howDraw() {
   const mon = howDraw.mon = G.me && G.phase != 'menu' ? !!G.me.mon : !!howDraw.side, first = openHow.f, k = $('hwK'); k.textContent = '';
   const row = (a, t, more, lbl) => { const r = el('div', 'hwr'), w = el('span', 'hwx', t); if (more) w.append(el('small', null, more)); r.append(howCaps(a, mon), w); return r };
-  const lead = el('div', 'hwl'), h = el('h3', null, mon ? G.phase != 'menu' && isPale(G.me) ? 'You are the Pale One' : 'You are the monster' : 'You are being hunted'); h.id = 'hwW'; lead.append(h);
+  const lead = el('div', 'hwl'), h = el('h3', null, mon ? 'You are ' + (G.phase != 'menu' && G.me ? lowA(monCalled(G.me)) : 'the monster') : 'You are being hunted'); h.id = 'hwW'; lead.append(h);
   if (G.phase == 'menu' && !first) {
     const s = el('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Which side');
     for (const [v, t] of [[0, 'Hunted'], [1, 'Monster']]) { const b = el('button', null, t); b.dataset.v = v; b.setAttribute('aria-pressed', !!v == mon); b.onclick = () => { howDraw.side = !!v; howDraw(); if (DEV != 'touch') $('hwK').querySelector('.seg [aria-pressed=true]').focus({preventScroll: true}) }; s.append(b) }

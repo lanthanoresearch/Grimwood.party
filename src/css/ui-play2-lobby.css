@@ -123,7 +123,7 @@
  .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:56px}.lbar #poseRow{flex-basis:84px}#bPoseAll{width:30px}#bPose{padding-inline:8px 2px}.lbar .lobloadb{padding:2px;font-size:13px;letter-spacing:-.02em}.lbar>.f>span{white-space:nowrap}.lbar #loadRow{overflow:hidden}.lbar #bGo{flex-basis:80px;font-size:17px}
  .lhead>#codeRow .dim::before{content:none}.lhead>#codeRow #bShareG span{display:none}.lhead>#codeRow{gap:6px}
 }
-@media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}
+@media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}}
 
 /* ---------- upright: the woods, who is here, you ---------- */
 @media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
@@ -137,7 +137,7 @@
  .lbar #lnote{flex:1 0 100%;text-align:center;padding:4px 0}
 }
 @media (max-width:620px) and (max-height:700px) and (min-height:501px){
- #lobby.inlobby{--wood:max(120px,27dvh)}#lobby.inlobby .mwho{display:none}.lbar #bGo{min-height:48px}
+ #lobby.inlobby{--wood:max(120px,27dvh)}.lbar #bGo{min-height:48px}
 }
 
 /* ---------- what shows for a moment (the countdown to the start, a line of news) stands at the foot of the woods, over nothing you press ---------- */

@@ -17,26 +17,28 @@ await E(`Net.tr=()=>{};if(!$('warn').hidden)$('warn').hidden=true;0`);
 await p.addStyleTag({content: '*,*::before,*::after{animation:none!important;transition:none!important}'});
 const tap = (row, v) => E(`$('${row}').querySelector('[data-v="${v}"]').click();0`), shot = n => out && p.screenshot({path: `${out}/${n}.png`});
 const row = r => J(`[...$('${r}').querySelectorAll('button[data-v]')].filter(b=>b.getBoundingClientRect().width).map(b=>b.dataset.v)`), on = r => J(`[...$('${r}').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v).join()`);
+/* the kind of one monster: its card's button, then the list (94l-mon-pick) */
+const NM = {b: 'The Beast', p: 'The Pale One', r: 'Random'}, list = i => J(`(()=>{mcAskKind(${i});const L=[...$('dlgB').querySelectorAll('.mcl button')].map(b=>[b.querySelector('b').textContent,!!b.querySelector('svg'),b.getAttribute('aria-pressed')]);dlgClose(1);return L})()`), kind = (k, i = 0) => E(`mcAskKind(${i});[...$('dlgB').querySelectorAll('.mcl button')].find(b=>b.querySelector('b').textContent=='${NM[k]}').click();0`), is = async i => (await list(i)).filter(x => x[2] == 'true').map(x => x[0]).join();
 const kinds = () => J(`castNight().setup.ents.filter(d=>d.mon).map(d=>d.mtype?1:0).sort().join()`);
 
 await E(`hostGame(1);partOpen.monsec=1;partFold();0`); await tap('sMode', 'classic'); await tap('sMon', 1);
-ok(await on('sKind') == 'b' && await kinds() == '0', 'a new game: the Beast');
-ok((await row('sKind')).join() == 'b,p,r', 'one monster: the Beast, the Pale One, random', await row('sKind'));
-ok(await J(`[...$('sKind').querySelectorAll('button')].every(b=>b.querySelector('svg')&&b.querySelector('.tn').textContent)`), 'every choice has a picture and a name');
+ok(await is(0) == 'The Beast' && await kinds() == '0', 'a new game: the Beast');
+ok((await list(0)).map(x => x[0]).join() == 'The Beast,The Pale One,Random', 'one monster: the Beast, the Pale One, random', await list(0));
+ok((await list(0)).every(x => x[1]), 'every choice has a picture and a name');
 ok(await E(`$('pwN').textContent`) == 'Heat vision', 'its power: heat vision'); const t0 = await E(`$('toughH').textContent`);
-await tap('sKind', 'p'); ok(await kinds() == '1' && await E(`$('pwN').textContent`) == 'Sound vision' && /the Pale One/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Pale One: cast, its own power, and the folded line says so', await E(`$('monsec').querySelector('.osv').textContent`));
+await kind('p'); ok(await kinds() == '1' && await E(`$('pwN').textContent`) == 'Sound vision' && /the Pale One/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Pale One: cast, its own power, and the folded line says so', await E(`$('monsec').querySelector('.osv').textContent`));
 const n = t => +/\d+/.exec(t)[0], t1 = await E(`$('toughH').textContent`); ok(n(t1) < n(t0), `it takes fewer shots (${t0} / ${t1})`);
-await tap('sMon', 2); ok((await row('sKind')).join() == 'b,p,r,o' && await kinds() == '1,1', 'two monsters: one of each can be picked too');
-await tap('sKind', 'o'); ok(await kinds() == '0,1' && /one of each/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'one of each: one of each');
-await tap('sMon', 1); ok(await on('sKind') == 'r' && ['0', '1'].includes(await kinds()), 'back to one monster: either of them');
-await tap('sMon', 0); ok(!await E(`$('kindRow').getBoundingClientRect().height`), 'no monster: nothing to choose'); await tap('sMon', 2); await tap('sKind', 'o');
+await tap('sMon', 2); ok(await E(`$('mcSet').querySelectorAll('.mcard').length`) == 2 && await kinds() == '1,1', 'two monsters: a card for each, the new one like the first');
+await kind('b'); ok(await kinds() == '0,1' && /The Beast and the Pale One/.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'one of each: one of each');
+await tap('sMon', 1); ok(await is(0) == 'The Beast' && await kinds() == '0', 'back to one monster: the first one stays');
+await tap('sMon', 0); ok(!await E(`$('castRow').getBoundingClientRect().height`), 'no monster: nothing to choose');
 /* saved and loaded */
-ok(await E(`(()=>{const s=presetOf();SET.mk='b';presetLoad({n:'x',s});const a=SET.mk;delete s.mk;presetLoad({n:'y',s});return a+SET.mk})()`) == 'ob', 'a saved setup keeps it; one from before has the Beast');
-await tap('sMon', 2); await tap('sKind', 'o');
+await tap('sMon', 2); await kind('p', 0); await kind('r', 1);
+ok(await E(`(()=>{const s=JSON.parse(JSON.stringify(presetOf())),k=()=>mcKinds(SET).join('');SET.mk='b';presetLoad({n:'x',s});const a=k();delete s.mk;delete s.cast;presetLoad({n:'y',s});const b=k();s.mk='o';presetLoad({n:'z',s});return a+' '+b+' '+k()})()`) == 'pr bb bp', 'a saved setup keeps the kinds; one from before has the Beast, or one of each');
 /* it fits: no tile wider than its place, no name cut off */
 for (const [w, h, tx] of [[390, 780, 0], [320, 568, 0], [360, 740, 2], [844, 390, 0], [667, 375, 2], [820, 1180, 0], [1280, 720, 0]]) {
-  await p.setViewportSize({width: w, height: h}); await E(`document.documentElement.classList.remove('tx1','tx2');${tx ? `document.documentElement.classList.add('tx${tx}');` : ''}$('kindRow').scrollIntoView({block:'center'});0`); await p.waitForTimeout(120);
-  const bad = await J(`(()=>{const R=$('sKind').getBoundingClientRect(),o=[];if(R.right>innerWidth+1||R.left<-1)o.push('row '+R.left+' '+R.right);for(const b of $('sKind').querySelectorAll('button')){const r=b.getBoundingClientRect(),n=b.querySelector('.tn');if(!r.width)continue;if(r.right>innerWidth+1||n.scrollWidth>n.clientWidth+1||b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2)o.push([n.textContent,r.width|0,b.scrollWidth,b.clientWidth,b.scrollHeight,b.clientHeight]);if(r.height<40)o.push(n.textContent+' low '+r.height)}return o})()`);
+  await p.setViewportSize({width: w, height: h}); await E(`document.documentElement.classList.remove('tx1','tx2');${tx ? `document.documentElement.classList.add('tx${tx}');` : ''}$('castRow').scrollIntoView({block:'center'});0`); await p.waitForTimeout(120);
+  const bad = await J(`(()=>{const R=$('mcSet').getBoundingClientRect(),o=[];if(R.right>innerWidth+1||R.left<-1)o.push('row '+R.left+' '+R.right);for(const b of $('mcSet').querySelectorAll('button')){const r=b.getBoundingClientRect(),n=b.querySelector('.mcn');if(!r.width)continue;if(r.right>innerWidth+1||n.scrollWidth>n.clientWidth+1||b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2)o.push([n.textContent,r.width|0,b.scrollWidth,b.clientWidth,b.scrollHeight,b.clientHeight]);if(r.height<40)o.push(n.textContent+' low '+r.height)}return o})()`);
   ok(!bad.length, `fits ${w} by ${h}${tx ? ', large text' : ''}`, bad); await shot(`kind-${w}x${h}${tx ? '-tx' : ''}`);
 }
 await p.setViewportSize({width: 844, height: 390});

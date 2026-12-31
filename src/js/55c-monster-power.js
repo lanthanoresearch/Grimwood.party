@@ -8,7 +8,7 @@ const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'eye'}, e
 const MON_PWR = ['heat', 'echo'];   // by kind of monster (39b-monsters)
 const powerOf = m => POWERS[MON_PWR[mtypeOf(m)]];
 const powerOn = (P, o) => (o || G.setup && G.setup.opt || {})[P.opt] !== false;
-/* the powers a setup's monsters have (one line each in the monster's section). k: the setup's choice (39b mkOf) */
-const powersIn = k => k == 'p' ? [POWERS.echo] : k == 'r' || k == 'o' ? [POWERS.heat, POWERS.echo] : [POWERS.heat];
+/* the powers a setup's monsters can have (one line each in the monster's section). K: the kinds (39ba mcKinds) */
+const powersIn = K => MTYPES.map((t, i) => (K || ['b']).some(k => k == t.k || k == 'r') && POWERS[MON_PWR[i]]).filter((p, i, A) => p && A.indexOf(p) == i);
 /* a line of How to play or a lesson about a button: not when the button does nothing tonight */
 const powerKey = k => { const P = Object.values(POWERS).find(p => p.key == k); return !P || powerOn(P) };

@@ -23,17 +23,16 @@ function partFold() {
   }
 }
 /* what is chosen in each part, in a few words; the monster's first, as it is what people look for */
-const WHO_SAY = {rand: 'random', me: 'you play it', pick: 'you pick who', ai: 'AI plays it'}, WHO_ALONE = {ai: 'AI plays it', me: 'you play it', rand: 'you or the AI'};
 function partSay(id, c, o, max, who, al) {
   const nm = setMon(c), up = s => s.replace(/^./, x => x.toUpperCase());
   if (id == 'modesec') return [MODES[c.mode] ? MODES[c.mode].n : MODES.classic.n, ownTxt(c)];
   if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], seaOf(o) ? 'winter' : 'summer', v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
   if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
-  return nm ? [up(mkOf(c) == 'b' ? monTxt(nm) : mkTxt(c)), (al ? WHO_ALONE : WHO_SAY)[who], setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
+  return nm ? [up(mcAllB(mcKinds(c)) ? monTxt(nm) : mkTxt(c)), mcWhoSay(), setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
 }
 function partsUI(c, o, max, who, al) {
   for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, max, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }
   $('bMonAdv').hidden = !setMon(c);
-  $('monStr').textContent = [tileName($('sTough').querySelector(`[data-v="${o.tough ?? 1}"]`)), powersIn(mkOf(c)).filter(p => powerOn(p, o)).map(p => p.n.toLowerCase()).join(', ') || 'no power'].join(', ');
+  $('monStr').textContent = [tileName($('sTough').querySelector(`[data-v="${o.tough ?? 1}"]`)), powersIn(mcKinds(c)).filter(p => powerOn(p, o)).map(p => p.n.toLowerCase()).join(', ') || 'no power'].join(', ');
 }
 $('bMonAdv').onclick = () => openAdv('advMon');

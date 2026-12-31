@@ -21,7 +21,9 @@ const artMon = (x = 0, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scal
 /* the Pale One: starved and bent, arms down to its shins, and nothing in its eye holes */
 const artPale = (x = 0, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="#e9eef0" fill="#e9eef0"><path stroke-width="0" d="M12.400 1.400c1.800 0 2.900 1.400 2.700 3.300-.2 1.900-1.200 3.500-2.500 3.500s-2.500-1.600-2.700-3.500c-.1-1.900.8-3.300 2.500-3.300zM9.600 8.700c1.600-.7 4.200-.7 5.800 0l-.9 4.300-.7 2.500h-2.700l-.7-2.500z"/><path fill="none" stroke-width="1.250" d="M9.800 9.300 7 13.200l-.8 5.300M15.200 9.300l2.800 3.900.8 5.300M11.400 15l-1.500 3.600.5 3.900H8.700M13.500 15l1.500 3.600-.5 3.900h1.700"/><path fill="none" stroke-width=".75" d="M6.200 18.300l-1.400 2.900M6.200 18.300l-.2 3.300M6.200 18.300l1 2.900M18.800 18.300l1.400 2.900M18.800 18.300l.2 3.300M18.800 18.300l-1 2.900"/><g fill="#14110d" stroke-width="0"><ellipse cx="11.400" cy="4.100" rx=".75" ry=".95"/><ellipse cx="13.700" cy="4.100" rx=".75" ry=".95"/><ellipse cx="12.550" cy="6.500" rx=".55" ry=".85"/></g></g>`;
 /* a setup's monsters in small: which kinds, how many (the dice when it is drawn) */
-const mkArt = c => { const n = setMon(c), k = mkOf(c), one = p => artSvg(p ? artPale() : artMon(), 24, 24, 'pi'); return k == 'r' ? one(0) + one(1) : k == 'o' ? one(0) + one(1) + (n > 2 ? one(0) : '') : one(k == 'p').repeat(n) };
+const MON_ART = {b: artMon, p: artPale};   // by a kind's letter (39b MTYPES)
+const monArt = k => k == 'r' ? ACH_IC.dice : (MON_ART[k] || artMon)();
+const mkArt = c => mcKinds(c).map(k => artSvg(monArt(k), 24, 24, 'pi')).join('');
 /* nothing out there: only where it would stand, struck through */
 const ART_NOMON = `<g opacity=".38">${artMon()}</g><path class="e" stroke-width="2.200" d="M4 4l16 16"/>`;
 /* a pile of crates: how much there is, at a glance (none, 1, 3, 6, 10) */
@@ -79,10 +81,8 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sAll: {...pile, x: S(A.gear || '<path d="M5 7h14M5 12h14M5 17h14"/><circle class="ef" cx="9" cy="7" r="2"/><circle class="ef" cx="15" cy="12" r="2"/><circle class="ef" cx="8" cy="17" r="2"/>')},
     sRole: {h: S(run), e: S(A.dice), m: S(artMon())},
     /* alone the same three say what you play as: Hunted, Monster, Either */
-    sWho: {rand: S(A.dice), me: S(A.person).replace('"ti"', '"ti fr"') + S(artMon()).replace('"ti"', '"ti al"'), pick: S('<path d="M9 12.500V5a1.600 1.600 0 0 1 3.200 0v6M12.200 11V9.500a1.500 1.500 0 0 1 3 0v2M15.200 11.500v-1a1.500 1.500 0 0 1 3 0V15c0 3.700-2 6-5.400 6-2.700 0-4-1.200-5.300-3.500l-2.400-4a1.400 1.400 0 0 1 2.300-1.500L9 14"/>'), ai: S('<rect x="6" y="6" width="12" height="12" rx="2.500"/><path d="M9.500 6V3M14.500 6V3M9.500 21v-3M14.500 21v-3M6 9.500H3M6 14.500H3M21 9.500h-3M21 14.500h-3"/><path class="ef" d="M9.200 11h1.300M13.500 11h1.300" stroke-width="2.200"/>').replace('"ti"', '"ti fr"') + S(run).replace('"ti"', '"ti al"')},
+    sWho: {rand: S(A.dice), me: S(A.person).replace('"ti"', '"ti fr"') + S(artMon()).replace('"ti"', '"ti al"'), ai: S('<rect x="6" y="6" width="12" height="12" rx="2.500"/><path d="M9.500 6V3M14.500 6V3M9.500 21v-3M14.500 21v-3M6 9.500H3M6 14.500H3M21 9.500h-3M21 14.500h-3"/><path class="ef" d="M9.200 11h1.300M13.500 11h1.300" stroke-width="2.200"/>').replace('"ti"', '"ti fr"') + S(run).replace('"ti"', '"ti al"')},
     sMon: [S(ART_NOMON), S(artMon()), wide(artMon(0, 2.500, .88) + artMon(15.500, 2.500, .88)), wide(artMon(0, 3.500, .84) + artMon(14, 3.500, .84) + artMon(28, 3.500, .84), 48)],
-    /* which it is: the heavy one, the starved one, either, one of each */
-    sKind: {b: S(artMon()), p: S(artPale()), r: S(A.dice), o: wide(artMon(0, 2.500, .88) + artPale(16, 2.500, .88))},
     sTough: [claws(1), claws(2), claws(3), S(A.skull)],
     sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S('<path class="ef" d="M3 7.500l7.800 5.300-5.300 2.700zM21 7.500l-7.800 5.300 5.300 2.700z"/>')],
     /* less and less moon */

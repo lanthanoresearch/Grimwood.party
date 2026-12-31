@@ -1,0 +1,53 @@
+// Who plays each monster and which kind it is (owner message 341, docs/work/monster-picker.md): the rules alone, no browser.
+// The older settings and the plan of cards say the same; the draw with more people than monsters and fewer, with somebody who
+// left, with those who may not or would rather not, with a full table, alone, on an older page, and with four kinds.
+// Usage: node scripts/test-mon-cast.mjs
+import {readFileSync} from 'node:fs'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
+const js = join(dirname(dirname(fileURLToPath(import.meta.url))), 'src/js'), src = f => readFileSync(join(js, f), 'utf8');
+const rules = src('39b-monsters.js') + src('39ba-mon-cast.js');
+const make = kinds => new Function('kinds', `const {min, max, floor, random} = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), lerp = (a, b, t) => a + (b - a) * t, monName = (i, n) => n > 1 ? ['The first monster', 'The second monster', 'The third monster'][i] : 'The monster', setMon = c => c.mon ?? 1, monsters = () => [];
+${rules}; for (const k of kinds) MTYPES.push(k); return {MTYPES, mcPlan, mcOld, mcW, mcDraw, mcMay, mcNameless, mcNth, kindName, mkTxt, castKinds}`)(kinds);
+const A = make([]), B = make([{k: 's', n: 'The Skinwalker'}, {k: 'f', n: 'The Shrike'}]);
+let fails = 0; const ok = (c, what, more) => { console.log((c ? 'ok   ' : 'FAIL ') + what + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
+const P = (...L) => L.map(([id, role = 'e', mk = 9]) => ({id, pid: 'p' + id, role, mk})), W = L => L.map(s => s.w + (s.p ? ':' + s.p : '') + '/' + s.k).join(' ');
+const draw = (G, L, people, o = {}) => G.mcDraw(L, people, {cap: 8, bar: [], me: 'h', ...o}), who = D => D.map(d => d.p ? d.p.id : 'ai').join(), N = 400;
+const many = (G, L, people, o) => { const m = {}; for (let i = 0; i < N; i++) { const k = who(draw(G, L, people, o)); m[k] = (m[k] || 0) + 1 } return m };
+
+/* the older settings, read as a plan, and written back */
+for (const [c, solo, want] of [[{who: 'rand', mk: 'b', mon: 2}, 0, 'r/b r/b'], [{who: 'me', mk: 'p', mon: 2}, 0, 'm/p a/p'], [{who: 'ai', mk: 'r', mon: 3}, 0, 'a/r a/r a/r'], [{who: 'pick', pick: ['pa'], mk: 'b', mon: 2}, 0, 'p:pa/b a/b'], [{who: 'rand', mk: 'o', mon: 3}, 0, 'r/b r/p r/r'], [{who: 'rand', soloWho: 'me', mk: 'p', mon: 1}, 1, 'm/p'], [{who: 'rand', soloWho: 'rand', mk: 'b', mon: 2}, 1, 'r/b a/b'], [{mon: 0}, 0, ''], [{mon: 1}, 0, 'r/b']]) {
+  const L = A.mcPlan(c, solo); ok(W(L) == want, `${JSON.stringify(c)}${solo ? ' alone' : ''}: ${want || 'none'}`, W(L));
+  const o = {...c, ...A.mcOld(L, 'ph', solo)}; if (c.mon) ok(W(A.mcPlan(o, solo)) == want, '  and back the same', o);
+}
+/* what they cannot say is kept beside them, until somebody changes them */
+{ const L = [{w: 'p', p: 'pa', n: 'A', k: 'p'}, {w: 'r', k: 'b'}, {w: 'a', k: 'r'}], c = {mon: 3, ...A.mcOld(L, 'ph')}; c.cast = {w: A.mcW(c), k: c.mk, L};
+  ok(W(A.mcPlan(c)) == 'p:pa/p r/b a/r', 'a mix is kept', W(A.mcPlan(c))); ok(c.who == 'pick' && c.pick.join() == 'pa' && c.mk == 'r', 'the older settings say the nearest there is', c);
+  ok(W(A.mcPlan({...c, who: 'ai'})) == 'a/p a/b a/r', 'an older page or a saved setup that changes who only changes who'); ok(W(A.mcPlan({...c, mk: 'b'})) == 'p:pa/b r/b a/b', 'and the kinds only the kinds');
+  ok(W(A.mcPlan({...c, mon: 1})) == 'p:pa/p' && A.mcPlan({...c, mon: 3}).length == 3, 'fewer monsters: the first ones stay'); ok(W(A.mcNameless(L)) == 'r/p r/b a/r', 'a saved setup has no names in it'); }
+
+/* the draw */
+const R = k => ({w: 'r', k}), AI = k => ({w: 'a', k}), IS = (p, k) => ({w: 'p', p: 'p' + p, k});
+{ const m = many(A, [R('b')], P(['h'], ['a'], ['b'], ['c'])); ok(Object.keys(m).length == 4 && Object.values(m).every(x => x > N / 10) && !m.ai, 'one monster, four people: any of them, never the AI', m); }
+{ const m = many(A, [R('b')], P(['h'], ['a', 'h'], ['b'], ['c']), {bar: ['pb']}); ok(Object.keys(m).sort().join() == 'c,h', 'nobody who would rather be hunted, nor whom the host took out', m); }
+{ const m = many(A, [R('b')], P(['h'], ['a', 'm'], ['b'])); ok(Object.keys(m).join() == 'a', 'whoever asked for it comes first', m); }
+{ const m = many(A, [R('b')], P(['h', 'h'], ['a', 'h'])); ok(Object.keys(m).join() == 'ai', 'nobody may: the AI', m); }
+{ const m = many(A, [R('b'), R('b'), R('b')], P(['h'], ['a'])); ok(Object.keys(m).sort().join() == 'a,ai,ai,h,ai,ai', 'more monsters than people: somebody stays hunted, the rest is the AI', m); }
+{ const m = many(A, [R('b'), R('b')], P(['h', 'm'], ['a', 'm'])); ok(Object.keys(m).sort().join() == 'a,h,h,a', 'both asked for it: both are', m); }
+{ const m = many(A, [R('b')], P(['h'])); ok(m.h > N / 4 && m.ai > N / 4, 'the only one here: the toss of a coin', m); }
+{ const m = many(A, [R('b')], P(['h', 'h']), {solo: 1}); ok(m.h > N / 4 && m.ai > N / 4, 'alone with the AI, either: a coin, whatever they wish in a lobby', m); }
+{ const D = draw(A, [IS('b', 'p'), {w: 'm', k: 'b'}, AI('b')], P(['h'], ['a'], ['b'])); ok(who(D) == 'b,h,ai' && D.map(d => d.t).join() == '1,0,0', 'who was named is that very monster, of that very kind', D); }
+{ const m = many(A, [IS('z', 'p'), IS('a', 'b')], P(['h'], ['a'], ['b'])); ok(Object.keys(m).sort().join() == 'b,a,h,a', 'named and gone: replaced by chance, the other one stays', m); }
+{ const D = draw(A, [IS('a', 'b')], P(['h'], ['a', 'h'])); ok(who(D) == 'a', 'the host can name somebody all the same'); }
+{ const m = many(A, [R('b'), AI('b')], P(['h'], ['a'], ['b'], ['c']), {cap: 4}); ok(Object.keys(m).every(k => !/ai/.test(k) && !/,/.test(k)), 'a full table: no place for the AI, one monster fewer', m); }
+{ const m = many(A, [R('b')], P(['h', 'h'], ['a', 'h'], ['b', 'h']), {cap: 3, bar: ['pa']}); ok(!m.ai && !m.a && Object.keys(m).length == 2, 'a full table where nobody may: one of them all the same, not whom the host took out', m); }
+ok(who(draw(A, [AI('b')], P(['h'], ['a']), {cap: 2})) == 'ai', 'AI means the AI, also at a full table'); ok(!draw(A, [], P(['h'])).length, 'no monster: none');
+/* kinds */
+{ const s = new Set(); for (let i = 0; i < N; i++) s.add(draw(B, [AI('r')], P(['h']))[0].t); ok(s.size == 4, 'a random kind is any of the table, four too', [...s]); }
+{ const s = new Set(); for (let i = 0; i < N; i++) s.add(draw(B, [IS('a', 'r')], P(['h'], ['a', 'e', 1]))[0].t); ok([...s].sort().join() == '0,1', 'somebody on a page that knows two kinds is drawn one of those', [...s]); }
+ok(draw(B, [IS('a', 'f')], P(['h'], ['a', 'e', 1]))[0].t == 0 && draw(B, [IS('a', 'f')], P(['h'], ['a', 'e', 3]))[0].t == 3 && draw(B, [{w: 'm', k: 's'}], P(['h', 'e', 0]))[0].t == 2, 'a kind their page does not know: the Beast instead');
+ok(B.mcOld([AI('s'), AI('s')], 'ph').mk == 'r' && W(B.mcPlan({mon: 1, who: 'ai', mk: 'r', cast: {w: 'ai|', k: 'r', L: [AI('f')]}})) == 'a/f', 'a new kind is kept beside the older setting');
+{ const s = new Set(B.castKinds('r', 300)); ok(s.size == 4, 'the public game draws from the whole table too'); }
+/* the words */
+ok(A.kindName(0, [0]) == 'The monster' && A.kindName(1, [0, 0]) == 'The second monster' && A.kindName(0, [1]) == 'The Pale One' && A.kindName(2, [1, 0, 1]) == 'The second Pale One' && B.kindName(1, [2, 3]) == 'The Shrike', 'one is the monster; more are the first, the second; a kind has its name');
+ok(A.mcNth(0, 1) == 'The monster' && A.mcNth(1, 2) == 'The second monster', 'the cards say the same');
+{ const t = L => B.mkTxt({mon: L.length, who: 'ai', mk: 'r', cast: {L: L.map(AI)}}); ok(t(['b', 'p']) == 'the Beast and the Pale One' && t(['p', 'p', 's']) == 'two Pale Ones and the Skinwalker' && t(['r', 'r']) == 'two monsters, random kinds', 'a setup in words', [t(['b', 'p']), t(['p', 'p', 's']), t(['r', 'r'])]); }
+console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);

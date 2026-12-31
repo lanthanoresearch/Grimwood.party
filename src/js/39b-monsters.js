@@ -24,19 +24,23 @@ const monMul = (m, k) => { const T = mtOf(m); return T.on ? lerp(T[k], T.on[k] ?
 const MK_KEYS = ['b', 'p', 'r', 'o'];
 const mkOf = c => { const k = c && c.mk; return MK_KEYS.includes(k) ? k == 'o' && setMon(c) < 2 ? 'r' : k : 'b' };
 function castKinds(k, n, r = random) {
-  const L = Array.from({length: n}, (_, i) => k == 'p' ? 1 : k == 'r' ? (r() < .5 ? 1 : 0) : k == 'o' ? i < 2 ? i : r() < .5 ? 1 : 0 : 0);
+  const any = () => floor(r() * MTYPES.length), L = Array.from({length: n}, (_, i) => k == 'r' || k == 'o' && i >= MTYPES.length ? any() : k == 'o' ? i : k == 'p' ? 1 : 0);
   if (k == 'o') for (let i = n - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]] }
   return L;
 }
 /* what each of a night's monsters is called when nobody's name does it. L: the kinds of all of them, in order */
 function kindName(i, L) {
-  const n = L.length, t = L[i] == 1 ? 1 : 0; if (!L.some(k => k == 1)) return monName(i, n);
-  const same = L.filter(k => (k == 1 ? 1 : 0) == t).length, w = L.slice(0, i).filter(k => (k == 1 ? 1 : 0) == t).length;
-  return same > 1 ? ['The first ', 'The second ', 'The third '][w] + (t ? 'Pale One' : 'Beast') : MTYPES[t].n;
+  const n = L.length, t = L[i] | 0; if (!L.some(k => k > 0)) return monName(i, n);
+  const same = L.filter(k => (k | 0) == t).length, w = L.slice(0, i).filter(k => (k | 0) == t).length;
+  return same > 1 ? ['The first ', 'The second ', 'The third '][w] + MTYPES[t].n.slice(4) : MTYPES[t].n;
 }
 /* the kinds in a night's results, by their number there */
 function resKinds(R) { const L = []; R.M.forEach((m, i) => { L[m.sk ?? i] = mtypeOf(m) }); for (let i = 0; i < L.length; i++) L[i] = L[i] || 0; return L }
 const kindsNow = () => monsters().slice().sort((a, b) => (a.skin || 0) - (b.skin || 0)).map(mtypeOf);
 const monCalled = m => { const L = kindsNow(); return kindName(clamp(m.skin | 0, 0, max(0, L.length - 1)), L.length ? L : [mtypeOf(m)]) };
-/* the setup's choice in a few words, for its folded line and the saved setups */
-const mkTxt = c => { const n = setMon(c), k = mkOf(c); return k == 'r' ? (n > 1 ? n == 2 ? 'two' : 'three' : 'one') + ' monster' + (n > 1 ? 's' : '') + ', random kind' + (n > 1 ? 's' : '') : k == 'o' ? n > 2 ? 'three monsters, both kinds' : 'one of each' : n > 1 ? (n == 2 ? 'two ' : 'three ') + (k == 'p' ? 'Pale Ones' : 'Beasts') : k == 'p' ? 'the Pale One' : 'the Beast' };
+/* the setup's kinds in a few words, for its folded line and the saved setups: 'two Beasts', 'the Beast and the Pale One' */
+function mkTxt(c) {
+  const K = mcKinds(c), n = K.length, num = x => NUMS[x]; if (K.every(k => k == 'r')) return n > 1 ? num(n) + ' monsters, random kinds' : 'one monster, random kind';
+  const L = [...new Set(K)].sort((a, b) => (a == 'r') - (b == 'r')).map(k => { const x = K.filter(q => q == k).length, T = MTYPES[mcKind(k)]; return T ? x > 1 ? num(x) + ' ' + T.n.slice(4) + 's' : T.n.replace(/^The/, 'the') : num(x) + ' by chance' });
+  return L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0];
+}

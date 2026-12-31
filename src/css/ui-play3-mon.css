@@ -1,0 +1,46 @@
+/* ===== Picking the monsters (94l-mon-pick): a card for each, in the setup and in the lobby's pop-up; the button in the lobby ===== */
+.mcbox{display:grid;gap:8px;container:mcbox/inline-size}
+.mcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center}
+.mct{grid-column:1/-1;font:400 var(--fs-s)/1.2 var(--sans);color:var(--ink)}
+.mcbox.one .mcard>.mct{display:none}
+.mcard+.mcard,.mccould:not([hidden]){padding-top:8px;border-top:1px solid rgba(236,229,214,.1)}
+.mcw{grid-column:1/-1;color:var(--em2);font-size:var(--fs-s);line-height:1.3}.mcw[hidden]{display:none}
+.mcb{display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:48px;padding:5px 10px 5px 8px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035);color:var(--ink);font-size:var(--fs-m);text-align:left;transition:background .15s,border-color .15s}
+.mcb:hover:not(:disabled){background:rgba(236,229,214,.08);border-color:var(--line)}
+.mcb:disabled{opacity:1;border-color:transparent;padding-left:0}.mcb:disabled .mcv{display:none}
+.mcn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mci{flex:none;display:grid;place-items:center;width:30px;height:34px;color:var(--ink)}.mci .ti{width:27px;height:27px}
+.mci .ti,.mcv{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mci .f{fill:currentColor}.mci .e{stroke:var(--em)}.mci .ef{fill:var(--em);stroke:none}
+.mcv{flex:none;width:16px;height:16px;stroke:var(--dim);stroke-width:2}
+.mcb .av,.mcl .av,.mcp .av{flex:none;width:34px;height:34px}
+.mccould[hidden]{display:none}.mccould .mct{flex:none}.mccould>.mcb .mcn{text-align:right;color:var(--dim)}
+.mccould h3{margin:2px 0 6px;font:400 var(--fs-m)/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+@container mcbox (max-width:360px){.mcard{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px}.mcard .mcb{gap:6px;padding:5px 6px;font-size:var(--fs-s)}.mcard .mcv{display:none}.mcard .mci{width:24px}.mcard .mcb .av{width:28px;height:28px}}
+@container mcbox (min-width:480px){.mcard{grid-template-columns:128px minmax(0,1fr) minmax(0,1fr)}.mct{grid-column:auto}.mcbox.one .mcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#hostOnly .monr>.mcrow{grid-column:1/-1;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#castL[hidden]{display:none}.mcpt>small[hidden]{display:none}
+/* a list to choose from, and who could be */
+.mcl button{min-height:52px;padding:6px 14px 6px 12px}.mcl button[aria-pressed=true]{background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
+.mcpt{flex:1;min-width:0;display:grid;gap:1px}.mcpt>:is(b,small){font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcpt>small{color:var(--dim);font-size:var(--fs-s);line-height:1.25}
+.mcpl{display:grid;gap:0;text-align:left}
+.mcp{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 2px;border-bottom:1px solid var(--line2);color:var(--ink);font-size:var(--fs-m);text-align:left}
+.mcp:last-child{border-bottom:0}.mcp:disabled{opacity:1}.mcp.no :is(b,.av){opacity:.6}.mcp:disabled>i{opacity:.45}
+.mcp>i{flex:none;position:relative;width:44px;height:24px;border-radius:12px;background:rgba(236,229,214,.16);transition:background .15s}
+.mcp>i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.mcp[aria-pressed=true]>i{background:var(--em)}.mcp[aria-pressed=true]>i::after{transform:translateX(20px)}
+/* the pop-up of the lobby */
+#lobMon .mcbox{flex:0 1 auto;min-height:0;margin:0 -6px;padding:0 6px 8px;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
+/* the lobby's button: a line for each monster */
+#lobby.inlobby button.mwho{position:relative;display:grid;gap:2px;flex:none;width:100%;min-height:44px;align-content:center;margin:8px 0 0;padding:6px 30px 6px 8px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035);text-align:left;color:var(--dim)}
+#lobby.inlobby button.mwho[hidden]{display:none}.mwho:is(button):hover:not(:disabled){border-color:var(--line);background:rgba(236,229,214,.08)}
+.mcr{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.2}.mcr>b{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
+.mcr .mci{width:20px;height:20px}.mcr .mci .ti{width:19px;height:19px}.mcrt{flex:none}
+.mwho>.mcv{position:absolute;right:9px;top:50%;margin-top:-8px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .mcb{min-height:42px;padding-block:3px}.mcbox{gap:6px}.mcl button{min-height:44px}.mcp{min-height:44px;padding-block:3px}
+ #lobby.inlobby button.mwho{margin-top:4px;padding-block:4px}
+}
+@media (max-width:699.98px) and (max-aspect-ratio:4/5){
+ #lobby.inlobby button.mwho{display:flex;align-items:center;gap:3px;width:auto;min-height:40px;margin:0 0 0 auto;padding:4px 28px 4px 8px}.mwho .mcrt,.mwho .mcr>b{display:none}.mwho .mcr .mci,.mwho .mcr .mci .ti{width:22px;height:22px}
+ #lobby.inlobby .phead .mwho+.inv{margin-left:8px}#lobby.inlobby .phead .mwho:not([hidden])+.inv .ix{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mcp>i,.mcp>i::after{transition:none}}
