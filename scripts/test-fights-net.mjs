@@ -19,7 +19,7 @@ const run = (n, each) => { for (let i = 0; i < n; i++) { step(); each && each(i)
 const A = await page('Ada', 0, HOLD ? bootOld : bootNode), B = await page('Bram', 1), C = await page('Cleo', 2, HOLD ? bootNode : bootOld);
 A.ev(`Object.assign(SET,{mon:1,mk:'p',who:'pick',max:6,fill:false,late:true,len:20,mode:'night',wake:0});SET.opt={...SET.opt};hostGame(0);0`);
 const code = A.ev('LB.code'); for (const g of [B, C]) { g.ev(`joinCode('${code}');0`); post() }
-A.ev(`SET.pick=[LB.players[1].pid];startNight();0`); post(); run(30);
+A.ev(`SET.who='pick';SET.cast=null;SET.pick=[LB.players[1].pid];startNight();0`); post(); run(30);
 ok(B.ev(`isPale(G.me)`) && C.ev(`G.phase=='play'&&!G.me.mon`), 'one plays the Pale One, one looks on');
 A.ev(`(()=>{const m=monsters()[0];for(const o of G.ents)o.ai=null;let best=null,bs=1e9;for(let i=0;i<500;i++){const x=m.pos[0]+(random()-.5)*300,z=m.pos[2]+(random()-.5)*300;let s=0;for(const[a,b]of[[6,0],[-6,0],[0,6],[0,-6],[0,12]])s+=abs(terrainH(x+a,z+b)-terrainH(x,z));treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<11)s+=3});if(waterAt(x,z)!=null||waterAt(x+6,z)!=null||structAt(x,z))s+=99;if(s<bs){bs=s;best=[x,z]}}window.__O=best;return 0})()`);
 const put = (r, js = '') => { A.ev(`(()=>{const m=monsters()[0],H=hunters(),h=window.__h=H.find(o=>o===G.me)||H[0];setState(m,'ok');m.anim=null;m.vic=null;m.cd=0;m.stag=0;m.combo=0;m.qAtk=0;m.life=m.maxLife;m.pain=0;m.tool=null;m.vel=[0,0,0];m.ground=true;m.pos=[__O[0],terrainH(...__O),__O[1]];m.yaw=m.look=0;

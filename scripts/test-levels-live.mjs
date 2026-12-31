@@ -5,7 +5,7 @@
 //   4. The public game, two players.   5. A night offline before there is an account; the same night sent again, and from two tabs.
 //   6. Two players change places: Survive to the morning, then Escape, each once a hunter and once the monster (light: for a busy machine).
 // GW_ROOT=<folder>: the page of another version (the live one) on this server; part 5 only.
-// Usage: node scripts/test-levels-live.mjs [parts=1,2,3,4,5,6]   (after node scripts/build.mjs; cd server && npm install). 6 to 10 minutes.
+// Usage: node scripts/test-levels-live.mjs [1,2,3,4,5,6]   (the parts to run; after node scripts/build.mjs; cd server && npm install). 6 to 10 minutes.
 import {createRequire} from 'node:module';
 import {mkdtempSync, readFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -13,7 +13,8 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-const PARTS = (process.argv[2] || '1,2,3,4,5,6').split(',').map(Number), DATA = mkdtempSync(join(tmpdir(), 'gw-lvl-'));
+const PARTS = (process.argv[2] || '1,2,3,4,5,6').replace(/^parts=/, '').split(',').map(Number), DATA = mkdtempSync(join(tmpdir(), 'gw-lvl-'));
+if (!PARTS.length || PARTS.some(n => !(n >= 1 && n <= 6))) { console.error('which parts? like 1,2: ' + process.argv[2]); process.exit(2) }
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:${port}/`;
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
