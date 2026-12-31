@@ -191,6 +191,7 @@ function swimStep(e, I, dt, wx, wz) {
     if (e.tool) load *= TWO[e.tool.k] ? .62 : W_HEAVY[e.tool.k] || .9;
     if (e.lt) load *= W_HEAVY[e.lt.k] || .92;
     if (e.helm) load *= .95;
+    if (e.amr) load *= .55;   // it pulls you down (39p)
     lim = (.35 + .65 * arms(e) / 2) * (.55 + .45 * legs(e) / 2);
     /* slow, effortful strokes: treading water costs a little, swimming more, a fast crawl a lot */
     /* (disconnected, they float where they stopped and do not tire: 94c-leave) */

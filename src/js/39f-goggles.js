@@ -1,17 +1,19 @@
 /* ===== Goggles: night vision and heat vision, on and off (docs/work/gear-rules.md, owner message 134) =====
-   One pair sits before the face, in the slot e.nvg: {k: 'nvg' night vision | 'thg' heat vision, up: 1 when pushed up on the
+   One pair sits before the face, in the slot e.nvg: {k: 'nvg' night vision | 'thg' heat vision | 'duo' both in one (a rare find, 39q), hv: 1 while that shows heat, up: 1 when pushed up on the
    forehead}. Down, you look through them; up, you see as anyone does. The same switch for both (Q, the d-pad, a button
    that is there while you wear a pair), with a small click each way.
    Night vision makes the dark bright (30-render, 53-sense nvgLight). Heat vision shows what is warm, near or far, and
    nothing of the light: people, animals, the creature, fires, blood just spilt, decoys; the ground, the trunks and the
    way ahead are only faint shapes in the cold (thermGLSL below; the warmth itself is drawn by 35-heat's heat pass, so it
    never shows through a trunk, a wall or a hill). */
-const gogOn = e => e.nvg && !e.nvg.up && e.state != 'dead' /* they show nothing to the dead (202) */ ? e.nvg.k : null;
+const gogOn = e => e.nvg && !e.nvg.up && e.state != 'dead' /* they show nothing to the dead (202) */ ? e.nvg.k == 'duo' ? e.nvg.hv ? 'thg' : 'nvg' : e.nvg.k : null;
 /* how far off a warm body stands out: for the creature's sight and for heat vision goggles (53-sense) */
 const HEAT_R = 62, THG_R = 72;
 function gogFlip(e) {
   const g = e.nvg; if (!g) return;
-  if (g.up) delete g.up; else g.up = 1;
+  /* both in one: up, night, heat, and up again */
+  if (g.k == 'duo' && !g.up && !g.hv) { g.hv = 1; emit('snd', {n: 'gogdn', p: e.pos, id: e.id}); return }
+  if (g.up) { delete g.up; delete g.hv } else g.up = 1;
   emit('snd', {n: g.up ? 'gogup' : 'gogdn', p: e.pos, id: e.id});
 }
 /* how far they turn up (radians); the bracket slides them back at the same time, so they lie against the forehead or the
@@ -23,7 +25,7 @@ function aiGoggles(e, I) {
   const g = e.nvg, A = e.ai; if (!g || G.t < (A.gogT || 0)) return;
   A.gogT = G.t + 1.2 + random();
   const L = senseLight(e), lit = e.lt && e.lt.lit, up = !!g.up;
-  const want = g.k == 'nvg' ? L > (up ? .75 : 1.1) : !!lit || L > (up ? .7 : 1) || I.run || hypot(e.vel[0], e.vel[2]) > 3.4;
+  const want = g.k != 'thg' ? L > (up ? .75 : 1.1) : !!lit || L > (up ? .7 : 1) || I.run || hypot(e.vel[0], e.vel[2]) > 3.4;
   if (want != up) I.q = 1;
 }
 /* the helmet and the goggles of someone, as things to draw on their head (85 heldProps, 95a-portrait). They are as big as
@@ -44,7 +46,7 @@ function headProps(e, props) {
 const headPicks = A => ['sg', 'fg'].map(f => GEAR_ON[f][A[f] | 0]).filter(k => k);
 /* a look's own head gear, put on (the menu's person, portraits) */
 function headGearOf(e, A = e.ap || AP0) {
-  e.nvg = e.helm = null; headPicks(A).forEach((k, i) => e[HEADK[k]] = {id: 9003 + i, k, ...(k == 'nvg' || k == 'thg' ? {up: 1} : {})});
+  e.nvg = e.helm = null; headPicks(A).forEach((k, i) => e[HEADK[k]] = {id: 9003 + i, k, ...(k == 'nvg' || k == 'thg' || k == 'duo' ? {up: 1} : {})});
 }
 /* what the eyes see through heat vision: the picture is made of warmth alone. Cold things are told apart only faintly,
    by how they stand to the open sky (it takes their heat) and by where one ends and another begins; warm ones stand out

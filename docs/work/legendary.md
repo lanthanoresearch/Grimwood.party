@@ -31,3 +31,14 @@ you can't start with them."
   legendary find changes a night; it must not decide it by itself. AI people pick them up and use them with sense; AI monster reacts.
 - A find feels like one: a quiet special sound and gleam up close, its own picture in the hand and on the HUD. No arrow, no notice to all.
 - They stay a surprise: What's new says only that the woods hide things you have never seen.
+
+## Built (messages 133, 146)
+- **The suit** (`e.amr`, kind `armor`): six plates of 0 to 100 (chest, back, two arms, two legs), drawn from those six numbers in thirteen pieces that fall off one by one and stay lying for two minutes. No head piece: a
+  helmet is its own thing. In one of the old crates (40b), never the one with the big gun, about one night in nine.
+  - It takes about two thirds of a claw, three quarters of a shot; a plate stops a broken limb. Nothing against throws, falls, fire, cold, water. Price: about 17 % slower, 30 % less stamina, half as loud again, bad in water,
+    a coat or ghillie suit comes off for it (it keeps you as warm as a hunting jacket).
+  - The creature that goes for the kill tears it off first: one try and a second. The dead leave it as it was.
+  - Off: Drop with empty hands (touch too), or the key for goggles and helmet once those are off.
+- **Night and heat in one** (kind `duo`): the switch goes up, night, heat, up. On a table, seat or shelf over 200 m out, about one night in eight.
+- Both are laid out by the host at the start (`rareLay`) and told as things. Host's switches: Things to find, Rare finds.
+- Not built: a sound or gleam of its own for a find; AI people put them on when they pass by, they do not go looking.

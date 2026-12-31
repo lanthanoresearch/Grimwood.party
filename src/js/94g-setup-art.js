@@ -124,6 +124,9 @@ const ITEM_ART = {
   fkit: '<path d="M4 21 20 17.500M4 17.500 20 21"/><path class="f" d="M12 3c.6 3 4.500 4.800 4.500 8.700a4.500 4.500 0 0 1-9 0c0-1.700.9-2.700 1.700-3.700.3 1.200.8 1.800 1.500 2C10.300 7.500 10.500 5 12 3z"/>',
   walkie: '<path d="M7 8.500h10v12.500H7zM9.500 8.500V2.500M14 8.500V6.500h1.500v2"/><path class="e" d="M9.500 15h5M9.500 17.500h5"/><path class="f" d="M9.500 10.500h5v2.300h-5z"/>',
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
+  duo: artTubes('#9fd873') + '<circle cx="12" cy="6.500" r="2.300" fill="var(--em)" stroke="var(--em)"/>',
+  /* a breast plate with its shoulders */
+  armor: '<path d="M8 4.500c1 1.600 2.300 2.300 4 2.300s3-.7 4-2.300l2.200 1.300c-.5 2.500 0 4.700.3 6.700.3 2.500-.5 5-1.500 7-1.600.7-3.300 1-5 1s-3.400-.3-5-1c-1-2-1.800-4.500-1.500-7 .3-2 .8-4.200.3-6.700z"/><path class="e" d="M6.500 14.500q5.500 1.800 11 0M7 17.500q5 1.500 10 0"/><path d="M5.800 5.800 2.500 8v5l3 .5M18.200 5.800 21.500 8v5l-3 .5"/>',
 };
 for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';
 const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);

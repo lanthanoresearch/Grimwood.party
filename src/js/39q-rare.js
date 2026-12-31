@@ -1,0 +1,36 @@
+/* ===== Rare finds: body armour, and night and heat vision in one pair of goggles (owner messages 133, 146) =====
+   Only ever found, never chosen, and nobody starts with them (they are not in the character screen, cleanAp knows no such thing).
+   The host lays them out when the night begins and tells everybody, like the fire kits (54d): the suit in one of the old crates far
+   from the start (40b), the goggles on a table, a seat or a shelf a long way out. Each in about one night of ten, by the world's own
+   number, each with a switch of its own in the list of things to find (94 ITEM_GROUPS). */
+const RARE = {armor: .11, duo: .13}, RARE_ID = 350000;
+const rareLuck = (k, o) => ((o || {}).items || {})[k] !== false && hsh(SEED & 4095, (SEED >> 12) & 4095, k == 'armor' ? 951 : 952) < RARE[k];
+function rareLay(all) {
+  const o = G.setup && G.setup.opt || {}, on = k => (o.items || {})[k] !== false && (all || rareLuck(k, o)) && !G.items.some(i => i.k == k);
+  if (G.items.some(i => i.id > RARE_ID && i.id < RARE_ID + 10)) return;
+  const put = it => { G.items.push(it); G.dirty.set(it.id, it) };
+  if (on('armor') && GCRATES.length) {
+    /* what else lay in that crate makes room; never the crate with the big gun */
+    const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c]).sort((a, b) => a[0] - b[0]).map(q => q[1]), inn = c => G.items.filter(i => hypot(i.p[0] - c.x, i.p[2] - c.z) < .8), c = L.find(c => !inn(c).some(i => i.k == 'lmg'));
+    if (c) { for (const i of inn(c)) { G.items = G.items.filter(x => x !== i); G.dirty.set(i.id, null) } const w = pW(c, 0, 0); put({id: RARE_ID + 1, k: 'armor', p: [w[0], c.y + .19, w[1]], yaw: c.yaw, a: [...ARM_FULL]}) }
+  }
+  if (on('duo')) {
+    const L = REGL.map((r, n) => [hsh(n, 5, 954), r, n]).filter(([, r]) => r.S && ['house', 'cabin', 'barn', 'camp', 'wreck'].includes(r.t) && rimDist(r.x, r.z) < -40 && hypot(r.x, r.z) > 200).sort((a, b) => a[0] - b[0]);
+    for (const [, r, n] of L) {
+      const P = {W: (u, w) => toW(r, u, w), yaw: r.yaw, y: r.h, gu: 0, gw: 0};
+      for (const [, s] of LSC[r.t].filter(s => s[3] == 1 && typeof s[2] == 'number' && s[2] > .02).map((s, j) => [hsh(n, j, 955), s]).sort((a, b) => a[0] - b[0])) {
+        const q = lootSet(P, s, 'nvg', 0, n * 31 + 5); if (!q || G.items.some(i => abs(i.p[1] - q.p[1]) < .4 && hypot(i.p[0] - q.p[0], i.p[2] - q.p[2]) < .34)) continue;
+        put({id: RARE_ID + 2, k: 'duo', ...q}); return;
+      }
+    }
+  }
+}
+/* ---------- the suit: putting it on and off ---------- */
+/* worth taking up: they have none, or this one is in clearly better shape */
+const armWants = (e, it) => arms(e) > 0 && e.state == 'ok' && armSum(it.a || ARM_FULL) > 0 && (!e.amr || armSum(it.a || ARM_FULL) > armSum(e.amr.a) + 60);
+/* off again: with empty hands Drop does it, and so does the key for goggles and helmet once those are off (40-sim miscKeys) */
+const armCanOff = e => armOn(e) && !e.mon && !e.tool && !e.lt && !e.fh && !e.wt && !e.act && !e.use && e.state == 'ok' && !e.wsw && !(G.t - (e.wkHt || -9) < 1.5);
+function armOff(e) {
+  if (!armOn(e) || e.act || e.use || e.state != 'ok' || e.wsw) return;
+  e.act = {k: 'drop', sl: 'amr', t: 0, len: 1.9, w: okL(e, 1) ? 1 : 0}; emit('snd', {n: 'cloth', p: e.pos, id: e.id});
+}

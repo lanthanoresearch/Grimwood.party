@@ -31,7 +31,7 @@ function warmStat(d, ap) {
   ap = ap || AP0; const a = wornAp(ap), ins = warmWear(a), M = [1, ins].map(warmMin);
   return {...d, base: M[0], feat: 0, body: 0, kit: M[1] - M[0], total: M[1], ins};
 }
-const insOf = e => heroStatsOf(e).warm.ins;
+const insOf = e => heroStatsOf(e).warm.ins + (e.amr ? .3 : 0);   // (body armour keeps the wind out like a hunting jacket)
 /* AI people going out on a winter night have dressed for it, most of them, and some are the kind that never gets cold */
 function winterAp(ap, r = random) {
   const o = {...ap}, pk = a => a[floor(r() * a.length)];

@@ -11,7 +11,7 @@ const BLOOD_BY = {
   slam: .2, thrown: .25, thrownTree: .3, thrownWall: .3, ram: .15, bowled: .1, limb: .1, fell: .05,
 };
 /* what is soft or light opens nothing (fists: a nose at most) */
-const BLOOD_SOFT = {none: .12, torch: .1, flash: .15, tq: 0, decoy: 0, med: 0, rounds: 0, shells: 0, fshell: 0, flare: 0, nvg: 0, thg: 0, body: 0};
+const BLOOD_SOFT = {none: .12, torch: .1, flash: .15, tq: 0, decoy: 0, med: 0, rounds: 0, shells: 0, fshell: 0, flare: 0, nvg: 0, thg: 0, duo: 0, armor: 0, body: 0};
 function bloodOf(how) {
   if (!how) return 0;
   if (/^bled/.test(how)) return 1;

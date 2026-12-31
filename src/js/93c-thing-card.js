@@ -172,5 +172,5 @@ function thingDraw(k, o = {}) {
   gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW);
   gl.useProgram(PR.st.p); setU(PR.st, {...portLight(cam, VP, 1), ...wxU(), uMoss: 0, uFR: 0, uTreeS: 0, uBend: 0, uWd: WXN.uW});
   drawI(M, 0, 1);
-  return portOut(F, W, Hh, {ex: k == 'nvg' || k == 'thg' ? 5 : 2.6});
+  return portOut(F, W, Hh, {ex: k == 'nvg' || k == 'thg' || k == 'duo' ? 5 : 2.6});
 }
