@@ -4,7 +4,7 @@
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const K = arg('k', 'shotgun').split(','), only = arg('only', '');
-const g = await boot({out: arg('out', '.shots-gp/shotgun-aim'), role: 'h', w: 640, h: 400, day: true, quality: 'low', seed: 5, pre: `SET.sea=${+arg('sea', 0)};SET.season=${+arg('sea', 0)}`});
+const g = await boot({out: arg('out', '.shots-gp/shotgun-aim'), role: 'h', w: 640, h: 400, day: true, quality: 'low', seed: 5, pre: `SET.opt={...SET.opt,sea:${+arg('sea', 0)}}`});
 await g.E(`window.__NOPOST=1;(()=>{const m=G.me;for(const e of G.ents)if(e!==m){e.ai=null;e.pos=[e.pos[0]+200,0,e.pos[2]+200];e.pos[1]=terrainH(e.pos[0],e.pos[2])}
 let b=null,bs=1e9;for(let i=0;i<400;i++){const x=m.pos[0]+(i%20-10)*6,z=m.pos[2]+(floor(i/20)-10)*6;if(waterAt(x,z)!=null||structAt(x,z))continue;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<9)c++});const s=c*3+4*(abs(terrainH(x+5,z)-terrainH(x-5,z))+abs(terrainH(x,z+5)-terrainH(x,z-5)));if(s<bs){bs=s;b=[x,z]}}window.__O=b;return 0})()`);
 /* the night runs without being drawn, the camera with it, as draw() moves it; only the pictures are drawn, lit as by day */
