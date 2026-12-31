@@ -86,7 +86,8 @@ async function hands() {
     await fresh(); await stick(1); await turn(); const r = await does(.8); ok(r.v > 1, 'touch: and so is the stick', r); await up(1); await E(`$('touch').removeEventListener('pointerdown',__slow,true);0`);
     /* another body, and a press before the game has gone on by one step */
     await fresh(); await press(1, 'run'); await E(`handsOff.me=null;0`); await press(2, 'jump'); await does(.1); ok(await E('!IN.d.run&&!!IN.d.jump'), 'touch: a new body: what the last one held is let go of, what is pressed now counts', await J('IN.d')); await up(2); await up(1);
-    await fresh('kb'); await E(`handsOff.me=null;{const c=bindsOf('kb','fwd')[0];dispatchEvent(new KeyboardEvent('keydown',{code:c,bubbles:true}))}0`); const q = await does(.8); ok(q.v > 1, 'keys: walking pressed first thing in a new body counts', q); await E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf('kb','fwd')[0]}));0`); await still('keys: and lets go');
+    /* (to the page's body, as a real key goes: sent to the window itself, the listeners there hear it in another order) */
+    await fresh('kb'); await E(`handsOff.me=null;{const c=bindsOf('kb','fwd')[0];document.body.dispatchEvent(new KeyboardEvent('keydown',{code:c,bubbles:true}))}0`); const q = await does(.8); ok(q.v > 1, 'keys: walking pressed first thing in a new body counts', q); await E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf('kb','fwd')[0]}));0`); await still('keys: and lets go');
     await fresh('pad'); await E(`__pads=[pad()];padPoll(.03);handsOff.me=null;__pads=[pad({b:[${await btn('run')}]})];padPoll(.03);logic(.03);0`); ok(await E('!!IN.d.run||!!IN.trun'), 'controller: a button pressed first thing in a new body counts', await J('IN.d')); await E(`__pads=[];padPoll(.03);0`);
   });
   await test('away', async () => {

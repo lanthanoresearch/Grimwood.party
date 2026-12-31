@@ -24,6 +24,7 @@ ok('the words at it', ev(`takeTxt({k:'fkit'})`) == 'Pick up fire kit');
 ok('a found one is kept in its loop', J(`takePlan(me,{k:'fkit'}).to`) == 'belt');
 const kits = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`); step(1);
 const kits1 = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`);
+ok('each lies at a real place, near the ground or on a floor or table', kits1.every(k => k.slice(1).every(Number.isFinite)) && J(`G.items.every(i=>i.p.every(Number.isFinite))`));
 ok('some lie in houses and camps', kits1.length > 0 && kits1.length < 14, kits1.length + ' at Normal'); ok('and everybody is told', J(`G.items.filter(i=>i.k=='fkit').every(i=>G.dirty.has(i.id)||G.chg.has(i.id))`));
 ok('to an older page it is a tourniquet, to ours a kit again', J(`(()=>{const w=itWire({id:1,k:'fkit',p:[1,2,3]}),k=w.k;return[k,flareIn(w).k,w.fk]})()`).slice(0, 2).join() == 'tq,fkit');
 
