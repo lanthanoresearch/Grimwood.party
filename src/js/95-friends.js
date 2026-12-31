@@ -500,7 +500,7 @@ function frClose(quiet) {
   }
   $('fr').hidden = true; stageStop(); PROF.edit = false;
   const c = PROF.chat; PROF.chat = null; if (c && !quiet && typeof chpShow == 'function') { chpShow(c[0], c[1]); return }   // (a profile opened from the chat: 95b)
-  if (!quiet && DEV != 'touch') { const b = !$('pause').hidden ? $('bFrP') : !$('lobby').hidden ? $('bInv') : !$('menu').hidden ? $('bFr') : null; b && !b.hidden && b.focus({preventScroll: true}) }
+  if (!quiet && DEV != 'touch') { const b = !$('pause').hidden ? $('bFrP') : !$('lobby').hidden ? $($('bInv').hidden ? 'bInvS' : 'bInv') : !$('menu').hidden ? $('bFr') : null; b && !b.hidden && b.focus({preventScroll: true}) }
 }
 function frMsg(t, k) { FR.msg = t; FR.msgK = k || ''; const m = $('frMsg'); if (m) { m.textContent = t; m.className = 'frmsg ' + (k || '') } }
 /* one person: a dot for where they are (green: here, ember: in a game), the name, a line under it, and what you can do */

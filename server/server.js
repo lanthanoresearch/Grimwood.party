@@ -460,6 +460,8 @@ wss.on('connection', (ws, req) => {
       r.host = ws; r.closed = 0; clearTimeout(r.graceT); r.graceT = null;
       if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
       DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk, m.cfg.pub); delete m.mk; delete m.semi; delete m.cfg.vis;   // (semi, vis: a page from before, whose semi game is a private one)
+      // (a page that never said it would be public: somebody out of public games does not get one this way either)
+      if (!r.meta) { const till = DOORS.outTill(r, ws); if (till) { leave(ws, code, true); return weekOut(ws, code, till); } }
       const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
       m.P = P;
       for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
@@ -469,7 +471,7 @@ wss.on('connection', (ws, req) => {
       // who hosts it, as people see it (the open games list, a peek, friends' cards): the host's own row, else the first
       r.names = new Map(P.filter(p => p && p.id).map(p => [String(p.id), p.name]));
       const hp = P.find(p => p && p.id === ws.id) || P[0];
-      r.meta = {open: !!c.open && DOORS.open(r), boot: c.boot === false ? 0 : 1, autob: c.autob ? 1 : 0, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, sea: +c.sea === 1 ? 1 : undefined /* winter */, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
+      r.meta = {open: !!c.open && DOORS.open(r), boot: c.boot === false ? 0 : 1, autob: c.autob ? 1 : 0, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, sea: +c.sea === 1 ? 1 : undefined /* winter */, ph, late: c.late === false ? 0 : 1, pub: c.pub && DOORS.isPub(r) ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined, flares: +c.flares || undefined, pn: c.pub && +c.pn >= 0 ? Math.floor(+c.pn) : undefined, left: Math.max(0, Math.min(3600, +c.left || 0)), shut: c.shut ? 1 : undefined, mo: c.pub && +c.mo >= 0 ? Math.min(3, Math.floor(+c.mo)) : undefined, po: c.pub && +c.po >= 0 ? Math.min(GAME_MAX, Math.floor(+c.po)) : undefined /* the public game: monsters and people an AI plays, free to be taken over */, at: Date.now(),   // (what is played, and that mode's own choice)
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};

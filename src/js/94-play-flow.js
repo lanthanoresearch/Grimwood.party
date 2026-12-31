@@ -500,7 +500,7 @@ function lobbyUI() {
   const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
   $('pcount').textContent = al ? '' : n + ' of ' + room + ' here';
   /* friends into this game: the Friends panel, with Invite next to each friend */
-  $('bInv').hidden = al || stg || Net.kind != 'online' || !LB.code;
+  { const no = al || Net.kind != 'online' || !LB.code; $('bInv').hidden = no || stg; $('bInvS').hidden = no || !stg }   // (while it is being set up: beside the code)
   modesUI(c, al);
   $('lnote').textContent = lost ? 'The connection dropped. Getting it back...' : LB.host ? 'Getting the code...' : 'Waiting for the host to start the night.';
   if (typeof lobSceneSync == 'function') lobSceneSync();   // the people in the woods, with their loadouts (94j)
@@ -1395,4 +1395,4 @@ function openAdv(at) {
 }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) (openAdv.from || $('bAdv')).focus({preventScroll: true}) }
 $('bAdv').onclick = () => openAdv();
-$('bInv').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;
+$('bInv').onclick = $('bInvS').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;

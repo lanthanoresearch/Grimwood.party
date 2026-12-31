@@ -80,7 +80,7 @@ export function makeDoors({rooms, send, log, txt, hasBlocked = () => false, boot
     const vn = txt(m.vn, NAME_MAX), kn = txt(m.kn, NAME_MAX), pair = v.key + '>' + k.key;
     if (autoOn(r)) { boot(r, k, vn); return; }
     if (r.forgiven && r.forgiven.has(pair)) return;
-    const old = (r.slain || []).find(q => q.pair === pair); if (old) { tellV(r, old, askOf(old)); return; }   // (killed by them again before it was answered: still the one question)
+    const old = (r.slain || []).find(q => q.pair === pair); if (old) { old.fair = old.fair || fair(r, k); tellV(r, old, askOf(old)); return; }   // (killed by them again before it was answered: still the one question)
     r.slain = (r.slain || []).slice(1 - PEND_MAX);
     const q = {n: r.slainN = (r.slainN || 0) + 1, v, k, vn, kn, pair, e: Number.isInteger(m.e) ? m.e : undefined, fair: fair(r, k)};
     r.slain.push(q); tellV(r, q, askOf(q));

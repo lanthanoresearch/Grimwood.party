@@ -122,7 +122,7 @@ function weekTell(till, now) {
   clearTimeout(askCode.t); clearTimeout(pubFind.t); pubFind.at = 0; store.del('party'); const c = m.code;   // (party: the way back in after a reload)
   if (G.phase != 'menu' || !$('wait').hidden) { store.del('match'); toMenu(1) }
   else if (c && c == $('codeIn').value && !LB.joining && pView == 'join') joinMsg('That is a public game.', 'bad');   // (a code typed: only looked up so far)
-  else if (LB.host && LB.code) return;
+  else if (LB.host && LB.code && c != LB.code) return;
   else { joinStop(); pubOff(); LB.host = false; LB.in = 0; LB.code = ''; Net.room = null; openPlay() }
   weekTell(+m.till || Date.now());
 } }

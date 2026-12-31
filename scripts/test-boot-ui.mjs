@@ -36,6 +36,7 @@ if (part == 'menus') {
   /* Private */
   await tap('#cCreate'); await tap('.vispick [data-v="0"]'); await tap('#dlgR .big');
   ok((await sent(g, 'host'))[0].lv == 'code' && await E(`!SET.open`), 'Private too'); await E(`useCode('PRIV');lobbyUI();0`); ok(await E(`!$('code').hidden&&$('codeL').textContent=='Friends join with this code'`), 'with its code to give away');
+  await E(`LB.stage=1;lobbyUI();0`); ok(await E(`navShown($('bInvS'))&&!navShown($('bInv'))`), 'friends can be asked in while it is being set up'); await tap('#bInvS'); ok(await E(`!$('fr').hidden`), 'Invite friends opens the friends'); await E(`$('fr').hidden||frClose(1);0`);
   /* the switches */
   await E(`LB.stage=1;lobbyUI();openAdv('advRules');__sent=[];0`); const T = () => J(g, `['tBoot','tAutob'].map(i=>[$(i).getAttribute('aria-pressed'),$(i).classList.contains('na'),$(i).hidden])`);
   v = await T(); ok(v[0][0] == 'true' && v[1][0] == 'false', 'the switches: boot on, by itself off', v); await p.locator('#tAutob').scrollIntoViewIfNeeded(); await pic('switches');

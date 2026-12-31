@@ -78,7 +78,7 @@ from nothing.
   (`in` with `atk`, `thr`, `ah` or `hf`) within the 3 minutes before the kill. The host's page alone cannot make one up. Two
   boots by the same account, device or address are one; one from the booted one's own address is none.
 - `kicked` carries `b` (how many now) and, with the third, `till` (ms). From then on `join`, `peek`, `back` and `pub`, and `host` with
-  `lv:'pub'`, are answered `{t:'no', why:'week', till}`. Private games, friends and everything else are as always.
+  `lv:'pub'`, are answered `{t:'no', why:'week', till}`, and so is a first `lob` that makes a game public. Private games, friends and everything else are as always.
 - Kept in `data/public-boots.json`, accounts, devices and addresses of those who booted only as salted hashes, for a day.
   `node server/reports.mjs boots` lists who is out, `letin <account>` lets somebody in again at once.
 
