@@ -184,7 +184,7 @@ function wxApply(cam, dt) {
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
-  const ey = WX.eyes, R = lerp(lv.R[0], lv.R[1], m) * (1 - .62 * W.f) * ey;
+  const ey = WX.eyes, R = lerp(lv.R[0], lv.R[1], m) * (1 - .62 * W.f);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
@@ -214,9 +214,10 @@ function wxApply(cam, dt) {
   WX.lt[0] = lerp(.006, .04, m); WX.lt[1] = lerp(.09, .6, m);
   /* the sky keeps to itself: when clouds shut the moon off it goes darker, however far the eyes open for the ground */
   WX.sk = lerp(1, WX_AD[1] * lerp(.9, 1, m) * lerp(1, .75, lit) / WX.adapt, k);
-  /* a monster's own eyes: the same clear dark night, only more of it. It sees further before the black closes in (R above), through
-     thinner haze, and the dim things near it better; what is lit already hardly changes, and the haze itself stays as dark as it was */
-  if (ey > 1) { const q = ey - 1; WX.nb += k * q * (1.6 + 8 * (1 - min(1, lv.amb)))/* most on the blackest nights: it need not feel its way */; env.fd /= 1 + q * .8; WX.gf /= 1 + q * .8; env.fogC = env.fogC.map(v => v / (1 + q * .7)); env.ex *= 1 + q * .7 * k }
+  /* a monster's own eyes: the same clear dark night, only more of it. It sees further before the black closes in, through thinner haze,
+     and the dim things near it better; what is lit already hardly changes, and the haze itself stays as dark as it was. It has no
+     light to carry, so it gets most where people need one most: on the blackest nights (b) and in the rain it still finds its way */
+  if (ey > 1) { const q = ey - 1, b = 1 - min(1, lv.amb); WX.fd2 /= (1 + q * (1 + 4.4 * b + 1.6 * W.r)) ** 2; WX.nb += k * q * (8 + 50 * b / (1 + q * .9) + 9 * W.r); env.fd /= 1 + q * .8; WX.gf /= 1 + q * .8; env.fogC = env.fogC.map(v => v / (1 + q * .7)); env.ex *= 1 + q * 1.2 * k }
   env.ex *= WX.adapt;
 }
 

@@ -27,7 +27,8 @@ jumps. Everybody asks there: the host's step, the player's own page (72-netsync)
 locks on (strike, grab, leaping grab, homing). How far its claws reach is the same for both kinds.
 
 **Its sight** (87c-echo.js, drawn in the composite pass). The whole view is white, like fog or blank paper. Noise makes waves that draw
-what they wash over in dark ink, near things darker than far, and it sinks back into the white. Whoever moves or makes a noise is a dark
+what they wash over in dark ink, near things darker than far, and it sinks back into the white. Nothing is inked before the view is all white (`ECHO.i`), so switching it on
+never shows who stands still; walls close by stay pale, so a small room is white too. Whoever moves or makes a noise is a dark
 ember-red figure, the only colour there is. A noise off the screen darkens that edge. Light counts for nothing: it looks the same on every
 night and at every Brightness. The white comes up over .8 s and goes in .5 s, is never the screen's own white (`ECHO_W` .87, with Less
 motion .70), and one body inks the ground at most every .7 s: nothing flashes.
@@ -36,14 +37,16 @@ walking, turning, aiming, reloading, using something, a cough or a cry, hard bre
 the aiming dot all ask there. It goes up at once and down in about 1.5 s. At 0 there is nothing at all: with the white up, no body, held
 thing, loose thing, shadow or blood is drawn with the world (`echoHides`), and whoever stirs is drawn apart and laid on top
 (`echoBodies`). So there is never a gap where somebody stands. The dead who lie still are not there either. Nobody sees hearts any more.
-Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs: a new sound people make needs one line there
+Whoever stands still when it comes close, even turning to look, does not scream with fright (46d-screams), as they do before the Beast; its roar can still get a
+scream out of them. The aiming dot goes through them as if they were not there. Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs: a new sound people make needs one line there
 and, if an AI Pale One should hear it, one in `PALE_LOUD` (53b-pale-sense.js).
+Bodies are drawn through whatever is nearer the camera than its own back (`uThru`): leaves it cannot see hide nobody.
 Its shader is a composite of its own (`echoProg`, the define ECHO): people who are not the Pale One do not pay for it.
 What lies over the picture turns dark by `html.white` (main.css); what has a plate of its own gets a darker plate.
 
 **Plain sight** (message 345: "about what the humans see, but a bit better"). `see` in `MTYPES` is one number for both: the AI's
 `senseSee` multiplies by it, and `WX.eyes` (31-weather wxApply) opens the picture by it: the dark closes in further off, haze is thinner, dim things near
-it come up a little; lit things and the haze itself do not get brighter. It has nothing to do with the Brightness setting. As a special
+it come up; most on the blackest nights and in rain, because it has no light to carry; lit things and the haze itself do not get brighter. It has nothing to do with the Brightness setting. As a special
 sight comes on, `WX.eyes` goes back to 1, so heat looks as it did.
 
 **Its body** is made in the page (19s) in slices of about 12 ms, first coarse, then fine (`MS.pale` 1, 2), from the lobby on if it may

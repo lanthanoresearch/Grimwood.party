@@ -180,9 +180,9 @@ ${MON_FS}
 }`;
 /* the creature in the heat pass (35-heat): warm-blooded, not as hot as a person; hair is not drawn there */
 const furHeatFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vA,vL,vU;in vec2 vE;out vec4 o;
-uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;
+void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.22+zf*.012)discard;
  float head=clamp(vE.y,0.,1.),h=(.5+.08*head)*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP))));
  o=vec4(vec3(h*mix(uHeat.y,uHeat.x,head)*uHeat.w),1.);if(uHeat.w<0.)o=vec4(-uHeat.w,-uHeat.w*abs(dot(normalize(vN),normalize(uCam-vP))),0.,1.);}`;
 

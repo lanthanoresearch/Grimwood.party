@@ -13,7 +13,7 @@ const want = n => !pick.length || pick.includes(n);
 const snap = async (name, n = 2) => { if (want(name) && +arg('hud', 0)) { await g.E(`(()=>{$('hud').hidden=false;for(let i=0;i<${n};i++)tick(1/30)})()`); await g.p.screenshot({path: `${g.out}/${name}.png`}); console.log('shot', name) } else if (want(name)) save(name, await g.E(`(()=>{for(let i=0;i<${n};i++)tick(1/30);return canvas.toDataURL('image/png')})()`)) };
 if (await g.E(`G.ents.some(isPale)`)) await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 200000, polling: 500});
 await g.E(`(()=>{WX.settle=1;${arg('dark', '') ? `DARK.force=${arg('dark', '')};` : ''}${arg('wx', '') ? `WXN.force=${arg('wx', '')};` : ''}${arg('moon', '') ? `WX.force=${arg('moon', '')};` : ''}
- const m=window.__m=G.me;for(const o of G.ents)o.ai=null;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<4)c+=3;else if(d<20)c-=.3});for(let k=3;k<32;k+=3)treesNear(x,z+k,t=>{if(hypot(t.x-x,t.z-z-k)<1.6)c+=1.5});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
+ const m=window.__m=G.me;for(const o of G.ents)o.ai=null;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<7)c+=3;else if(d<20)c-=.3});for(let k=3;k<32;k+=3)treesNear(x,z+k,t=>{if(hypot(t.x-x,t.z-z-k)<1.6)c+=1.5});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
  window.__put=(e,x,z,yaw)=>{setState(e,'ok');e.pos=[x,terrainH(x,z),z];e.vel=[0,0,0];e.yaw=e.look=yaw;e.anim=null;return e};
  window.__at=(i,x,z,yaw=PI)=>__put(hunters()[i],__O[0]+x,__O[1]+z,yaw);
  window.__away=()=>hunters().forEach((h,i)=>{__put(h,__O[0]-200-i*9,__O[1]-200,0);h.lt=null;h.crouch=false});
@@ -23,7 +23,7 @@ await g.E(`(()=>{WX.settle=1;${arg('dark', '') ? `DARK.force=${arg('dark', '')};
 const go = (n, W = '{}') => g.E(`__go(${n},${W});0`), away = () => g.E(`__away();ECHO.r.length=0;0`);
 const click = () => g.E(`emit('snd',{n:'pclick',p:[...G.me.pos],v:.9,id:G.me.id});0`), hush = () => g.E(`__m.clk=99;0`);
 const RUN = `{mz:-1,fw:1,run:1,yaw:PI}`, X = `{mx:1,mz:0,fw:1,run:1,yaw:PI/2}`, CREEP = `{mz:-1,fw:1,crouch:1,yaw:PI}`;
-await hush(); await go(40); await g.tick(28);
+await hush(); await go(40); await g.tick(45);   // (drawn frames: until it is all white nothing is inked)
 await g.E(`__at(0,1.5,4);0`); await go(40); await hush(); await snap('still');                                     // 1: dark wood, standing still
 await go(4); await click(); await go(12); await snap('still4-click'); await go(16); await snap('still4-wake');     // somebody still at 4 m, its own click over them: nothing there
 await away(); await g.E(`__at(0,-12,12);0`); await go(24, `{0:${X}}`); await snap('run10', 1);
