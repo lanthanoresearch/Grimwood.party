@@ -122,3 +122,26 @@ This is how it is now; where the lines above differ, these count.
   sometimes arrive and find nothing. `modeAI`, `modeCrew` and `pickGoal` use nothing else. The host keeps it; after a change of host they look round again.
 - 55i-help.js: `helpMay` says when an AI person may do a part while a player is in the woods. Otherwise they tell the player, watch the job for a while, or stand guard by whoever works.
 - Asked to come along (the Follow command) they say which way the job is as far as they know, or that they know nothing.
+
+## Objectives: the pieces of a recorder (messages 227 to 230, 289 and 383; src/js/55f-pieces.js)
+In a sentence: a research station went silent; its recorder is in pieces, one under each blue smoke; get them all and it can be heard again.
+- The host chooses 2 to 10 (an old 1 becomes 2). All are open from the first second, in any order, for anybody, several at a time.
+- Ten kinds of work, each gives a piece of its own, no two alike in a night: search a place (the tape), take what lies in a crate (the
+  microphone), dig up a box (the memory card), fix a generator (the power pack), close a gas valve (the circuit board), mend the telephone line
+  (the program), start a beacon (the aerial), take a radio apart (the receiver), take the battery out of the old car, light a cold campfire (the
+  code book). A kind whose place is not in these woods is a box to dig up out in the open instead. A campfire needs no torch: matches lie there.
+- The piece goes to whoever did the work. Pieces are small: nobody walks slower, nothing is brought anywhere. Won the moment the living have
+  all of them, wherever they are, also when some have died ('set' in G.winner). A win for everybody who did not leave (79-levels).
+- Who dies or leaves drops theirs: each lies there with blue smoke over it until somebody takes it. Over the edge, in deep water or nowhere at
+  all: the nearest place one can get at, else back where it came from (pcRest). Somebody who lost their connection or put the phone away is
+  still alive in the woods and keeps theirs.
+- The smoke of a place goes on until somebody holds Use at its can for two seconds. Only once the work there is done: else one person could
+  hide from the others what is left. AI people put out the smoke of their own work unless something is after them, and one that was left
+  burning, in passing, when no player is near it.
+- What is said: who has which piece and how many of how many, what fell. The pause screen lists every piece, who has it or what has to be
+  done for it; never where.
+- Killing the monster still wins the night, as before; so does the monster win when everybody is dead.
+- AI people: 55h finds the work, one each (two when there are hands to spare: modeCrew), 55i leaves it to the players: they do as many as the
+  players did and one more, and a third of them by themselves when they are left alone for minutes.
+- setup.pcs marks a night made so. A host with the page from before has none: then modePlan makes the chain of stages it had.
+- Tests: scripts/test-pieces.mjs; test-modes (the page); pictures: scripts/shots-pieces.mjs. Older plan with a drop zone and heavy cases: drops.md, not built.

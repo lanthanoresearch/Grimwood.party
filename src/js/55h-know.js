@@ -178,8 +178,11 @@ function knowStep() {
 
 /* ---------- where to look next ---------- */
 /* the kind of place the words name ("Get the generator at the barn going"), if they do: any such place they know is worth going to */
-function knowHint() {
-  const S = curStage(), x = kpOpen().find((x, i) => !G.md.d[i]); if (!x) return '';
+function knowHint(K) {
+  const S = curStage();
+  /* (Objectives, 55f: the list everybody has names the work. A car's battery is in an old car, a cold fire at a camp) */
+  if (S && S.k == 'jobs') { const q = S.T.find((x, i) => !G.md.d[i] && /^(car|fire)$/.test(x.j) && !K.T.has(kpK(x.p))); return q ? q.j == 'car' ? 'wreck' : 'camp' : '' }
+  const x = kpOpen().find((x, i) => !G.md.d[i]); if (!x) return '';
   if (S.k == 'fire') return 'camp';
   const r = x.ri && reg(x.ri[0], x.ri[1]); return r && S.say && S.say.includes(PLACE_NM[r.t]) ? r.t : '';
 }
