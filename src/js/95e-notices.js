@@ -5,7 +5,8 @@
    time and the next waits. In a night each has its own place (86c-touch-layout, social.css), on the results too (social6-end). */
 const NOTE = {key: '', on: false, at: null, held: null};
 const noteSmall = () => innerWidth <= 620 || innerHeight <= 500;
-const noteMenus = () => !(playing() && !paused) && $('end').hidden && G.phase != 'rise' && G.phase != 'cut';
+/* (the chat open over the results is a menu too: what comes keeps off the line you write) */
+const noteMenus = () => !(playing() && !paused) && ($('end').hidden || !$('chP').hidden) && G.phase != 'rise' && G.phase != 'cut';
 /* A touch keyboard tells the page in one of three ways: only what is seen gets smaller (iPhone, Chrome), the whole page
    does (Firefox, older browsers), or neither (some Android phones with the page shown full screen). For the last one a
    guess is made: about half of the screen. KB.full: the page's height at this width without a keyboard */
@@ -34,7 +35,7 @@ function noteTaken() {
     if (e.checkVisibility && !e.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue;
     const t = document.elementFromPoint(x, y); if (t && t != e && !e.contains(t) && !t.contains(e)) continue;   // something lies over it
     const head = e.closest('header,[role=tablist],.lhead'), act = e.matches('button,input,a');
-    R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
+    R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') || e.closest('.chcomp') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
   }
   return R;
 }
