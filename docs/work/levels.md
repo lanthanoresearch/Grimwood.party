@@ -1,31 +1,74 @@
 # Levels
 
-Owner message 370: "Those should actually be based off of like your winning percentage, how many games you've played, and what game mode you
-play the most. So like if you haven't played that many and you have a high win percentage, it doesn't necessarily bump you to amazing stats."
-Code: `src/js/79-levels.js`. The numbers are one table at its top. `levelOf` works a level out, for the lobby, the profile and the tests.
+Owner message 372: "It doesn't serve a purpose other than to let the person know this is a person who's this good at this. It shouldn't tell people
+this person's a survivor if they have a 100 % win rate but they've only played one time. There should be multiple: if you're a hunter, it tells you
+you're a really good hunter or a bad hunter. Very detailed." (Before it, message 370: win rate, games played, mode played most.)
+Code: `src/js/79-levels.js`; the numbers are one table at its top (`LV_PTS`, `LEVELS`), with the reason for each.
 
-## The rules
-- A level needs a least number of games **and** a least win rate: Newcomer 0, Wanderer 5, Woodsman 15 (15 %), Tracker 35 (30 %), Nightwatch 70
-  (38 %), Survivor 120 (45 %), Old Hand 200 (52 %), Legend 350 (58 %).
-- Everybody starts as if they had won 40 % of 20 games; the games themselves move it from there.
-- The games of the mode played most count twice in the rate, and its name stands beside the level once there are three of them ("Tracker, Hunt").
-- A level can go down again when somebody loses a lot: it says how they play now, not what they once reached.
+## What there is
+- A level as a **hunter** and one as the **monster**, and under each one for every mode played in that role. They change nothing in the game.
+- Fewer than 5 games in a role or a mode: no level, "Too early to tell", and how many games are left.
+
+| Games | Score | Modes | In plain words | Hunter | Monster |
+|---|---|---|---|---|---|
+| 5 | 0 | | Struggling | Lost Camper | Cub |
+| 5 | 26 | | Learning | Camper | Prowler |
+| 10 | 34 | | Fair | Scout | Stalker |
+| 20 | 42 | | Good | Tracker | Predator |
+| 40 | 50 | | Very good | Survivor | Slayer |
+| 80 | 58 | 2 | Great | Veteran | Terror |
+| 150 | 66 | 3 | One of the best | Legend | Nightmare |
+
+- Modes: so many modes with 5 games each. Only for the level of the whole role: one mode over and over is that mode's level.
+- A level goes down again when somebody loses a lot: it says how they play, not what they once reached.
+
+## The score (0 to 100)
+The average of the points of somebody's games, with 10 ordinary games of 35 points in it from the start (so a few lucky ones move it little).
+- Hunter: won 60 (`nightWin`), lived through it on one life 20, did their part 20 (three hits on the monster, dressed or helped up somebody, or did a task).
+- Monster: won 50, at least half of the people 20, all of them 30.
+- With nobody but AI there: 50 for a win and nothing else, so never above Good. Somebody who left in the first three minutes was not there.
+- A win by waiting (morning, or the time is up) with the monster awake for less than three minutes is no game.
+- Achievements do not count: each comes only once, and the page alone says so.
+
+## Made-up players (`node scripts/test-levels.mjs` plays them)
+| Who | Role | Level | Score | Won |
+|---|---|---|---|---|
+| one game, won | hunter | too early to tell | | 1 of 1 |
+| new and lucky: 6 games, all won | hunter | Camper | 59 | 100 % |
+| plays a lot and loses: 300 games | hunter | Lost Camper | 17 | 18 % |
+| ordinary: 60 games | hunter | Scout | 37 | 42 % |
+| good hunter ... | hunter, 100 games | Survivor | 52 | 53 % |
+| ... and bad monster, the same person | monster, 25 games | Cub | 18 | 16 % |
+| only Survive: 200 games | hunter | Survivor (Legend in Survive), wants a second mode | 69 | 73 % |
+| very good, all modes: 250 games | hunter | Legend | 75 | 77 % |
+| very good monster: 200 games | monster | Nightmare | 74 | 83 % |
+| alone against AI: 400 games | hunter | Tracker | 47 | 96 % |
+| hides, never helps: 200 games | hunter | Tracker | 46 | 58 % |
+| old account: 50 nights, 30 lived, 5 as the monster | hunter | Camper | 33 | 67 % of 45 |
 
 ## What a win is (`nightWin`)
 - A person: alive at the end of a night that went well for the people. Escape and Objectives: out, or alive when the monster dies. Hunt: every
   hunter wins when it dies, also one who is down just then.
 - The monster: alive at the end, and nobody got away, the hunt ran out, or it got at least half of the people (its share, with two of them).
-- Leaving early is never a win. A night without a monster is played, but no game to win or lose. Nights alone with AI count, as they always did.
+- Leaving early is never a win. A night without a monster is played, but no game to win or lose.
+
+## Where it is shown
+- Lobby: one level by each name, for the role and mode of tonight ("Survivor, hunter (Hunt)"), else for the role, else for what they play most;
+  "New player" or "Too early to tell" when there is none.
+- Profile (yours and others'): both cards, with games, wins, share, score, and what the next level takes, for the role and for each mode.
 
 ## Totals
-`g` games somebody could win, `v` won, `md` both for each mode; kept by the server (`social.js` stOf, statAdd) and in the queue on the device
-(`v`, `mo`). Totals from before: nights survived are the wins, and as the monster every two kills are one, one a night at most. Everything is
-cleaned on both sides: never more wins than games. Old pages and old servers simply lack the new numbers and are read as old totals.
+- The server keeps counts, never points: the table can change and every account is right again. `a.rl` (`rlOf`, `statAdd` in `server/social.js`):
+  `{c: [n, s, m, k, g], h: {mode: [games, won, won alone, half or lived, all or did their part]}, m: the same}`; about 350 letters at most.
+- `a.st` stays as it was (`g`, `v`, `md` from message 370 too). `a.rl` lies beside it, so a server from before keeps it; what that server counts
+  meanwhile is an earlier night afterwards.
+- Earlier nights are the difference between `st` and `rl.c`. As a hunter they are true and count (a night lived through like one won alone, as nobody
+  knows who was there); as the monster nobody wrote down which were won: they are only said. They are never put into a mode.
+- A page from before says nothing of who was there: its nights count as alone.
 
 ## Once each
 Every night has a name (`d.id`: the night's own `setup.mid`, or a random one). A page keeps a night in its queue until the server has answered that
 it has it, and the server keeps the last 40 names for each account (`a.ns`): a night told again (the answer was lost, a second tab, the host's word
 for somebody who was cut off as it ended) counts once. Pages from before send no name and are held to one night a minute, as before.
-A server from before this can read the accounts and keeps all it knew; only `g`, `v` and `md` are lost, and are then worked out from the old totals again.
 
 Tests: `node scripts/test-levels.mjs` (the rules, seconds), `node scripts/test-levels-live.mjs` (whole nights with four pages, minutes).
