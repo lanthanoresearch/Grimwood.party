@@ -12,7 +12,7 @@ export const PLAYER = `globalThis.__P={who:'idle',B:null,log:[],
   task(e,A,I,face,scan){const S=curStage();if(!S||!S.T||S.k=='wait')return false;const T=S.T.map((x,i)=>[x,i,dist2(x.p,e.pos)]).filter(q=>!G.md.d[q[1]]).sort((a,b)=>a[2]-b[2])[0];if(!T)return false;const [x,i,d]=T;A.why='task';
     if(S.k=='fire'&&!(e.lt&&e.lt.k=='torch'&&e.lt.lit)){const t=G.items.filter(i=>i.k=='torch'&&!i.fly&&i.fuel>30&&i.lit).sort((a,b)=>dist2(a.p,e.pos)-dist2(b.p,e.pos))[0];if(!t||e.lt&&e.lt.k=='torch')return false;if(dist2(t.p,e.pos)>1.2)go(e,I,t.p,0,.9);else{face(t.p,0);I.use=1}return true}
     if(d>(S.k=='fire'?1.9:/reach|board/.test(S.k)?3:1.3)){go(e,I,x.p,d>25&&e.en>25?1:0,S.k=='fire'?1.4:1);scan();return true}
-    if(/reach|board/.test(S.k)){scan();return true}face(x.p,.3);const q=interact(e);if(S.k=='fire'||q&&q.a=='mode')I.use=1;return true},
+    if(/reach|board/.test(S.k)){scan();return true}face(x.p,.3);const q=interact(e);if(S.k=='fire'||q&&q.a=='mode')I.use=e.usedE&&!e.use?0:1;return true},
   input(e){if(this.who!='good'||!alive(e))return {...IDLE,yaw:e.look,pitch:0};const B=this.B||(this.B=Object.assign(mkHumAI(e.id),{brave:.8,loyal:.6,care:.4}));if(e.life<this.lf)e.life+=(this.lf-e.life)/2;this.lf=e.life;if(e.tool&&e.lt){B.gt=G.t+9;if(B.goal&&B.goal.k=='item')B.goal=null}const nx=CREW.nx;if(CREW.night===G.setup)CREW.nx=1e9;e.ai=B;let I;try{I=aiThink(e,.05)}finally{e.ai=null;CREW.nx=nx}return {...I}},
   /* a step of the night without the figures of those nobody is near, for speed (they are only asked where a claw lands or a body lies) */
   step(dt){T0+=dt;const M=monsters(),me=G.me,H=hunters();simStep(dt,me&&!me.ai?{[me.id]:readInput(me)}:{});G.ev.length=0;

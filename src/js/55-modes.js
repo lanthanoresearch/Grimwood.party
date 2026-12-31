@@ -403,7 +403,7 @@ function modeAI(e, A, I, face, scan, dt) {
   if (S.k == 'fire') { if (dist2(x.p, e.pos) > 1.9) go(e, I, x.p, tgt[2] > 30 && e.en > 30, 1.4); else { face(x.p, .1); I.use = 1 } return true }
   if (S.k == 'reach' || S.k == 'board') { if (dist2(x.p, e.pos) > 3) go(e, I, x.p, tgt[2] > 25 && e.en > 25, 2); else scan(); return true }
   if (dist2(x.p, e.pos) > 1.6) { go(e, I, x.p, tgt[2] > 30 && e.en > 30, 1.1); return true }
-  face(x.p, .3); const q = interact(e); if (q && q.a == 'mode') I.use = 1; return true;
+  face(x.p, .3); const q = interact(e); if (q && q.a == 'mode') I.use = e.usedE && !e.use ? 0 : 1; return true;   /* (let go and take hold again: the next job can be at the same place) */
 }
 
 /* Hunt: the AI hunters go after it. Where one of them last saw it; else where it last howled, then searching round
