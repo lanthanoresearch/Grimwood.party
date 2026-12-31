@@ -304,7 +304,7 @@ function chpPerson(id) {
 }
 function chpBlock(id) {
   const w = chatWho(id);
-  dlgOpen({title: 'Block ' + w.name + '?', text: 'You stop hearing and seeing each other in every game, they cannot send you friend requests, and they are not told. You can unblock them from their profile.', buttons: [['Cancel', 'txt'], ['Block', 'big', () => {
+  dlgOpen({title: 'Block ' + w.name + '?', text: 'You stop hearing and seeing each other in every game, they cannot join your games or send you friend requests, and they are not told. You can unblock them from their profile.', buttons: [['Cancel', 'txt'], ['Block', 'big', () => {
     pplSet(id, 'mv', 1); pplSet(id, 'mc', 1); pplSet(id, 'n', w.name); vSendAll();
     if (w.fc && Net.kind == 'online') Net.send('fr', {op: 'blk', fc: w.fc, v: 1}); else toast(w.name + ' is muted for you.');
     chpDraw();
