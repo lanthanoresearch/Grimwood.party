@@ -46,6 +46,7 @@ need(J(`holdHas('torch',G.me)`), 'a controller waits for the held press with one
 for (const k of ['stick', 'revolver', 'shotgun', 'map', 'decoy', 'flare']) { give(null, `{id:75,k:'${k}',ammo:1}`); S.ev('torchNudge(-1);0'); need(J('torchLevel()') == 2, k + ': no heights') }
 /* it travels: in the input, on the host, in the snapshot, and somebody else's hand goes there */
 give('flash'); lv(0); need(J('torchInput(G.me)') == 0, 'the input carries it'); run(2, {th: 0}); need(J('G.me.th') == 0 && J('packEnt(G.me).th') == 0, 'the host keeps it and the snapshot carries it');
+for (const [v, w] of [[9, 2], [-3, 0], [[1, 2], 1], [2, 2]]) { S.ev('G.me.th=1;0'); S.step(1, {th: v}); need(J('G.me.th') == w, `a height of ${JSON.stringify(v)} from another page is ${w}`) }
 S.ev(`window.__o=hunters().find(e=>e!==G.me);{const e=__o;e.pos=[G.me.pos[0]+3,0,G.me.pos[2]];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.lt={id:76,k:'flash',fuel:300,lit:1};e.tool=null;refreshHold(e)}0`);
 const O = []; for (const n of [undefined, 0, 1, 2]) { S.ev(`__o.th=${n};0`); run(60); O.push(J('__at(__o)')) }
 need(Math.abs(O[0].y - O[2].y) < .06, 'one who never said (AI people): at the side'); need(O[1].y < O[2].y - .15 && O[3].y > O[2].y + .15 && O[3].fist < -.8, `a friend's is seen at all three (${O.slice(1).map(x => x.y.toFixed(2)).join(', ')} m)`);

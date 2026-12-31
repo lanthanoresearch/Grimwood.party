@@ -102,7 +102,7 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  /* water: depth, current, swimming, breath (46-water-body) */waterStep(e,dt);if(e.state=='dead')return;
  /* where their dot is (40b-aim-turn), and a wind-up called off */e.at=I.at||null;if(I.canc)hunCancel(e);
  if(e.state=='held'||e.state=='pinned'){if(e.act||e.use)cancelAct(e);e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
- mapStep(e,I);/* 36d */e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null)e.th=I.th;e.fat=e.ap?e.ap.b:0;
+ mapStep(e,I);/* 36d */e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null&&isFinite(I.th))e.th=clamp(+I.th,0,2);e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
  if(e.lad&&ladderStep(e,I,wx,wz,dt))return;/* on a ladder (45b-ladder) */if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);{/* over to it as a step, not flung there */const V=e.stv&&e.stv[2]===e.seat?e.stv:(e.stv=[0,0,e.seat]),q=1+14*dt+49*dt*dt;for(const j of[0,2]){const o=j>>1;V[o]=(V[o]+49*(e.seat[j]+f[j]*.10-e.pos[j])*dt)/q;e.pos[j]+=V[o]*dt}}e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(e.act)useStep(e,{...I,use:0,h:0},dt);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(stillAct(e)){wx*=.35;wz*=.35}
