@@ -15,7 +15,7 @@ g.ev(`window.me=G.me;for(const e of G.ents)if(e!==me){e.ai=null;e.pos=[e.pos[0]+
 const spot = J(`return tHere()`); ok(!!spot, 'an open level place');
 /* each thing from all sides: crawl at it; is any part in it on the way, does one get under it where there is room */
 const slope = J(`return tHere(1)`); ok(!!slope, 'and a sloping one');
-for (const [k, room, sp_] of [['bench', 1], ['picnic', 1], ['bench', 1, 1], ['picnic', 1, 1], ['outhouse', 0], ['woodpile', 0], ['hay', 0], ['well', 0]]) {
+for (const [k, room, sp_] of [['bench', 1], ['picnic', 1], ['bench', 1, 1], ['picnic', 1, 1], ['outhouse', 0], ['woodpile', 0], ['hay', 0], ['well', 0], ['car', 1], ['car', 1, 1], ['pickup', 1]]) {
   const sp = sp_ ? slope : spot, r = J(`const o={n:0,und:0,deep:0,what:'',up:0,tr:[]};for(let i=0;i<8;i++){const tr=[];o.tr.push(tr);const a=i/8*TAU+.05;tPl={k:'${k}',x:${sp[0]},z:${sp[1]},yaw:0,c:1,s:0,y:min(...[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(q=>terrainH(${sp[0]}+q[0]*.9,${sp[1]}+q[1]*.6)))-.02};tPut(tPl.x+sin(a)*3,tPl.z+cos(a)*3,a+PI);INM.prone=1;goF(70,{});let u=0;for(let j=0;j<14;j++){goF(26,{fwd:1});const d=tDeep();if(d[0]>o.deep){o.deep=d[0];o.what=d[1]+' '+i+' '+j}tr.push([+(me.pos[0]-tPl.x).toFixed(1),+(me.pos[2]-tPl.z).toFixed(1),me.und|0,me.prone|0]);if(me.und){u=1;if(j%4==1){INM.prone=0;goF(40,{});if(!me.prone&&underAt(me.pos[0],me.pos[1],me.pos[2],-.05))o.up++;INM.prone=1}}}o.n++;o.und+=u}tPl=null;INM.prone=0;return o`);
   if (process.env.TR) r.tr.forEach(t => console.log(JSON.stringify(t)));
   ok(r.deep < .08, `${k}${sp_ ? ' on a slope' : ''}: crawling at it from ${r.n} sides, no part of the body goes into it (worst ${r.deep} m ${r.what})`);
