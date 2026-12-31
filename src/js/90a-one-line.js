@@ -31,6 +31,8 @@ function oneFit(L) {
     /* its line stays as high as it was: nothing around it moves */
     for (const m of M) { m.z = max(ONEL.min, floor((m.z * m.room / m.w - .02) * 20) / 20); m.e.style.setProperty('font-size', m.z + 'px', 'important'); if (m.lh != 'normal' && !m.e.matches(ONEL.say)) m.e.style.lineHeight = m.lh }
   }
+  /* (a game's name of 24 wide letters in a sentence does not fit even so: as large as ever, and broken) */
+  for (const e of L) if (e.style.fontSize && e.matches(ONEL.say)) { const cs = getComputedStyle(e); if (oneWide(e, cs) > oneRoom(e, cs) + .5) e.style.fontSize = '' }
   for (const e of L) { e.classList.remove('one2'); ONEL.was.set(e, key(e)) }
 }
 /* all of them once more: another text size, a turned phone, the letters have loaded
