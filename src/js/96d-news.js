@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30d', date: '2026-12-30', title: 'The end map works on phones', items: [
+    'On a phone the end of the night has the whole phone to itself now: the list scrolls and the buttons answer at once.',
+    'A finger still down when the night ends no longer picks somebody by accident.',
+    'Say you are 18 or older, and chat, voice and private messages with your friends are on from the start. Private messages are only ever with friends.'
+  ]},
   {id: '2026-12-30c', date: '2026-12-30', title: 'Nobody burns from the cold', items: [
     'On winter nights people caught fire just by breathing. That is fixed: only real fire burns you now.'
   ]},

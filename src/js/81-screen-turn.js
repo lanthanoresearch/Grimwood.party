@@ -48,6 +48,8 @@ function restorePre(){if(!TRN.pre)return;const pre=TRN.pre;TRN.pre=null;scrChip(
 /* when the switch is on, every tap or click in a night tries to get back to full screen; when it is off, the game never asks */
 function keepFull(e,force){if(window.__T&&!window.__scr||capt||e&&e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  /* (paused, the browser's own bar may be wanted: only the way back into the night takes full screen) */
+ /* (nor on the results: the page would change its size under the finger, and that press would be lost; the next night asks again) */
+ if(!force&&!TRN.going&&playNow()&&G.phase=='res'&&!fsOn())return;
  if(!playNow()&&!TRN.going||paused&&!force&&!(e&&e.target&&e.target.closest&&e.target.closest('#bRes')))return;notePre();
  if(fsOn()){scrHold();return}
  if(scrApp())scrHold();
