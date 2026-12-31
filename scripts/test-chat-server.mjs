@@ -10,6 +10,8 @@
 //     with coturn's time-limited HMAC credentials;
 //   - friend messages: device keys, only friends, sealed boxes passed as they are, kept for an offline friend and
 //     handed over when they come back, your other devices get a copy;
+//   - a line or a message sent again with the same number (its page heard no answer) is passed on once and answered again;
+//     a friend message is kept until a device says it has it ('got'), and its writer hears that;
 //   - reports are written to data/reports.jsonl.
 // Usage: node scripts/test-chat-server.mjs        Needs: cd server && npm install
 import {spawn, execFileSync} from 'node:child_process';
@@ -89,6 +91,8 @@ try {
   ok(!C.has('chat', m => m.from == 'pa'), 'a minor never gets game chat');
   ok(!D.has('chat', m => m.from == 'pa'), 'someone who has not answered the age question never gets game chat');
   ok(!E.has('chat', m => m.from == 'pa'), 'another game never gets it');
+  A.send('chat', {code, x: 'Anyone near the barn?', n: 'n1'}); r = await A.wait('chat', m => m.from == 'server' && m.n == 'n1'); await sleep(150);
+  ok(r && r.ok && r.got === 1 && !B.has('chat', m => m.from == 'pa'), 'the same line sent again is answered again and reaches nobody twice');
   C.send('chat', {code, x: 'hi', n: 'c1'}); r = await C.wait('chat', m => m.from == 'server');
   ok(r && r.err == 'minor', 'a minor cannot send game chat');
   D.send('chat', {code, x: 'hi', n: 'd1'}); r = await D.wait('chat', m => m.from == 'server');
@@ -203,6 +207,18 @@ try {
   r = await Y2.wait('dm', m => m.op == 'msg'); ok(r && r.n == 'q2', 'and arrives when they come back');
   const X2 = await device('px2', 'Xia', X.tok); X2.clear();
   X.send('dm', {op: 'send', id: Y.me.id, n: 'q3', box}); r = await X2.wait('dm', m => m.op == 'msg'); ok(r && r.n == 'q3', 'your other devices get a copy of what you send');
+
+  /* a page that says what it has: a message stays with the server until then, whatever became of the connection */
+  Y2.send('dm', {op: 'key', dev: 'devy01', pub, acks: 1}); await Y2.wait('dm', m => m.op == 'key'); Y2.clear(); X.clear();
+  X.send('dm', {op: 'send', id: Y.me.id, n: 'q4', box}); r = await X.wait('dm', m => m.op == 'send' && m.n == 'q4'); ok(r && r.ok && r.live == 0, 'handed over but not said to have arrived: it waits');
+  X.send('dm', {op: 'send', id: Y.me.id, n: 'q4', box}); r = await X.wait('dm', m => m.op == 'send' && m.n == 'q4'); await sleep(150);
+  ok(r && r.ok && Y2.got.filter(m => m.t == 'dm' && m.op == 'msg' && m.n == 'q4').length == 1, 'the same message sent again is handed over once');
+  Y2.clear(); Y2.send('dm', {op: 'pull'}); r = await Y2.wait('dm', m => m.op == 'msg' && m.n == 'q4'); ok(r, 'a connection that broke at that moment: they get it with the next one');
+  X.clear(); await sleep(100); Y2.send('dm', {op: 'got', ids: [r && r.mid, ...Y2.got.filter(m => m.op == 'msg').map(m => m.mid)]}); r = await X.wait('dm', m => m.op == 'send' && m.n == 'q4'); ok(r && r.live == 1, 'they have it now, and its writer hears so');
+  Y2.clear(); Y2.send('dm', {op: 'pull'}); r = await Y2.wait('dm', m => m.op == 'pull'); ok(r && r.n === 0 && !Y2.has('dm', m => m.op == 'msg'), 'and nothing waits any more');
+  Z.send('dm', {op: 'got', ids: ['m1', 'm2']}); Z.send('dm', {op: 'got', ids: 'x'}); await sleep(100); Z.send('dm', {op: 'pull'}); ok((await Z.wait('dm', m => m.op == 'pull')).ok, 'nonsense about what somebody has does nothing');
+  X.send('dm', {op: 'send', id: Y.me.id, n: 'q5', box}); await X.wait('dm', m => m.op == 'send' && m.n == 'q5'); X.send('fr', {op: 'rm', id: Y.me.id}); await sleep(300); Y2.clear(); Y2.send('dm', {op: 'pull'}); await Y2.wait('dm', m => m.op == 'pull');
+  X.send('dm', {op: 'send', id: Y.me.id, n: 'q6', box}); r = await X.wait('dm', m => m.op == 'send' && m.n == 'q6'); ok(r && r.err == 'friend' && !Y2.has('dm', m => m.op == 'msg'), 'friends no more: nothing goes, and what waited is not handed over');
 
   /* ---- reports ---- */
   A.send('rep', {sid: 'pg', why: 'harass', note: 'kept shouting', lines: ['Grown: line one', 'Grown: line two'], code}); r = await A.wait('rep');
