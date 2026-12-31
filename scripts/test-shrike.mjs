@@ -51,6 +51,10 @@ if (P('fly')) {
   const q = J(`(()=>{const m=__s,[x,z]=__O;__air(m,x,z,20);let t=0;__drive(m,1,()=>({q:1}));while(wingOf(m).air&&t++<400)__drive(m,1,()=>({}));const land={t:t/30,h:__h(m),st:m.state,life:m.life/m.maxLife};__air(m,x,z,30);__drive(m,900,i=>({jumpHeld:1}));const top=__h(m);__drive(m,900,i=>({}));return{land,top,stay:[__h(m),wingOf(m).air]}})()`);
   ok(q.land.t < 5 && q.land.h < .05 && q.land.st == 'ok' && q.land.life == 1, 'its button in the air lands it, unhurt', q.land); ok(q.top < 47 && q.stay[1] == 1 && Math.abs(q.stay[0] - q.top) < 1, 'as high as 45 m, and it stays up as long as it likes', q);
 }
+if (P('fly')) {
+  const r = J(`(()=>{const m=__s,[x,z]=__O,R=[];__at(m,x,z);m.wing=null;__drive(m,3,()=>({}));m.anim={n:'swipe',t:0,len:.6,tg:null};__drive(m,3,()=>({}));R.push(m.anim&&m.anim.n);__drive(m,1,()=>({q:1}));R.push(wingOf(m).air);__drive(m,28,()=>({}));R.push(wingOf(m).air);__drive(m,30,()=>({}));R.push(wingOf(m).air,wingOf(m).ld);return R})()`);
+  ok(r[0] && !r[1] && r[2] && r[3] && !r[4], 'its button pressed in the middle of a blow takes it off right after, once', r);
+}
 if (P('cover')) {
   /* over the wood, everywhere: never inside a trunk or a crown, never through the ground, never stuck */
   const r = J(`(()=>{const m=__s;let bad=0,in_=0,stuck=0,n=0,a=1;const o=[];for(let k=0;k<14;k++){const x=(k*97)%600-300,z=(k*173)%600-300;__air(m,x,z,24);let y=k;for(let i=0;i<7;i++){const p=[...m.pos];y+=1.3;__drive(m,30,j=>({mx:Math.sin(y),mz:Math.cos(y),yaw:y,run:1,crouch:i%3==1,jumpHeld:i%3==2}));if(!wingOf(m).air)__drive(m,20,j=>({q:j==0,jumpHeld:1}));n++;if(m.pos[1]<terrainH(m.pos[0],m.pos[2])-.1)bad++;const c=[m.pos[0],m.pos[1]+1.3,m.pos[2]];if(wingOf(m).air&&crownPush([...c],.2))in_++;if(dist(p,m.pos)<.6){stuck++;if(stuck>3)a=0}if(flyRoofed(m.pos)&&wingOf(m).air)bad++;if(!m.pos.every(isFinite))bad+=100}}return{bad,in_,stuck,n}})()`);

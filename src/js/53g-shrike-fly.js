@@ -112,7 +112,7 @@ function flyNo(m) {
 }
 function flyOff(m) {
   if (m.state == 'tree') { setState(m, 'ok'); m.tree = null } if (m.state == 'ok') m.anim = null; if (m.tool) dropItem(m, 'tool');
-  m.charge = 0; m.qAtk = 0; m.leapT = 0; m.wd = 0; m.crouch = false; m.liftY = null; m.vel[1] = max(m.vel[1], 4.6); m.ground = false; shrikeSet(m, {air: 1, perch: 0, ld: 0, dive: 0});
+  m.qFly = 0; m.charge = 0; m.qAtk = 0; m.leapT = 0; m.wd = 0; m.crouch = false; m.liftY = null; m.vel[1] = max(m.vel[1], 4.6); m.ground = false; shrikeSet(m, {air: 1, perch: 0, ld: 0, dive: 0});
 }
 /* its feet are down: on foot from here on */
 function flyDown(m, perch = 0) {
@@ -164,6 +164,8 @@ function perchStep(m, I, dt) {
   if (!alive(m)) { if (w.air || w.dive || w.stun || w.hit || w.perch) shrikeSet(m, {air: 0, dive: 0, stun: 0, hit: 0, perch: 0, ld: 0}); return f(m, I, dt) }
   if (w.air && (m.state == 'ok' || m.state == 'hold') && !monAsleep()) return airStep(m, I, dt);
   if (w.air) shrikeSet(m, {air: 0, dive: 0, ld: 0});
+  /* its button pressed in the middle of a blow, or just as it has sat down: kept for a moment, not lost */
+  if (I.q) m.qFly = G.t + .9; else if (m.qFly > G.t && !w.stun && !w.hit) I = {...I, q: 1};
   if (w.perch && w.perch != 2 && m.state == 'ok') return perchStep(m, I, dt);
   if (w.stun) { w.left = (w.left > 0 ? w.left : max(dt, MTYPES[3].fly.miss - w.t)) - dt;/* (the second: a page that has just taken over the night) */ if (w.left <= 0 || m.state != 'ok') shrikeSet(m, {stun: 0, left: 0}) }
   if (w.hit && (m.wsw || m.state == 'down')) shrikeSet(m, {hit: 0});

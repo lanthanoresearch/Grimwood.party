@@ -87,6 +87,7 @@ prediction; 81, 80b, 86, 86c, 90, 90b for controls and words; 92c kept nights; 9
 - The host left in the middle of a fall: the new one knew nothing of how it began, and it hung there for the rest of the night. What only the host knows is now made again from `wingOf` (`flyDive`; `left` too).
 - Past the lip of the world "the ground" is hundreds of metres down, so it was drawn down over the edge. It is held over the land now (`rimJ`), in a fall too; who walked off can open its wings and comes back up.
 - `tmp` on somebody (whom it is just coming down on) was set and never read: its feet trampled them on top of the fall. Now read in 46c `trample`, for the Shrike alone. Whoever is right under it takes the whole fall, others pressed close half.
+- Its button pressed in the middle of a blow on foot, or just as it sat down, was lost without a word: kept .9 s now (`qFly`).
 - The bones of the wings were rows of bright specks from afar; the skin between its legs let too much light through. Far off its wing skin is made anew every second picture.
 
 A page with the bare kind already says that it knows it (`mk` 3): the bare kind must not go out in a release without the rest, or an open page would play the stand-in.

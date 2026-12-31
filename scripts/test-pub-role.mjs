@@ -101,9 +101,11 @@ test('the Skinwalker', () => {
 });
 test('the Shrike', () => {
   /* taken over high in the air, and left there again */
-  open('h', {kind: 3}); run(1); A.E(`{const m=monsters()[0];let p=null;for(let i=0;i<3000&&!p;i++){const a=i*2.4,r=40+i*.1,x=sin(a)*r,z=cos(a)*r;if(rimDist(x,z)>-60||coverOver([x,terrainH(x,z),z])||structNear(x,z,16))continue;let f=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<10)f=0});if(f)p=[x,terrainH(x,z)+25,z]}m.pos=p;m.vel=[0,0,0];setState(m,'ok');m.ground=false;shrikeSet(m,{air:1,perch:0,dive:0,ld:0})}0`);
+  open('h', {kind: 3}); run(1); A.E(`{const m=monsters()[0];let p=null;for(let i=0;i<3000&&!p;i++){const a=i*2.4,r=40+i*.1,x=sin(a)*r,z=cos(a)*r;if(rimDist(x,z)>-60||coverOver([x,terrainH(x,z),z])||structNear(x,z,16))continue;let f=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<10)f=0});if(f)p=[x,terrainH(x,z)+25,z]}window.__open=[p[0],terrainH(p[0],p[2]),p[2]];m.pos=p;m.vel=[0,0,0];setState(m,'ok');m.ground=false;shrikeSet(m,{air:1,perch:0,dive:0,ld:0})}0`);
   const up = (q, i = 0) => q.J(`(m=>[wingOf(m).air||wingOf(m).perch,Math.round(m.pos[1]-terrainH(m.pos[0],m.pos[2])),m.state,Math.round(m.life)])(monsters()[${i}])`);
   join(B, 'm'); wait(B); ok(A.E('isShrike(monsters()[0])') && B.E('isShrike(G.me)') && !B.E('G.me.sub') && said(B, /You are the Shrike/), 'somebody else is it, and hears so', [B.J('[G.me.mtype,G.me.sub||0]'), B.J('__said')]); gives('  at a good moment'); agree('  then');
+  /* (wherever the AI had left it, under a trunk or in the middle of landing: on its feet in the open) */
+  A.E(`{const m=monsters()[0];m.pos=[...__open];m.vel=[0,0,0];m.wv=[0,0];m.anim=null;m.ground=true;setState(m,'ok');shrikeSet(m,{air:0,perch:0,dive:0,ld:0})}0`); run(.5);
   if (!B.E('wingOf(G.me).air')) { B.E('IN.e.q=1;0'); run(.5) } B.E('IN.d={jump:1};0'); run(3); B.E('IN.d={};0'); run(.5); const a = up(A), b = up(B); ok(a[0] && b[0] && a[1] > 12 && Math.abs(a[1] - b[1]) < 2, '  it flies up where its player wants, the same on both pages', [a, b]);
   leaves(B); run(.3); const c = up(A), l = A.E('monsters()[0].life'); run(6); const m = mon(A); ok(c[0] && m.bot && m.ai && m.name == 'The Shrike' && A.E('monsters()[0].life') >= l - 1 && A.E('alive(monsters()[0])'), '  they leave while it is up there: the AI flies on with it, unhurt', [c, up(A), m]);
 });
