@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30b', date: '2026-12-30', title: 'See what everyone is doing', items: [
+    'Everything you do with your hands is now shown, step by step: setting up the heat decoy, building and lighting a fire, tying a wound, helping somebody up, putting up a tent, searching, fixing and calling for help.',
+    'Through your own eyes you see your hands do the work, and the view goes down with you when you pick something up.',
+    'Picking up, handing over, loading and changing what you carry have real movements, and stopping halfway no longer snaps.',
+    'Every task has something real to work on: a radio, a generator, a gas valve, a telephone line, a beacon, a buried box and crates to search.',
+    'A tourniquet, belt or bandage stays where it was tied, and everybody can see it.',
+    'The monster bends down for what it picks up.'
+  ]},
   {id: '2026-12-30a', date: '2026-12-30', title: 'New sounds, and menus that fit together', items: [
     'Better sounds for nearly everything: real screams, steps, shots, wind, rain, water, fires and animals. The monster sounds more real, and its roar echoes through the woods.',
     'Quiet, eerie music under the night. Turn it up, down or off in Settings, Audio.',

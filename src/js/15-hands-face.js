@@ -31,7 +31,7 @@ Rig.prototype.fingers = function (e, dt) {
   for (let s = 0; s < 2; s++) {
     const H = (e.hold || [])[s], role = H && H.r;
     let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
-    const GR = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s);   // (15g-grip)
+    const GR0 = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s), DG = doGrip(e, s), GR = DG ? DG.none ? null : DG : GR0;   // (15g-grip; 11d-doing: closed on what the work needs, not on what it holds)
     if (GR) g = .95;
     if (e.state == 'tree') g = .72;
     if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
@@ -39,7 +39,7 @@ Rig.prototype.fingers = function (e, dt) {
     if (e.cut && e.cut[s]) g = .5;
     /* reaching for something: open, then close on it */
     const A = e.act;
-    if (A && (A.k == 'take' || A.k == 'snuff') && s == (A.w ?? (A.k == 'snuff' ? 0 : 1))) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
+    if (A && A.k == 'take' && s == (A.w ?? 1)) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
     if (e.use && e.use.k == 'branch' && !role) g = .2 + .7 * smooth(.25, .5, e.use.t || 0);
     if (a.n == 'claw' || (a.n == 'stab' && !role)) g = .95;
     const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }

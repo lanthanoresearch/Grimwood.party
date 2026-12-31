@@ -296,21 +296,22 @@ function mfDraw(cam, LC, parts, dt, props, flame) {
   /* being made: the stick is broken in half and laid, the flint is struck on the steel, sparks fall on the wood, smoke, the first small flame */
   for (const e of G.ents) {
     const u = e.use; if (!u || u.k != 'mkfire' || !e.useP || dist(e.pos, cam) > 90) continue;
-    const k = clamp(u.t / (u.len || 4)), p = add(e.useP, [0, -.1, 0]), kit = !u.b, W = e.rig && e.rig.w, hL = W && W.haL, hR = W && W.haR;
+    const k = doU(e) /* (smooth on every page, and the hands go by the same: 11d) */, p = add(e.useP, [0, -.1, 0]), kit = !u.b, W = e.rig && e.rig.w, hL = W && W.haL, hR = W && W.haR;
     const yaw = e.yaw || 0, fwx = sin(yaw), fwz = cos(yaw), rtx = fwz, rtz = -fwx, sd = stickOf(e.wt && e.wt.k == 'stick' ? e.wt : {id: e.id});
     if (kit) {
+      const mm = e.rig && e.rig.DO && e.rig.DO.mm === 0 ? 0 : 1, hM = mm ? hR : hL, hO = mm ? hL : hR, gM = W && W[mm ? 'grR' : 'grL'], gO = W && W[mm ? 'grL' : 'grR'], ts = mm ? -.36 : .36;
       /* the tin is set down beside the spot while the hands are busy with the stick and the flint */
-      props.push({m: 'fkit', p: [p[0] + rtx * .36 + fwx * .06, p[1] + .022, p[2] + rtz * .36 + fwz * .06], q: qY(yaw + 1.3), s: [.82, .82, .82], ts: 1});
+      props.push({m: 'fkit', p: [p[0] + rtx * ts + fwx * .02, p[1] + .022, p[2] + rtz * ts + fwz * .02], q: qY(yaw + 1.3), s: [.82, .82, .82], ts: 1});
       if (k < .17 && hL && hR) { /* the whole stick, held between the two hands above the spot */
-        const mid = mix3(hL, hR, .5), d = norm(sub(hR, hL)); mfStick(props, mid, d, max(.3, dist(hR, hL) + .2), .95, sd);
-      } else if (k >= .17 && k < .36) { /* the two halves, one in each hand, going down onto the spot */
-        const sc = 1 - smooth(.30, .36, k); if (sc > .02) for (const h of [hL, hR]) if (h) mfStick(props, h, norm(sub(p, h)), .26 * sc, .9, sd);
+        const mid = mix3(hL, hR, .5), d = norm(sub(hR, hL)); mfStick(props, mid, d, .52, .95, sd);
+      } else if (k >= .17 && k < .335) { /* the two halves, one in each hand, going down onto the spot */
+        for (const [h, g, q] of [[hO, gO, .245], [hM, gM, .305]]) if (h && k < q + .03) mfStick(props, h, norm(g || sub(p, h)), .27 * (1 - smooth(q, q + .03, k)) + .01, .9, sd);
       }
       mfWood(props, p, e.id, e.id * 7 + 3, 5, smooth(.22, .44, k), 0);
-      if (k >= .44 && k < .88 && hL && hR) { /* the steel in the left hand, the flint struck across it with the right */
-        props.push({m: 'mfsteel', p: add(hL, [0, .01, 0]), q: dirQ(norm(sub(p, hL))), s: [1, 1, 1], ts: 1}, {m: 'mfflint', p: hR, q: dirQ(norm(sub(p, hR))), s: [1, 1, 1], ts: 1});
+      if (k >= .405 && k < .862 && hL && hR) { /* the steel in one hand, the flint struck across it with the other */
+        props.push({m: 'mfsteel', p: madd(hO, norm(gO || [0, 1, 0]), .035), q: dirQ(norm(gO || sub(p, hO))), s: [1, 1, 1], ts: 1}, {m: 'mfflint', p: madd(hM, norm(gM || [0, 1, 0]), .03), q: dirQ(norm(gM || sub(p, hM))), s: [1, 1, 1], ts: 1});
         if (MF_HIT.some(q => k >= q - .004 && k < q + .026)) {
-          const sp = mix3(hL, hR, .68); LC.push({p: sp, c: [8, 5.4, 2.2], r: 5, i: e.id * 5 + 62});
+          const sp = mix3(hO, hM, .5); sp[1] -= .03; LC.push({p: sp, c: [8, 5.4, 2.2], r: 5, i: e.id * 5 + 62});
           if (random() < dt * 140) for (let i = 0; i < 2; i++) part({p: add(sp, [random() * .05 - .025, random() * .04 - .02, random() * .05 - .025]), v: [(random() - .5) * 1.7, .25 + random() * .8, (random() - .5) * 1.7], g: 5, life: .16 + random() * .26, s: .0028 + random() * .0034, t: 2, c: [10, 6.2, 2.4, 1]});
         }
       }
@@ -319,6 +320,9 @@ function mfDraw(cam, LC, parts, dt, props, flame) {
       const hand = add(p, [0, .16, 0]), st = frac(k * 12.5); if (k > .45 && k < .86 && st >= 0 && st < .35 && random() < dt * 90) for (let i = 0; i < 2; i++) part({p: add(hand, [random() * .08 - .04, random() * .05, random() * .08 - .04]), v: [(random() - .5) * 1.4, .3 + random() * .6, (random() - .5) * 1.4], g: 5, life: .18 + random() * .3, s: .003 + random() * .004, t: 2, c: [10, 6, 2.4, 1]});
     }
     if (k > .55 && random() < dt * lerp(4, 14, k)) part({p: add(p, [random() * .1 - .05, .14, random() * .1 - .05]), v: [WX.wd[0] * .3, .5 + random() * .3, WX.wd[1] * .3], life: 1.8, s: .06, gr: .3, t: 3, c: [.075, .072, .07, .3 * k]});
+    if (k > .80) { /* embers in the grass: they brighten with every breath blown on them, before the flame and under it */
+      const b = smooth(.80, .86, k) * (.35 + .65 * max(doBell(.87, .925, k), doBell(.93, .99, k))); if (dist(p, cam) < 40) for (let i = 0; i < 6; i++) { const a = i * 2.4 + e.id, r = .02 + .05 * hsh(e.id, i, 925), g = b * (.6 + .4 * hsh(e.id, i, 926)); parts.push({p: add(p, [sin(a) * r, .05 + .03 * hsh(e.id, i, 927), cos(a) * r]), s: .022, t: 0, c: [5 * g, 1.3 * g, .16 * g, 1]}) }
+    }
     if (k > .86) { const g = smooth(.86, 1, k); flame(add(p, [0, .08, 0]), .10 + .14 * g, e.id * 5 + 60, .6 + .4 * g); LC.push({p: add(p, [0, .35, 0]), c: [6 * g, 2.3 * g, .7 * g], r: 14, i: e.id * 5 + 61}) }
   }
 }

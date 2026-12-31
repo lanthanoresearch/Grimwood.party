@@ -528,7 +528,7 @@ function lanternAt(x) {
 /* lights at the tasks: the lanterns, and red flares where the way out is (seen from far off) */
 function modeLights(cam, LC, parts, dt, props) {
   if (G.phase != 'play' || !G.md) return;
-  const S = curStage(); if (!S || !S.T) return;
+  const S = curStage(); taskThings(cam, LC, parts, props); if (!S || !S.T) return;
   S.T.forEach((x, i) => {
     if (G.md.d[i]) return;
     const d = dist(x.p, cam), id = i * 7 + G.md.st * 13;

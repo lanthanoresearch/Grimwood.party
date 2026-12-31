@@ -84,7 +84,10 @@ Rig.prototype.legClear = function (t, g, how, k, e) {
   C.push([P.pel, P.che, .15 + .05 * f + h, .13 + .02 * f + h]);
   /* and the arm that holds it: the butt goes past the elbow, not into it */
   if (how == 'two' && P['el' + s0]) { const S0 = P['sh' + s0], E0 = P['el' + s0]; C.push([S0, E0, .058 + .012 * f + h, .05 + .01 * f + h, 1], [E0, mix3(E0, P['wr' + s0], .45), .05 + .01 * f + h, .04 + h, 1]) }
-  const w = P.fw || [0, 0, 0], q = rodClear(add(t, o), g, L, C, [w[0] * .75, .66, w[2] * .75]); return [sub(q[0], o), q[1]];
+  const w = P.fw || [0, 0, 0], q = rodClear(add(t, o), g, L, C, [w[0] * .75, .66, w[2] * .75]);
+  /* bent down over something the thighs come up against it from below: it is moved off them over a moment, not flicked from one side of a knee to the other (11d) */
+  const wk = this.DO ? smooth(0, .15, this.DO.w) : 0, A = sub(q[0], add(t, o)), B = sub(q[1], g), Z = this.lcZ, r = 1 - exp(-lerp(90, 13, wk) * (this.rdt || .02)); this.lcZ = Z && wk > .01 ? [mix3(Z[0], A, r), mix3(Z[1], B, r)] : [A, B];
+  if (wk > .01) return [add(t, this.lcZ[0]), norm(add(g, this.lcZ[1]))]; return [sub(q[0], o), q[1]];
 };
 /* a rod (held at t, pointing along g, L[0] behind the hand and L[1] ahead of it) moved clear of round limbs [a, b, ra, rb] */
 function rodClear(t, g, L, C, out) {
