@@ -117,7 +117,7 @@ function wilLife(dt) {
   for (const F of WLF.crows) {
     const u = t - F.t; if (u < 0 || u > 34) continue; const a = F.a, c = F.c || (F.c = [round(cam[0] / 40) * 40, 0, round(cam[2] / 40) * 40]);
     for (let i = 0; i < F.n; i++) {
-      const r = q => h3(i, q, 40 + F.k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = c[0] + sin(a) * s + cos(a) * l, z = c[2] + cos(a) * s - sin(a) * l, y = terrainH(c[0], c[2]) + (F.y || 27) + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1);
+      const r = q => h3(i, q, 40 + F.k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = c[0] + sin(a) * s + cos(a) * l, z = c[2] + cos(a) * s - sin(a) * l, y = (c[1] || terrainH(c[0], c[2]) + 27) + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1);
       /* one or another of them caws */
       const j = floor(u / 2.2); if (i == floor(F.q[j % 12] * F.n) && F.j != j && u % 2.2 > F.q[(j + 5) % 12] * 1.6) { F.j = j; if (F.q[(j + 3) % 12] < .6 && !wilHush([x, y, z])) sfx('caw', [x, y, z], 1) }
     }
@@ -182,7 +182,7 @@ function wlfCalls() {
   for (let t = u(35, 170); t < len; t += u(110, 290)) for (let i = 0, n = 1 + floor(r() * 2.6), w = 0; i < n; i++, w += u(9, 17)) L.push({t: t + w, k: 'owl'});
   /* crows go home across the sunset, in the film before the night (92: it looks to -x), and cross over twice in the first light */
   WLF.crows = [[0, 0], [1, len * u(.935, .957)], [2, len * u(.962, .983)]].map(([k, t]) => ({k, t, a: r() * TAU, n: 4 + floor(r() * 6), q: Array.from({length: 12}, () => r()), c: null}));
-  { const F = WLF.crows[0], s = F.a > PI ? 1 : -1; F.t = -21 - F.q[0] * 1.5; F.a = -PI / 2 + s * (.5 + .25 * F.q[1]); F.c = [-88, 0, (F.q[2] - .5) * 14]; F.y = 17 }
+  { const F = WLF.crows[0], s = F.a > PI ? 1 : -1; F.t = -23 - F.q[0]; F.a = -PI / 2 + s * (.55 + .3 * F.q[1]); F.c = [-60, terrainH(6, 1) + 11, (F.q[2] - .5) * 8] }
   /* the woods hold their breath: a few spells in which nothing calls, not even the insects */
   WLF.calm = []; for (let t = u(90, 240); t < len * .93; t += u(170, 330)) { const d = u(35, 95); WLF.calm.push([t, t + d]); t += d }
   if (G.inf) { WLF.crows = WLF.crows.slice(0, cn ? 0 : 1); const o = cn * WLF_SPAN; for (const c of L) c.t += o; for (const c of WLF.calm) { c[0] += o; c[1] += o } }

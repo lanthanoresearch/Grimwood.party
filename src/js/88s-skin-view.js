@@ -1,7 +1,6 @@
 /* ===== Playing the Skinwalker (53e-skin-form): its view, its controls and the few words it is told =====
    As a person it has a person's camera, dot and hands: whatever asks for the player's own body gets the one it has now. Its
    sight is the same in either shape and all through the change: no colour, no blur, nothing at the edges. */
-IC.shape = '<circle cx="12" cy="8.700" r="2.200"/><path d="M8 16.600c.2-3.100 1.700-4.800 4-4.800s3.800 1.700 4 4.800M3.300 11.200A8.900 8.900 0 0 1 17.600 5M18.200 1.900l-.4 3.400-3.400-.4M20.700 12.800A8.900 8.900 0 0 1 6.400 19M5.800 22.100l.4-3.400 3.400.4"/>';
 /* the camera of the body it has: from one to the other it glides */
 { const f = camFor; camFor = (e, dt) => {
   if (!isSkin(e)) return f(e, dt);

@@ -4,7 +4,7 @@
    while it has it, and an AI monster does without it too (its senses ask m.pow, which nothing turns on then).
    opt: the setting that takes it away (false; anything else is on, also in setups from before). key: the button it is on.
    A new kind of monster adds its power here and its kind to MON_PWR. */
-const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'eye'}, echo: {n: 'Sound vision', opt: 'mnv', key: 'sight', ic: 'echo'},
+const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'heat'}, echo: {n: 'Sound vision', opt: 'mnv', key: 'sight', ic: 'echo'},
   form: {n: 'Change shape', opt: 'mnv', key: 'sight', ic: 'shape'}};
 const MON_PWR = ['heat', 'echo', 'form'];   // by kind of monster (39b-monsters)
 /* the other button of the monster's: its voice, by kind and by what the night lets it do. The Beast roars; the Pale One clicks to see (53b), and shrieks
