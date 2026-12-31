@@ -30,6 +30,7 @@
 .mcp>i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
 .mcp[aria-pressed=true]>i{background:var(--em)}.mcp[aria-pressed=true]>i::after{transform:translateX(20px)}
 /* the pop-up of the lobby */
+@media (min-width:700px) and (min-height:501px){#lobMon{max-width:640px}}
 #lobMon .mcbox{flex:0 1 auto;min-height:0;margin:0 -6px;padding:0 6px 8px;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
 /* the lobby's button: a line for each monster */
 #lobby.inlobby button.mwho{position:relative;display:grid;gap:2px;flex:none;width:100%;min-height:44px;align-content:center;margin:8px 0 0;padding:6px 30px 6px 8px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035);text-align:left;color:var(--dim)}
