@@ -80,6 +80,8 @@ const world = s => J(`(()=>{loadWorld('SAMEWOODS',{map:1,obj:1,sea:${s}});let h=
   check(z.say.length == 0, '  and nothing is ever said about it', z); check(z.red && z.red[0] < 20 && z.red[1] > 60, '  the view does not go red', z);
   check(z.how == 'cold' && !z.blood && z.gore == 0 && !z.ev.some(e => /blood|grunt|scream|die|hit/.test(e)) && z.ev.includes('dead') && z.pack == 'cold' && z.frost > .5, '  they die without blood, wound or cry, and frost lies on them', z);
 }
+/* the same night a second time on one page (somebody leaves and comes back): the snow is counted anew, not lost with the tracks */
+{ const o = J(`(()=>{seaSet(1);const F=WXN.force;WXN.force=null;wxNight('again',900,5);const a=snowFell(300);trkReset();let b;try{b=snowFell(300)}catch(e){b=e.message}WXN.force=F;return{a,b}})()`); check(o.a > 0 && o.b === o.a, 'the same winter night again on one page keeps its snowfall', o) }
 { const o = J(`(()=>{seaSet(0);trkReset();return{q:snowQ(10,10),s:snowAt(10,10),i:ICE.on,k:WILS[4].k,p:trkPack()}})()`); check(o.q == 0 && o.s == 0 && o.i == 0 && o.k == 'coon' && o.p == 0, 'summer has no snow, no ice and no tracks', o) }
 
 /* ---- in summer there is none of it, in any mode ---- */

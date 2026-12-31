@@ -6,6 +6,19 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31d', date: '2026-12-31', title: 'What you see is what happens', items: [
+    'In a game with others, an arm or leg that is torn off, or a bandage or flare that is used, shows for everyone at once.',
+    'Everyone sees a creature crouch low when it stalks. Before, only the host did.',
+    'People who are hit show the pain in their faces, for everyone.',
+    'Leaving a winter night and coming back to it keeps the footprints coming.',
+    'On a touch screen, the bar that fills while you hold a button at somebody fills the whole button again.'
+  ]},
+  {id: '2026-12-31c', date: '2026-12-31', title: 'Everybody round the fire', items: [
+    'The lobby is one big ring of everybody round a real fire, from 1 to 12 people, with faces you can see.',
+    'Everybody stands in a pose of their own. Press Pose for the next one, or hold it to pick from all of them.',
+    'Friends who join walk in out of the dark, and those who leave walk off. A full lobby cheers.',
+    'Names stand over people. Tap somebody to see who they are.'
+  ]},
   {id: '2026-12-31b', date: '2026-12-31', title: 'Play with whatever you like', items: [
     'Settings, Controls starts with Control type: Automatic, Touch, Keyboard and mouse, or Controller. Automatic follows whatever you use.',
     'Every menu works with touch, keyboard, mouse or controller, whatever you chose. Pick up something else in a night and one line offers Automatic.',

@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="f71837762646">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="0d70b65d7069">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -152,7 +152,7 @@ body.tc.lh #map{left:auto;right:calc(14px + var(--sr));top:calc(22px + var(--st)
 .small{font-size:13px}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{0%{opacity:0;transform:translateY(-50%) scale(.85)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+@keyframes hotIn{0%{opacity:0;transform:translateY(-50%) scale(.85)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
 .scr>.card{animation:up .38s var(--ease) both}
 button:disabled{cursor:default}
 .sm:disabled{opacity:.45}.sm:disabled:hover{border-color:var(--line)}
@@ -168,7 +168,7 @@ button:disabled{cursor:default}
 .mnav .big{min-height:62px;font-size:28px}
 .mnav .sm{min-height:52px;font:400 21px/1 var(--serif);background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}
 .mstat{font-size:14px;min-height:20px;animation:fade 1.2s .4s both}.mstat.on::before,#nst.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:9px;vertical-align:1px;box-shadow:0 0 8px var(--good)}
-.hot{position:fixed;pointer-events:auto;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(10,12,10,.72);border:1px solid rgba(232,105,43,.7);color:#ffe3cc;font:400 19px/1 var(--serif);box-shadow:0 0 0 4px rgba(232,105,43,.12),0 8px 30px rgba(0,0,0,.5);animation:pop .25s var(--ease) both;backdrop-filter:blur(6px)}
+.hot{position:fixed;pointer-events:auto;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(10,12,10,.72);border:1px solid rgba(232,105,43,.7);color:#ffe3cc;font:400 19px/1 var(--serif);box-shadow:0 0 0 4px rgba(232,105,43,.12),0 8px 30px rgba(0,0,0,.5);animation:hotIn .25s var(--ease) both;backdrop-filter:blur(6px)}
 .hot::before{content:"";width:0;height:0;border:7px solid transparent;border-right-color:rgba(232,105,43,.85);margin-left:-27px;margin-right:6px}
 .hot:hover,.hot:focus-visible{background:rgba(232,105,43,.9);color:#160802}
 #gear{background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
@@ -640,8 +640,8 @@ body.pd:not(.cms) #c{cursor:none}
 .gear .kc.pk[aria-checked=true] b{color:var(--ink)}.gear .kc.pk[aria-checked=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px var(--em)}
 .gear .kc.pk b.lg{letter-spacing:-.025em;font-size:13px}
 /* what picking this one takes off stands struck through in its corner */
-.bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
-.bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
+.kc .bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
+.kc .bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
 /* which of the two for your hands you start with: the two you picked, side by side; the lit one, with the tick, is it */
 .prefg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pfp{display:grid;justify-items:center;width:100%}.gear .kc.pf{width:auto}.gear .kc.pf b{justify-self:stretch}
@@ -652,14 +652,14 @@ body.pd:not(.cms) #c{cursor:none}
 .tpic.worn canvas{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent);mask-image:radial-gradient(closest-side,#000 68%,transparent)}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  /* sideways on a phone: a whole list in sight at once */
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.bar{width:23px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.kc .bar{width:23px}
  .kit .cfh{min-height:16px}.gear .kc.pf[aria-checked=true]::after{width:18px;height:17px;background-size:12px}
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:8.6px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gear .cfh{gap:4px}}
 @media(max-aspect-ratio:4/5){
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.kc .bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
 }
 /* owner fix: a long colour name never wraps the item header, so pressing an item does not move the list */
@@ -3354,7 +3354,16 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 #lobby.inlobby .lcols{display:grid;grid-template:"p s" minmax(0,1fr) "b b" auto/330px minmax(0,1fr);gap:12px;min-height:0;height:100%;margin:0;padding:0;overflow:hidden}
 #lobby.inlobby :is(#hostOnly,#sideBt,.tonite){display:none}
 #lobby.inlobby #lobStage{display:block;grid-area:s;min-width:0;min-height:0;position:relative;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#lobby.inlobby #lobStage.dragging{cursor:grabbing}
+#lobby.inlobby #lobStage.one{cursor:pointer}#lobby.inlobby #lobStage.dragging{cursor:grabbing}
+/* the names over the people (94k): quiet, brighter on whoever talks or is pointed at */
+#lobNames{display:none}
+#lobby.inlobby #lobNames{display:block;grid-area:s;position:relative;min-width:0;min-height:0;overflow:visible;pointer-events:none}
+.wn{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;max-width:150px;padding:1px 4px;border-radius:7px;font:400 var(--fs-s)/1.25 var(--sans);color:var(--ink);text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.95);white-space:nowrap;opacity:0;transition:opacity .25s,background .2s}
+.wn.on{opacity:.94}.wn.on:is(.tk,.hov){opacity:1;background:rgba(8,10,9,.74)}
+.wnt{overflow:hidden;text-overflow:ellipsis}.wn.me .wnt{color:#ffc79a}
+.wn .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wn .pi{width:14px;height:14px;filter:drop-shadow(0 1px 2px #000)}.wn .hst{display:flex;margin:0;color:var(--em2)}.wn :is(.pm,.pw){display:flex;color:var(--em)}.wn .pw{opacity:.8}
+.wn.tk::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#7fd08a;box-shadow:0 0 0 3px rgba(127,208,138,.28)}
 #lobby.inlobby :is(.lside,.lbar){box-sizing:border-box;border:1px solid var(--pg-line);border-radius:14px;background:var(--pg-bg);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 
 /* ---------- who is here ---------- */
@@ -3400,12 +3409,26 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 .lbar>*{order:0!important}
 .lbar>.f{display:grid;gap:6px;min-width:0}
 .lbar>.f>span{font-size:var(--fs-s);line-height:1.15;color:var(--dim)}
-.lbar #roleRow{flex:0 1 410px}.lbar #loadRow{flex:0 1 230px}
+.lbar #roleRow{flex:0 1 410px}.lbar :is(#loadRow,#poseRow){flex:0 1 215px}
 .lbar #roleRow .tl{gap:6px}
 .lbar #roleRow .tl>button{grid-auto-flow:column;justify-content:center;gap:7px;min-height:46px;padding:4px 6px;font-size:var(--fs-m)}.lbar #roleRow .ti{width:22px;height:22px}
+@media (max-width:1180px) and (min-height:501px) and (min-aspect-ratio:4/5){.lbar #roleRow .tl>button{gap:4px;padding:4px 12px 4px 3px;font-size:var(--fs-s)}.lbar #roleRow .ti{width:18px;height:18px}}   /* the tick in the corner stays off the word */
 .lbar .lobloadb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);text-align:left}
 .lbar .lobloadb:hover,.lbar .lobloadb[aria-expanded=true]{border-color:var(--em)}
 .lbar .lobloadb .loIco{width:28px;height:28px}
+.posep{display:flex;min-width:0}
+.posep button{display:flex;align-items:center;gap:8px;min-height:46px;margin:0;border:1px solid var(--line);background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.posep button:hover,.posep [aria-expanded=true]{border-color:var(--em)}
+#bPose{flex:1 1 auto;min-width:0;padding:4px 10px 4px 8px;border-radius:9px 0 0 9px;text-align:left}#bPose>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bPoseAll{flex:none;justify-content:center;width:44px;padding:0;margin-left:-1px;border-radius:0 9px 9px 0;color:var(--dim)}#bPoseAll[aria-expanded=true] svg{transform:rotate(180deg)}
+.posep svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#bPoseAll svg{width:18px;height:18px}
+/* all the poses, in one row at the foot of the woods */
+#poseBox{display:none}
+#lobby.inlobby #poseBox:not([hidden]){grid-area:s;align-self:end;justify-self:end;z-index:3;box-sizing:border-box;display:flex;gap:6px;max-width:100%;padding:8px;overflow:auto hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;border:1px solid var(--pg-line);border-radius:14px;background:var(--pg-bg);animation:poseIn .18s ease-out}
+.poseb{flex:none;min-height:44px;margin:0;padding:0 14px;border:1px solid transparent;border-radius:9px;background:rgba(236,229,214,.05);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);white-space:nowrap;cursor:pointer}
+.poseb:hover{background:rgba(236,229,214,.1)}.poseb[aria-pressed=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
+@keyframes poseIn{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#poseBox{animation:none!important}.wn{transition:none}}
 .lobloadn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbar .loCv{flex:none;color:var(--dim)}
 .lbar #bGo{order:0;position:static;flex:0 1 300px;width:auto;min-width:170px;min-height:58px;margin:0 0 0 auto;padding:0 18px;font-size:25px;box-shadow:none}
@@ -3422,22 +3445,23 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
  #lobby.inlobby .mwho{margin-top:4px;font-size:max(12px,var(--fs-xs))}
  #lobby.inlobby .lbar{align-items:stretch;gap:8px;padding:6px 8px 8px}
  .lbar>.f{gap:3px}.lbar>.f>span{font-size:max(12px,var(--fs-xs))}
- .lbar #roleRow{flex:0 1 222px}.lbar #loadRow{flex:1 1 130px}
+ .lbar #roleRow{flex:0 1 200px}.lbar :is(#loadRow,#poseRow){flex:1 1 130px}.posep button{min-height:42px;font-size:var(--fs-s)}
  .lbar #roleRow .tl>button,.lbar .lobloadb{min-height:42px}.lbar .lobloadb{padding:2px 7px;font-size:var(--fs-s);gap:6px}.lbar .lobloadb .loIco{width:24px;height:24px}
- .lbar #bGo{flex:0 1 200px;min-width:120px;min-height:0;font-size:19px;padding:0 10px}
+ .lbar #poseRow{flex-grow:1.6}.lbar #bGo{flex:0 0 148px;min-width:0;min-height:0;font-size:19px;padding:0 10px}
  .lbar #lnote{align-self:center;font-size:var(--fs-s)}
 }
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:900px){.lbar .lobloadb .loIco{display:none}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){
  #lobby.inlobby #bInv{width:42px;padding:0;justify-content:center}#bInv>span{display:none}
- .lbar #roleRow{flex:0 0 174px}.lbar #loadRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
+ .lbar #roleRow{flex:0 0 160px}.lbar #loadRow{flex:1 1 60px}.lbar #poseRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
- .lbar .loCv{display:none}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
+ .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:38px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){
  #lobby.inlobby .lcols{grid-template-columns:182px minmax(0,1fr)}
- .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:70px}.lbar .lobloadb .loIco{display:none}.lbar #bGo{flex-basis:86px;font-size:17px}
+ .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:56px}.lbar #poseRow{flex-basis:84px}#bPoseAll{width:30px}#bPose{padding-inline:8px 2px}.lbar .lobloadb{padding:2px;font-size:13px;letter-spacing:-.02em}.lbar>.f>span{white-space:nowrap}.lbar #loadRow{overflow:hidden}.lbar #bGo{flex-basis:80px;font-size:17px}
  .lhead>#codeRow .dim::before{content:none}.lhead>#codeRow #bShareG span{display:none}.lhead>#codeRow{gap:6px}
 }
 @media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}
@@ -3449,7 +3473,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
  #lobby.inlobby .lcols{grid-template:"s" minmax(var(--wood),1fr) "p" minmax(0,auto) "b" auto/minmax(0,1fr);gap:8px}
  #lobby.inlobby .lside{align-self:stretch;padding:10px 12px;gap:8px}
  #lobby.inlobby .lbar{flex-wrap:wrap;gap:10px;padding:8px 12px 12px}
- .lbar #roleRow{flex:3 1 170px}.lbar #loadRow{flex:2 1 110px}
+ .lbar #roleRow{flex:1 0 100%}.lbar :is(#loadRow,#poseRow){flex:1 1 120px}.lbar :is(#loadRow,#poseRow)>span{display:none}
  .lbar #bGo{flex:1 0 100%;min-height:54px;margin:0}
  .lbar #lnote{flex:1 0 100%;text-align:center;padding:4px 0}
 }
@@ -3678,10 +3702,14 @@ body:has(#cd:not([hidden])) .lbar #lnote{visibility:hidden}   /* (nobody waits a
   </div>
   <!-- the open lobby's people area: the figures stand in the woods behind this card -->
   <div id="lobStage" hidden aria-hidden="true"></div>
+  <div id="lobNames" aria-hidden="true"></div>
   <!-- and you: what you want to be and Start the night come here from the column (94-play-flow placeCode), beside your loadout -->
   <div class="lbar" id="lbar" hidden>
    <div class="f" id="loadRow" hidden><span>Your loadout</span><div class="loadpick" id="sLoad" role="group" aria-label="Loadout"></div></div>
+   <!-- how you stand in the ring: the next pose, or all of them (94k) -->
+   <div class="f" id="poseRow" hidden><span>Your pose</span><div class="posep"><button type="button" id="bPose"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.500" cy="4.200" r="2.200"/><path d="M12.300 8.300 11.500 14l-3 6.500M11.500 14l3.600 2.600.4 4M12.300 8.600l4.200 2.200 2.300-4M12.200 8.700 8.200 11l.6 3.600"/></svg><span id="poseN">Easy</span></button><button type="button" id="bPoseAll" aria-label="All poses" aria-controls="poseBox" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div></div>
   </div>
+  <div id="poseBox" role="group" aria-label="Your pose" hidden></div>
  </div>
 </div>
 <!-- the pop-ups of the open lobby (one shows at a time, the card behind it is inert): this game's settings, to read; the host's way
@@ -4706,12 +4734,12 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* gait */
   const f=(M?.72*pow(max(sp,.5)/1.8,sp>1.8?.65:.5):1.07*pow(max(sp,.5)/1.4,.36)),duty=M?lerp(.6,.33,smooth(3,7,sp)):lerp(.63,.35,smooth(2.2,4.6,sp)),mv=v>.2&&!air&&!tree&&dw<.3&&!held&&!(this.skd>.5);if(mv){/* a planted foot the body has carried past the reach of the leg (setting off at a run, speeding up) brings the next step on sooner: the stride quickens rather than the leg being pulled out straight and the foot then whipped forward in a frame or two */let bo=0;if(v>.5){for(let i=0;i<2;i++){const F=this.ft[i],ph2=frac(this.ph+i*(M?lerp(.5,.14,qr):.5));if(F.s>=0||F.air||ph2>=duty)continue;bo=max(bo,smooth(.7,1.05,this.behind(F,e,x,y,z,v)))}}this.ph=frac(this.ph+dt*f*(1+2.2*bo))}const ph=this.ph;
   const side=(M?.25:.095)*(1-.45*smooth(1,5,sp));const lyg=!M&&(e.prone||e.state=='crawl');const gy=(a,b)=>{if(!lyg)return G(a,b,y+.5);/* (lying under a table the ground is under it, not its top: 42d-lying) */collide.low=LIEH;const h=G(a,b,y+.1);collide.low=null;return h};
-  const lift=(M?.22:.075)+(M?.28:.2)*smooth(2,6,sp)+(WA?WA.lift:0);let minHip=9;
-  for(let i=0;i<2;i++){const F=this.ft[i],sg=i?-1:1,ph2=frac(ph+i*(M?lerp(.5,.14,qr):.5));const home=[x+lf[0]*side*sg+fw[0]*(M?.02:.03),0,z+lf[2]*side*sg+fw[2]*(M?.02:.03)];F.pit0=F.pit;
+  const lift=(M?.22:.075)+(M?.28:.2)*smooth(2,6,sp)+(WA?WA.lift:0);let minHip=9;/* a pose somebody was asked to stand in (11e-poses) */const PX_=M||!e.psx&&!this.px?null:this.poseStep(e,dt,v,gy),pF=PX_&&PX_.ft&&!mv?PX_.ft:null;
+  for(let i=0;i<2;i++){const F=this.ft[i],sg=i?-1:1,ph2=frac(ph+i*(M?lerp(.5,.14,qr):.5));const pf=pF?pF[i]:null,hs=(side+(pf?pf[0]:0))*sg,hf=(M?.02:.03)+(pf?pf[1]:0),fY=yaw+sg*(.16+(pf?pf[2]:0)),home=[x+lf[0]*hs+fw[0]*hf,0,z+lf[2]*hs+fw[2]*hf];F.pit0=F.pit;
    /* in the air the legs take their own pose (below); the feet are not teleported, and on landing each foot is planted where it came down */
    if(air&&!tele&&!tree&&!held&&dw<=.3){/* a foot left behind goes with the body into the air; it is not pinned where it last stood */if(!F.air)F.ra=[F.p[0]-x,F.p[1]-y,F.p[2]-z];else if(F.ra)F.p=[x+F.ra[0],y+F.ra[1],z+F.ra[2]];F.s=-1;F.cu=0;F.air=1;F.pit=damp(F.pit,.7,8,dt);F.yaw=dampA(F.yaw,yaw,10,dt);continue}
    if(this.skd>.5&&!tele&&F.s<0){F.p[0]+=e.vel[0]*dt;F.p[2]+=e.vel[2]*dt}
-   if(tele||tree||held||dw>.3){F.s=-1;F.cu=0;F.air=0;F.p=[home[0],max(gy(home[0],home[2]),held?y-.05:-1e9),home[2]];F.pit=damp(F.pit,0,8,dt);F.yaw=yaw;continue}
+   if(tele||tree||held||dw>.3){F.s=-1;F.cu=0;F.air=0;F.p=[home[0],max(gy(home[0],home[2]),held?y-.05:-1e9),home[2]];F.pit=damp(F.pit,0,8,dt);F.yaw=pf?fY:yaw;continue}
    if(F.air){F.air=0;F.ra=null;if(F.v){/* planted where it came down, unless that is up on the ledge the body dropped past: then a little nearer the body */let px=F.v[0],pz=F.v[2],g=gy(px,pz);for(let k=1;k<=4&&g>y+(M?.35:.25);k++){px=lerp(F.v[0],x,k/4);pz=lerp(F.v[2],z,k/4);g=gy(px,pz)}/* nor with its toes in the wall of the hole it dropped into */for(let k=0;k<4&&gy(px+fw[0]*(M?.3:.15),pz+fw[2]*(M?.3:.15))>g+.12;k++){px-=fw[0]*.08;pz-=fw[2]*.08;g=gy(px,pz)}F.p=[px,g,pz]}}
    /* a foot left planted far behind (a stride skipped while setting off, a burst of speed) is not dragged out to the end of the leg: it is picked up and brought through at once */if(mv&&!F.cu&&F.s<0&&(F.skip||ph2<duty)&&!this.ft[1-i].cu&&this.behind(F,e,x,y,z,v)>1.02){F.cu=1;F.f=[...F.p];F.s=0;F.skip=0}
    if(mv&&F.cu&&F.s>=0){F.s+=dt/(M?.3:.24);const s=min(1,F.s),u=smooth(0,1,s),tx=home[0]+e.vel[0]*.12,tz=home[2]+e.vel[2]*.12,g=gy(tx,tz);F.p=[lerp(F.f[0],tx,u),max(lerp(F.f[1],g,u),gy(lerp(F.f[0],tx,u),lerp(F.f[2],tz,u)))+sin(s*PI)*lift,lerp(F.f[2],tz,u)];F.yaw=dampA(F.yaw,yaw,16,dt);F.pit=sin(s*PI)*.5;if(s>=1){F.cu=0;F.s=-1}}
@@ -4720,8 +4748,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
       const run=smooth(2.2,5,sp);F.pit=s<.35?lerp(.75,.95+run*.5,s/.35):lerp(.95+run*.5,-.28+run*.2,smooth(.35,.95,s))}
      else{if(F.s>=0){F.s=-1;F.mvs=0}/* the planted foot settles onto the ground it came down on */F.p[1]=damp(F.p[1],max(gy(F.p[0],F.p[2]),y-(M?.62:.55)),30,dt);const t=F.skip?.5:ph2/duty;const run=smooth(2.2,5,sp);F.pit=t<.18?lerp(-.28+run*.2,0,t/.18):t>.55?lerp(0,.75,pow((t-.55)/.45,1.5)):0;
       /* left far behind (a lurch, a landing, a shove): a quick catch-up step, out of turn, rather than a slide */if(dist2(F.p,[x,0,z])>(M?1.0:.85)&&!this.ft[1-i].cu){F.cu=1;F.s=0;F.f=[...F.p];F.mvs=0}}}
-   else{const O=this.ft[1-i];F.cu=0;if(F.s>=0){/* stopped mid-stride: the swinging foot carries on from where it is to a standing place */if(F.mvs){F.mvs=0;F.f=[...F.p];F.s=0}F.s+=dt/(M?.34:.28);const s=min(1,F.s);const g=gy(home[0],home[2]);F.p=[lerp(F.f[0],home[0],s),lerp(F.f[1],g,s)+sin(s*PI)*(M?.13:.07),lerp(F.f[2],home[2],s)];F.yaw=dampA(F.yaw,yaw+sg*.16,14,dt);F.pit=sin(s*PI)*.35;if(s>=1){F.s=-1;F.p[1]=g}}
-     else{F.pit=damp(F.pit,0,12,dt);F.p[1]=damp(F.p[1],max(gy(F.p[0],F.p[2]),y-(M?.62:.55)),20,dt);if(O.s<0&&(dist2(F.p,home)>(M?.26:.16)||abs(wrapA(F.yaw-yaw-sg*.16))>.6)){F.s=0;F.f=[...F.p]}}}}
+   else{const O=this.ft[1-i];F.cu=0;if(F.s>=0){/* stopped mid-stride: the swinging foot carries on from where it is to a standing place */if(F.mvs){F.mvs=0;F.f=[...F.p];F.s=0}F.s+=dt/(M?.34:.28);const s=min(1,F.s);const g=gy(home[0],home[2]);F.p=[lerp(F.f[0],home[0],s),lerp(F.f[1],g,s)+sin(s*PI)*(M?.13:.07),lerp(F.f[2],home[2],s)];F.yaw=dampA(F.yaw,fY,14,dt);F.pit=sin(s*PI)*.35;if(s>=1){F.s=-1;F.p[1]=g}}
+     else{F.pit=damp(F.pit,0,12,dt);F.p[1]=damp(F.p[1],max(gy(F.p[0],F.p[2]),y-(M?.62:.55)),20,dt);if(O.s<0&&(dist2(F.p,home)>(M?.26:pf?.05:.16)||abs(wrapA(F.yaw-fY))>(pf?.2:.6))){F.s=0;F.f=[...F.p]}}}}
   /* the foot rolls heel to toe; switching gait never flips its angle in one frame */for(const F of this.ft){if(F.pit0!=null)F.pit=lerp(F.pit0,F.pit,1-exp(-26*dt));/* and only partly follows the slope while it swings, easing between the two */F.slk=damp(F.slk??1,F.s>=0?.4:1,14,dt)}
   /* body */
   const w2=ph*TAU,run=smooth(2.2,5,sp),walk=smooth(.2,1.4,sp);
@@ -4736,7 +4764,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const br=M?sin(c*1.6+(e.seed||0))*.012:this.breathe(e,dt)/* 16c-breath */;let sway=-sin(w2+(M?0:.4))*.028*walk*(1-run*.6);
   if(v<.2)sway+=sin(c*.7)*.008;/* standing still, the weight settles onto one leg and later the other, and other people glance about */this.idl=v<.25&&!air&&!tree&&dw<.1&&!e.anim&&!e.act?(this.idl||0)+dt:0;const idw=!M&&this.idl>1.4;if(idw){if(!(this.wsT>0)){this.wsT=3.5+random()*4.5;this.wsG=this.wsG>0?-1:1}this.wsT-=dt;if(e!==G.me&&!(this.glT>0)){this.glT=2.5+random()*5;this.glA=(random()-.5)*1.9}this.glT-=dt}this.wsh=damp(this.wsh||0,idw?this.wsG:0,1.5,dt);this.gl=damp(this.gl||0,idw&&e!==G.me&&this.glT<1.3?this.glA:0,2.6,dt);sway+=(this.wsh||0)*.032;
   const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,DO=M?null:this.doing(e,dt,yaw,gy);this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=DO?DO.w*smooth(.95,.5,DO.ho):0;/* how low the work has them (the camera: 85) */const sit=smooth(0,1,this.sit),dow=DO?DO.w:0,lgk=M?0:this.lgK=damp(this.lgK||0,e.lgt>.35?1:0,e.lgt>.35?16:5,dt),ovk=M?0:overPose(this,e,dt),sdk=M?0:this.sdK=damp(this.sdK||0,e.strd?1:0,e.strd?4:5,dt);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms<0?-1:1;
-  this.seatK=damp(this.seatK||0,seat,seat?5:6,dt);const sk=smooth(0,1,this.seatK);if(!M&&sk>0){hipH=lerp(hipH,.10+(e.seat?e.seat[1]-e.pos[1]:.44),sk);pitch=lerp(pitch,.10+.02*sin(c*.6),sk);bob*=1-sk;sway*=1-sk}
+  this.seatK=this.first&&e.psx?seat:damp(this.seatK||0,seat,seat?5:6,dt);if(e.seat)this.sB=e.seat.bk||0;const sk=smooth(0,1,this.seatK);if(!M&&sk>0){hipH=lerp(hipH,.10+(e.seat?e.seat[1]-e.pos[1]:.44),sk);pitch=lerp(pitch,.10+.02*sin(c*.6),sk);bob*=1-sk;sway*=1-sk}
   if(!M&&stu>0){pitch+=.62*sin(PI*min(1,stu*1.1));hipH-=.10*stu;sway+=.07*sin(c*13)*stu}
   if(!M){pitch+=hu*.24+fl*-.35+ant*.35+(e.land||0)*.3;hipH-=ant*.16+hu*.045+(e.land||0)*.36;/* a leg through a bridge up to the thigh; sitting astride a log (88-crossings) */hipH=lerp(hipH,.44,lgk);pitch=lerp(pitch,.62,lgk);hipH=lerp(hipH,.1,sdk);pitch=lerp(pitch,.4,sdk);/* over a fence (88l-over) */if(ovk>.01){const u=overUp(this.ovS.q);hipH=lerp(hipH,this.ovS.r[1]-y+.27,u*ovk);pitch+=.5*u*ovk;bob*=1-ovk;sway*=1-ovk}bob*=1-sdk;sway*=1-sdk;hipH=lerp(hipH,.17,sit);this.sitP=damp(this.sitP??.40,e.use&&e.use.limb<2?.28:e.use||this.sit<.05?.40:this.sitP,8,dt);pitch=lerp(pitch,this.sitP,sit);bob*=1-sit;sway=sway*(1-sit)+hu*.03*sin(w2);if(dow>.001){/* at work with the hands (11d) */hipH=lerp(hipH,DO.ho,dow);pitch=lerp(pitch,DO.pi,dow);bob*=1-dow;sway*=1-dow}}
   if(!M){const sk_=smooth(0,1,this.skd||0);if(sk_>0&&svl>.1){const ab=(fw[0]*e.sv[0]+fw[2]*e.sv[1])/svl;hipH-=.13*sk_;pitch-=.3*sk_*ab;sway+=.04*sk_*sin(c*7)}/* scrambling up a slope too steep to walk: bent right over into it, low */const scr=this.spr('scr',e.scram||0,9,dt);if(scr>0){pitch+=.55*scr;hipH-=.16*scr}}
@@ -4788,18 +4816,19 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* getting down, lying and the crawl (11b-crawl) */const LB=!M&&(e.state=='ok'||e.state=='crawl')?this.lowBody(e,dt,v,x,z,fw,lf,(a,b)=>max(gy(a,b),y-.35)/* over an edge the hips stay with the body, not with the ground far below */,crawl):null;if(LB){const k=LB.kneel;pel=add([pel0[0],lerp(pel0[1],LB.hipY,k),pel0[2]],LB.d);cp=lerp(cp0,LB.pitch,k);pr=lerp(pr0,LB.roll,k)}
   if(WA)({pel,cp,pr}=WA.body(this,e,pel,cp,pr,fw,lf,walk,dt));
   pel=add(pel,[0,br*(1-dw),0]);
+  if(PX_){const b=PX_.b;pel=add(pel,[lf[0]*b.side+fw[0]*b.fwd,b.up-(J.pel[1]-.492)*smooth(0,1,b.kn),lf[2]*b.side+fw[2]*b.fwd]);cp+=b.lean;pr+=b.roll;cy+=b.twist;hipY+=b.hip}if(sk>0&&!M&&this.sB)pel=add(pel,[-fw[0]*this.sB*sk,0,-fw[2]*this.sB*sk]);/* (sits down behind where the feet stand) */
   /* keep legs reachable: settle pelvis over planted feet on slopes */
-  if(!air&&!tree&&dw<.5&&!held&&!(dow>.3&&DO.kn>.3)&&sit<.3&&sk<.2&&lgk<.3&&sdk<.3&&ovk<.3){let lim=1e9,need=-1e9;for(let i=0;i<2;i++){const F=this.ft[i];const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*.985,Dm=(this.l[2]+this.l[3])*.62;/* a foot up on something high (a ledge, a log) lifts the hips with it: the leg folds no further than a big step up */need=max(need,(an[1]+sqrt(max(0,Dm*Dm-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1])-pel[1])*smooth(.12,.36,an[1]-this.hy));if(F.s>=0&&mv)continue;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}const up=max(0,need);this.rz=damp(this.rz||0,up,up>(this.rz||0)?14:5,dt);if(up>0)lim=1e9;{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */const d0=this.drop||0;this.drop=damp(d0,q,q>d0?9:(M?3:.9),dt);/* and never sinks faster than legs give way (a foot left down in a hole would drag the hips down a metre in a frame; the leg stretches and the foot comes up instead) */if(this.drop>d0)this.drop=min(this.drop,d0+(M?1.5:1.1)*dt)}pel[1]+=this.rz-this.drop}else{/* leaving the ground (or sitting, lying) lets the hips back up over a moment, not in a frame */this.drop=tele?0:damp(this.drop||0,0,7,dt);this.rz=damp(this.rz||0,0,6,dt);pel[1]+=this.rz-this.drop}
+  if(!air&&!tree&&dw<.5&&!held&&!(dow>.3&&DO.kn>.3)&&sit<.3&&sk<.2&&lgk<.3&&sdk<.3&&ovk<.3&&!(PX_&&PX_.b.kn>.15)){let lim=1e9,need=-1e9;for(let i=0;i<2;i++){const F=this.ft[i];const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*.985,Dm=(this.l[2]+this.l[3])*.62;/* a foot up on something high (a ledge, a log) lifts the hips with it: the leg folds no further than a big step up */need=max(need,(an[1]+sqrt(max(0,Dm*Dm-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1])-pel[1])*smooth(.12,.36,an[1]-this.hy));if(F.s>=0&&mv)continue;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}const up=max(0,need);this.rz=damp(this.rz||0,up,up>(this.rz||0)?14:5,dt);if(up>0)lim=1e9;{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */const d0=this.drop||0;this.drop=damp(d0,q,q>d0?9:(M?3:.9),dt);/* and never sinks faster than legs give way (a foot left down in a hole would drag the hips down a metre in a frame; the leg stretches and the foot comes up instead) */if(this.drop>d0)this.drop=min(this.drop,d0+(M?1.5:1.1)*dt)}pel[1]+=this.rz-this.drop}else{/* leaving the ground (or sitting, lying) lets the hips back up over a moment, not in a frame */this.drop=tele?0:damp(this.drop||0,0,7,dt);this.rz=damp(this.rz||0,0,6,dt);pel[1]+=this.rz-this.drop}
   /* round a heavy gun the body stands turned, the far shoulder forward; the head goes on looking ahead (40b mgBlade) */const mgk=M?0:this.mgK=damp(this.mgK||0,mgBlade(e)*(e.hold&&e.hold[0]&&e.hold[0].r=='tool'?1:-1),7,dt);if(mgk){cy+=mgk;hipY+=mgk*.3}
   const sw_=WA?WA.sw:0,Rp=rotYXZ(hipY,cp*(M?.55:.4)+(dw>0?cp*(M?.45:.6)*dw:0)+cp*(M?.45:.6)*sw_,pr),Rc=rotYXZ(cy-sin(w2+.9)*.16*walk*(1-qd)+(a.tw||0),cp+br*2,-pr*.6),Rs=rotYXZ((hipY+cy)/2,cp*lerp(.75,1,max(dw,sw_)),pr*.3);
   const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);/* the phone held up to read or type (96h-phone): the head bows to it */if(M)this.mpK=damp(this.mpK||0,0,9,dt);else mapRise(this,e,dt);/* a map open before them (36d): the head bows to it */if(this.mpK>.01&&!e.fpv)hp=lerp(hp,.30,smooth(0,1,this.mpK)*.8);this.phK=damp(this.phK||0,!M&&!e.fpv&&e.state=='ok'&&!e.prone&&typeof phUpOn=='function'&&phUpOn(e)?1:0,6,dt);if(this.phK>.01)hp=lerp(hp,.5,smooth(0,1,this.phK)*.85);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(DO&&DO.lkw>.01&&DO.lp!=null){/* the eyes on the work */hp=lerp(hp,DO.lp,DO.lkw);hy=lerp(hy,clamp(wrapA(DO.ly-cy+(mgk||0))/.9,-1.15,1.15),DO.lkw)}if(mgk)hy-=mgk/.9;hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
-  /* a nod, a shake of the head (52v) */if(e.nod&&!M){const q=nodOf(e);hp+=q[0];hy+=q[1]}
+  /* a nod, a shake of the head (52v) */if(e.nod&&!M){const q=nodOf(e);hp+=q[0];hy+=q[1]}if(PX_){hp+=PX_.b.hp;hy+=PX_.b.hy}
   if(M&&e.state=='kill'){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
   if(dw>0){hp=lerp(hp,crawl||e.state=='down'?.35:cp*.9,dw);hy=lerp(hy,crawl||e.state=='down'?.2*sin(c*2.1):.75*(e.seed%2>1?1:-1),dw)}if(LB){/* lying on the forearms the head is held up, looking ahead and where you look */const lp2=clamp(e.pitch||0,-.6,.6);hp=lerp(hp,.42-.55*lp2,LB.flat);hy=lerp(hy,clamp(wrapA((e.look??yaw)-yaw),-.9,.9)*.7,LB.flat)}
-  /* the head turns fast but never in a frame (a flick of the view right round would swing it from one shoulder to the other at once) */{const h0=this.hyS??hy,dh=hy-h0,mx=10*dt;this.hyS=tele?hy:h0+clamp(dh*(1-exp(-22*dt)),-mx,mx);hy=this.hyS}/* the cheek comes down to the stock */const ck=!M&&inHand(e)&&inHand(e).k=='shotgun'&&this.cy?smooth(.3,1,this.cy.k):0;if(ck)hp+=.13*ck;if(BK)hp+=.62*BK.bend-.55*BK.back;const Rh=rotYXZ(cy+hy*.9,hp,e.state=='dead'?.2:ck*.17*((e.hold||[])[1]&&e.hold[1].r=='tool'?1:-1)),Rn=rotYXZ(cy+hy*.45,lerp(cp*.5,hp,.45),0);
+  /* the head turns fast but never in a frame (a flick of the view right round would swing it from one shoulder to the other at once) */{const h0=this.hyS??hy,dh=hy-h0,mx=10*dt;this.hyS=tele?hy:h0+clamp(dh*(1-exp(-22*dt)),-mx,mx);hy=this.hyS}/* the cheek comes down to the stock */const ck=!M&&inHand(e)&&inHand(e).k=='shotgun'&&this.cy?smooth(.3,1,this.cy.k):0;if(ck)hp+=.13*ck;if(BK)hp+=.62*BK.bend-.55*BK.back;const Rh=rotYXZ(cy+hy*.9,hp,e.state=='dead'?.2:ck*.17*((e.hold||[])[1]&&e.hold[1].r=='tool'?1:-1)+(PX_?PX_.b.hr:0)),Rn=rotYXZ(cy+hy*.45,lerp(cp*.5,hp,.45),0);
   const rel=(o,R,j,k)=>add(o,m3v(R,sub(J[k],J[j])));
-  P.pel=pel;P.spi=rel(pel,Rp,'pel','spi');P.che=rel(P.spi,Rs,'spi','che');P.nec=rel(P.che,Rc,'che','nec');P.hea=rel(P.nec,Rn,'nec','hea');P.Rc=Rc;P.Rh=Rh;P.fw=fw;P.lf=lf;
+  P.pel=pel;P.spi=rel(pel,Rp,'pel','spi');P.che=rel(P.spi,Rs,'spi','che');P.nec=rel(P.che,Rc,'che','nec');P.hea=rel(P.nec,Rn,'nec','hea');P.Rc=Rc;P.Rh=Rh;P.Rp=Rp;P.fw=fw;P.lf=lf;
   this.set(0,Rp,J.pel,P.pel);this.set(1,Rs,J.spi,P.spi);this.set(2,Rc,J.che,P.che);this.set(3,Rn,J.nec,P.nec);this.set(4,Rh,J.hea,P.hea);
   const jaw=!M?this.mouth(e,c):clamp((e.jaw||0)+(e.state=='kill'?(e.kv==2?.25+.3*smooth(1.2,1.6,at)+.3*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?smooth(1.5,2.1,at)*(at<2.38?1.1:.1):.6*smooth(1.6,2.2,at)):0)+.1+.04*sin(c*1.6),0,1);const JP=J.jaw||[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,jaw*(M?.75:.42),0)),JP,add(P.hea,m3v(Rh,sub(JP,J.hea))));
   /* legs */
@@ -4815,6 +4844,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     else{const k=e.vel[1]>0?0:.3;/* a long fall: after the first reach for the ground the knees come up and bend, ready to take the landing */const fk=M?0:smooth(-3,-5.5,e.vel[1]),tuck=M?.62:(.16+.3*fk)*(1-oe*.85*(1-fk));an=add(hip,add(mul(fw,(M?-.12:-.12)+(i?.22:-.05)+k*.25),[0,-(this.l[2]+this.l[3])*(1-tuck*.5*(e.vel[1]>0?.3:1)),0]));ba=add(an,add(mul(fw,M?.12:.09),[0,M?-.27:-.1,0]));if(!M&&oe>.01){/* stepped off into nothing: one leg reaches for the ground, the other knee comes up, and they paddle for footing */const pc=c*6.5+i*PI,lu=oe*((i?.2:.02)+.07*sin(pc)),lf_=oe*((i?.12:-.02)+.07*cos(pc));an=add(an,add(mul(fw,lf_),[0,lu,0]));ba=add(ba,add(mul(fw,lf_),[0,lu,0]))}const A0=this.ankle(F,yaw,gy,1),kk=smooth(0,1,this.air);an=mix3(A0.an,an,kk);ba=mix3(A0.ba,ba,kk);/* tucked or reaching, a foot never goes through the ground */const gA=max(gy(an[0],an[2])+J.anL[1]*.75-an[1],gy(ba[0],ba[2])+J.baL[1]-ba[1])*kk;if(gA>0){an[1]+=gA;ba[1]+=gA}}}
    else{const r=this.ankle(F,yaw,gy,1);an=r.an;ba=r.ba;up=r.up;/* a swinging foot crossing a sharp edge (the wall of a hole, a step) never takes its toe or heel through the ground */if(F.s>=0){const gA=max(gy(an[0],an[2])+J.anL[1]*.75-an[1],gy(ba[0],ba[2])+J.baL[1]*.9-ba[1]);if(gA>0){an[1]+=gA;ba[1]+=gA}}}
    if(lgk>.02&&i==(e.lgi||0)){/* straight down through the boards */const l_=(this.l[2]+this.l[3])*.95,q=add(hip,add([0,-l_,0],mul(fw,.05)));an=mix3(an,q,lgk);ba=mix3(ba,add(q,add(mul(fw,.09),[0,-.09,0])),lgk)}if(sdk>.02){/* a leg down each side */const l_=this.l[2]+this.l[3],q=add(hip,add([0,-l_*.8,0],add(mul(lf,sg*.27),mul(fw,.2-.03*sin(c*2+i)))));an=mix3(an,q,sdk);ba=mix3(ba,add(q,add(mul(fw,.1),[0,-.05,0])),sdk);pole=norm(mix3(pole,add(mul(fw,.9),mul(lf,sg*.8)),sdk))}
+   if(PX_&&PX_.b.kn>.01)[an,ba,pole]=this.poseKneel(i,x,z,an,ba,pole,fw,lf,gy,PX_.b.kn);
    if(ovk>.02){const q=overLeg(this,i,sg,lf,gy);an=mix3(an,q[0],ovk);ba=mix3(ba,q[1],ovk);pole=norm(mix3(pole,q[2],ovk))}
    if(sw_>.01){const q=WA.leg(this,i,sg,hip,fw,lf);an=mix3(an,q[0],sw_);ba=mix3(ba,q[1],sw_);pole=norm(mix3(pole,q[2],sw_))}
    if(DL){const q=this.doLeg(i,DO,hip,an,ba,up,pole,yaw,gy);an=q.an;ba=q.ba;up=q.up;pole=q.pole}
@@ -4825,7 +4855,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* arms */
   const CR=(v)=>add(P.che,m3v(Rc,v));
   if(!M&&inHand(e))this.carryStep(e,dt,yaw,tele);else if(!M)this.cy=null;
-  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,hdP=null,gmin=0;
+  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,hdP=null,gmin=0,pR=null;
    const sw=sin(w2+(i?0:PI))*walk;
    if(M){const reach=this.l[0]+this.l[1];t=CR([sg*(.62-.1*walk),-.74,.34+sw*.3]);hd=[0,-1,.1];
     /* the hand that takes up something small leaves the ground over a moment */const kc=this.kc||(this.kc=[1,1]);kc[i]=damp(kc[i],e.carry&&i==1&&!e.carryBig?0:1,8,dt);const qh=qd*kc[i];if(qh>.02){/* knuckles: the long arms carry half the weight */const H=this.hd[i],p2=frac(ph+lerp(.75-i*.5,.52+i*.16,qr)),d2=lerp(.62,.4,qr),lead=lerp(.16,.42,qr),WH=.17;const hm=[sh[0]+fw[0]*lead+lf[0]*sg*.05,0,sh[2]+fw[2]*lead+lf[2]*sg*.05];const ev=e.vel;
@@ -4897,6 +4927,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(BK&&BK.hand>0&&i==(!(e.hold||[])[1]?1:!(e.hold||[])[0]?0:-1)){/* a free hand to the forehead */const q=BK.hand;t=mix3(t,add(P.hea,m3v(P.Rh,[sg*.125,.045,.125])),q);if(q>.3){grip=null;hdW=norm(m3v(P.Rh,[-sg*.80,.50,.22]))}pole=mix3(pole,m3v(Rc,[sg*.8,-.7,.1]),q)}
     if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
+    if(PX_){const q=this.poseArm(e,i,sh,t,pole,grip,PX_,dt);t=q.t;pole=q.pole;grip=q.grip;pR=q.R;if(PX_.id)gmin=0}
     const t0_=t,p0_=pole;let DA=null;
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}
     if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=LB.flat>.5&&!(e.hold||[])[i]?null/* an empty hand lies open on the ground */:norm(mix3(grip,fw,LB.kneel))}
@@ -4914,7 +4945,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    if(grip&&gmin){/* a fist holds a rod across the palm, so the shaft can only come so close to the line of the forearm: a torch held straight up over a raised forearm would need the hand bent flat back like a waiter's tray (the torch seeming to balance on an open palm). The shaft leans off the forearm instead, the way it does in a real raised fist */const gn=norm(grip),c=dot(gn,fd),cm=cos(gmin);if(c>cm){let ax=madd(gn,fd,-c);if(this.dA&&this.dA[i]){/* at work the thing may point right along the forearm: then it leans up from it, or the lean would go round and round */const n=len(ax);if(n<.45)ax=add(ax,mul(sub([0,1,0],mul(fd,fd[1])),.5*(1-smooth(.12,.45,n))))}if(len(ax)<.05)ax=madd(mul(lf,-sg),fd,-dot(mul(lf,-sg),fd));ax=norm(ax);const sn=sqrt(1-cm*cm);grip=add(mul(fd,cm),mul(ax,sn))}}
    if(grip&&GH&&GH.fwd&&g0_!==grip){const gn=norm(grip),R=m3m(basis(gn,norm(madd(g0_,gn,-dot(g0_,gn)))),i?this.hbR:this.hb);this.handTurn(i,R,tele);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh));P['gr'+s]=norm(g0_);P['hR'+s]=R}
    else if(grip){/* the hand's twist round what it holds follows the forearm, and keeps its last twist when the forearm lines up with the grip (a torch held straight up over a raised arm): there the forearm says nothing about it, and the hand would spin about from frame to frame */const gn=norm(grip),Hg=this.gh||(this.gh=[null,null]),pf=madd(fd,gn,-dot(fd,gn)),ph=Hg[i]&&!tele?madd(Hg[i],gn,-dot(Hg[i],gn)):[0,0,0],hn=add(pf,mul(ph,.25));if(GH&&GH.under){/* under the wood: palm up, the fingers round its far side */const X=dirQM(gn),q=norm([X[3]*.30-X[0]*sg,X[4]*.30-X[1]*sg,X[5]*.30-X[2]*sg]);for(let j=0;j<3;j++)hn[j]=q[j]+pf[j]*.35}else if(!M&&this.mpG&&this.mpG[i]&&this.mpD){/* an open map: flat behind the page (36d) */const q=this.mpD[i];for(let j=0;j<3;j++)hn[j]=q[j]+pf[j]*.15}Hg[i]=len(hn)>1e-4?norm(hn):fd;const R=m3m(basis(grip,Hg[i]),i?this.hbR:this.hb);this.handTurn(i,R,tele);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,[rh[0],rh[1],rh[2]]));P['gr'+s]=g0_!==grip&&GH?norm(g0_):grip;P['hR'+s]=R}
-   else{const dq=hdP?this.dA[i].w:1;let d=hdW?norm(mix3(fd,hdW,.82*(hdP?dq:1))):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;if(M){/* the wrist bends into a blow and out of it, it does not click over */const HO=this.hOf||(this.hOf=[null,null]),w=sub(d,fd);HO[i]=HO[i]&&!tele?mix3(w,HO[i],exp(-17*dt)):w;const q=add(fd,HO[i]);if(len(q)>.2)d=norm(q)}else if(LB&&LB.flat>0){/* lying down an open hand lies on the ground, it does not point into it: its fingertips stay on top */const F_=.17,y_=(gy(wr[0]+d[0]*F_,wr[2]+d[2]*F_)+.032-wr[1])/F_;if(d[1]<y_)d=norm([d[0],lerp(d[1],min(y_,.7),LB.flat),d[2]])}let R=m3m(this.turnOf(i?10:7,d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);if(hdP&&HUMHAND.back)/* an open hand laid on something, the palm to it (11d) */R=turnBy(R,m3m(basis(d,hdP),m3t(basis(handDir(i),palmN(i)))),dq);this.handTurn(i,R,tele);if(M&&!tree)R=wallHand(e,R,rh,wr,this.k);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}if(!M)this.foreTwist(i,el,wr,Rc)}
+   else{const dq=hdP?this.dA[i].w:1;let d=hdW?norm(mix3(fd,hdW,.82*(hdP?dq:1))):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;if(M){/* the wrist bends into a blow and out of it, it does not click over */const HO=this.hOf||(this.hOf=[null,null]),w=sub(d,fd);HO[i]=HO[i]&&!tele?mix3(w,HO[i],exp(-17*dt)):w;const q=add(fd,HO[i]);if(len(q)>.2)d=norm(q)}else if(LB&&LB.flat>0){/* lying down an open hand lies on the ground, it does not point into it: its fingertips stay on top */const F_=.17,y_=(gy(wr[0]+d[0]*F_,wr[2]+d[2]*F_)+.032-wr[1])/F_;if(d[1]<y_)d=norm([d[0],lerp(d[1],min(y_,.7),LB.flat),d[2]])}let R=m3m(this.turnOf(i?10:7,d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);if(hdP&&HUMHAND.back)/* an open hand laid on something, the palm to it (11d) */R=turnBy(R,m3m(basis(d,hdP),m3t(basis(handDir(i),palmN(i)))),dq);if(pR)R=qm3(qnear(m3q(R),m3q(m3m(Rc,qm3(pR.q))),pR.w));this.handTurn(i,R,tele);if(M&&!tree)R=wallHand(e,R,rh,wr,this.k);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}if(!M)this.foreTwist(i,el,wr,Rc)}
   if(e.torn&&!this.rag){/* split body: shift lower bones */const o=e.torn,b=this.B;for(const i of[0,11,12,13,14,15,16]){b[i*16+12]+=o[0];b[i*16+13]+=o[1];b[i*16+14]+=o[2]}}
   this.first=0;this.duty=duty;P.mv=mv}
  /* pop absorption for a joint target: motion that keeps its pace passes untouched; a jump bigger than thr (per
@@ -5681,6 +5712,186 @@ function doBands(e, props) {
 function doLaid(e, p, q) {
   const D = e.rig.DO; if (!D || !(D.lay > 0) || D.k == 'mkfire') return null; const k = D.sc || 1, y = e.yaw, s = -1; if (!D.lp0 || D.lay < .03) { const x = e.pos[0] + (cos(y) * s * .40 - sin(y) * .05) * k, z = e.pos[2] + (-sin(y) * s * .40 - cos(y) * .05) * k; D.lp0 = [x, surf(x, z, e.pos[1] + .5) + .03, z]; D.lq0 = dirQ(norm([sin(y + .5), 0, cos(y + .5)])) }
   const w = smooth(0, 1, D.lay); let b = D.lq0; if (q[0] * b[0] + q[1] * b[1] + q[2] * b[2] + q[3] * b[3] < 0) b = b.map(v => -v); const r = q.map((v, i) => lerp(v, b[i], w)), l = hypot(...r) || 1; return [add(mix3(p, D.lp0, w), [0, .10 * sin(PI * w), 0]), r.map(v => v / l)];
+}
+/* ===== Poses: how people stand when somebody looks at them (the lobby's ring, docs/work/lobby-ring.md) =====
+   A pose says where the hands are, what the body does and where the feet stand; the rig (11-rig pose2) does the rest: feet are
+   put down and stay, hands travel to the new place in a moment and never through the body, breath, blinking and glances go on.
+   e.psx = {id, m: the other one of a pair, sd: the hand on their side, r: a number of their own} chooses one.
+
+   Places are given on the resting body in metres from the ground, x outwards on that hand's own side, z ahead, so one line does for
+   both hands. The number of a pose goes over the net and is remembered: add new ones at the end, never move one.
+     put: what has to be put away first: 'all', or 'tool' (a light stays in the hand); one: it takes one free hand
+     fit: only for somebody who holds this; turn: 'fire' turned to it; seat: on a log
+     b(C): the body: side, up, fwd (hips), lean, roll, twist, hip (their turn), hy, hp, hr (head), kn (on one knee), ft: [left, right] foot [out, ahead, turned out]
+     a(C): one hand, or null: as it is without a pose. t place, p elbow, f fingers point, n palm faces, g held thing points, c how closed, fg a finger pose */
+const FGP = {
+  point: [[.35, .55, .60], [.03, .05, .04], [1.36, 1.60, .98], [1.38, 1.62, .98], [1.40, 1.55, .95]],
+  thumb: [[-.42, -.12, -.20], [1.34, 1.66, .98], [1.38, 1.68, .99], [1.40, 1.64, .99], [1.42, 1.58, .96]],
+  claw: [[-.25, .45, .60], [.10, .86, .80], [.05, .90, .84], [.05, .90, .84], [.10, .86, .80]],
+  flat: [[-.05, .02, .02], [.02, .03, .02], [.02, .03, .02], [.03, .04, .02], [.05, .05, .03]],
+  two: [[.62, .55, .70], [.03, .05, .04], [.03, .05, .04], [1.38, 1.62, .98], [1.40, 1.55, .95]],
+};
+/* the parts several poses are made of */
+const PP = {
+  hip: C => ({t: C.pl(.262 + C.S, 1.055, -.055), p: C.dc(1, .05, -.75), f: C.dp(-.22, -.42, .88), n: C.dp(-.92, -.30, -.10), c: .22}),
+  belt: C => ({t: C.pl(.205 + C.S * .6, 1.075, .125 + C.F), p: C.dc(1, -.1, -.55), f: C.dp(-.30, -.94, .06), n: C.dp(-.35, .05, -.93), c: .42}),
+  hang: C => ({t: C.ch(.275 + C.S, .885, .045), p: C.dc(.7, -.2, -.8), f: C.dc(-.05, -1, .14), n: C.dc(-.95, 0, -.25), c: .3}),
+  chestUp: C => 1.255 + C.B * .3,
+};
+const POSES = [null,
+  {k: 'easy', name: 'Easy', one: 1, b: C => ({side: C.G ? .035 : -.035, hr: C.G ? .05 : -.05, ft: C.G ? [[.05, .12, .30], [.0, -.01, .02]] : [[.0, -.01, .02], [.05, .12, .30]]}), a: C => C.i == C.G ? PP.hip(C) : C.held ? null : PP.hang(C)},
+  {k: 'cross', name: 'Arms crossed', put: 'all', b: C => ({lean: -.035, side: .02, hp: -.03, hr: .03 * sin(C.t * .23), ft: [[.03, .06, .12], [.04, -.02, .16]]}), a: C => {
+    const y = 1.215 + C.B * .25 + .004 * sin(C.c * 1.7), z = C.F + C.B, up = C.i == 0;
+    return up ? {t: C.ch(-.005, y + .035, .232 + z), p: C.dc(.75, -.75, .05), f: C.dc(-1, .16, -.16), n: C.dc(-.12, -.05, -1), c: .26} : {t: C.ch(.015, y - .005, .163 + z), p: C.dc(.8, -.72, -.1), f: C.dc(-1, .10, -.02), n: C.dc(0, 0, -1), c: .2};
+  }},
+  {k: 'belt', name: 'Thumbs in belt', put: 'all', b: C => ({lean: -.05, fwd: .025, side: -.03, hp: .02, ft: [[.07, -.02, .16], [.07, .10, .20]]}), a: C => PP.belt(C)},
+  {k: 'warm', name: 'Warm hands', put: 'all', turn: 'fire', b: C => ({lean: .15 + .02 * sin(C.t * .5), fwd: -.02, hp: .10, ft: [[.02, .05, 0], [.03, -.05, .05]]}), a: C => {
+    /* held out to it, and rubbed together now and then */
+    const u = frac(C.t / 9.5 + C.r), q = smooth(.62, .68, u) * smooth(.94, .88, u), s = sin(C.t * 11) * .035 * q * (C.i ? 1 : -1);
+    return {t: C.ch(lerp(.155, .052, q), lerp(1.17, 1.20, q) + s * .4, lerp(.40, .36, q) + C.F + s), p: C.dc(.75, -.9, -.2), f: C.dc(lerp(-.05, -.35, q), lerp(.52, .55, q), .84), n: C.dc(lerp(-.05, -1, q), lerp(-.75, 0, q), lerp(.62, -.1, q)), c: .1, fg: 'flat'};
+  }},
+  {k: 'sit', name: 'Sit', put: 'tool', seat: 1, b: C => ({lean: C.held2 ? .26 : .40, hp: -.24 + .03 * sin(C.t * .4), ft: [[.05, .06, .1], [.05, .0, .1]]}), a: C => {
+    if (C.held) return {t: C.ch(.37 + C.S, 1.31, .27), p: C.dc(.8, -.7, -.3), g: C.dc(.30, .95, .10)};
+    const L = C.P.knL, R = C.P.knR; if (!L || !R) return PP.hang(C);
+    if (C.held2) return {t: add(C.i ? R : L, [-C.fw[0] * .10, .115, -C.fw[2] * .10]), p: C.dc(1, -.2, -.6), f: C.dw(-.30, -.32, .90), n: C.dw(-.1, -1, -.3), c: .22};
+    const m = mix3(L, R, .5), o = C.i ? 1 : -1; return {t: add(m, add([C.fw[0] * (.0 + .012 * o), .055 + .012 * o, C.fw[2] * (.0 + .012 * o)], mul(C.lf, C.sg * .085))), p: C.dc(1, -.35, -.3), f: C.dw(-.72, -.30, .63), n: C.dw(-.62, C.i ? .30 : -.3, -.65), c: .45};
+  }},
+  {k: 'kneel', name: 'Kneel', b: C => ({kn: 1, lean: .10, fwd: .02, hp: -.08, ft: [[.05, .33, .06], [.02, -.43, .0]]}), a: C => {
+    if (C.held && C.kd != 'light') return POKE[C.kd] || C.kd == 'shotgun' ? {t: C.gr(.36, .20, C.kd == 'shotgun' ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: onEnd(C, C.kd == 'shotgun' ? .58 : .86)} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
+    if (C.held) return null;
+    if (C.i) return {t: C.pl(.20 + C.S, 1.06, .16 + C.F), p: C.dc(1, -.1, -.7), f: C.dw(-.35, -.35, .86), n: C.dw(-.15, -.95, -.2), c: .2};
+    const K = C.P.knL; return K ? {t: add(K, [-C.fw[0] * .06, .11, -C.fw[2] * .06]), p: C.dc(1, -.4, -.5), f: C.dw(-.25, -.55, .80), n: C.dw(-.1, -.85, -.5), c: .25} : null;
+  }},
+  {k: 'shoulder', name: 'On the shoulder', fit: k => !!SHOULDERED[k], b: C => ({lean: -.05, side: C.T ? -.03 : .03, hr: C.T ? .06 : -.06, twist: C.T ? -.10 : .10, ft: [[.05, C.T ? .10 : 0, .15], [.05, C.T ? 0 : .10, .15]]}), a: C => {
+    if (C.i != C.T) return PP.hip(C);
+    const y = SHOULDERED[C.kd]; return {t: C.ch(.225, 1.235 + y, .245 + C.F * .5), p: C.dc(.55, -1, -.05), g: C.dc(.10, .60, -.80)};
+  }},
+  {k: 'lean', name: 'Lean on it', fit: k => !!LEANED[k], b: C => ({side: C.T ? -.05 : .05, roll: C.T ? -.05 : .05, lean: .05, hr: C.T ? -.07 : .07, ft: C.T ? [[-.03, .12, .25], [.02, -.02, .1]] : [[.02, -.02, .1], [-.03, .12, .25]]}), a: C => {
+    if (C.i != C.T) return PP.hip(C);
+    const L = LEANED[C.kd]; return {t: C.gr(.40 + C.S, .17, L[0]), p: C.dc(1, -.25, -.55), g: C.dw(-.10, L[2], -.05), sl: onEnd(C, L[0])};
+  }},
+  {k: 'high', name: 'Hold it high', fit: k => k != 'none' && k != 'map' && k != 'decoy', b: C => C.kd2 == 'flash' ? {lean: .05, hp: .12, hr: .08 * sin(C.t * .6)} : {lean: -.05, hp: -.12, twist: C.H ? -.10 : .10, ft: [[.07, C.H ? .13 : -.03, .15], [.07, C.H ? -.03 : .13, .15]]}, a: C => {
+    if (C.i != C.H) return C.kd2 == 'flash' ? PP.hang(C) : PP.hip(C);
+    /* a flashlight goes under the chin, as for a ghost story */
+    if (C.kd2 == 'flash') return {t: C.ch(.07, 1.315, .27 + C.F), p: C.dc(.75, -.9, -.1), g: C.dc(-.16, .92, -.34)};
+    return {t: C.ch(.30, 1.80 + .012 * sin(C.t * 1.3), .13), p: C.dc(1, -.2, -.3), g: C.dw(.10, 1, .16)};
+  }},
+  {k: 'wave', name: 'Wave', one: 1, b: C => ({side: C.G ? .03 : -.03, hr: C.G ? .07 : -.07, hp: -.05, ft: C.G ? [[.05, .10, .25], [0, 0, .05]] : [[0, 0, .05], [.05, .10, .25]]}), a: C => {
+    if (C.i != C.G) return C.held ? null : PP.hang(C);
+    /* a good wave, a rest with the hand still up, and again */
+    const u = C.t % 7.5, q = smooth(.1, .5, u) * smooth(3.2, 2.5, u), dn = smooth(3.3, 4.1, u) * smooth(7.4, 6.6, u), w = sin(C.t * 8.2) * q;
+    return {t: C.ch(lerp(.375 + .055 * w, .33, dn), lerp(1.655, 1.32, dn), lerp(.17, .24, dn)), p: C.dc(.75, -1, -.15), f: C.dc(.10 + .42 * w, 1, lerp(.05, .25, dn)), n: C.dc(-.15, lerp(0, .1, dn), 1), c: lerp(.02, .12, dn), fg: 'flat'};
+  }},
+  {k: 'point', name: 'Point', one: 1, b: C => ({lean: .02, twist: C.G ? .22 : -.22, hy: C.G ? -.16 : .16, side: C.G ? -.02 : .02, ft: C.G ? [[.04, -.03, .25], [.04, .16, .02]] : [[.04, .16, .02], [.04, -.03, .25]]}), a: C => C.i == C.G ? {t: C.ch(.125, 1.395 + .008 * sin(C.t * 2.1), .47), p: C.dc(.6, -1, -.1), f: C.dw(-.05, .03, 1), n: C.dw(-1, -.12, 0), c: 1, fg: 'point'} : C.held ? null : PP.hip(C)},
+  {k: 'thumb', name: 'Thumbs up', one: 1, b: C => ({lean: -.02, side: C.G ? .025 : -.025, hr: C.G ? .08 : -.08, hp: -.03, ft: C.G ? [[.05, .10, .25], [0, 0, .05]] : [[0, 0, .05], [.05, .10, .25]]}), a: C => { const b = .02 * sin(C.t * 5) * smooth(1.4, .3, C.t % 6); return C.i == C.G ? {t: C.ch(.245, 1.275 + b, .36 + C.F * .5), p: C.dc(.7, -1, -.25), f: C.dc(-.42, .16, .90), n: C.dc(-.90, -.05, -.43), c: 1, fg: 'thumb'} : C.held ? null : PP.belt(C) }},
+  {k: 'back', name: 'Back to back', put: 'all', pair: 1, b: C => ({lean: -.085, fwd: -.03, hy: C.sd == null ? 0 : (C.sd ? 1 : -1) * -.72, hp: -.02, ft: [[.03, .15, .10], [.05, .02, .12]]}), a: C => POSES[2].a(C)},
+  {k: 'mates', name: 'Arm round a friend', put: 'inner', pair: 1, b: C => ({side: (C.sd ? -1 : 1) * .03, roll: (C.sd ? -1 : 1) * .035, hr: (C.sd ? 1 : -1) * -.09, hp: -.04, ft: [[.04, 0, .12], [.04, .04, .14]]}), a: C => {
+    if (C.i == C.sd) { const W = C.m && C.m.rig && C.m.rig.w, s = W && W['sh' + (C.sd ? 'R' : 'L')]; if (s) { const q = mul(s, 1 / C.k), mk = C.m.rig.k || 1, over = mk == C.k ? !!C.i : mk < C.k, y = over ? q[1] + .075 : q[1] - .19;
+      /* one arm over the shoulders, the other round the back under it */
+      if (!over) return {t: add([q[0], y, q[2]], add(mul(C.lf, C.sg * -.075), mul(C.fw, -.155 - C.B * .6))), p: C.dc(.8, -.6, -.7), f: C.dw(.92, .10, .22), n: C.dw(.10, .05, 1), c: .15};
+      return {t: add([q[0], y, q[2]], add(mul(C.lf, C.sg * -.045), mul(C.fw, -.045))), p: C.dc(.7, -.10, -.9), f: C.dw(.72, -.55, .42), n: C.dw(-.35, -.80, .30), c: .22} } }
+    return C.i == C.sd ? PP.hang(C) : C.held ? null : POSES[12].a({...C, G: C.i});
+  }},
+  {k: 'monster', name: 'Monster', put: 'all', b: C => { const s = sin(C.t * 1.35), l = smooth(.80, .86, frac(C.t / 6.5 + C.r)) * smooth(1, .93, frac(C.t / 6.5 + C.r)); return {lean: .22 + .12 * l, up: -.085, fwd: .02 + .05 * l, side: .035 * s, roll: .05 * s, twist: .16 * s, hp: -.24 - .10 * l, hr: .14 * s, ft: [[.11, .10, .28], [.11, -.05, .28]], say: .35 + .65 * l} }, a: C => {
+    const l = smooth(.80, .86, frac(C.t / 6.5 + C.r)) * smooth(1, .93, frac(C.t / 6.5 + C.r)), s = sin(C.t * 1.35 + (C.i ? 0 : 1.4));
+    return {t: C.ch(.335 - .05 * l, 1.52 + .05 * s + .09 * l, .27 + .14 * l), p: C.dc(1, -.45, -.25), f: C.dc(-.10, .72 - .5 * l, .62), n: C.dc(-.18, -.62, .76), c: .4, fg: 'claw'};
+  }},
+  {k: 'watch', name: 'Check the time', one: 1, b: C => { const u = smooth(.2, .8, C.t % 9) * smooth(6.2, 5.4, C.t % 9); return {side: C.G ? .035 : -.035, hp: .42 * u, hy: (C.G ? -1 : 1) * .10 * u, ft: C.G ? [[.05, .12, .30], [0, 0, .05]] : [[0, 0, .05], [.05, .12, .30]]} }, a: C => {
+    const u = smooth(.2, .8, C.t % 9) * smooth(6.2, 5.4, C.t % 9); if (C.i != C.G) return C.held ? null : PP.hip(C);
+    return {t: C.ch(lerp(.215, .055, u), lerp(1.06, 1.275, u), .285 + C.F), p: C.dc(1, -.55, -.1), f: C.dc(-1, lerp(-.2, .06, u), .12), n: C.dc(lerp(-.2, .0, u), -.80, -.60), c: .5};
+  }},
+  {k: 'stretch', name: 'Stretch', put: 'all', b: C => { const u = sin(C.t * .62), v = .5 + .5 * sin(C.t * .31); return {roll: .16 * u, side: -.05 * u, lean: -.07 - .05 * v, hp: -.16, hr: .10 * u, ft: [[.09, 0, .15], [.09, 0, .15]]} }, a: C => ({t: C.ch(.070, 1.885 + .02 * sin(C.t * .31), .035), p: C.dc(1, .15, .10), f: C.dc(-.55, .80, -.15), n: C.dc(-.70, -.50, .35), c: .55})},
+  {k: 'hero', name: 'Hands on hips', put: 'all', b: C => ({lean: -.07, hp: -.05, ft: [[.10, 0, .16], [.10, 0, .16]]}), a: C => PP.hip(C)},
+  {k: 'cheer', name: 'Cheer', b: C => { const j = max(0, sin(C.t * 6.2 + C.r * 3)) * C.go; return {up: -.035 + .03 * j, lean: -.06, hp: -.20, ft: [[.07, .03, .15], [.07, 0, .15]], say: .75 * C.go} }, a: C => {
+    const j = max(0, sin(C.t * 6.2 + C.r * 3 + C.i * .5)) * C.go; if (C.held) return C.kd == 'light' || SHOULDERED[C.kd] ? {t: C.ch(.33, 1.70 + .10 * j, .16), p: C.dc(1, -.3, -.2), g: C.dw(.14, 1, .14)} : null;
+    return {t: C.ch(.335, 1.665 + .16 * j, .12), p: C.dc(1, -.35, -.05), f: C.dc(-.02, 1, .02), n: C.dc(-.35, 0, .94), c: 1};
+  }},
+  {k: 'dance', name: 'Dance', b: C => { const w = C.t * 4.6, s = sin(w / 2), d = abs(sin(w / 2)); return {side: .062 * s, up: -.055 + .035 * d, roll: .055 * s, hip: .20 * s, twist: -.16 * s, hr: -.07 * s, hp: .05 * sin(w), ft: [[.05, .02, .18], [.05, 0, .18]]} }, a: C => {
+    if (C.held) return null; const w = C.t * 4.6, s = sin(w / 2 + (C.i ? 0 : PI)), b = sin(w); return {t: C.ch(.225 + C.S * .6 + .03 * s, 1.17 + .07 * s + .015 * b, .235 + .07 * s + C.F * .6), p: C.dc(1, -.7, -.5), f: C.dc(-.30, .45 + .2 * s, .85), n: C.dc(-.85, -.4, -.2), c: .85};
+  }},
+  {k: 'flex', name: 'Show some muscle', put: 'all', b: C => { const v = sin(C.t * .9); return {lean: -.06, hy: .34 * (smooth(-.3, .3, v) * 2 - 1), hp: .05, twist: .10 * v, up: -.02, ft: [[.10, .03, .2], [.10, -.02, .2]]} }, a: C => { const q = .012 * sin(C.t * 3.6); return {t: C.ch(.375 - q, 1.625 + q, .055), p: C.dc(1, .05, -.12), f: C.dc(-.42, .90, -.05), n: C.dc(-.70, -.35, -.45), c: 1} }},
+  {k: 'look', name: 'Look out', one: 1, b: C => ({lean: .06, fwd: .02, hy: .62 * sin(C.t * .55 + C.r * 6), hp: .02, twist: .20 * sin(C.t * .55 + C.r * 6 - .35), ft: C.G ? [[.05, .16, .15], [.04, -.05, .2]] : [[.04, -.05, .2], [.05, .16, .15]]}), a: C => C.i == C.G ? {t: C.hd(.150, .135, .155), p: C.dc(.9, -.55, .05), f: C.dh(-.80, .10, .42), n: C.dh(-.10, -.94, .10), c: .06, fg: 'flat'} : C.held ? null : PP.hip(C)},
+  {k: 'salute', name: 'Salute', one: 1, b: C => ({lean: -.03, hp: -.02, ft: [[-.03, 0, .12], [-.03, 0, .12]]}), a: C => { const o = C.t % 6.5, q = smooth(.15, .55, o) * smooth(5.2, 4.6, o); return C.i == C.G ? {t: q > .5 ? C.hd(lerp(.30, .188, q), lerp(-.35, .095, q), lerp(.20, .105, q)) : C.hd(lerp(.30, .188, q), lerp(-.35, .095, q), lerp(.20, .105, q)), p: C.dc(1, -.4, -.1), f: C.dh(-.72, .62, .12), n: C.dh(-.25, -.62, .62), c: .1, fg: 'flat'} : C.held ? null : PP.hang(C) }},
+];
+/* what goes over a shoulder (how much higher than the least the hand is), and what one can lean on:
+   [the hand's height over the ground, from there to its lower end, +1 its far end up or -1 down] */
+const SHOULDERED = {shotgun: .02, axe: .001, bat: .001, bar: .001, stick: .001, fork: .001, spear: .001, machete: .001};
+const LEANED = {shotgun: [.94, .25, 1], fork: [1.16, .75, 1], spear: [1.16, .85, 1], axe: [.79, .52, -1]};
+/* how far the hand goes along it so that its lower end stands on the ground, the hand at height y */
+const onEnd = (C, y) => { const L = LEANED[C.kd]; return L ? L[2] * (y * C.k - L[1] - .012) : 0 };
+const poseN = v => { v = Math.floor(+v); return v > 0 && v < POSES.length ? v : 0 };   // (what comes from somebody else is checked: 0 is no choice)
+
+/* what a pose works with, once a frame and once a hand */
+Rig.prototype.poseCtx = function (e, X, i) {
+  const P = this.P, Rc = P.Rc, Rh = P.Rh || Rc, Rp = P.Rp || Rc, sg = i ? -1 : 1, J = this.J, x = e.psx || {}, H = e.hold || [], h = H[i], o = H[1 - i];
+  const C = {e, i, sg, P, k: this.k || 1, t: X.t, c: this.clk, r: x.r || 0, go: x.go ?? 1, m: x.m, sd: x.sd, B: X.bB, F: X.bF, S: X.bS, fw: P.fw, lf: P.lf,
+    held: !!(h && h.r != 'off'), held2: !!(o && o.r != 'off'), kd: h ? h.r == 'light' ? 'light' : h.k : '', G: X.G, T: X.T, H: X.H, kd2: X.kd};
+  C.ch = (a, b, c) => add(P.che, m3v(Rc, [sg * a, b - J.che[1], c - J.che[2]])); C.pl = (a, b, c) => add(P.pel, m3v(Rp, [sg * a, b - J.pel[1], c - J.pel[2]]));
+  C.hd = (a, b, c) => add(P.hea, m3v(Rh, [sg * a, b, c]));
+  C.dc = (a, b, c) => m3v(Rc, [sg * a, b, c]); C.dp = (a, b, c) => m3v(Rp, [sg * a, b, c]); C.dh = (a, b, c) => m3v(Rh, [sg * a, b, c]); C.dw = (a, b, c) => add(add(mul(P.lf, sg * a), mul(P.fw, c)), [0, b, 0]);
+  /* over a place on the ground beside the feet */
+  C.gr = (a, c, y) => { const p = [e.pos[0] + P.lf[0] * sg * a + P.fw[0] * c, 0, e.pos[2] + P.lf[2] * sg * a + P.fw[2] * c]; p[1] = this.gnd ? X.gy(p[0], p[2]) + y : e.pos[1] + y; return p };
+  return C;
+};
+const PXB = ['side', 'up', 'fwd', 'lean', 'roll', 'twist', 'hip', 'hy', 'hp', 'hr', 'kn', 'say'];
+/* once a frame, before the feet: which pose, how long, and what it does to the body */
+Rig.prototype.poseStep = function (e, dt, v, gy) {
+  let X = this.px; const want = e.psx && e.psx.id | 0;
+  if (!want && !(X && (X.id || X.k > .001))) return this.px = null;
+  if (!X) X = this.px = {id: 0, t: 0, k: 0, b: {}, A: [null, null], ft: null, fg: [null, null]};
+  const id = want && POSES[want] && v < .3 && e.state == 'ok' && !e.act ? want : 0;
+  if (id != X.id || X.key != (e.psx && e.psx.key)) { if (id != X.id) X.t = 0; X.id = id; X.key = e.psx && e.psx.key; X.sw = 1 }
+  X.t += dt; X.k = damp(X.k, id ? 1 : 0, 6, dt); X.gy = gy;
+  if (X.ap !== e.ap) { X.ap = e.ap; const b = typeof buildOf == 'function' && e.ap ? buildOf(e.ap) : 0, ol = e.ap ? e.ap.ol | 0 : 0; X.bB = max(0, b) * .045 + (e.ap && e.ap.sx > .5 ? .012 : 0) + (HIPOL[ol] || 0) + (ol == 1 || ol == 6 ? .03 : 0); X.bF = hipR(0, b, ol) - HIPR[0]; X.bS = hipR(PI / 2, b, ol) - HIPR[6] }
+  const H = e.hold || [], busy = i => H[i] && H[i].r != 'off'; X.G = !busy(1) ? 1 : !busy(0) ? 0 : 1; X.T = H[1] && H[1].r == 'tool' ? 1 : 0; X.H = busy(1) ? 1 : 0; X.kd = H[X.H] ? H[X.H].k : '';
+  const D = POSES[id], b = D && this.P.Rc ? D.b(this.poseCtx(e, X, X.G)) : {};
+  for (const n of PXB) X.b[n] = this.first ? b[n] || 0 : damp(X.b[n] || 0, b[n] || 0, n == 'kn' ? 5 : 7, dt);
+  X.ft = b.ft || null; return X;
+};
+/* a hand: the way from the pose before to this one, in the chest's own frame, a little out and ahead of the body in between */
+Rig.prototype.poseArm = function (e, i, sh, t, pole, grip, X, dt) {
+  const P = this.P, Rc = P.Rc, D = POSES[X.id], C = D ? this.poseCtx(e, X, i) : null, q = D ? D.a(C) : null, sg = i ? -1 : 1, inv = m3t(Rc), S = X.A[i] || (X.A[i] = {u: 1, R: null, w: 0, sl: 0});
+  let w = {t: q ? q.t : t, p: q ? q.p : pole, g: q ? q.g || null : grip}, R = q && q.f ? handR(i, q.f, q.n) : null;
+  if (X.sw) { S.u = this.first ? 1 : 0; S.o = S.last; if (i == 0) X.sw = 0 }
+  S.u = min(1, S.u + dt / (i ? .62 : .70)); const u = smooth(0, 1, S.u);
+  if (u < 1 && S.o) {
+    const a = add(P.che, m3v(Rc, S.o.t)), far = clamp(dist(a, w.t) * 1.6), arc = sin(PI * u) * far;
+    w = {t: add(mix3(a, w.t, u), m3v(Rc, [sg * .07 * arc, 0, .10 * arc])), p: mix3(m3v(Rc, S.o.p), w.p, u), g: w.g && S.o.g ? norm(mix3(m3v(Rc, S.o.g), w.g, u)) : w.g || (u < .4 && S.o.g ? m3v(Rc, S.o.g) : null)};
+  }
+  S.last = {t: m3v(inv, sub(w.t, P.che)), p: m3v(inv, w.p), g: w.g ? m3v(inv, w.g) : null};
+  /* how the open hand is turned, eased in the chest's frame */
+  S.w = this.first ? (R ? 1 : 0) : damp(S.w, R ? 1 : 0, 10, dt); if (R) { const Q = m3q(m3m(inv, R)); S.R = S.R && !this.first && S.w > .05 ? qnear(S.R, Q, 1 - exp(-11 * dt)) : Q }
+  S.sl = this.first ? (q && q.sl || 0) : damp(S.sl, q && q.sl || 0, 7, dt); (this.slid || (this.slid = [0, 0]))[i] = S.sl;
+  if (q && !q.g) this.fcSet(i, q.c ?? .3, .1);
+  X.fg[i] = q && q.fg ? {a: FGP[q.fg], w: this.first ? 1 : damp(X.fg[i] ? X.fg[i].w : 0, 1, 9, dt)} : X.fg[i] && X.fg[i].w > .02 ? {a: X.fg[i].a, w: damp(X.fg[i].w, 0, 12, dt)} : null;
+  return {t: w.t, pole: w.p, grip: w.g && !(R && S.u > .5) ? w.g : null, R: S.w > .02 && S.R ? {q: S.R, w: S.w} : null};
+};
+/* the turn of a hand whose fingers point along f and whose palm faces n */
+function handR(i, f, n) {
+  const B = (f, n) => { f = norm(f); n = norm(madd(n, f, -dot(n, f))); return [...f, ...n, ...cross(f, n)] };
+  return m3m(B(f, n), m3t(B(handDir(i), palmN(i))));
+}
+/* a turn some way towards another, the short way */
+function qnear(a, b, k) { const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1, q = a.map((v, j) => lerp(v, b[j] * s, k)), l = hypot(...q) || 1; return q.map(v => v / l) }
+const qm3 = q => { const [x, y, z, w] = q; return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)] };
+/* down on the right knee: the shin along the ground behind it, the toes under; the left foot stands in front */
+Rig.prototype.poseKneel = function (i, px, pz, an, ba, pole, fw, lf, gy, k) {
+  if (!i) return [an, ba, norm(add(pole, mul([0, 1, 0], .8 * k)))];
+  const x = [px + fw[0] * .06 - lf[0] * .115, 0, pz + fw[2] * .06 - lf[2] * .115], a = [x[0] - fw[0] * .425, 0, x[2] - fw[2] * .425]; a[1] = gy(a[0], a[2]) + .125;
+  const b = add(a, add(mul(fw, .055), [0, -.098, 0])), q = smooth(.1, .9, k), up = [0, .11 * sin(PI * smooth(0, 1, k)), 0];   // (the foot is lifted there and back, it does not slide)
+  return [add(mix3(an, a, q), up), add(mix3(ba, b, q), up), norm(mix3(pole, add(mul(fw, 1), [0, -.9, 0]), q))];
+};
+/* what somebody brought (e.kit0) and what of it is in the hands in this pose: the rest hangs at the belt or on the back
+   (39n), a torch is stuck in the ground beside them (e.psx.stuck), a stone lies there */
+const poseFits = (k, id) => { const D = POSES[id]; return !!D && (!D.fit || !!D.fit(k)) };
+function poseHold(e, id) {
+  const K = e.kit0 || (e.kit0 = {lt: e.lt, tool: e.tool}), D = POSES[id], x = e.psx; let put = D && D.put || '';
+  e.lt = K.lt; e.tool = K.tool; e.wt = null; if (x) x.stuck = null; refreshHold(e);
+  if (put == 'inner') put = x && x.sd != null && (e.hold[x.sd] || {}).r ? 'all' : '';
+  if (put && K.tool) { e.tool = null; e.wt = K.tool; if (x && K.tool.k == 'rock') x.stuck = 'rock' }
+  if (put == 'all' && K.lt) { e.lt = null; if (K.lt.k == 'torch') { if (x) x.stuck = 'torch' } else e.wt = {k: 'flash'} }
+  refreshHold(e);
+  if (D && (D.one || D.fit) && (e.hold[0] || {}).r == 'off') e.hold[0] = null;   // the second hand lets go of a long thing
 }
 /* People: the body is the CC0 MakeHuman base mesh, baked by scripts/human/bake_human.py into
    assets/models/human.bin (skinned to 48 bones, morphs, clothing/hair region fields, 4 levels of detail).
@@ -8821,7 +9032,8 @@ Rig.prototype.fingers = function (e, dt) {
     this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
     const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
     /* a hand that lets go or takes hold changes pose over a moment, never in one frame */
-    const want = handPose(C, GR, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
+    const want = handPose(C, GR, _hp, GR && GR.trig), PF = !GR && this.px && this.px.fg[s]; if (PF) for (let q = 0; q < 15; q++) want[q] = lerp(want[q], PF.a[q / 3 | 0][q % 3], PF.w);   // (a pose's own fingers: 11e-poses)
+    const P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
     const live = this.rag ? 0 : 1, fear = (this.ex ? this.ex[0] : 0) * (GR ? .006 : .02), tr = GR || !live ? 0 : .012;
     for (let q = 0; q < 15; q++) P[q] += (want[q] - P[q]) * kq;
     for (let f = 0; f < 5; f++) {
@@ -9281,7 +9493,7 @@ Rig.prototype.mood = function (e, dt) {
     /* small things cross a calm face too */
     w[0] = max(w[0], .10 * max(0, sin(c * .31 + (e.seed || 0) * 9))); w[1] = max(w[1], .12 * max(0, sin(c * .23 + (e.seed || 0) * 5) - .3));
   }
-  w[2] = this.said || 0;
+  w[2] = max(this.said || 0, this.px ? this.px.b.say || 0 : 0);
   for (let k = 0; k < 3; k++) X[k] = damp(X[k], w[k], k == 2 ? 14 : 5, dt);
 };
 /* how frightened: the monster close by and in the open */
@@ -11691,7 +11903,7 @@ const ICE_LOOK = `
 const TRK = {N: 12000, A: null, n: 0, up: 0, near: null, far: null, P: null, cum: null, cumT: null, last: new Map()};
 /* kinds of marks */
 const TK = {boot: 0, bare: 1, claw: 2, hand: 3, drag: 4, fall: 5, hoof: 6, paw: 7, knee: 8, drop: 9};
-function trkReset() { TRK.n = TRK.up = 0; TRK.cum = null; TRK.last.clear(); for (const m of [TRK.near, TRK.far]) if (m) m.c = null }
+function trkReset() { TRK.n = TRK.up = 0; TRK.cum = TRK.cumT = null; TRK.last.clear(); for (const m of [TRK.near, TRK.far]) if (m) m.c = null }
 
 /* metres of new snow since the night began: 10 cm in four minutes of blizzard */
 function snowFell(t) {
@@ -14971,17 +15183,17 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* batches */
  iN=0;const B=[];const list=(m,f,o={})=>{const a=iN;f();if(iN>a)B.push({m,o:a,n:iN-a,...o})};
  const N4=()=>SP.map(()=>[]),t0=N4(),t1=N4(),ts=N4(),im=[],l0=Q.l0*Q.l0,l1=(S.l1||Q.l1)**2;/* (S.l1: how far real trees stand when a flight looks down on them, 92e) */const tp=S.tLight?S.tLight.q||S.tLight.p:null/* (q: the ground under a flare in the sky, 54c) */,tr=N4();
- for(const c of vis)for(const t of c.trees){const dx=t.x-cam[0],dz=t.z-cam[2],d=dx*dx+dz*dz;if(d>l1)im.push(t);else{if(!inFr(fr,t.x,t.y+t.H*.5,t.z,t.H*.55+1))continue;(d<l0?t0:t1)[t.sp].push(t)}}
- for(const c of near)for(const t of c.trees){if(!bk&&hypot(t.x-sunFoc[0],t.z-sunFoc[2])<62)ts[t.sp].push(t);if(tp&&hypot(t.x-tp[0],t.z-tp[2])<(S.tLight.d?36:27))tr[t.sp].push(t)}
+ for(const c of vis)for(const t of c.trees){if(lobGlade(t.x,t.z))continue;/* 94j */const dx=t.x-cam[0],dz=t.z-cam[2],d=dx*dx+dz*dz;if(d>l1)im.push(t);else{if(!inFr(fr,t.x,t.y+t.H*.5,t.z,t.H*.55+1))continue;(d<l0?t0:t1)[t.sp].push(t)}}
+ for(const c of near)for(const t of c.trees){if(lobGlade(t.x,t.z))continue;if(!bk&&hypot(t.x-sunFoc[0],t.z-sunFoc[2])<62)ts[t.sp].push(t);if(tp&&hypot(t.x-tp[0],t.z-tp[2])<(S.tLight.d?36:27))tr[t.sp].push(t)}
  const pt=a=>()=>{for(const t of a)push(t.x,t.y,t.z,1,qTree(t),t.s,t.s,t.s,frac(t.a*3.1))};
  for(let s=0;s<SP.length;s++){list(MS.tree[s][0],pt(t0[s]),{tree:1});list(MS.tree[s][1],pt(t1[s]),{tree:1});list(MS.tree[s][1],pt(ts[s]),{sh:1,tree:1});list(MS.tree[s][1],pt(tr[s]),{ts:1,tree:1})}
  const rk=[],rs=[],lg=[],ls=[],rt=[],lt=[];for(const c of vis)if(c.d<170){for(const r of c.rocks){const d=hypot(r.x-cam[0],r.z-cam[2]),m=max(...r.k);if(d<40+m*70&&inFr(fr,r.x,r.y,r.z,m*1.3))(rk[r.v*2+(d>14+m*9?1:0)]||(rk[r.v*2+(d>14+m*9?1:0)]=[])).push(r)}for(const l of c.logs)if(inFr(fr,l.x,(l.a[1]+l.b[1])/2,l.z,l.l*.6))lg.push(l)}
  for(const c of near){for(const r of c.rocks){if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<45&&r.k[0]>.4)(rs[r.v]||(rs[r.v]=[])).push(r);if(tp&&hypot(r.x-tp[0],r.z-tp[2])<20)(rt[r.v]||(rt[r.v]=[])).push(r)}for(const l of c.logs){if(!bk&&hypot(l.x-sunFoc[0],l.z-sunFoc[2])<45)ls.push(l);if(tp&&hypot(l.x-tp[0],l.z-tp[2])<20)lt.push(l)}}
  const pr=a=>()=>{for(const r of a)push(r.x,r.y,r.z,1,qY(r.yaw),r.k[0],r.k[1],r.k[2],SEA.n?snowRock(r):frac(r.x))},pl=a=>()=>{for(const l of a){const q=l.q||(l.q=m3q((()=>{const d=norm(sub(l.b,l.a)),x=norm(cross([0,1,0],d)),y=cross(d,x);return[...x,...y,...d]})()));push((l.a[0]+l.b[0])/2,(l.a[1]+l.b[1])/2,(l.a[2]+l.b[2])/2,1,q,l.r,l.r,l.l,frac(l.x))}};
  rk.forEach((a,i)=>a&&list(MS.rock[i>>1][i&1],pr(a)));rs.forEach((a,i)=>a&&list(MS.rock[i][1],pr(a),{sh:1}));rt.forEach((a,i)=>a&&list(MS.rock[i][1],pr(a),{ts:1}));list(MS.log[0],pl(lg));list(MS.log[1],pl(ls),{sh:1});list(MS.log[1],pl(lt),{ts:1});
- const lb=[],lbT=[];for(const c of vis)if(c.d<130)for(const b of c.limbs)if(hypot(b.x-cam[0],b.z-cam[2])<75)lb.push(b);if(tp)for(const c of near)for(const b of c.limbs)if(hypot(b.x-tp[0],b.z-tp[2])<14)lbT.push(b);const pb=a=>()=>{for(const b of a)push(b.x,b.y,b.z,1,qY(b.a-PI/2),b.l,2.1,b.l,frac(b.x))};list(MS.limb,pb(lb));list(MS.limb,pb(lbT),{ts:1});
+ const lb=[],lbT=[];for(const c of vis)if(c.d<130)for(const b of c.limbs)if(!lobGlade(b.tree.x,b.tree.z)&&hypot(b.x-cam[0],b.z-cam[2])<75)lb.push(b);if(tp)for(const c of near)for(const b of c.limbs)if(!lobGlade(b.tree.x,b.tree.z)&&hypot(b.x-tp[0],b.z-tp[2])<14)lbT.push(b);const pb=a=>()=>{for(const b of a)push(b.x,b.y,b.z,1,qY(b.a-PI/2),b.l,2.1,b.l,frac(b.x))};list(MS.limb,pb(lb));list(MS.limb,pb(lbT),{ts:1});
  /* structures & items */
- {const td=min(.05,max(0,T0-(tentsFrame.t??T0)));tentsFrame(cam,td);smashFrame(cam,td)}tentsFrame.t=T0;for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(regMesh(r),()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(regMesh(r),()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(regMesh(r),()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{ts:1});if(r.ct&&r.ct.m&&d<Q.R){const m=r.ct.m,P=()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7));if(inFr(fr,r.x,r.h+1,r.z,4))list(m,P);if(d<55)list(m,P,{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(m,P,{ts:1})}}
+ {const td=min(.05,max(0,T0-(tentsFrame.t??T0)));tentsFrame(cam,td);smashFrame(cam,td)}tentsFrame.t=T0;for(const r of REGL)if(r.S&&!(LOB_SC.on&&r===menuR&&G.phase=='menu')/* the lobby's ring stands in the open: 94j */){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(regMesh(r),()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(regMesh(r),()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(regMesh(r),()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{ts:1});if(r.ct&&r.ct.m&&d<Q.R){const m=r.ct.m,P=()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7));if(inFr(fr,r.x,r.h+1,r.z,4))list(m,P);if(d<55)list(m,P,{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(m,P,{ts:1})}}
  const it={it:1};for(const p of S.props){if(p.many){/* many small things of one kind in one drawing (belt, cases: 40b) */if(inFr(fr,p.p[0],p.p[1],p.p[2],9))list(MS[p.m],()=>{for(const[c,q,k]of p.many)push(c[0],c[1],c[2],1,q,...k,.4)},{it:1,nr:p.nr});continue}if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],p.w||1,p.q,...(p.s||[1,1,1]),p.sd||.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],p.w||1,p.q,...(p.s||[1,1,1]),p.sd||.4),p.nr?{it:1,nr:1}:it/* no moss grows on what is carried, and it is lit as people are (uKp) */);if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],p.w||1,p.q,...(p.s||[1,1,1]),p.sd||.4),{ts:1})}}
  try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */
@@ -17138,17 +17350,17 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
       (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
     }
-    if (c.d < 60 && c.stb) for (const b of c.stb) if (hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
+    if (c.d < 60 && c.stb) for (const b of c.stb) if (!lobGlade(b.base[0], b.base[2]) && hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
     if (c.d < 150) for (const b of c.br) {
       const d = hypot(b.base[0] - cam[0], b.base[2] - cam[2]);
-      if (d > 85 || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
+      if (d > 85 || lobGlade(b.base[0], b.base[2]) || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
       brs[b.kind * 2 + (d > 24 ? 1 : 0)].push(b);
     }
   }
   for (const c of near) {
     if (tp) {
       for (const p of c.props) if (hypot(p.x - tp[0], p.z - tp[2]) < 26) (pt[p.mk || p.k] || (pt[p.mk || p.k] = [])).push(p);
-      for (const b of c.br) if (hypot(b.base[0] - tp[0], b.base[2] - tp[2]) < 16) brT[b.kind].push(b);
+      for (const b of c.br) if (!lobGlade(b.base[0], b.base[2]) && hypot(b.base[0] - tp[0], b.base[2] - tp[2]) < 16) brT[b.kind].push(b);
     }
     if (!bk) {   /* while the sun is the light (dusk), static things still go in the per-frame map */
       for (const p of c.props) if (hypot(p.x - sunFoc[0], p.z - sunFoc[2]) < 45) (ps[p.mk || p.k] || (ps[p.mk || p.k] = [])).push(p);
@@ -30322,7 +30534,7 @@ function mfWood(props, p, y, seed, n, k, burnt) {
 const MFB = {t: null, su: null, L: []};
 function mfPlant(o) {
   if (MFB.t !== G.t || MFB.su !== G.setup) { MFB.t = G.t; MFB.su = G.setup; MFB.L = mfAll().map(f => [f.p[0], f.p[2], 1]); for (const e of G.ents) if (e.use && e.use.k == 'mkfire' && e.useP) MFB.L.push([e.useP[0], e.useP[2], smooth(0, .2, e.use.t / (e.use.len || 4))]) }
-  let k = 1; if (!MFB.L.length || o[0] == 4) return k; const U = UG_H[o[0]], r = .45 + (U ? U[1] * o[4] * .8 : 0);
+  let k = LOB_SC.on ? lobPlant(o) : 1; if (!MFB.L.length || o[0] == 4) return k; const U = UG_H[o[0]], r = .45 + (U ? U[1] * o[4] * .8 : 0);
   for (const b of MFB.L) if (abs(b[0] - o[1]) < r && abs(b[1] - o[3]) < r && hypot(b[0] - o[1], b[1] - o[3]) < r) k = min(k, 1 - b[2]); return k;
 }
 /* everything of them in the picture (85 draw; flame: its own drawing of a flame) */
@@ -33541,8 +33753,8 @@ const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.cha
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[floor(random()*31)]).join('');
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,sl:a.k=='swap'?a.sl:undefined,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h,b:u.b}:0};
-function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,bn:e.bnd&&e.bnd.some(v=>v)?e.bnd:undefined/* what their limbs are tied with (11d) */,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
-function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,sore:o.so||0,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
+function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,c:e.crouch?1:0,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,bn:e.bnd&&e.bnd.some(v=>v)?e.bnd:undefined/* what their limbs are tied with (11d) */,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
+function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;if(!full&&o.f<e.life-2)e.hurtT=G.t;/* a blow: the pain in their face and hands (15, 16b) */e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{crouch:!!o.c,tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,sore:o.so||0,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),BR:smashPack(),HL:hurlPack(),WL:wallPack(),CR:carPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,FL:flarePack(),MF:mfPack(),X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(flareIn(v))}
@@ -33765,6 +33977,8 @@ function nsReset(full) {
 /* what one person's packed state (packEnt in 70-net) looks like on the wire: speeds to 10 cm/s, stamina whole, life to a tenth */
 function nsWire(e) {
   const o = packEnt(e);
+  /* copies: the rules change limbs, wounds and what is carried in place, and what was sent last (nsDiff) must not change with them */
+  for (const k in o) if (o[k] && typeof o[k] == 'object') o[k] = Array.isArray(o[k]) ? o[k].slice() : {...o[k]};
   if (o.v) o.v = o.v.map(r1);
   if (o.en != null) o.en = round(o.en);
   if (o.f != null) o.f = r1(o.f);
@@ -35509,7 +35723,8 @@ function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
   if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||gogOn(e))continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=sizeOf(e);for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}if(hurlOf(e.tool.k)){const h=hurlHeld(e,P);props.push({m:'p_'+e.tool.k.slice(2),p:h.p,q:h.q,ts:1});return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):sizeIt(e.tool);const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:meshOf(e.tool),p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
- const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e))continue;if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:inHand(e);if(!it||!H)continue;if(it.k=='stick'&&e.use&&e.use.k=='mkfire'&&e.use.t>.35)continue;/* it is on the ground now (54d) */if(it.k=='fkit'&&e.use&&e.use.k=='mkfire'&&!e.use.b)continue;/* the tin is set down beside the fire while the stick and flint are used (54d) */if(it.k=='tq'&&e.use&&(e.use.k=='treat'||e.use.k=='self')&&e.rig.DO&&e.rig.DO.on&&e.rig.DO.u>.06)continue;/* it is round the limb now (11d) */if(it.k=='lmg'&&!(e.rig.DO&&e.rig.DO.lay>.5)){mgProps(e,H,g,props);continue}const gc=GRIPS[it.k]&&GRIPS[it.k].c,Hc=gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H;const LD=h.r=='tool'?doLaid(e,Hc,dirQ(g)):null;/* laid down beside them while both hands are busy (11d) */
+ const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e))continue;if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:inHand(e);if(!it||!H)continue;if(it.k=='stick'&&e.use&&e.use.k=='mkfire'&&e.use.t>.35)continue;/* it is on the ground now (54d) */if(it.k=='fkit'&&e.use&&e.use.k=='mkfire'&&!e.use.b)continue;/* the tin is set down beside the fire while the stick and flint are used (54d) */if(it.k=='tq'&&e.use&&(e.use.k=='treat'||e.use.k=='self')&&e.rig.DO&&e.rig.DO.on&&e.rig.DO.u>.06)continue;/* it is round the limb now (11d) */if(it.k=='lmg'&&!(e.rig.DO&&e.rig.DO.lay>.5)){mgProps(e,H,g,props);continue}const gc=GRIPS[it.k]&&GRIPS[it.k].c,sl_=e.rig.slid&&e.rig.slid[i]||0/* held further along it than in a night (11e-poses) */,Hc=madd(gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H,g,-sl_);
+const LD=h.r=='tool'?doLaid(e,Hc,dirQ(g)):null;/* laid down beside them while both hands are busy (11d) */
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
   else if(it.k=='map'&&mapSheet(e,P,props))0;/* open: 36d */
   else props.push({m:it.k=='tq'?'tqr':meshOf(it),p:LD?LD[0]:Hc,q:LD?LD[1]:dirQ(g),s:it.k=='rock'&&it.vr?stoneGrip(it.vr).s:GRIPS[it.k]&&GRIPS[it.k].s,ts:it.k=='flare'&&it.lit?0:1,...mapWetLook(it)});if(it.k=='flare')e.flp=madd(Hc,g,.118);if(it.k=='flaregun'&&fgN(e)>0)props.push({m:'fgs'+min(3,fgN(e)),p:LD?LD[0]:Hc,q:LD?LD[1]:dirQ(g),s:GRIPS.flaregun&&GRIPS.flaregun.s,ts:1})}carriedProps(e,P,props);/* the belt and the back: 39n-slot-looks */
@@ -35620,18 +35835,18 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
    if(d<12){const h=gk*fall*smooth(12,3,d);parts.push({p:qe,s:max(.04,px*3),t:0,c:[2.6*h,.2*h,.06*h,1]})}parts.push({p:qe,s:max(.012,px*1.7),t:0,c:[5.5*gk,.6*gk,.25*gk,1]})}}}catch(x){oops('lights and held things',x)}}
  fenced('eye shine',()=>eyeShine(cam,D,parts));
  if(MGS.length)mgLoose(props,cam);
- for(let it of G.items){try{const d=hypot(it.p[0]-cam[0],it.p[2]-cam[2]);if(d>130)continue;if(SEA.n)it=snowItem(it);if(d<60||(it.k=='torch'||it.k=='flare')&&it.lit){const k=it.k,s=k=='boulder'?it.s||.7:sizeIt(it),ax=itAxis(it),of=(ROD[k]||[0,0,0])[2];const p=madd(it.p,ax,-of);if(k=='torch'){props.push({m:'torch',p,q:m3q(basis(ax,[.3,.2,.9])),ts:1});if(it.lit)torchL(madd(p,ax,.45),it.id,it.fuel,.85)}
+ for(let it of G.items){try{const d=hypot(it.p[0]-cam[0],it.p[2]-cam[2]);if(d>130||lobGlade(it.p[0],it.p[2],6))continue;if(SEA.n)it=snowItem(it);if(d<60||(it.k=='torch'||it.k=='flare')&&it.lit){const k=it.k,s=k=='boulder'?it.s||.7:sizeIt(it),ax=itAxis(it),of=(ROD[k]||[0,0,0])[2];const p=madd(it.p,ax,-of);if(k=='torch'){props.push({m:'torch',p,q:m3q(basis(ax,[.3,.2,.9])),ts:1});if(it.lit)torchL(madd(p,ax,.45),it.id,it.fuel,.85)}
    else if(hurlOf(k)){const h=hurlPose(it);props.push({m:'p_'+k.slice(2),p:h.p,q:h.q,ts:1})}
    else if(decoyStands(it)&&!it.fly)decoyProps(it,props);
    else {const flat=k=='tq'||k=='helm'||k=='map'||BELTK[k]&&k!='flare';props.push({m:meshOf(it),p:flat?add(it.p,[0,k=='helm'?-.06:BELTK[k]?-.05:k=='map'?0:-.03,0]):p,q:flat&&!it.fly?qY(it.yaw||0):SIDE[k]&&!it.fly&&abs(ax[1])<.6?dirQ(ax,[ax[2],0,-ax[0]])/* on its side, not up on its grip or its blade */:dirQ(ax),s:[s,s*.9,s],ts:1,...mapWetLook(it)})}
    if(d<9&&k!='stick'&&!it.lit&&!it.fly&&!(me&&me.mon)){const g=pow(max(0,sin(T0*1.6+it.id)),14);if(g>.02)parts.push({p:add(it.p,[0,.06,0]),s:.10,t:0,c:[.7*g,.66*g,.55*g,1]})}}}catch(x){oops('item draw',x)}}
- try{for(const r of REGL){if(!r.S)continue;const d=hypot(r.x-cam[0],r.z-cam[2]);if(d>240)continue;if(r.t=='lamp'){const p=fireP(r),n=G.phase=='menu'&&MF.off?.02:sin(T0*31+r.i)*sin(T0*7.3+r.j)>.93?.35:1,f=n*(.94+.06*sin(T0*47));LC.push({p,c:[30*f,18*f,7.5*f],r:42,i:r.i});parts.push({p,s:1.1+d*.02,t:0,c:[.9*f,.5*f,.18*f,1]})}if(r.t=='camp'&&campLit(r)){const p=fireP(r),f=flick(r.i)*1.3;LC.push({p:add(p,[0,.5,0]),c:[17*f,6.4*f,1.8*f],r:32,i:r.i});flame(p,.42,r.i);flame(add(p,[.13,-.06,.1]),.3,r.i+5);flame(add(p,[-.12,-.06,-.08]),.28,r.i+9)}
+ try{for(const r of REGL){if(!r.S)continue;const d=hypot(r.x-cam[0],r.z-cam[2]);if(d>240)continue;if(r.t=='lamp'){const p=fireP(r),n=G.phase=='menu'&&MF.off?.02:G.phase=='menu'&&LOB_SC.on?0/* the lobby's fire is the light (94j) */:sin(T0*31+r.i)*sin(T0*7.3+r.j)>.93?.35:1,f=n*(.94+.06*sin(T0*47));LC.push({p,c:[30*f,18*f,7.5*f],r:42,i:r.i});parts.push({p,s:1.1+d*.02,t:0,c:[.9*f,.5*f,.18*f,1]})}if(r.t=='camp'&&campLit(r)){const p=fireP(r),f=flick(r.i)*1.3;LC.push({p:add(p,[0,.5,0]),c:[17*f,6.4*f,1.8*f],r:32,i:r.i});flame(p,.42,r.i);flame(add(p,[.13,-.06,.1]),.3,r.i+5);flame(add(p,[-.12,-.06,-.08]),.28,r.i+9)}
   if(r.t=='wreck'&&frac(T0*.7+r.yaw)<.45){for(const s of[-1,1]){const[x,z]=toW(r,s*.72,2.28);if(s>0)LC.push({p:[x,r.h+.6,z],c:[2.6,1.15,.12],r:13});parts.push({p:[x,r.h+.55,z],s:.22+d*.012,t:0,c:[1.3,.55,.05,1]})}}}}catch(x){oops('camp and lamp lights',x)}
  fenced('world lights',()=>worldLights(cam,LC,parts,T0));
- fenced('flares',flareLights,cam,LC,parts,dt,props);/* 54c */fenced('made fires',()=>mfDraw(cam,LC,parts,dt,props,flame));/* 54d */fenced('stage lights',stageLights,LC,parts);/* 92-cutscenes.js */fenced('mode lights',()=>modeLights(cam,LC,parts,dt,props));/* 55-modes */
+ fenced('flares',flareLights,cam,LC,parts,dt,props);/* 54c */fenced('made fires',()=>mfDraw(cam,LC,parts,dt,props,flame));/* 54d */fenced('lobby fire',()=>lobDraw(cam,LC,parts,dt,props,flame));/* 94j */fenced('stage lights',stageLights,LC,parts);/* 92-cutscenes.js */fenced('mode lights',()=>modeLights(cam,LC,parts,dt,props));/* 55-modes */
  if(SEA.n){fenced('breath',winterBreath,dt,LC);fenced('hollows',snowHollows,cam);fenced('tracks',trkStep,dt);fenced('warm feet',heatFootStep,dt)}/* 34e */fenced('wild sparks',()=>wilSparks(cam,parts,LC));/* fireflies, moths (34d) */
  for(const l of FX.lights)LC.push({...l,f:1});fenced('night lights',()=>{wxLightNear(LC,cam);irBeams(LC,parts,cam)});/* goggles' infrared beams, for night-vision eyes: 35-heat.js */
- const near=LC.map(l=>{const d=dist(l.p,cam);return[(l.c[0]+l.c[1])/(1+d*d*.004)*(l.f?9:1)*(me&&l.own===me?6:1),l]}).filter(a=>dist(a[1].p,cam)<a[1].r+75).sort((a,b)=>b[0]-a[0]).slice(0,Q.nl).map(a=>a[1]);const LP=new Float32Array(32).fill(0),Lc=new Float32Array(24),LD=new Float32Array(32);near.forEach((l,i)=>{LP.set([...l.p,l.r],i*4);Lc.set(l.c,i*3);LD.set(l.d?[...l.d,.83]:[0,0,0,-2],i*4)});
+ const near=LC.map(l=>{const d=dist(l.p,cam);return[(l.c[0]+l.c[1])/(1+d*d*.004)*(l.f||l.keep?9:1)*(me&&l.own===me?6:1),l]}).filter(a=>dist(a[1].p,cam)<a[1].r+75).sort((a,b)=>b[0]-a[0]).slice(0,Q.nl).map(a=>a[1]);const LP=new Float32Array(32).fill(0),Lc=new Float32Array(24),LD=new Float32Array(32);near.forEach((l,i)=>{LP.set([...l.p,l.r],i*4);Lc.set(l.c,i*3);LD.set(l.d?[...l.d,.83]:[0,0,0,-2],i*4)});
  let tL=null,td=1e9;near.forEach((l,i)=>{if(l.f)return;const d=dist(l.p,fpos)-(me&&me.lp&&dist(l.p,me.lp)<.3?5:0)-(l.d&&l.own===me?9:0);if(d<td&&l.r>14&&d<34){td=d;tL={p:l.p,d:l.d,i}}});{const s=td>4&&flareShadow(near,fpos);if(s)tL=s}/* a flare in the sky, unless you stand right by a flame (54c) */
  const gS=goreK('stain'),gD=goreK('drop');/* less blood and gore (80b-age): fewer, smaller drops and stains in the picture; the blood itself stays as it is */
  for(const p of FX.parts){if(p.t==4&&p.sd>gD)continue;const k=1-p.age/p.life;parts.push({p:p.p,s:p.t==4?p.s*gD:p.s,t:p.t,c:[p.c[0],p.c[1],p.c[2],p.c[3]*(p.t==3?k*min(1,p.age*4):min(1,k*2.5))],a:p.r,sd:p.sd})}
@@ -38829,7 +39044,7 @@ function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];i
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){seaSet(seaOf(opt));seaUse();snowInit(code);/* the season first: everything below is made for it */G.worldCode=code;fenced('results',endShut);/* 92e */for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);itemsFor(opt);/* what lies where, and how much of it (39c-loot) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
 function startMatch(s,full){/* a hunt starts everybody with their gun, full (39e wornAp, 39b giveStartKit); known from the mode, whoever set the night up */s.opt={...s.opt,hunt:s.mode=='hunt'?1:0,gunfull:!!(s.opt&&s.opt.gunfull)};scrEnter();/* before the woods are built: the tap that started it still counts (81) */wakeHold(s);/* never awake after half the night (55b-mode-rules) */loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+2.4*mi++,r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)&&!(s.wake>0)){/* a player's monster starts awake with its night sight on (owner, message 84: on by default; Q turns it off); asleep, it has only normal sight until it wakes */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);giveStartKit(e,s.opt);headOf(apOn(e))}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
- /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;stanceSet(0);IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
+ /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);lobSceneClear();/* the lobby's ring is put away (94j) */Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;stanceSet(0);IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;bindFree();IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;pauseInfo();pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch'){/* (at once, and again only if it got lost: a quick second press is not undone) */const f=()=>{if(!$('pause').hidden&&!$('pause').contains(document.activeElement))$('bRes').focus({preventScroll:true})};f();setTimeout(f,30)}}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
 const DIE={burn:'Burned',head:'Head bitten off',half:'Torn in half',neck:'Throat chewed out',bled:'Bled to death',bledA:'Lost an arm and bled out',bledL:'Lost a leg and bled out',left:'Left the game',claw:'Clawed to pieces',ram:'Trampled',stomp:'Head crushed underfoot',crush:'Crushed under its weight',fell:'Fell and broke their neck',limb:'Ran into a branch, of all things',t_boulder:'Flattened by a boulder',t_fork:'Run through with a pitchfork',t_axe:'Killed by a thrown axe',t_rock:'Killed by a thrown rock',t_stick:'Speared with a branch',t_bar:'Killed by a thrown crowbar',t_torch:'Killed by a thrown torch'};
@@ -39212,6 +39427,7 @@ function menuEnv() {
 function menuCam(dt) {
   const c = G.ents[1], m = G.ents[0];
   if (typeof lobSceneActive == 'function' && lobSceneActive()) return lobCamTick(dt);
+  if (LOB_SC.on) lobSceneClear();   // the lobby is left, or another page is over it: the menu's own person again, the trees back (94j)
   menuEnv();
   const asp = canvas.clientWidth / max(1, canvas.clientHeight);
   const fr = FRAMES[MENU.mode == 'cust' && !$('menu').hidden ? MENU.view : 'home'] || FRAMES.home;
@@ -42396,7 +42612,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine()});
+  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -42406,7 +42622,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine()});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -42585,6 +42801,7 @@ function lobbyUI() {
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
+  $('poseRow').hidden = !inlobby; if (!inlobby) lobPoseBox(false);
   $('loadRow').hidden = !inlobby || !LL.length;   // loadouts are chosen in the lobby, never before it
   if (LL.length) {
     segL.textContent = '';
@@ -42679,7 +42896,7 @@ function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
   const night = G.phase != 'menu' && G.setup;
-  Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...p, st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
+  Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...p, po: p.id == Net.id ? lobPo() : poseN(p.po), st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
 }
 /* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
@@ -42719,6 +42936,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); lobPop(''); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => {
+  if (lobPoseOpen()) { lobPoseBox(false); return }
   if (lobPopOn()) { lobPopBack(); return }   // (Esc, B and the browser's Back come here too: the pop-up first)
   /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
   if (LB.host && !LB.solo && LB.code && !LB.stage && LB.locked) { editSettings(); return }
@@ -42911,7 +43129,7 @@ Object.assign(Net.on, {
   join(m) {
     if (!LB.host || LB.solo || !LB.code) return;
     const pid = joinPid(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
-    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), load: limitText(cleanName(m.load || ''), TITLE_MAX) || undefined, st: lobStClean(m.st), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
+    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), load: limitText(cleanName(m.load || ''), TITLE_MAX) || undefined, st: lobStClean(m.st), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined, po: poseN(m.po) || undefined};   // fc: their friend code, from the server; po: how they stand in the ring (94k)
     if (G.phase == 'menu') {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (i < 0) LB.players.push(p); else LB.players[i] = p;
@@ -43032,7 +43250,7 @@ Object.assign(Net.on, {
   lob(m) {
     if (LB.host) return;
     LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
-    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined, po: lobPoOf(p) || undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
@@ -44608,10 +44826,10 @@ addEventListener('keydown', e => {
 }, true);
 /* ===== The lobby people area =====
    Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
-   place: everyone in it stands in a ring in the lamp's clearing in the woods, in the loadout they picked, facing out.
-   The camera frames the group and pulls back as more people come; the camera walks around the ring, the people stay still.
-   Nothing floats over the figures: each loadout is seen on the figure itself, and the people list on the left carries
-   names and ranks. Your own loadout is picked in the loadout sheet (bLobLoad).
+   party in the woods (docs/work/lobby-ring.md): a big fire in the clearing and everybody in one wide ring round it, in the
+   loadout and the pose they picked (11e-poses, 94k). The ring opens up as people come: they walk in out of the dark and take
+   their place, and walk off again when they leave. You stand nearest the camera, which fits the whole ring to the free part of
+   the screen, drifts a little when nobody touches it, and goes round and up and down when the woods are dragged.
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
@@ -44646,196 +44864,248 @@ function lobRank(st) {
 }
 const lobRankName = st => lobRank(st).name;
 
-const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
-const LOB_FRONT = 3.3, LOB_RINGZ = LOB_FRONT - 1.0;
+const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), gone: [], mine: null, seq: 0, d: 0, R: 0, orb: {yaw: 0, pitch: 0}, idle: 0, sway: 0, fire: null};
+const LOB_Z = 5.4;          // the fire: in front of the menu's lamp post
 
 function lobSceneActive() {
   return typeof LB == 'object' && LB && typeof $ == 'function' && $('lobby') && $('lobStage')
     && !$('lobby').hidden && $('lobby').classList.contains('inlobby')
     && typeof G == 'object' && G.phase == 'menu' && Array.isArray(G.ents) && G.ents.length >= 2 && G.ents[0] && G.ents[0].mon && G.ents[1];
 }
+/* everybody here in the order of the lobby (the same on every page, so neighbours are neighbours for everyone), you first */
 function lobRoster() {
   const P = Array.isArray(LB.players) ? LB.players.slice(0, GAME_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
   const say = p => p.id == me ? (typeof myName == 'function' ? myName() : p.name) : (p.name || '');
-  return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), st: lobStClean(p.st)}))
-    .sort((a, b) => (a.me ? 0 : 1) - (b.me ? 0 : 1));
+  const L = P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), st: lobStClean(p.st), po: p.id == me ? lobPo() : lobPoOf(p), li: P.indexOf(p)}));
+  const i = L.findIndex(p => p.me); return i > 0 ? [...L.slice(i), ...L.slice(0, i)] : L;
 }
-/* the group poses in a ring in the clearing: the ring grows with the group so everyone has room to stand.
-   Each person stands still and faces out of the ring; the camera is what walks around them. */
-function lobRingR(n) {
-  return clamp(.9 + Math.max(0, n) * 1.3 / (2 * PI), 1.2, 9);
-}
-/* a tall phone screen is narrow: the ring is a little oval there, so the group keeps its size on screen */
+
+/* ---------- the ring ----------
+   In the fire's own frame (metres, +z towards the camera). It is as wide as the picture allows: wider than deep on a wide
+   screen, deeper than wide on an upright phone. */
+const lobRingR = n => clamp(1.55 + .2 * n, 1.8, 4);
 function lobRingKx() {
-  return innerWidth < innerHeight ? .62 : 1;
+  const r = LOB_SC.st0, a = r ? r.width / max(1, r.height) : innerWidth / max(1, innerHeight);
+  return clamp(.08 + .57 * a, .68, 1.06);
 }
-function lobSlot(i, n) {
-  const R = lobRingR(n), a = (i / Math.max(1, n)) * PI * 2, kx = lobRingKx();
-  return menuAt(sin(a) * R * kx, LOB_RINGZ + cos(a) * R);
+const LOB_FEW = {3: [-.98, 1.06, 3.62], 4: [-.84, 1.0, 2.56, 3.73], 5: [-.66, .76, 1.84, 2.66, 3.95]};   // (so few: evenly round, one would stand right behind the fire or behind you)
+const LOB_PLC = {k: '', L: [], n: 0, off: 0};
+/* where each of n stand: you first, a little to the side of the middle, the rest to the left of you and on round the fire.
+   All of them face a point just before the ring, so every face is turned to you and none away from the fire. */
+function lobPlaces(n, off = LOB_PLC.n == n ? LOB_PLC.off : 0) {
+  const kx = lobRingKx(), key = n + '|' + kx.toFixed(2) + '|' + off.toFixed(3); if (LOB_PLC.k == key) return LOB_PLC.L;
+  const R = lobRingR(n), rx = R * kx, rz = R / sqrt(kx), step = n == 2 ? 1.75 : TAU / n, a0 = n == 1 ? -.62 : -step / 2 + off, few = LOB_FEW[n], L = [];
+  /* (behind the fire they stand a little closer, so that those at the sides are not one behind the other) */
+  for (let i = 0; i < n; i++) { let a = few ? few[i] + off : wrapA(a0 + i * step); const s = abs(a) - PI / 2; if (s > 0 && n > 5) a += sign(a) * .15 * sin(2 * s); const x = sin(a) * rx, z = cos(a) * rz; L.push({a, x, z, yaw: atan2(-x, rz * 1.9 - z), rx, rz}) }
+  Object.assign(LOB_PLC, {k: key, n, off}); return LOB_PLC.L = L;
 }
-/* facing out of the ring, away from its middle */
-function lobRingYaw(q) {
-  const c = menuAt(0, LOB_RINGZ);
-  return atan2(q[0] - c[0], q[2] - c[2]);
+/* how free everybody is seen from the front with the ring turned by this much: the least room between any two and the fire, as
+   parts of the picture (P: their places, two together where they really stand) */
+function lobFree(P, n) {
+  const R = lobRingR(n), el = lobRise(), d = R * 2.5 + 2.2, cz = cos(el) * d, cy = .85 + sin(el) * d, V = P.map(q => { const x = q.x + (q.ox || 0), z = q.z + (q.oz || 0), D = cz - z; return {x: x / D, D, top: ((q.low ? 1.35 : 1.8) - cy) / D, face: ((q.low ? 1.15 : 1.62) - cy) / D, q} });
+  let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D > cz) s = min(s, abs(a.x) - .62 / cz - .2 / a.D + .03); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .015) + o * .5 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
+  return s;
 }
-/* who is in the lobby now, matched to the figures in the scene */
+/* the ring stands in a glade: no tree so near that its branches hang before the lens, nothing lying about where people stand
+   and walk, and the plants there go down as the ring opens (30-render, 34, 85, 54d mfPlant) */
+const LOB_GLADE = 21;
+const lobGlade = (x, z, r = LOB_GLADE) => LOB_SC.on && G.phase == 'menu' && LOB_SC.at && (x - LOB_SC.at[0]) ** 2 + (z - LOB_SC.at[2]) ** 2 < r * r;
+const lobPlant = o => lobGlade(o[1], o[3], 9) ? smooth(-.1, .7, hypot(o[1] - LOB_SC.at[0], o[3] - LOB_SC.at[2]) - (LOB_SC.R || 0) * 1.06 - (o[0] == 3 || o[0] == 4 ? .9 : .35)) : 1;
+const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp post, which is not drawn while they stand here: 30-render)
+
+/* ---------- who is here, and where they are going ----------
+   Every person has a walker h._w: where they are on the ring (a: the way round, k: 1 on it, more outside), how fast, and
+   whether they come or go. Places change, people walk there on their own feet (lobStep). */
+function lobDress(h, ap, sig) {
+  h._apSig = sig; h.ap = wornAp(ap); h.lt = null; h.tool = null; h.act = null; h.useP = null; h._act = null;
+  menuEquip(h, h.ap.st, true); menuHeadGear(h); refreshHold(h); h.kit0 = {lt: h.lt, tool: h.tool}; if (h.psx) { h.psx.id0 = -1; h.psx.stuck = null; if (h._w) h._w.set = 1 }
+}
 function lobSceneSync() {
   if (!lobSceneActive()) { lobSceneClear(); return }
   const P = lobRoster();
   if (!P.length) { lobSceneClear(); return }
-  const own = G.ents[1];
-  if (!LOB_SC.on) {
-    LOB_SC.on = 1;
-    LOB_SC.mine = {e: own, pos: [...own.pos], yaw: own.yaw, look: own.look, apSig: ''};
+  const own = G.ents[1], open = !LOB_SC.on, again = !open && (!LOB_SC.mine || LOB_SC.mine.e !== own);
+  if (open || again) {
+    /* (again: the menu stage was built anew after a night: this is the person to dress and put back) */
+    LOB_SC.on = 1; LOB_SC.mine = {e: own, pos: [...own.pos], yaw: own.yaw, look: own.look, apSig: ''};
     if (typeof MENU == 'object' && MENU) MENU.swap = null;
-  } else if (!LOB_SC.mine || LOB_SC.mine.e !== own) {
-    /* the menu stage was built again (after a night): this is the person to dress and put back */
-    LOB_SC.mine = {e: own, pos: [...own.pos], yaw: own.yaw, look: own.look, apSig: ''};
-    for (const h of LOB_SC.ents.values()) if (G.ents.includes(h)) G.ents = G.ents.filter(e => e !== h);
-    LOB_SC.ents.clear();
+    G.ents = G.ents.filter(e => !e._lob); LOB_SC.ents.clear(); LOB_SC.gone = []; own._w = null; LOB_SC.R = 0;
   }
-  const sig = P.map(p => [p.id, p.name, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
-  LOB_SC.roster = P; LOB_SC.sig = sig;
-  const stR = $('lobStage').hidden ? null : $('lobStage').getBoundingClientRect();
-  LOB_SC.cols = P.length; LOB_SC.rows = 1;
-  const lb = $('lobby'); if (lb) lb.classList.toggle('lobmore', P.length > 6);
-  const keep = new Set();
-  P.forEach((p, idx) => {
-    const ap = cleanAp(p.ap || (p.me ? ME.ap : AP0 || {}));
-    const apSig = JSON.stringify(ap);
-    if (p.me) {
-      keep.add('me');
-      if (LOB_SC.mine.apSig !== apSig) {
-        LOB_SC.mine.apSig = apSig;
-        own.ap = wornAp(ap); own.lt = null; own.tool = null;
-        if (typeof menuEquip == 'function') menuEquip(own, own.ap.st, true);
-        if (typeof menuHeadGear == 'function') menuHeadGear(own);
-        if (typeof refreshHold == 'function') refreshHold(own);
-      }
-      return;
-    }
+  LOB_SC.roster = P; LOB_SC.at = lobAt(0, 0); LOB_SC.sig = P.map(p => [p.id, p.name, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
+  const keep = new Set(), L = lobPlaces(P.length);
+  P.forEach((p, i) => {
+    const ap = cleanAp(p.ap || (p.me ? ME.ap : AP0 || {})), sig = JSON.stringify(ap); let h = own;
     keep.add(p.id);
-    let h = LOB_SC.ents.get(p.id);
-    if (!h || !G.ents.includes(h)) {
-      if (h) { G.ents = G.ents.filter(e => e !== h); LOB_SC.ents.delete(p.id) }
-      h = mkHunter({id: 300 + (++LOB_SC.seq), ap, name: '', show: 1});
-      const q0 = lobSlot(idx, P.length), y0 = lobRingYaw(q0); h.pos = [q0[0], q0[1], q0[2]]; h.look = h.yaw = y0;
-      h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0];
-      h._apSig = apSig;
-      G.ents.push(h); LOB_SC.ents.set(p.id, h);
-      if (typeof menuEquip == 'function') menuEquip(h, h.ap.st, true);
-      if (typeof menuHeadGear == 'function') menuHeadGear(h);
-      if (typeof refreshHold == 'function') refreshHold(h);
-    } else if (h._apSig !== apSig) {
-      h._apSig = apSig; h.ap = wornAp(ap); h.lt = null; h.tool = null;
-      if (typeof menuEquip == 'function') menuEquip(h, h.ap.st, true);
-      if (typeof menuHeadGear == 'function') menuHeadGear(h);
-      if (typeof refreshHold == 'function') refreshHold(h);
+    if (p.me && (open || again)) { own.pos = lobAt(L[i].x, L[i].z); own.yaw = own.look = menuR.yaw + L[i].yaw; own.vel = [0, 0, 0]; if (own.rig) own.rig.first = 1 }
+    if (p.me) { if (LOB_SC.mine.apSig !== sig) { LOB_SC.mine.apSig = sig; lobDress(own, ap, sig) } }
+    else {
+      h = LOB_SC.ents.get(p.id);
+      if (!h || !G.ents.includes(h)) {
+        h = mkHunter({id: 300 + (++LOB_SC.seq), ap, name: '', show: 1});
+        h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0]; const come = !open && !again && !S.calm, w = come ? lobWalker(L[i], 1 + 7.5 / lobRingR(P.length), 1) : null; h.pos = w ? lobAt(sin(w.a) * L[i].rx * w.k, cos(w.a) * L[i].rz * w.k) : lobAt(L[i].x, L[i].z);
+        lobDress(h, ap, sig); G.ents.push(h); LOB_SC.ents.set(p.id, h);
+        /* whoever was here when the lobby opened stands in it; who comes later walks in out of the dark */
+        if (w) { h._w = w; h.yaw = h.look = w.yaw }
+      } else if (h._apSig !== sig) lobDress(h, ap, sig);
     }
+    h._p = p; h._i = i;
   });
-  for (const [id, h] of [...LOB_SC.ents]) if (!keep.has(id)) { G.ents = G.ents.filter(e => e !== h); LOB_SC.ents.delete(id) }
+  for (const [id, h] of [...LOB_SC.ents]) if (!keep.has(id)) {
+    LOB_SC.ents.delete(id); h._p = null;
+    if (S.calm || !h._w || LOB_SC.gone.length > 2) G.ents = G.ents.filter(e => e !== h); else { h._w.out = 1; LOB_SC.gone.push(h) }
+  }
+  lobGroups(); lobPoseUI();
+}
+/* (a joiner starts in the dark behind the fire, where everybody can see them come, whatever is at the side of the screen, and goes
+   round outside the ring to their place) */
+const LOB_BACK = 2.45;
+const lobWalker = (q, k = 1, come = 0) => { const w0 = wrapA(q.a), a = come && abs(w0) < LOB_BACK ? q.a + (w0 < 0 ? -1 : 1) * (LOB_BACK - abs(w0)) : q.a;
+  return {a, k, va: 0, vk: 0, come, out: 0, yaw: k > 1 ? menuR.yaw + atan2(-sin(a) * q.rx, -cos(a) * q.rz) : q.yaw, ox: come ? 0 : q.ox || 0, oz: come ? 0 : q.oz || 0, p: null, set: 1} };
+/* a speed that sets off and stops softly over the way that is left */
+const lobPace = (v, left, top, acc, dt) => { const w = min(top, sqrt(2 * acc * abs(left))) * sign(left); return v + clamp(w - v, -acc * 1.6 * dt, acc * 1.6 * dt) };
+function lobStep(dt) {
+  const P = LOB_SC.roster, n = P.length, R0 = lobRingR(n), still = S.calm;
+  /* the whole ring opens and closes softly */
+  LOB_SC.R = !LOB_SC.R || still ? R0 : damp(LOB_SC.R, R0, 1.5, dt); const rk = LOB_SC.R / R0;
+  const walk = (h, q) => {
+    let w = h._w; if (!w) w = h._w = lobWalker(q);
+    const rx = q.rx * rk, rz = q.rz * rk, r = (rx + rz) / 2, ta = w.out ? w.a : w.a + wrapA(q.a - w.a), da = ta - w.a, tk = w.out ? 1 + 9 / r : w.come ? 1 + min(1.15, max(0, abs(da) * r - .35)) / r : 1, dk = tk - w.k;
+    if (still && !w.out) { w.a = q.a; w.k = 1; w.va = w.vk = 0; w.ox = q.ox || 0; w.oz = q.oz || 0 }
+    else {
+      /* first up from the knee or the log, then off */
+      const lo = h.rig.px ? max(h.rig.px.b.kn || 0, h.rig.seatK || 0) : 0, go = 1 - smooth(.08, .35, lo);
+      w.va = lobPace(w.va, da * r, (w.come ? 1.8 / max(1, w.k) * smooth(3.6, 1.4, (w.k - 1) * r) : 1.15) * go, 1.3, dt); w.a += clamp(w.va * dt / r, -abs(da), abs(da));
+      w.vk = lobPace(w.vk, dk * r, (w.come ? sqrt(max(.1, 1.85 ** 2 - (w.va * w.k) ** 2)) : w.out ? 1.75 : .9) * go, 1.5, dt); w.k += clamp(w.vk * dt / r, -abs(dk), abs(dk));
+      /* nearer to somebody for a pose together, and back */
+      const ex = (w.out ? 0 : q.ox || 0) - w.ox, ez = (w.out ? 0 : q.oz || 0) - w.oz, el = hypot(ex, ez); if (el > 1e-4) { const s = min(el, .8 * dt, el * 3 * dt + .0004); w.ox += ex / el * s; w.oz += ez / el * s }
+    }
+    if (w.come && w.k < 1.02 && abs(da) * r < .1) w.come = 0;
+    const p = lobAt(sin(w.a) * rx * w.k + w.ox, cos(w.a) * rz * w.k + w.oz), o = w.p, first = !o || hypot(p[0] - o[0], p[2] - o[2]) > (still ? .2 : .6);
+    w.p = p; w.first = first; h.pos = p; h.state = 'ok'; h.ground = true; h.tt = 0;
+    h.vel = first || !(dt > 0) ? [0, 0, 0] : [(p[0] - o[0]) / dt, 0, (p[2] - o[2]) / dt];
+    const v = hypot(h.vel[0], h.vel[2]), far = w.out ? 9 : hypot(da * r, dk * r);
+    /* on the way they look where they go; the last steps are taken facing the others */
+    const ty = v > .55 && far > .8 ? atan2(h.vel[0], h.vel[2]) : menuR.yaw + (q.face ?? q.yaw), y0 = first ? ty : h.yaw;
+    h.yaw = first ? ty : y0 + clamp(wrapA(ty - y0) * (1 - exp(-4.5 * dt)), -3.2 * dt, 3.2 * dt); w.v = v; w.far = far; w.at = !w.out && far < (w.at ? .14 : .05) && v < .2 && abs(wrapA(ty - h.yaw)) < .5;
+    if (first) { h.rig.first = 1; h.look = h.yaw }
+    lobMind(h, w, dt);
+  };
+  P.forEach((p, i) => { const h = lobScenePlayerEnt(p); if (h) walk(h, lobTarget(i, n)) });
+  LOB_SC.gone = LOB_SC.gone.filter(h => { if (!G.ents.includes(h)) return false; walk(h, {...lobPlaces(1)[0], a: h._w.a}); if (h._w.k * (LOB_SC.R || 1) < LOB_SC.R + 8.3) return true; G.ents = G.ents.filter(e => e !== h); return false });
 }
 function lobSceneClear() {
   if (LOB_SC.on && typeof G == 'object' && Array.isArray(G.ents)) {
     const own = LOB_SC.mine && LOB_SC.mine.e;
     G.ents = G.ents.filter(e => !e._lob);
-    if (own && G.phase == 'menu' && G.ents[1] === own) {
-      own.pos = [...LOB_SC.mine.pos]; own.yaw = LOB_SC.mine.yaw; own.look = LOB_SC.mine.look; own.vel = [0, 0, 0];
-      delete own._lq; if (own.rig) own.rig.first = 1;
-      if (typeof menuSync == 'function' && (!G.ents[0] || true)) { try { menuSync() } catch (e) {} }
+    if (own) {
+      for (const k of ['_w', '_p', '_i', '_act', 'psx', 'kit0']) delete own[k];
+      if (G.phase == 'menu' && G.ents[1] === own) {
+        own.pos = [...LOB_SC.mine.pos]; own.yaw = LOB_SC.mine.yaw; own.look = LOB_SC.mine.look; own.vel = [0, 0, 0]; own.pitch = 0; own.show = 1; own.seat = null; own.act = null; own.useP = null; own.wt = null;
+        if (own.rig) own.rig.first = 1;
+        menuEquip(own, own.ap.st, true);
+        try { menuSync() } catch (e) {}
+      }
     }
   }
-  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.d = 0; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0;
-  const lb = $('lobby'); if (lb) lb.classList.remove('lobmore');
+  LOB_SC.ents.clear(); LOB_SC.gone = []; LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.d = LOB_SC.R = LOB_SC.idle = LOB_SC.sway = 0; LOB_SC.orb.yaw = LOB_SC.orb.pitch = 0; LOB_SC.fit = LOB_SC.L = LOB_SC.news = LOB_SC.kx = null; LOB_SC.cheer = LOB_SC.full = LOB_SC.ready = LOB_SC.cd = 0; if (typeof lobPoseBox == 'function' && $('poseBox')) lobPoseBox(false);
 }
-function lobScenePlayerEnt(p) {
-  return p.me ? (G.ents && G.ents[1]) : LOB_SC.ents.get(p.id);
-}
+function lobScenePlayerEnt(p) { return p.me ? (G.ents && G.ents[1]) : LOB_SC.ents.get(p.id) }
 
-/* the camera for the lobby people scene: called from menuCam while the open lobby is on screen */
+/* ---------- the camera ----------
+   It looks at the ring from the side you stand on, a little from above so that those behind are seen between and over those in
+   front, and just far enough to have all of them in the free part of the screen. */
+function lobRise() { const n = LOB_SC.roster ? LOB_SC.roster.length : 1, r = LOB_SC.st0, a = r ? r.width / max(1, r.height) : 1.6, q = clamp((n - 1) / 9); return lerp(lerp(.16, .44, q), lerp(.085, .345, q ** .8), smooth(.8, 1.7, a)) }
+/* the way there and the distance for one view of the ring: the points to have in the picture, in the free part of it */
+function lobFit(yaw, el, C, pts, V) {
+  const back = [sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el)], {hx, hy, nx, ny, w, h} = V; let lo = 2.6, hi = 60, D = null, cam = null;
+  const look = d => {
+    cam = madd(C, back, d); D = mul(back, -1); let X0, X1, Y0, Y1;
+    for (let q = 0; q < 5; q++) {
+      const R = norm(cross(D, [0, 1, 0])), U = cross(R, D); X0 = Y0 = 1e9; X1 = Y1 = -1e9;
+      for (const p of pts) { const v = sub(p, cam), z = max(.3, dot(v, D)), x = dot(v, R) / z, y = dot(v, U) / z; X0 = min(X0, x); X1 = max(X1, x); Y0 = min(Y0, y); Y1 = max(Y1, y) }
+      const ex = (X0 + X1) / 2 - nx * hx, ey = (Y0 + Y1) / 2 - ny * hy; if (abs(ex) + abs(ey) < 3e-4) break;
+      D = norm(add(D, add(mul(R, ex), mul(U, ey))));
+    }
+    return max((X1 - X0) / (2 * hx * w), (Y1 - Y0) / (2 * hy * h));
+  };
+  for (let i = 0; i < 13; i++) { const m = (lo + hi) / 2; if (look(m) > 1) lo = m; else hi = m }
+  look(hi); return hi;
+}
+function lobStageBox() { const s = $('lobStage'); return s && s.getBoundingClientRect ? s.getBoundingClientRect() : null }
 function lobCamTick(dt) {
-  const P = LOB_SC.roster || (lobSceneSync(), LOB_SC.roster) || [];
-  const own = G.ents[1]; if (!own) return {cam: [0, 10, 20], D: [0, 0, -1], fov: .5, foc: own};
-  const n = P.length, stage = $('lobStage'), r = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
-  const ringR = lobRingR(n); LOB_SC.cols = n; LOB_SC.rows = 1;
-  menuEnv();
-  const W = innerWidth, H = innerHeight;
-  const has = r && r.width > 40 && r.height > 30;
-  if (has) { const f = Math.round(H - r.bottom) + 'px'; if (f != LOB_SC.foot) document.documentElement.style.setProperty('--wfoot', LOB_SC.foot = f) }   // the news and the countdown stand on the foot of the woods (ui-play2-lobby.css)
-  const sw = has ? r.width : W * .58, sh = has ? r.height : H * .76;
-  /* the group sits a little low in the stage: room is kept above the heads for the tags */
-  const aimF = clamp(.38 + 46 / max(1, sh), .58, .78);
-  const scx = has ? r.left + r.width / 2 : W * .66, scy = has ? r.top + r.height * aimF : H * .5;
-  /* the lens is the screen's own (draw works out hx, hy from the screen), so fit the group to the stage in screen terms */
-  const fov = .5; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
-  const frW = sw / W, frH = sh / H;
-  const midZ0 = LOB_RINGZ, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
-  /* how high and low the ground is round the ring, where the people stand */
-  let gLo = 0, gHi = 0;
-  for (let i = 0; i < n; i++) { const q = lobSlot(i, n), dq = terrainH(q[0], q[2]) - gY; if (dq < gLo) gLo = dq; if (dq > gHi) gHi = dq }
-  const halfW = ringR * lobRingKx() + .78, halfH = .98;
-  let want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)), 2.85, 40);
-  /* the people nearest the lens stand one ring radius in front of the middle of the group: pull the camera
-     back until their feet (on the lowest ground of the ring) and a tall hat (on the highest) fit inside the stage */
-  const below = 2 * hy * frH * max(.04, 1 - aimF - .06), above = 2 * hy * frH * max(.04, aimF - .07);
-  for (let k = 0; k < 30; k++) {
-    const Rc = want + .85, zn = max(.7, Rc - ringR), ch = 1.5 + want * .04, pitchA = Math.atan2(ch - .9, Rc);
-    const foot = Math.tan(Math.atan2(ch - gLo, zn) - pitchA), head = Math.tan(Math.atan2(gHi + 1.95 - ch, zn) + pitchA);
-    if (foot <= below && head <= above) break;
-    want = min(40, want + .3);
+  if (!LOB_SC.roster) lobSceneSync();
+  const own = G.ents[1], P = LOB_SC.roster || []; if (!own || !P.length) return {cam: [0, 10, 20], D: [0, 0, -1], fov: .5, foc: own};
+  const r = lobStageBox(), W = innerWidth, H = innerHeight, has = r && r.width > 40 && r.height > 30;
+  const s0 = LOB_SC.st0 = has ? r : {left: W * .3, top: H * .1, width: W * .68, height: H * .7}, pb = lobPoseOpen() ? $('poseBox').offsetHeight || 0 : 0;
+  const st = LOB_SC.st = pb ? {left: s0.left, top: s0.top, width: s0.width, height: max(60, s0.height - pb)} : s0;   // (over the open row of poses)
+  if (has) { const f = Math.round(H - st.top - st.height) + 'px'; if (f != LOB_SC.foot) document.documentElement.style.setProperty('--wfoot', LOB_SC.foot = f) }   // the news and the countdown stand on the foot of the woods (ui-play2-lobby.css)
+  /* another shape of screen, another shape of ring; on opening they stand in it at once */
+  const kx = lobRingKx(); if (LOB_SC.kx != kx) { LOB_SC.kx = kx; if (!LOB_SC.d) for (const e of G.ents) if (e._w && !e._w.come) e._w = null; lobGroups() }
+  lobEnv(); lobPadTurn(dt || .016); lobParty(dt); lobStep(dt);
+  /* the free part of the screen, in the lens' own terms (draw works out hx, hy from the screen the same way) */
+  const fov = .44; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
+  const top = 14, foot = 10, V = {hx, hy, w: st.width / W * .95, h: max(40, st.height - top - foot) / H, nx: (st.left + st.width / 2) / W * 2 - 1, ny: 1 - (st.top + top + (st.height - top - foot) / 2) / H * 2};
+  /* nobody touches it: a slow drift from side to side */
+  const orb = LOB_SC.orb, rise = lobRise(); LOB_SC.idle = LOB_SC.held ? 0 : LOB_SC.idle + dt; LOB_SC.sway = damp(LOB_SC.sway, S.calm || LOB_SC.idle < 3 ? 0 : 1, .7, dt);
+  orb.lo = -(rise - .035) / 1.05; orb.pitch = max(orb.pitch, orb.lo);
+  const n = P.length, yaw = menuR.yaw + orb.yaw + LOB_SC.sway * .07 * sin(T0 * .16), el = clamp(rise + orb.pitch * 1.05 + LOB_SC.sway * .008 * sin(T0 * .11 + 1), .03, 1.2), C = lobAt(0, 0); C[1] += .85;
+  /* what has to be in it: the places themselves (people on their way to them walk into the picture) */
+  const hi = n < 5 && P.map((p, i) => { const h = lobScenePlayerEnt(p), t = POSES[p.pose]; return h && h.kit0 && t && t.k == 'high' ? 1 : 0 }), sd = [cos(yaw), 0, -sin(yaw)], pts = []; lobPlaces(n).forEach((q, i) => { const m = LOB_SC.L && LOB_SC.L[i] || q, p = lobAt(q.x + (m.ox || 0), q.z + (m.oz || 0)), w = n < 6 ? .66 : .55; for (const s of [-w, w]) for (const y of [-.02, hi && hi[i] ? 2.75 : 1.98]) pts.push([p[0] + sd[0] * s, p[1] + y, p[2] + sd[2] * s]) });
+  for (const s of [-.8, .8]) { const p = lobAt(0, 0); pts.push([p[0] + sd[0] * s, p[1], p[2] + sd[2] * s]) }
+  const key = [n, hi, yaw.toFixed(3), el.toFixed(3), hx.toFixed(3), hy, V.w.toFixed(3), V.h.toFixed(3), V.nx.toFixed(3), V.ny.toFixed(3)].join();
+  if (!LOB_SC.fit || LOB_SC.fit.key != key) LOB_SC.fit = {key, d: lobFit(yaw, el, C, pts, V)};
+  const fresh = !LOB_SC.d; LOB_SC.d = fresh ? LOB_SC.fit.d : damp(LOB_SC.d, LOB_SC.fit.d, 2.2, dt || .016);
+  const d = LOB_SC.d, back = [sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el)], cam = madd(C, back, d); cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .5);
+  /* the middle of them in the middle of the free part, wherever the camera is on its way */
+  let D = mul(back, -1), X0, X1, Y0, Y1; for (let q = 0; q < 5; q++) {
+    const R = norm(cross(D, [0, 1, 0])), U = cross(R, D); X0 = Y0 = 1e9; X1 = Y1 = -1e9;
+    for (const p of pts) { const v = sub(p, cam), z = max(.3, dot(v, D)), x = dot(v, R) / z, y = dot(v, U) / z; X0 = min(X0, x); X1 = max(X1, x); Y0 = min(Y0, y); Y1 = max(Y1, y) }
+    D = norm(add(D, add(mul(R, (X0 + X1) / 2 - V.nx * hx), mul(U, (Y0 + Y1) / 2 - V.ny * hy))));
   }
-  LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
-  const d = LOB_SC.d;
-  /* the camera walks around the group: a drag on the people area turns it, and the group stays still */
-  const orb = LOB_SC.orb, R = .85 + d; lobPadTurn(dt || .016);
-  orb.lo = max(-.5, -(1.05 + d * .04) / (R * .8)); orb.pitch = max(orb.pitch, orb.lo);   // (no lower than just over the ground: a drag past that would do nothing on the way back)
-  const cp = menuAt(sin(orb.yaw) * R, midZ0 + cos(orb.yaw) * R);
-  let cam = [cp[0], gY + 1.5 + d * .04 + orb.pitch * R * .8, cp[2]];
-  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
-  /* the figures stand still in the ring, each facing out: they never turn or walk while the camera moves */
-  P.forEach((p, i) => {
-    const e = lobScenePlayerEnt(p); if (!e) return;
-    const q = lobSlot(i, n), y = terrainH(q[0], q[2]);
-    /* a new place in the circle (first call, or someone joined or left): let the legs stand there, not walk after old feet */
-    if (!e._lq || hypot(e._lq[0] - q[0], e._lq[2] - q[2]) > .04) { e._lq = [q[0], q[2]]; if (e.rig) e.rig.first = 1 }
-    const fy = lobRingYaw(q);
-    e.pos = [q[0], y, q[2]]; e.vel = [0, 0, 0]; e.state = 'ok'; e.ground = true;
-    e.yaw = fy; e.look = fy; e.pitch = 0; e.tt = 0;
-  });
-  /* aim so the middle of the group sits in the middle of the stage */
-  const midX = 0, midZ = midZ0, mp = m0;
-  const T = [mp[0], terrainH(mp[0], mp[2]) + .9, mp[2]];
-  const dtc = len(sub(T, cam)), nx = (scx / W) * 2 - 1, ny = 1 - (scy / H) * 2;
-  /* turn the camera until the middle of the group lands on the middle of the stage (a few small corrections) */
-  let D = norm(sub(T, cam));
-  for (let q = 0; q < 6; q++) {
-    const Rq = norm(cross(D, [0, 1, 0])), Uq = cross(Rq, D), vv = sub(T, cam), zq = dot(vv, D);
-    if (zq < .2) break;
-    const cx = dot(vv, Rq) / (zq * hx), cy = dot(vv, Uq) / (zq * hy), ex = cx - nx, ey = cy - ny;
-    if (abs(ex) + abs(ey) < .0002) break;
-    D = norm(add(D, add(mul(Rq, ex * hx * .85), mul(Uq, ey * hy * .85))));
-  }
-  MENU.camInfo = {cam, D, hx, hy};
-  DOF.focus = dtc; DOF.amt = 0; DOF.on = 1;
-  const m = G.ents[0];
-  if (m && typeof monTick == 'function') { try { monTick(m, cam, dt) } catch (e) {} }
-  return {cam, D, fov, foc: own};
+  MENU.camInfo = {cam, D, hx, hy}; lobNames(dt);
+  /* (a phone draws those farther off as far as they are: 12-human) */
+  for (const h of G.ents) if (h._w) { const far = dist(h.pos, cam); h.show = Q !== QUAL.low || far < (h.show ? 6.3 : 5.9) ? 1 : 0 }
+  DOF.focus = d; DOF.amt = 0; DOF.on = 1;
+  const m = G.ents[0]; if (m && typeof monTick == 'function') { try { monTick(m, cam, dt) } catch (e) {} }
+  return {cam, D, fov, foc: {pos: lobAt(0, 0), id: -1, rig: own.rig}};
 }
 
-/* soft, even light over the whole ring: a bright wash from above, a key and fill that follow the viewer's side so
-   the people facing the camera read clearly, and a gentle light from the far side for the backs. The lamp and the
-   woods stay behind them as the setting, never the only light on the group. */
+/* ---------- the fire and the light ----------
+   The fire is the light of the place: warm on everybody, long shadows behind them. Two soft lights from where you look, low so
+   that they reach faces and hardly the ground, keep every face readable, and a cold one from behind parts people from the dark.
+   A torch or a flashlight here is only a glow beside whoever holds it: twelve of them as strong as in a night burnt the ground
+   out and took the places of the lights that show the faces. */
+function lobEnv() {
+  menuEnv(); env.amU = [.115, .125, .15]; env.amD = [.06, .062, .07];
+}
+function lobMeshes() {
+  if (LOB_SC.ms === MS.torch && MS.lobFire) return; LOB_SC.ms = MS.torch;
+  const m = new Mesh(), r = rng(47); stones(m, 0, 0, .74, 14, .19, 9, -.05);
+  for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + r() * .3, l = .56 + r() * .14, t = .46 + r() * .16; m.tube([[cos(a) * l, .05, sin(a) * l], [cos(a + .12) * .07, t, sin(a + .12) * .07]], [.062 + r() * .018, .042], 7, i % 3 ? 21 : L.OAK, {ur: 1, cap: 21}) }
+  m.tube([[0, -.02, 0], [0, .025, 0]], [.62, .55], 14, 21, {ur: 1, cap: 21}); MS.lobFire = m.build();
+  const s = new Mesh(); s.tube([[-.62, .2, .01], [-.2, .215, 0], [.25, .21, .015], [.64, .2, 0]], [.215, .205, .2, .19], 12, L.OAK, {ur: 2, vs: .4, cap: L.RINGS}); MS.lobSeat = s.build();
+}
 function lobLights(LC) {
   const P = LOB_SC.roster; if (!P || !P.length) return;
-  const n = P.length, R = lobRingR(n), mp = menuAt(0, LOB_RINGZ), y = terrainH(mp[0], mp[2]);
-  const cam = MENU.camInfo && MENU.camInfo.cam;
-  const ux = cam ? cam[0] - mp[0] : 0, uz = cam ? cam[2] - mp[2] : 1, ul = hypot(ux, uz) || 1;
-  const u = [ux / ul, 0, uz / ul], sd = [u[2], 0, -u[0]], kd = .55 + R * .5;
-  LC.push({p: [mp[0], y + 5.2, mp[2]], c: [12.5, 12, 11.2], r: R * 1.3 + 12});
-  LC.push({p: [mp[0] + u[0] * (R + kd * .9) + sd[0] * kd, y + 3.6, mp[2] + u[2] * (R + kd * .9) + sd[2] * kd], c: [14.5, 14, 13.2], r: R + 13});
-  LC.push({p: [mp[0] + u[0] * (R + kd * .6) - sd[0] * kd, y + 2.7, mp[2] + u[2] * (R + kd * .6) - sd[2] * kd], c: [8, 8.2, 8.6], r: R + 11});
-  LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
+  const R = LOB_SC.R || lobRingR(P.length), f = lobAt(0, 0), cam = MENU.camInfo && MENU.camInfo.cam, F = flick(771) * .6 + .42;
+  const ux = cam ? cam[0] - f[0] : 0, uz = cam ? cam[2] - f[2] : 1, ul = hypot(ux, uz) || 1, u = [ux / ul, 0, uz / ul], sd = [u[2], 0, -u[0]];
+  const at = (z, x, y) => [f[0] + u[0] * z + sd[0] * x, f[1] + y, f[2] + u[2] * z + sd[2] * x], k = .86 + R * .13;
+  for (const l of LC) if (l.tor || l.own) { l.c = l.c.map(v => v * .3); l.r *= .6 }
+  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.2, f[2] + cos(T0 * 9) * .03], c: [8.4 * F * k, 3.7 * F * k, 1.3 * F * k], r: R + 15, i: 771, keep: 1});
+  LC.push({p: at(R + 6, 2.8, 1.45), c: [13 * k, 10.8 * k, 8.6 * k], r: R * 2 + 16, keep: 1});
+  LC.push({p: at(R + 6, -3.2, 1.45), c: [9.4 * k, 9.2 * k, 9.2 * k], r: R * 2 + 16, keep: 1});
+  LC.push({p: at(-R - 3.4, .6, 3.4), c: [3.0 * k, 3.9 * k, 5.6 * k], r: R * 2 + 10, keep: 1});
 }
+/* the fire itself, the logs people sit on and what they set down (85 draw; flame: its own drawing of a flame) */
+function lobDraw(cam, LC, parts, dt, props, flame) {
+  if (!LOB_SC.on || !LOB_SC.roster || !lobSceneActive()) return;
+  lobMeshes(); const f = lobAt(0, 0), i = 771;
+  props.push({m: 'lobFire', p: f, q: qY(.4), ts: 0}, {m: 'mfcoal', p: add(f, [0, .02, 0]), q: qY(1), s: [1.7, 1.5, 1.7], ts: 0});
+  flame(add(f, [0, .30, 0]), .92, i); flame(add(f, [.24, .16, .12]), .66, i + 5); flame(add(f, [-.23, .16, .06]), .62, i + 9); flame(add(f, [.02, .16, -.24]), .58, i + 13);
+  if (random() < dt * (S.calm ? 1.5 : 4)) { const a = random() * TAU; part({p: add(f, [cos(a) * .12, 1.0, sin(a) * .12]), v: [.05 + WX.wd[0] * .22 + cos(a) * .06, .85, WX.wd[1] * .22 + sin(a) * .06], life: 4.5, s: .13, gr: .34, t: 3, c: [.085, .074, .066, .20]}) }
+  lobThings(cam, LC, dt, props, flame);
+}
+
 
 /* the player's own choice for what they drag with (Settings, Controls: flip up and down) */
 const lobFlip = t => ctlOf('i', t == 'pad' ? 'pad' : t == 'touch' || t == 'pen' ? 'touch' : 'kb') ? -1 : 1;
@@ -44855,13 +45125,14 @@ function lobPadTurn(dt) {
   st.addEventListener('pointerdown', e => {
     if (e.button != null && e.button !== 0) return;
     if (e.target.closest && e.target.closest('button')) return;
-    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: LOB_SC.orb.yaw, pitch: LOB_SC.orb.pitch};
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: LOB_SC.orb.yaw, pitch: LOB_SC.orb.pitch, x0: e.clientX, y0: e.clientY, far: 0}; LOB_SC.held = 1;
     st.classList.add('dragging');
     try { st.setPointerCapture(e.pointerId) } catch (err) {}
     e.preventDefault();
   });
   st.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag && e.pointerType == 'mouse') { const p = lobWho(e.clientX, e.clientY); LOB_SC.hov = p ? p.id : null; st.classList.toggle('one', !!p) }
+    if (!drag || e.pointerId !== drag.id) return; drag.far = max(drag.far, hypot(e.clientX - drag.x0, e.clientY - drag.y0)); if (drag.far < 7) return;   // (a tap that trembles is still a tap)
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     LOB_SC.orb.yaw = drag.yaw - dx * .006;
     /* up and down as in a night: dragging down looks down on them (the camera rises), dragging up looks up (owner message 336);
@@ -44871,12 +45142,239 @@ function lobPadTurn(dt) {
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    drag = null; st.classList.remove('dragging');
+    const tap = e.type == 'pointerup' && drag.far < 7 && hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7; drag = null; LOB_SC.held = 0; LOB_SC.idle = 0; st.classList.remove('dragging');
+    if (tap) { lobTap(e.clientX, e.clientY) }
   };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
-  st.addEventListener('dblclick', () => { LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0 });
+  st.addEventListener('pointerleave', () => { LOB_SC.hov = null; st.classList.remove('one') });
+  st.addEventListener('dblclick', e => { if (lobWho(e.clientX, e.clientY)) return; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0 });
 })();
 
+/* ===== Who stands how in the lobby's ring (docs/work/lobby-ring.md) =====
+   Your pose is yours: the Pose button in your bar goes to the next one, held (or its arrow) it shows them all. It is remembered
+   (store 'pose'), travels as a small number (`po`: 94-play-flow join and lob; at once: the message 'pose'), and everybody's page
+   checks it (poseN, 11e-poses). A page from before knows nothing of it and shows people as they stood.
+   Whoever has not chosen stands in one that fits what they hold and their neighbours do not have, another one now and then; the
+   more people, the more they do together. Every page works this out from the same lobby, so everybody sees the same party. */
+
+const LOBPO = new Map();                       // what somebody said themselves, till the host's list has it: id -> {v, t}
+const lobPo = () => poseN(store.get('pose', 0));
+const lobKit = p => START_KIT[(wornAp(cleanAp(p.ap || AP0 || {})).st | 0)] || 'none';
+/* the ones to choose from with this in the hands, in the order of the list; a pose for two only when somebody else is here */
+const lobPoseList = k => POSES.map((_, i) => i).filter(i => i && poseFits(k, i) && (!POSES[i].pair || LB.players.length > 1));
+function lobPoseSet(v) {
+  v = poseN(v); store.set('pose', v); const me = LB.players.find(p => p.id == Net.id); if (me) me.po = v || undefined;
+  /* said at once, but not more than a few times a second however quickly somebody taps */
+  const say = () => { LOB_SC.poT = 0; LOB_SC.poAt = performance.now(); if (LB.code && !LB.solo && Net.room == LB.code) Net.send('pose', {po: lobPo()}) };
+  if (!LOB_SC.poT) { const w = 350 - (performance.now() - (LOB_SC.poAt || -1e9)); if (w <= 0) say(); else LOB_SC.poT = setTimeout(say, w) }
+  lobPoseUI(); if (LOB_SC.on) lobSceneSync();
+}
+/* (one that does not go with what you carry now is kept for later: the button names how you really stand) */
+const lobPoseNow = () => { const p = LOB_SC.roster && LOB_SC.roster.find(p => p.me), v = lobPo(); return v && lobPoseList(lobKit(p || {ap: ME.ap})).includes(v) ? v : p && p.pose || 1 };
+function lobPoseNext(d = 1) { const me = LB.players.find(p => p.id == Net.id), L = lobPoseList(lobKit(me || {ap: ME.ap})), i = L.indexOf(lobPoseNow()); lobPoseSet(L[(i + d + L.length) % L.length]) }
+/* somebody said how they stand (70-net) */
+Net.on.pose = m => {
+  const p = LB.players.find(p => p.id == m.from); if (!p) return;
+  const v = poseN(m.po); LOBPO.set(p.id, {v, t: performance.now()}); if (LOBPO.size > 40) LOBPO.delete(LOBPO.keys().next().value);
+  p.po = v || undefined; if (LOB_SC.on) lobSceneSync();
+};
+/* what the host's list says of it; for a moment after somebody said it themselves, and with a host page that knows no poses, that counts
+   (or what was known of them before such a page took the game over) */
+function lobPoOf(p) {
+  const s = LOBPO.get(String(p.id)); if ('po' in p) return s && performance.now() - s.t < 4000 ? s.v : poseN(p.po);
+  if (s) return s.v; const q = LB.players.find(q => q.id == p.id); return q ? poseN(q.po) : 0;
+}
+
+/* ---------- everybody's pose ---------- */
+const LOB_CALM = {torch: ['high', 'easy', 'wave', 'watch', 'kneel', 'sit', 'thumb'], flash: ['high', 'easy', 'look', 'thumb', 'sit', 'watch'],
+  long: ['shoulder', 'lean', 'easy', 'kneel', 'high'], arm: ['shoulder', 'easy', 'kneel', 'high', 'wave'], small: ['easy', 'cross', 'kneel', 'belt', 'thumb'], none: ['cross', 'belt', 'warm', 'easy', 'hero', 'sit', 'stretch', 'wave', 'watch', 'thumb', 'kneel']};
+const LOB_WILD = ['monster', 'dance', 'flex', 'salute', 'look', 'stretch', 'cheer', 'point'];
+const poseOfK = {}; POSES.forEach((D, i) => { if (D) poseOfK[D.k] = i });
+const LOB_EP = 26;                              // seconds: about how long somebody who chose nothing stays in one pose
+function lobEpoch(h) { return Math.floor((LOB_SC.ep ?? Date.now() / 1000) / LOB_EP + h) }
+/* the pose of each: P in the order of the lobby -> P[i].pose, .mate (their partner in P), .side (which way round the partner stands) */
+function lobAssign(P) {
+  const n = P.length, id = P.map(p => { let h = 7; for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }), H = (i, k) => hsh(id[i] % 9973, k, 31), K = P.map(lobKit), used = {};
+  const nb = i => n > 1 ? [...new Set([(i + 1) % n, (i + n - 1) % n])].filter(j => j != i) : [], put = (i, v) => { P[i].pose = v; used[v] = (used[v] || 0) + 1 };
+  P.forEach((p, i) => { p.pose = 0; p.mate = null; const v = poseN(p.po); if (v && !POSES[v].pair && poseFits(K[i], v)) put(i, v); else p.want = v && POSES[v].pair ? v : 0 });
+  const pair = (i, j, v) => { put(i, v); put(j, v); P[i].mate = P[j]; P[j].mate = P[i] };
+  /* who asked for a pose for two takes the neighbour who has not chosen, or who asked for one too */
+  P.forEach((p, i) => { if (p.want && !p.pose) { const j = nb(i).find(j => !P[j].pose && P[j].want == p.want) ?? nb(i).find(j => !P[j].pose); if (j != null) pair(i, j, p.want); else put(i, poseOfK[p.want == poseOfK.back ? 'cross' : 'thumb']) } });
+  /* and in a bigger party some do so by themselves */
+  let two = n < 4 ? 0 : Math.round(n / 5); for (let q = 0; q < n && two; q++) {
+    const i = (q * 5 + 1) % n, j = (i + 1) % n; if (P[i].pose || P[j].pose || i == j) continue;
+    if (LONGT[K[i]] || LONGT[K[j]] || nb(i).some(a => a != j && P[a].mate) || nb(j).some(a => a != i && P[a].mate)) continue;
+    pair(i, j, poseOfK[two % 2 ? 'mates' : 'back']); two--;
+  }
+  const wild = Math.floor(n / 3); let w = 0; P.forEach((p, i) => {
+    if (p.pose) return; const k = K[i], e = lobEpoch(H(i, 1)), kind = k == 'torch' ? 'torch' : k == 'flashlight' ? 'flash' : k == 'shotgun' || k == 'fork' || k == 'spear' || k == 'axe' ? 'long' : SHOULDERED[k] ? 'arm' : k == 'none' || k == 'decoy' ? 'none' : 'small';
+    const by = nb(i).map(j => P[j].pose), pool = [...LOB_CALM[kind], ...(n > 3 && w < wild && H(i, e) < .5 ? LOB_WILD : [])].map(k => poseOfK[k]).filter(v => poseFits(k, v));
+    let b = 1, s = 1e9; pool.forEach((v, q) => { const c = H(i, e * 13 + v) * 2 + (used[v] || 0) * 3 + (by.includes(v) ? 90 : 0) + (v == 5 && (n < 3 || used[5] > 0) ? 50 : 0) + (q < LOB_CALM[kind].length ? .3 : 0); if (c < s) { s = c; b = v } });
+    if (POSES[b] && LOB_WILD.includes(POSES[b].k)) w++; put(i, b);
+  });
+}
+/* called with every change of the lobby: who stands how, and who has moved closer to whom */
+function lobGroups() {
+  const R = LOB_SC.roster; if (!R || !R.length) return; const n = R.length;
+  const P = [...R].sort((a, b) => a.li - b.li); lobAssign(P); LOB_SC.epN = R.map(p => lobEpoch(0)).join();
+  /* the ring is turned a little so that nobody is hidden from the front; as it was while that is good enough (nobody steps aside for nothing) */
+  let L = null, best = -9; const now = LOB_PLC.n == n && LOB_SC.L ? LOB_PLC.off : null, st = TAU / n;
+  for (const off of n < 3 ? [0] : [now ?? 0, ...[0, .06, -.06, .12, -.12, .18, -.18, .24, -.24, .3, -.3].map(k => k * st).filter(o => abs(o - st / 2) < 1.05)]) { const T = lobTogether(R, lobPlaces(n, off)), s = lobFree(T, n) - (off === now ? 0 : .012) - abs(off) / st * .01; if (s > best) { best = s; L = T; L.off = off } if (off === now && s > -.02) break }
+  lobPlaces(n, L.off);
+  /* somebody low behind somebody else, if they did not choose it, stands up instead */
+  R.forEach((p, i) => { if (L[i].low && L[i].hid < -.02 && poseN(p.po) != p.pose) { const by = [R[(i + 1) % n].pose, R[(i + n - 1) % n].pose]; p.pose = ['easy', 'thumb', 'look'].map(k => poseOfK[k]).find(v => !by.includes(v) && poseFits(lobKit(p), v)) || 1; L[i].low = 0 } });
+  LOB_SC.L = L; LOB_SC.ringOf = P;
+}
+/* the places with those who do something together moved to each other, and who faces where */
+function lobTogether(R, at) {
+  const L = at.map(q => ({...q, ox: 0, oz: 0, face: null, sd: null}));
+  R.forEach((p, i) => { const D = POSES[p.pose], q = L[i]; q.low = D && (D.seat || D.k == 'kneel') ? 1 : 0;
+    if (D && D.turn == 'fire') q.face = q.yaw + clamp(wrapA(atan2(-q.x, -q.z) - q.yaw), -1.05, 1.05);
+    const m = p.mate, j = m ? R.indexOf(m) : -1; if (j < 0) return;
+    /* two together: side by side as the camera sees them, half way between their places */
+    const o = L[j], fy = atan2(sin(q.yaw) + sin(o.yaw), cos(q.yaw) + cos(o.yaw)), ax = [cos(fy), -sin(fy)], s = (o.x - q.x) * ax[0] + (o.z - q.z) * ax[1] || (i < j ? 1 : -1), g = s > 0 ? 1 : -1, back = D.k == 'back', w = back ? .20 : .27;
+    /* in a small ring the middle between them can be right before the fire: they stand beside it, on the side with more room */
+    let mx = (q.x + o.x) / 2; if (R.length < 6 && q.z + o.z > 0 && abs(mx) < 1.12) { const free = s => Math.min(9, ...L.filter(c => c !== q && c !== o && c.z > -1).map(c => abs(c.x - s * 1.12))); mx = (free(-1) >= free(1) - .05 ? -1 : 1) * 1.12 }
+    q.sd = g > 0 ? 0 : 1; q.ox = mx - g * ax[0] * w - q.x; q.oz = (q.z + o.z) / 2 - g * ax[1] * w - q.z; q.face = back ? fy - g * 1.12 : fy;
+  });
+  return L;
+}
+/* where the walk (94j lobStep) takes somebody, once the poses are known */
+const lobTarget = (i, n) => LOB_SC.L && LOB_SC.L.length == n ? LOB_SC.L[i] : lobPlaces(n)[i];
+
+/* ---------- a person's own moments ----------
+   Which pose they are in now (a wave when they arrive, a cheer when the lobby is full or the night begins), what they put
+   away or take up for it, where they look. */
+/* where a torch is stuck in the ground or a stone laid: beside them, behind two who stand together */
+function lobDown(h) {
+  const m = h._p && h._p.mate, y = m ? menuR.yaw : h.yaw, lf = [cos(y), 0, -sin(y)], fw = [sin(y), 0, cos(y)]; let g = lobKitHand(h) ? -1 : 1; if (m && cos(h.yaw - y) < 0) g = -g;
+  const p = madd(madd(h.pos, lf, g * (m ? .42 : .50)), fw, m ? -.42 : -.04); p[1] = terrainH(p[0], p[2]); return p;
+}
+function lobKitHand(h) { return h.kit0 && h.kit0.lt ? 0 : 1 }
+function lobTake(h, id, now) {
+  const K = h.kit0 || (h.kit0 = {lt: h.lt, tool: h.tool}), was = [h.lt, h.tool]; h.psx.id0 = id;
+  if (now || !h.rig.w || !h.rig.w.pel) { poseHold(h, id); h.psx.id = id; return }
+  /* what the pose wants in the hands, tried and put back: only then a hand goes to the belt, the back or the ground */
+  const st = h.psx.stuck, hl = h.hold; poseHold(h, id); const same = !!h.lt == !!was[0] && !!h.tool == !!was[1], n2 = h.psx.stuck;
+  if (same || !K.lt && !K.tool) { h.psx.id = id; return }
+  h.lt = was[0]; h.tool = was[1]; h.psx.stuck = st; h.hold = hl; h.wt = h.tool || !K.tool ? null : K.tool; h.psx.id = 0;
+  const g = K.lt && K.lt.k == 'torch' || (n2 || st) == 'rock', w = lobKitHand(h), sg = w ? -1 : 1, lf = [cos(h.yaw), 0, -sin(h.yaw)];
+  if (g) { const p = lobDown(h); h.useP = [p[0], terrainH(p[0], p[2]) + .30, p[2]]; h.act = {k: 'take', w, t: 0, len: 1.05, y: .2} }
+  else { const back = K.tool && (LONGT[K.tool.k] || K.tool.k == 'stick'); h.act = {k: 'swap', w, t: 0, len: .8, sl: back ? 'back' : 'belt', y: 1} }
+  h._act = id;
+}
+function lobMind(h, w, dt) {
+  const p = h._p, x = h.psx || (h.psx = {id: 0, r: hsh(h.id, 3, 77)}), q = LOB_SC.L && LOB_SC.L[h._i];
+  if (w.out || !p) { if (x.id || x.id0) { h.act = null; h.useP = null; h._act = null; h.seat = null; lobTake(h, 0, true) } h.look = h.yaw; return }
+  if (w.new == null) w.new = w.come ? 1 : 0;
+  if (w.new == 1 && w.at) { w.new = 2; w.hi = T0 + 4.2; LOB_SC.news = {h, t: T0} }
+  /* now: their own, a wave on arriving, or everybody's cheer */
+  let id = p.pose || 1; x.m = null; x.sd = null; x.go = 1; const kit = lobKit(p), busy = LOB_SC.cheer > T0;
+  if (busy && !S.calm) { id = poseOfK.cheer; x.go = smooth(LOB_SC.cheer, LOB_SC.cheer - .8, T0) }
+  else if (w.hi > T0 && !(p.po > 0) && !TWO[kit]) id = poseOfK.wave;
+  else if (p.mate && q) { const m = lobScenePlayerEnt(p.mate); if (m && m._w && !m._w.come) { x.m = m; x.sd = q.sd; x.go = 1 } else id = poseOfK[id == poseOfK.back ? 'cross' : 'easy'] }
+  if (h._act != null) { const A = h.act; if (A) { A.t += dt; if (A.t > A.len * .5 && !A.mid) { A.mid = 1; const ps = x.stuck; poseHold(h, h._act); if (ps && x.stuck != ps) x.fade = null } if (A.t >= A.len) { h.act = null; h.useP = null } } if (!h.act) { x.id = h._act; h._act = null } }
+  else if (!w.at && (w.v > .3 || w.far > .5)) { if (x.id) x.id = 0 }                      // (on the way: arms at the sides, what they set down is taken along when they stop)
+  else if (x.id0 !== id || !x.id) lobTake(h, id, w.set || S.calm);
+  if (w.at || w.v < .3) w.set = 0;
+  x.key = id + '|' + (x.sd ?? '');
+  const sit = x.id && POSES[x.id].seat && w.at; h.seat = sit ? [h.pos[0], terrainH(h.pos[0], h.pos[2]) + .415, h.pos[2], h.yaw] : null; if (sit) h.seat.bk = .42;
+  x.log = damp(x.log || 0, sit ? 1 : 0, sit ? 7 : 5, dt); x.pl = damp(x.pl || 0, x.stuck ? 1 : 0, 12, dt); if (x.stuck) x.was = x.stuck;
+  /* eyes: whoever just came; else now and then a neighbour, the fire, mostly out to you */
+  let to = null; const N = LOB_SC.news, D = POSES[x.id];
+  if (N && T0 - N.t < 3.4 && N.h !== h && G.ents.includes(N.h)) to = N.h.rig.w && N.h.rig.w.hea; else for (const a of G.ents) if (a._w && a._w.come && a !== h && a._w.k * LOB_SC.R < LOB_SC.R + 5) to = a.rig.w && a.rig.w.hea;
+  if ((w.lt = (w.lt || 0) - dt) < 0) { w.lt = 2.5 + random() * 4.5; const r = random(), nb = LOB_SC.roster.length > 1 ? lobScenePlayerEnt(LOB_SC.roster[(h._i + (random() < .5 ? 1 : LOB_SC.roster.length - 1)) % LOB_SC.roster.length]) : null; w.see = r < .30 && nb && nb !== h ? nb : r < .42 ? 'fire' : null }
+  if (!to && w.see && !p.mate) to = w.see == 'fire' ? add(lobAt(0, 0), [0, .7, 0]) : w.see.rig && w.see.rig.w && w.see.rig.w.hea;
+  if (!to || D && D.gaze) to = D && D.gaze ? null : add(lobAt(0, LOB_SC.R * 2.4 + 2), [0, 1.9, 0]);
+  const hd = h.rig.w && h.rig.w.hea; let ly = h.yaw, lp = 0;
+  if (to && hd && w.v < .6) { const v = sub(to, hd); ly = h.yaw + clamp(wrapA(atan2(v[0], v[2]) - h.yaw), -1.05, 1.05); lp = clamp(atan2(v[1], hypot(v[0], v[2])), -.35, .35) }
+  h.look = w.first ? ly : h.yaw + damp(wrapA((h.look ?? h.yaw) - h.yaw), wrapA(ly - h.yaw), 3.2, dt); h.pitch = damp(h.pitch || 0, lp, 3.2, dt);
+}
+/* once a frame: a full lobby and the start of the night are cheered, once; and who chose nothing changes now and then */
+function lobParty(dt) {
+  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.ppl) || GAME_MAX, 1, GAME_MAX));
+  const all = !LOB_SC.gone.length && R.every(p => { const h = lobScenePlayerEnt(p); return h && h._w && !h._w.come });
+  if (full && all && !LOB_SC.full) { LOB_SC.full = 1; if (LOB_SC.ready) LOB_SC.cheer = T0 + 3.6 } else if (!full) LOB_SC.full = 0;
+  if (LB.cd && !LOB_SC.cd) { LOB_SC.cd = 1; LOB_SC.cheer = T0 + 3.2 } else if (!LB.cd) LOB_SC.cd = 0;
+  LOB_SC.ready = 1; if ((LOB_SC.epT = (LOB_SC.epT || 0) - dt) < 0) { LOB_SC.epT = 1.5; const k = LOB_SC.ringOf ? LOB_SC.ringOf.map(p => p.pose).join() : ''; lobGroups(); if (k && k != LOB_SC.ringOf.map(p => p.pose).join()) lobPoseUI() }
+}
+/* the logs people sit on, and what they stuck in the ground or laid beside them (from lobDraw, 94j) */
+function lobThings(cam, LC, dt, props, flame) {
+  for (const h of G.ents) { const x = h.psx; if (!x || !h._w) continue; const fw = [sin(h.yaw), 0, cos(h.yaw)], lf = [fw[2], 0, -fw[0]];
+    if (x.log > .02) { const p = madd(h.pos, fw, -.40), k = x.log, g = terrainH(p[0], p[2]); props.push({m: 'lobSeat', p: [p[0], g - .42 * (1 - k), p[2]], q: qY(h.yaw + .06), s: [1, 1, 1], ts: 1}) }
+    if (x.pl > .02 && x.was) { const t = x.was == 'torch', p = lobDown(h);
+      if (!t) { if (x.stuck) props.push({m: 'rock1', p: add(p, [0, .04, 0]), q: [0, 0, 0, 1], s: [.066, .054, .062], ts: 1}); continue }
+      if (!x.stuck) continue; const g = norm([lf[0] * .10, 1, lf[2] * .10]), b = madd(p, g, .22); props.push({m: 'torch', p: b, q: m3q(basis(g, fw)), ts: 0});
+      const f = madd(b, g, .47), F = flick(h.id); LC.push({p: add(f, [0, .1, 0]), c: [13 * F, 6.2 * F, 2.2 * F], r: 20, i: h.id, tor: 1}); flame(f, .21, h.id);
+    }
+  }
+}
+
+/* ---------- the Pose button and its list ---------- */
+const lobPoseOpen = () => !$('poseBox').hidden;
+function lobPoseBox(on) {
+  const B = $('poseBox'); if (on == !B.hidden) return; B.hidden = !on; $('bPoseAll').setAttribute('aria-expanded', !!on); lobPoseUI();
+  if (on) { const a = B.querySelector('[aria-pressed=true]') || B.firstChild; if (a) { a.scrollIntoView({block: 'nearest', inline: 'center'}); if (DEV != 'touch') a.focus({preventScroll: true}) } } else if (DEV != 'touch' && B.contains(document.activeElement)) $('bPoseAll').focus({preventScroll: true});
+}
+function lobPoseUI() {
+  const b = $('bPose'); if (!b || $('poseRow').hidden) return; const me = LB.players.find(p => p.id == Net.id), k = lobKit(me || {ap: ME.ap}), now = lobPoseNow(), D = POSES[now];
+  $('poseN').textContent = D ? D.name : 'Easy'; b.setAttribute('aria-label', 'Pose: ' + (D ? D.name : 'Easy') + '. Next pose.');
+  const B = $('poseBox'); if (B.hidden) return; const L = lobPoseList(k), sig = L.join() + '|' + now; if (B.dataset.sig == sig) return; const had = B.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+  if (B.dataset.l != L.join()) { B.textContent = ''; for (const i of L) { const c = el('button', 'poseb', POSES[i].name); c.type = 'button'; c.dataset.v = i; B.append(c) } B.dataset.l = L.join(); if (had) B.querySelector(`[data-v="${had}"]`)?.focus({preventScroll: true}) }
+  B.dataset.sig = sig; for (const c of B.children) c.setAttribute('aria-pressed', c.dataset.v == now);
+}
+(function lobPoseBind() {
+  const b = $('bPose'), B = $('poseBox'); if (!b) return; let t = 0, held = 0;
+  const off = () => { clearTimeout(t); t = 0 };
+  b.addEventListener('pointerdown', () => { held = 0; off(); t = setTimeout(() => { held = 1; lobPoseBox(true) }, 430) });
+  for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, off);
+  b.addEventListener('contextmenu', e => { e.preventDefault(); off(); held = 1; lobPoseBox(true); setTimeout(() => held = 0, 400) });
+  b.onclick = () => { off(); if (held) { held = 0; return } lobPoseNext(1) };
+  $('bPoseAll').onclick = () => lobPoseBox(!lobPoseOpen());
+  B.addEventListener('click', e => { const c = e.target.closest('.poseb'); if (c) lobPoseSet(+c.dataset.v) });
+})();
+
+/* ---------- who is who ----------
+   A name over the head of whoever it fits: never over another name nor over anybody's face; at the feet if there is no room above.
+   First whoever talks, just came or is pointed at, then those nearest to you. A tap on a person is a tap on their row. */
+const LOBN = {el: new Map(), sig: '', at: []};
+function lobNameEls() {
+  const B = $('lobNames'), R = LOB_SC.roster || [], c = LB.host ? SET : LB.cfg || SET, wish = (LB.host ? SET.who : c.who || 'rand') == 'rand' && setMon(c) > 0;
+  const boss = LB.players[0] && LB.players[0].id, sig = JSON.stringify(R.map(p => [p.id, p.name, p.role, p.id == boss, monWill(p)])) + wish; if (sig == LOBN.sig) return; LOBN.sig = sig;
+  const was = LOBN.el; LOBN.el = new Map(); B.textContent = '';
+  for (const p of R) { const o = was.get(p.id) || {on: 0, pos: 0}, e = el('span', 'wn' + (p.me ? ' me' : '')); e.append(el('span', 'wnt', p.me ? 'You' : p.name)); if (p.id == boss && R.length > 1) e.append(lobHost());
+    const m = monWill(p); if (m || wish && p.role == 'm') e.append(lobMark('m', m ? 'Monster' : 'Wants to be the monster', m ? 'pm' : 'pw')); o.e = e; o.w = 0; o.cls = ''; B.append(e); LOBN.el.set(p.id, o) }
+}
+/* a point of the world in the window: [x, y, how far] */
+function lobPx(p) { const I = MENU.camInfo, v = sub(p, I.cam), z = dot(v, I.D), R = norm(cross(I.D, [0, 1, 0])), U = cross(R, I.D); return z < .2 ? null : [(dot(v, R) / z / I.hx + 1) / 2 * innerWidth, (1 - dot(v, U) / z / I.hy) / 2 * innerHeight, z] }
+function lobNames(dt) {
+  const R = LOB_SC.roster, B = $('lobNames'), st = LOB_SC.st; if (!R || !B || !MENU.camInfo || !st) return; lobNameEls();
+  const L = []; for (const p of R) { const h = lobScenePlayerEnt(p), o = LOBN.el.get(p.id); if (!h || !o || !h.rig.w || !h.rig.w.hea) { if (o) o.e.classList.remove('on'); continue }
+    const a = lobPx(add(h.rig.w.hea, [0, .10, 0])), b = lobPx([h.rig.w.hea[0], h.pos[1], h.rig.w.hea[2]]); if (!a || !b) continue; const u = innerHeight / (2 * MENU.camInfo.hy * a[2]), P = VC.peers.get(p.id), talk = p.me ? VC.talk : !!(P && P.talk);
+    if (!o.w) { o.w = o.e.offsetWidth; o.h = o.e.offsetHeight }
+    /* hands held up over the head carry the name up with them */
+    let up = 0; for (const s of ['haL', 'haR']) { const q = h.rig.w[s]; if (!q || q[1] < h.rig.w.hea[1] + .12) continue; const c = lobPx(add(q, [0, .10, 0])); if (c && abs(c[0] - a[0]) < o.w / 2 + u * .07) up = max(up, a[1] - u * .19 - c[1]) }
+    o.up = o.on && o.up != null ? damp(o.up, up, 5, dt) : up;
+    L.push({p, o, h, x: a[0], y: a[1], fy: b[1], z: a[2], u, talk, pr: (LOB_SC.hov == p.id ? 40 : 0) + (talk ? 20 : 0) + (h._w && h._w.hi > T0 ? 10 : 0) + (o.on ? 1.2 : 0) - a[2] * .5}) }
+  LOBN.at = L; const heads = L.map(q => [q.x - q.u * .13, q.y - q.u * .14, q.x + q.u * .13, q.y + q.u * .16, q]), put = [], hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  /* the fire is no place for a name; a small picture has only those of the nearest */
+  const f0 = lobPx(add(lobAt(0, 0), [0, .1, 0])), f1 = lobPx(add(lobAt(0, 0), [0, 1.5, 0])); if (f0 && f1) { const w = (f0[1] - f1[1]) * .42; heads.push([f0[0] - w, f1[1], f0[0] + w, f0[1] + w * .4, null]) }
+  let left = clamp(Math.round(st.width / 62), 4, GAME_MAX);
+  for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, ya = q.y - q.u * .19 - o.up - o.h, yb = q.fy + q.u * .05 + 2, sh = min(q.u * .3, o.w * .45), tryAt = [[ya, 0], [ya, -sh], [ya, sh], [yb, 0]]; let y = null, k = 0;
+    o.dn = o.pos > 2 ? (o.dn || 0) + dt : 0;   /* (under the feet only while there is no room over the head) */
+    if (left > 0 || q.pr > 5) for (const i of o.pos < 3 ? [o.pos, 0, 1, 2, 3] : o.dn > .9 ? [0, 1, 2, 3] : [3, 0, 1, 2]) { const [Y, dx] = tryAt[i], x = clamp(q.x + dx, st.left + w, st.left + st.width - w), r = [x - w, Y - 1, x + w, Y + o.h + 1]; if (abs(x - q.x) > w || r[1] < st.top - 4 || r[3] > st.top + st.height + 2 || heads.some(b => b[4] !== q && hit(r, b)) || put.some(b => hit(r, b))) continue; y = Y; k = i; left--; put.push(r); q.nx = x; break }
+    const c = (y != null ? ' on' : '') + (q.talk ? ' tk' : '') + (LOB_SC.hov == q.p.id ? ' hov' : ''); if (c != o.cls) { o.cls = c; o.e.className = 'wn' + (q.p.me ? ' me' : '') + c } o.on = y != null; if (y == null) continue; o.pos = k;
+    o.e.style.transform = `translate(${(q.nx - o.w / 2 - st.left).toFixed(1)}px,${(y - st.top).toFixed(1)}px)`;
+  }
+}
+/* whose body is at this point of the window; the nearest one */
+function lobWho(x, y) { let b = null; for (const q of LOBN.at) if (abs(x - q.x) < max(16, q.u * .30) && y > q.y - q.u * .22 && y < q.fy + q.u * .10 && (!b || q.z < b.z)) b = q; return b && b.p }
+function lobTap(x, y) {
+  const p = lobWho(x, y); if (!p) return; const li = [...$('plist').children].find(li => li.dataset.id == p.id), b = li && li.querySelector('.prow,.pnb');
+  if (b) b.click(); else if (p.me) lobPoseNext(1); else { LOB_SC.hov = p.id; setTimeout(() => { if (LOB_SC.hov == p.id) LOB_SC.hov = null }, 1800) }
+}
+/* pointing at somebody's row points at them in the ring */
+for (const [ev, on] of [['pointerover', 1], ['pointerleave', 0], ['focusin', 1], ['focusout', 0]]) $('plist').addEventListener(ev, e => { if (ev == 'pointerover' && e.pointerType == 'touch') return; const li = on && e.target.closest('li'); LOB_SC.hov = li ? li.dataset.id : null });
 /* ===== Depth of field for the character screen =====
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
    distance (a little for things in front). Samples on a golden-angle spiral; sharp things in front are not
@@ -46952,6 +47450,8 @@ function noteTaken() {
     const head = e.closest('header,[role=tablist],.lhead'), act = e.matches('button,input,a');
     R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
   }
+  /* in a lobby it stands in the woods, clear of the list, the bar and the countdown (94j) */
+  if (LOB_SC.on) for (const k of ['#lobby .lside', '#lbar', '#cd']) { const e = document.querySelector(k), r = e && e.getBoundingClientRect(); if (r && r.width > 4 && r.height > 4) R.push([r.left, r.top, r.right, r.bottom, 400]) }
   return R;
 }
 /* the best place for a pile this big: a little cost for what it covers, a little for being far from the lower right */
@@ -48633,6 +49133,19 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31d', date: '2026-12-31', title: 'What you see is what happens', items: [
+    'In a game with others, an arm or leg that is torn off, or a bandage or flare that is used, shows for everyone at once.',
+    'Everyone sees a creature crouch low when it stalks. Before, only the host did.',
+    'People who are hit show the pain in their faces, for everyone.',
+    'Leaving a winter night and coming back to it keeps the footprints coming.',
+    'On a touch screen, the bar that fills while you hold a button at somebody fills the whole button again.'
+  ]},
+  {id: '2026-12-31c', date: '2026-12-31', title: 'Everybody round the fire', items: [
+    'The lobby is one big ring of everybody round a real fire, from 1 to 12 people, with faces you can see.',
+    'Everybody stands in a pose of their own. Press Pose for the next one, or hold it to pick from all of them.',
+    'Friends who join walk in out of the dark, and those who leave walk off. A full lobby cheers.',
+    'Names stand over people. Tap somebody to see who they are.'
+  ]},
   {id: '2026-12-31b', date: '2026-12-31', title: 'Play with whatever you like', items: [
     'Settings, Controls starts with Control type: Automatic, Touch, Keyboard and mouse, or Controller. Automatic follows whatever you use.',
     'Every menu works with touch, keyboard, mouse or controller, whatever you chose. Pick up something else in a night and one line offers Automatic.',

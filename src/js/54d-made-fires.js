@@ -281,7 +281,7 @@ function mfWood(props, p, y, seed, n, k, burnt) {
 const MFB = {t: null, su: null, L: []};
 function mfPlant(o) {
   if (MFB.t !== G.t || MFB.su !== G.setup) { MFB.t = G.t; MFB.su = G.setup; MFB.L = mfAll().map(f => [f.p[0], f.p[2], 1]); for (const e of G.ents) if (e.use && e.use.k == 'mkfire' && e.useP) MFB.L.push([e.useP[0], e.useP[2], smooth(0, .2, e.use.t / (e.use.len || 4))]) }
-  let k = 1; if (!MFB.L.length || o[0] == 4) return k; const U = UG_H[o[0]], r = .45 + (U ? U[1] * o[4] * .8 : 0);
+  let k = LOB_SC.on ? lobPlant(o) : 1; if (!MFB.L.length || o[0] == 4) return k; const U = UG_H[o[0]], r = .45 + (U ? U[1] * o[4] * .8 : 0);
   for (const b of MFB.L) if (abs(b[0] - o[1]) < r && abs(b[1] - o[3]) < r && hypot(b[0] - o[1], b[1] - o[3]) < r) k = min(k, 1 - b[2]); return k;
 }
 /* everything of them in the picture (85 draw; flame: its own drawing of a flame) */

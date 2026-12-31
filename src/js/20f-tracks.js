@@ -10,7 +10,7 @@
 const TRK = {N: 12000, A: null, n: 0, up: 0, near: null, far: null, P: null, cum: null, cumT: null, last: new Map()};
 /* kinds of marks */
 const TK = {boot: 0, bare: 1, claw: 2, hand: 3, drag: 4, fall: 5, hoof: 6, paw: 7, knee: 8, drop: 9};
-function trkReset() { TRK.n = TRK.up = 0; TRK.cum = null; TRK.last.clear(); for (const m of [TRK.near, TRK.far]) if (m) m.c = null }
+function trkReset() { TRK.n = TRK.up = 0; TRK.cum = TRK.cumT = null; TRK.last.clear(); for (const m of [TRK.near, TRK.far]) if (m) m.c = null }
 
 /* metres of new snow since the night began: 10 cm in four minutes of blizzard */
 function snowFell(t) {
