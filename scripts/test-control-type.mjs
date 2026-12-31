@@ -27,7 +27,8 @@ if (PARTS.includes('auto')) {
   await axes([.12, -.09, .1, .06]); ok(await dev() == 'kb', 'a stick that rests a little off its middle changes nothing');
   await axes([0, .9, 0, 0]); ok(await dev() == 'pad', 'a stick pushed: the controller');
   await wait(g, 520); await move([[9, 1], [12, 2], [10, 0]]); await axes([0, .9, 0, 0]); ok(await dev() == 'kb', 'a stick that is stuck out does not take it back from the mouse');
-  await axes([0, 0, 0, 0]); await axes([0, .9, 0, 0]); ok(await dev() == 'pad', 'let go and pushed again it does'); await axes([0, 0, 0, 0]);
+  await axes([0, 0, 0, 0]); await axes([0, .9, 0, 0]); ok(await dev() == 'pad', 'let go and pushed again it does'); await wait(g, 520); await E(`for(const v of [.8,.9,.7]){__pad.axes=[0,v,0,0];padPoll(.016)}for(const[x,y]of [[9,1],[12,2],[10,0]])dispatchEvent(new MouseEvent('mousemove',{movementX:x,movementY:y,bubbles:true}));0`); ok(await dev() == 'pad', 'a knock to the mouse while a thumb is moving the stick does not take it');
+  await E(`__pad.axes=[0,.8,0,0];padPoll(.016);for(let i=0;i<20;i++)dispatchEvent(new MouseEvent('mousemove',{movementX:12,movementY:2,bubbles:true}));0`); ok(await dev() == 'kb', 'a mouse that is really taken up does'); await axes([0, 0, 0, 0]); await axes([0, .9, 0, 0]); await axes([0, 0, 0, 0]);
   await p.keyboard.press('Alt'); ok(await dev() == 'pad', 'Alt is not a key of the game'); await p.keyboard.press('ArrowDown'); ok(await dev() == 'kb', 'an arrow key is');
   await E(`dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}));0`); ok(await E('DEV+TOUCH') == 'touchtrue', 'a finger on a laptop: touch');
   await move([[9, 1], [12, 2], [10, 0]]); ok(await dev() == 'touch', 'the mouse events made up after a tap change nothing');
