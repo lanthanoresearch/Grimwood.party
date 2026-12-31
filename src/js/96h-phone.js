@@ -12,6 +12,9 @@
      word away or closes, the bumpers go through its pages; the sticks still move and look.
    - A line that comes in while it is down never shows its words over the game (owner msg 116): a short quiet beep, and
      a number on the chat button (96f). Taking the phone out then opens what is new, to read; once more writes.
+   - Nothing you write is lost: a line that finds no connection waits on the screen and goes by itself (96b, 96c); one that
+     failed for good goes again with 'Again' (Send with nothing written, or a tap on it). What you had half written is still there
+     when something else took the phone away (a swing, a menu, the monster); only putting it away yourself empties it.
    - Lit, it is a very dim light: the AI monster's eyes count it (53-sense senseLight, G.phLit), and everyone sees a
      faint glow at your hands ('phl' messages, relayed by the server to the game).
    - Monsters have no phone (chatMon, 96b). In the lobby and on the results chat is the panel (96f).
@@ -64,6 +67,7 @@ function phCan() {
 function phOpen(st) {
   if (chatMon()) { toast(chatWhy(), 4); return }
   if (!phCan()) return;
+  if (PH.night !== phNightId()) { PH.night = phNightId(); $('phI').value = ''; PH.drafts = {} }   // (words from another night)
   /* nobody to write to: it comes out to be looked at, and the same button puts it away. (Why there is no chat is said once a night, in a game with others) */
   if (!phChat()) { if (PH.st == 'up') return phClose(); st = 'up'; if (chatGame() && PH.whyAt !== G.setup) { PH.whyAt = G.setup; toast(chatWhy(), 4) } }
   audioInit && audioInit();
@@ -81,9 +85,11 @@ function phOpen(st) {
   else $('phI').blur();
   chatButtons();
 }
-function phClose() {
+const phNightId = () => G.setup && (G.setup.mid || G.setup);
+/* keep: not you put it away, so what you were writing stays for the next time */
+function phClose(keep) {
   if (PH.st == 'down') return;
-  PH.st = 'down'; phKeys(); phTo(null); PH.drafts = {}; $('phI').value = ''; $('phI').blur(); phBeep('close'); phWake(); chatButtons();
+  PH.st = 'down'; phKeys(); phTo(null); if (keep !== true) { PH.drafts = {}; $('phI').value = '' } $('phI').blur(); phBeep('close'); phWake(); chatButtons();
 }
 /* whom you write to: a friend's id, or null for everyone in the game. What is written and not sent stays with the one it
    was for (words meant for a friend must never sit ready to go to everyone) */
@@ -141,17 +147,19 @@ function phDraw() {
   const W = $('phW'), key = DEV == 'pad' ? padName(5) + ': ' : DEV == 'kb' ? 'Tab: ' : '', end = key ? '' : ' >'; W.hidden = !th && !wait;
   if (th) { W.dataset.id = ''; W.textContent = key + (CHAT.unread ? 'new in the game' : 'the game\'s messages') + end }
   else if (wait) { W.dataset.id = wait; W.textContent = key + 'new from ' + nm(wait) + end }
-  const k = (th || '') + '|' + lines.map(l => (l.n || l.at) + l.st).join() + '|' + lines.length;
+  const slow = l => !l.me ? '' : chatSlow(l) || (th ? dmWaits(l) : ''), k = (th || '') + '|' + lines.map(l => (l.n || l.at) + l.st + slow(l) + (l.err || '')).join() + '|' + lines.length;
   if (k != PH.key) {
     PH.key = k; L.textContent = '';
     if (!lines.length) L.append(el('p', 'phe', th ? 'Write to ' + fn + '. Only they can read it.' : 'No messages yet.'));
     let last = '';
     for (const l of lines) {
+      if (l.sys) { L.append(el('p', 'phe sys', l.x)); last = ''; continue }
       const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-      if (!l.me && l.id != last) b.append(el('b', null, l.name));
+      if (!l.me && l.id != last) b.append(el('b', null, th ? l.name : chatName(l)));
       last = l.id;
       b.append(el('span', null, chatText(l)));
-      if (l.st == 'err') b.append(el('small', null, l.err || 'Not sent.'));
+      if (l.st == 'err') { b.append(el('small', null, (l.err || 'Not sent.') + (l.net && DEV == 'touch' ? ' Tap to try again.' : ''))); if (l.net) b.dataset.again = l.n }
+      else if (slow(l)) b.append(el('small', null, slow(l)));
       if (th && !l.me) b.classList.add('dm');
       L.append(b);
     }
@@ -162,9 +170,15 @@ function phDraw() {
   $('phC').classList.toggle('on', typing);
   $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + bindLbl('phone') + ' to write';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
-  kt($('phK1'), 1, pad && v ? 'Clear' : th ? 'Back' : 'Close'); kt($('phK2'), 9, typing || pad ? 'Send' : 'Write');
+  kt($('phK1'), 1, pad && v ? 'Clear' : th ? 'Back' : 'Close'); kt($('phK2'), 9, phAgain() ? 'Again' : typing || pad ? 'Send' : 'Write');
   phKeys();
 }
+/* nothing written, and the last thing you wrote did not go: Send sends that again */
+function phAgain() {
+  const T = PH.thread ? dmThread(PH.thread) : CHAT.L, l = [...T].reverse().find(l => l.me);
+  return PH.st == 'type' && !$('phI').value.trim() && l && l.st == 'err' && l.net ? l : null;
+}
+const phRetry = l => PH.thread ? dmRetry(PH.thread, l) : chatRetry(l);
 /* with a controller its own keys are the keyboard, for as long as it is out */
 function phKeys() {
   const on = DEV == 'pad' && PH.st != 'down' && phChat(), i = $('phI');
@@ -202,8 +216,8 @@ function phStatus() {
 /* ---------- sending ---------- */
 function phSend(text) {
   if (PH.thread) {   // a private message to a friend (sealed on this device, 96c)
-    const id = PH.thread; Promise.resolve(dmSend(id, text)).then(w => { if (w) phErr(w) });
-    phBeep('send'); return true;
+    const id = PH.thread, no = dmNo(id, limitText(text, DM_MAX)); if (no) { phErr(no); return false }
+    dmSend(id, text); phBeep('send'); return true;
   }
   const why = chatSend(text);
   if (why) { phErr(why); return false }
@@ -216,13 +230,14 @@ function phErr(why) {
 $('phC').onsubmit = e => {
   e.preventDefault();
   const i = $('phI');
+  if (phAgain()) { phBeep('send'); phRetry(); return }
   if (!i.value.trim()) { if (DEV != 'pad') phOpen('up'); return }
   if (phSend(i.value)) { boxEmpty(i); phOpen(DEV == 'touch' ? 'type' : 'up'); if (OSK.ph) { Object.assign(OSK, {r: 1, c: 0, up: 2, sym: 0}); oskDraw() } }   // on a phone the keyboard stays for the next line
 };
 $('phI').addEventListener('keydown', e => {
   if (e.code == 'Escape') { e.preventDefault(); e.stopPropagation(); phClose(); return }
   /* the line wraps over several lines like an old phone's, but Enter sends it (Shift+Enter too: one line per text) */
-  if (e.key == 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); $('phC').requestSubmit(); return }
+  if (e.key == 'Enter' && !e.isComposing && e.keyCode != 229 /* it only ends a word still being put together (Safari says so this way) */) { e.preventDefault(); e.stopPropagation(); $('phC').requestSubmit(); return }
   if (e.code == 'Tab') { e.preventDefault(); e.stopPropagation(); phSwap(); return }
   if (!e.repeat && !/Enter|Backspace|Delete|Arrow/.test(e.code) && e.key.length == 1) phBeep('key');
   e.stopPropagation();
@@ -230,9 +245,12 @@ $('phI').addEventListener('keydown', e => {
 $('phI').addEventListener('input', e => {
   const i = $('phI');
   /* a phone's keyboard may put its Enter in as a line break: that sends */
-  if (/[\r\n]/.test(i.value)) { i.value = i.value.replace(/[\r\n]+/g, ' ').trim(); if (e.inputType == 'insertLineBreak' || e.inputType == 'insertParagraph') { $('phC').requestSubmit(); return } }
+  if (/[\r\n]/.test(i.value)) { i.value = i.value.replace(/[\r\n]+/g, ' ').trim(); if (/LineBreak|Paragraph/.test(e.inputType) || /^[\r\n]+$/.test(e.data || '')) { $('phC').requestSubmit(); return } }
   PH.idleT = 0; phDraw();
 });
+/* what you write takes more lines, or a keyboard takes room: the newest line stays in sight, unless you read further up */
+PH.low = true; $('phL').addEventListener('scroll', () => { const L = $('phL'); PH.low = L.scrollHeight - L.scrollTop - L.clientHeight < 30 });
+if (window.ResizeObserver) new ResizeObserver(() => { const L = $('phL'); if (PH.low) L.scrollTop = L.scrollHeight }).observe($('phL'));
 /* the box grows with what you write, up to four lines, then scrolls */
 function phFit() {
   const i = $('phI'); if (!i) return;
@@ -246,7 +264,7 @@ $('phI').addEventListener('focus', () => { if (PH.st != 'type' && phChat() && ph
 $('phK1').onclick = () => { if (PH.thread && PH.st != 'type') phThread(null); else if (PH.st == 'type' && PH.thread) { $('phI').blur(); PH.st = 'up'; phDraw() } else phClose() };
 $('phW').onclick = phSwap;
 /* the friend whose private message waits unread (none: undefined) */
-const phWaiting = () => typeof DM != 'undefined' ? Object.keys(DM.unread || {}).find(id => DM.unread[id] > 0) : undefined;
+const phWaiting = () => typeof DM != 'undefined' ? Object.keys(DM.unread || {}).find(id => DM.unread[id] > 0 && frById(id)) : undefined;
 /* between the game's messages and the waiting (or the last) friend's: Tab, the d-pad sideways, or a tap on the line */
 function phSwap() {
   const id = PH.thread ? null : phWaiting() || PH.lastDm; if (!phChat() || !PH.thread && !id) return;
@@ -268,8 +286,8 @@ function phDm(id) {
   phNew(on); if (!on) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanText(l.x, CHAT_MAX) : 'New message') }
   phDraw(); return true;
 }
-$('phK2').onclick = () => { if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };
-$('phL').onclick = () => { if (PH.st != 'type' && phChat()) phOpen('type') };
+keepBox($('phK2')).onclick = () => { if (PH.st == 'type' && ($('phI').value.trim() || phAgain())) $('phC').requestSubmit(); else phOpen('type') };
+$('phL').onclick = e => { const b = e.target.closest('[data-again]'), l = b && (PH.thread ? dmThread(PH.thread) : CHAT.L).find(l => l.n == b.dataset.again); if (l) { phBeep('send'); phRetry(l); return } if (PH.st != 'type' && phChat()) phOpen('type') };
 /* keys while it is held (not typing): Enter types, Esc puts it away (before the pause screen takes Esc) */
 addEventListener('keydown', e => {
   if (PH.st == 'down' || PH.st == 'type' || e.repeat) return;
@@ -324,8 +342,8 @@ function phBeep(k) {
 /* ---------- where it sits and how it moves ---------- */
 /* the size and resting place, from the visible part of the page (the system keyboard takes some of it) */
 function phGeo() {
-  const vv = window.visualViewport, W = innerWidth, V = vv ? vv.height : innerHeight, top0 = vv ? vv.offsetTop : 0;
-  const typingTouch = PH.st == 'type' && DEV == 'touch' && V < innerHeight * .8;
+  const [top0, bot] = seenY(), W = innerWidth, V = bot - top0;
+  const typingTouch = PH.st == 'type' && DEV == 'touch' && (kbUp(V) || V < 300);
   /* the lit screen: about a third of the height (never too small to read), the handset no wider than 60% */
   /* with a controller: from its top down to the last row of letters, big enough for the other side of a room, and never
      more than a good third of a wide screen (its keys: .phk, 24 units under the screen) */
@@ -333,17 +351,18 @@ function phGeo() {
     const s = Math.min(V < 480 ? V * .97 / (PH_KB - 64) /* the aerial is out of sight */ : V * .86 / PH_KB, W * (W < V ? .72 : .4) / 232, 2.4), Wd = PH_VB[2] * s, x = PH.lsd ? W * .02 - 56 * s : W - 288 * s - W * .025;
     return {s, H: PH_VB[3] * s, Wd, x, y: top0 + V - PH_KB * s - 4, V: top0 + V};
   }
-  let lcdH = typingTouch ? V * .82 : clamp(V * .26, 150, 300);
-  let s = Math.min(lcdH / PH_LCD[3], W * .58 / 232);
+  /* with a phone's own keyboard up there is little left to see: the screen takes that, as large as a thumb and an eye need */
+  let lcdH = typingTouch ? V * (V < 260 ? .95 : .82) : Math.min(clamp(V * .26, 150, 300), V * .9);
+  let s = Math.min(lcdH / PH_LCD[3], W * (typingTouch && W < V * 1.3 ? .8 : .58) / 232);
   lcdH = PH_LCD[3] * s;
   const H = PH_VB[3] * s, Wd = PH_VB[2] * s;
   /* the screen's bottom edge rests above the bottom, with the soft keys showing */
-  const lcdBot = typingTouch ? top0 + V - 6 : top0 + V - Math.max(64, V * .2);
+  const lcdBot = typingTouch ? top0 + V - 5 - 8 * s /* (held a little turned) */ : top0 + V - Math.max(64, V * .2);
   const y = lcdBot - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s;
   const portrait = W < V;
   /* on a touch screen held sideways it keeps clear of the column of buttons at the right edge (attack, light, drop) */
-  const x = PH.lsd ? W * .045 : portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
-  return {s, H, Wd, x, y, V: top0 + V};
+  const x = typingTouch && W < V * 1.3 ? (W - 344 * s) / 2 : PH.lsd ? W * .045 : portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
+  return {s, H, Wd, x, y, V: top0 + V, tt: typingTouch ? lcdH < 200 ? 2 : 1 : 0};
 }
 /* which hand takes it out: a free one, so what you carry stays in the other (phHand). In first person with a keyboard
    or a controller it comes up on that hand's side; in third person, and over the touch buttons, on the right */
@@ -370,7 +389,7 @@ function phFrame(now) {
   const me0 = G.me;
   if (PH.st != 'down' && (!phCan() || me0 && /^(held|pinned)$/.test(me0.state))) { PH.st = 'down'; $('phI').blur() }
   /* using what is in your hands (a swing, a shot, aiming) puts it away: your hand goes back to it */
-  if (PH.st == 'up' && typeof IN != 'undefined' && (IN.ut > PH.upAt || IN.rmb)) phClose();
+  if (PH.st == 'up' && typeof IN != 'undefined' && (IN.ut > PH.upAt || IN.rmb)) phClose(true);
   phKeys();   // the controller was picked up, or put down, with the phone out
   if (PH.st == 'up') { PH.idleT += dt; if (PH.idleT > 30) PH.st = 'down' }
   if (PH.fp != !!S.fp) phSide();   // the view was changed with the phone out
@@ -378,7 +397,8 @@ function phFrame(now) {
   /* the springs (the slide, and the lag behind the look) in small steps, so a long frame never overshoots */
   const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
   if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
-  PH.geo = g;
+  PH.geo = g; if (PH.tt != g.tt) { PH.tt = g.tt; $('phB').classList.toggle('tt', !!g.tt); $('phB').classList.toggle('low', g.tt == 2); const L = $('phL'); L.scrollTop = L.scrollHeight }
+  if (PH.st != 'down' && Math.abs(g.s - (PH.fitS || 0)) > .01) { PH.fitS = g.s; phFit() }   // (another size of screen: the words break elsewhere)
   const want = PH.st == 'down' ? 1 : 0;
   const yaw = IN.yaw, pit = IN.pitch;
   let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;

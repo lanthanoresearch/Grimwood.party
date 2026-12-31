@@ -6,9 +6,21 @@
 const NOTE = {key: '', on: false, at: null, held: null};
 const noteSmall = () => innerWidth <= 620 || innerHeight <= 500;
 const noteMenus = () => !(playing() && !paused) && $('end').hidden && G.phase != 'rise' && G.phase != 'cut';
+/* A touch keyboard tells the page in one of three ways: only what is seen gets smaller (iPhone, Chrome), the whole page
+   does (Firefox, older browsers), or neither (some Android phones with the page shown full screen). For the last one a
+   guess is made: about half of the screen. KB.full: the page's height at this width without a keyboard */
+const KB = {at: 0, w: 0, full: 0};
+const kbBox = e => DEV == 'touch' && e && (e.tagName == 'TEXTAREA' || e.tagName == 'INPUT' && /^(text|search|)$/.test(e.type)) && e.inputMode != 'none';
+addEventListener('focusin', e => { KB.at = kbBox(e.target) ? performance.now() : 0 });
+addEventListener('focusout', () => { KB.at = 0 });
+function kbUp(h) {
+  if (KB.w != innerWidth) { KB.w = innerWidth; KB.full = 0 } KB.full = max(KB.full, innerHeight);
+  return !!KB.at && h < KB.full * .82;
+}
+const kbGuess = h => KB.at && !kbUp(h) && document.fullscreenElement && performance.now() - KB.at > 700 && kbBox(document.activeElement) ? innerHeight * (innerWidth < innerHeight ? .45 : .56) : 0;
 /* the part of the page a phone's own keyboard, or the controller's, leaves free: [top, bottom] */
 function seenY() {
-  const v = window.visualViewport, o = typeof OSK != 'undefined' && OSK.on && !OSK.ph && OSK.box, t = v ? v.offsetTop : 0, b = v ? min(innerHeight, v.offsetTop + v.height) : innerHeight;
+  const v = window.visualViewport, o = typeof OSK != 'undefined' && OSK.on && !OSK.ph && OSK.box, t = v ? v.offsetTop : 0, h = v ? v.height : innerHeight, b = min(innerHeight, t + h) - kbGuess(h);
   return [t, o && !o.hidden ? min(b, o.getBoundingClientRect().top) : b];
 }
 /* what is on the screen now and how bad it is to cover it: [left, top, right, bottom, weight] */
