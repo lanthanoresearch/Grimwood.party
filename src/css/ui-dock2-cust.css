@@ -296,7 +296,7 @@ body:has(#cust:not([hidden])) #toast{bottom:calc(clamp(268px,42dvh,440px) + var(
 @media (max-width:400px) and (max-aspect-ratio:4/5){.gftr{gap:7px;padding:4px 6px}.gftr{position:relative}.gftr .gftk{position:absolute;left:28px;top:3px;width:17px;height:17px;padding:2px;border-radius:50%;background:var(--em)}.gftr .gftk svg{width:13px;height:13px;stroke:#160802;stroke-width:3.4;display:block}}
 .loWhen:hover{background:rgba(236,229,214,.07)}
 .loWhenL{flex:none;color:var(--dim)}
-.loWhenV{flex:1;min-width:0;overflow:hidden;font-weight:400;color:var(--dim);text-align:right;text-overflow:ellipsis;white-space:nowrap}
+.loWhenV{flex:1;min-width:0;overflow:hidden;font-weight:400;line-height:1.2;color:var(--dim);text-align:right;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}   /* (two lines, then dots: Share stands beside it) */
 .loWhen.any .loWhenV{color:var(--em2)}
 .loWhen svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--dim)}.loWhen[aria-expanded=true] svg{transform:rotate(180deg)}
 .loWhens{display:grid;gap:8px;padding:0 3px 3px}.loWhens[hidden]{display:none}
