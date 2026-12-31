@@ -48,29 +48,37 @@ function palePow(m, A, h, K, d) {
 const monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
 /* ---------- its clicks ----------
    While it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). And it can
-   click at will, on the button the Beast roars with (owner message 363): one hard click, its wave half as far again and stronger.
-   With its sight off the white comes up for that one wave and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed,
-   no longer reach and a longer rest than with the sight on, so switching it on still pays.
+   click at will, on the button the Beast roars with (owner messages 363, 378): as often as the button is pressed, up to nearly four a second. The first
+   goes a little further than its own; each one more in a row reaches further, shows more and stays longer (87c clickR), up to row of them.
+   With its sight off the white comes up for those clicks and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed and
+   no longer reach than its poor eyes have, so switching it on still pays.
    People hear every click: that is the price, and one at will is heard far off (hear: how far an AI person makes out where it came from). It frightens no
    scream out of anybody: whoever stands still and quiet stays unseen, clicked at or not (message 342).
-   rest, dark: seconds between two at will, with its sight on and off; v: how loud, which is also how everybody knows one */
-const CLICK = {rest: 3, dark: 5, show: 2, v: 2, hear: 44};
-const clicker = m => isPale(m) && monSightOn(m), clickRest = m => m.pow > 0 ? CLICK.rest : CLICK.dark;
+   gap: seconds between two at will, whatever is pressed (the host says when: more never goes over the network); a press up to early before that is
+   kept. show: how long its AI knows by one what its sight would have shown it; see: how long the white stays for one. v: how loud, which is
+   also how everybody knows one (over 1.2), less by dv for each before it in a row: soon is the longest pause that still counts as one */
+const CLICK = {gap: .27, early: .2, soon: 1.1, row: 5, show: 2, see: 2.2, v: 2, dv: .12, hear: 44};
+const clicker = m => isPale(m) && monSightOn(m);
 function paleClicks(m, dt, I) {
   if (!isPale(m)) return; m.clkR = max(0, (m.clkR || 0) - dt); m.clkJ = max(0, (m.clkJ || 0) - dt);
-  if (!alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') return;
-  if (I && (I.click && m.ai || I.roar && !m.ai) && !(m.clkR > 0) && monSightOn(m) && !monAsleep()) {
-    m.clkR = clickRest(m); m.clkJ = .3; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
-    emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: CLICK.v}); return;
+  if (!alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') { m.clkQ = 0; return }
+  if (I && (I.click && m.ai || I.roar && !m.ai) && m.clkR < CLICK.early) m.clkQ = 1;
+  if (m.clkQ && !(m.clkR > 0) && monSightOn(m) && !monAsleep()) {
+    const n = m.clkN = G.t - m.clkT < CLICK.soon ? min(CLICK.row, (m.clkN || 0) + 1) : 0;
+    m.clkQ = 0; m.clkR = CLICK.gap; m.clkJ = .16; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
+    emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: round((CLICK.v - CLICK.dv * n) * 100) / 100}); return;
   }
   if (!(m.pow > 0)) return;
   m.clk = (m.clk ?? 3) - dt; if (m.clk > 0) return;
   m.clk = 3.4 + random() * 2.2; emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: m.crouch ? .4 : .9});
 }
 const clickHard = e => e.n == 'pclick' && e.v > 1.2;
-/* its AI clicks at will when it has just lost somebody, and now and then while it looks for them; never when it knows where they are or lies in wait */
+/* its AI clicks at will when it has just lost somebody, two or three times in a row, and now and then while it looks for them; never when it knows
+   where they are or lies in wait */
 function paleCalls(m, A, I, h, K, d) {
-  I.click = 0; if (!clicker(m) || A.clT > G.t) return;
+  I.click = 0; if (!clicker(m)) return;
   const lost = A.mode == 'strike' && K.q < 2 && G.t - K.t > .8, look = A.mode == 'prowl' && A.rest <= 0 && (K.q == 0 || G.t - K.t > 5) && d < 70;
-  if (lost || look) { A.clT = G.t + (lost ? 7 + r01() * 5 : 15 + r01() * 15); I.click = 1 }
+  if (!lost && !look) { A.clB = 0; return }
+  if (A.clB > 0) { if (G.t >= A.clU) { A.clB--; A.clU = G.t + .35 + r01() * .3; I.click = 1 } return }
+  if (A.clT > G.t) return; A.clT = G.t + (lost ? 7 + r01() * 5 : 14 + r01() * 13); A.clB = lost ? 1 + (r01() < .5) : r01() < .35 ? 1 : 0; A.clU = G.t + .35 + r01() * .3; I.click = 1;
 }

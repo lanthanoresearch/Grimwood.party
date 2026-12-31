@@ -9,12 +9,12 @@ const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'heat'}, 
 const MON_PWR = ['heat', 'echo', 'form'];   // by kind of monster (39b-monsters)
 /* the other button of the monster's: its voice, by kind and by what the night lets it do. The Beast roars; the Pale One clicks to see (53b), and shrieks
    where there is no sound sight tonight */
-const CALLS = {roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click. The sound shows you the woods for a moment, and who moves. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
+const CALLS = {roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click, again and again if you like: each one shows you more of the woods, and who moves. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
 const callOf = m => CALLS[!isPale(m) ? 'roar' : clicker(m) ? 'click' : 'shriek'];
 /* ... in words for the lists: in a night yours, in the menus both */
 const callWord = () => G.phase != 'menu' && G.me && G.me.mon ? callOf(G.me).n : 'Roar or click';
-/* not yet again: its button is dim */
-const callWait = m => m.roarT > 0 || clicker(m) && T0 - (m.clkAt ?? -99) < m.clkL;
+/* not yet again: its button is dim (a click goes again as soon as it is pressed) */
+const callWait = m => !clicker(m) && m.roarT > 0;
 const powerOf = m => POWERS[MON_PWR[mtypeOf(m)]];
 const powerOn = (P, o) => o ? o[P.opt] !== false : monSightOn(G.me);
 /* the powers a setup's monsters can have (one line each in the monster's section). K: the kinds (39ba mcKinds) */

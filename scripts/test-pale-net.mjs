@@ -39,9 +39,13 @@ B.ev(`IN.d={};0`); run(1); ok(!mon(A).c && !mon(B).c, 'and up again on both');
 const p0 = A.ev(`monsters()[0].pow>0`); B.ev(`IN.e.q=1;0`); run(.6); if (p0) { B.ev(`IN.e.q=1;0`); run(.6) } ok(A.ev(`monsters()[0].pow>0`) && B.ev(`echoOn()`), 'its sight comes on for both');
 /* a click at will, sent by its player (owner message 363): once, loud, at the same place on both pages; with the sight off the white comes for one wave */
 for (const g of [A, B]) g.ev(`window.__ck=[];{const f=fxHook;fxHook=e=>{if(clickHard(e))__ck.push([...e.p,e.v,e.id]);f(e)}};0`);
-B.ev(`IN.e.roar=1;0`); run(.5); B.ev(`IN.e.roar=1;0`); run(.5); const k1 = A.J('__ck'), k2 = B.J('__ck');
-ok(k1.length == 1 && k2.length == 1 && Math.hypot(k1[0][0] - k2[0][0], k1[0][2] - k2[0][2]) < .1 && B.ev(`callWait(G.me)`), 'a click at will is one loud click on both pages, at the same place, and its button rests', [k1, k2]);
-B.ev(`IN.e.q=1;0`); run(5); B.ev(`IN.e.roar=1;0`); let up = 0, last = 1; run(3, (g, i) => { if (g === B) { last = g.ev(`echoEase(G.me,1/30);ECHO.k`); up = Math.max(up, last) } });
+B.ev(`IN.e.roar=1;0`); run(1.5); const k1 = A.J('__ck'), k2 = B.J('__ck');
+ok(k1.length == 1 && k2.length == 1 && Math.hypot(k1[0][0] - k2[0][0], k1[0][2] - k2[0][2]) < .1 && !B.ev(`callWait(G.me)`), 'a click at will is one loud click on both pages, at the same place, and its button is ready again', [k1, k2]);
+/* as fast as it is pressed (message 378); a page that presses thirty times a second gets no more than four */
+for (const g of [A, B]) g.ev('__ck.length=0;0'); for (let i = 0; i < 6; i++) { B.ev(`IN.e.roar=1;0`); run(.33) } run(1); const q1 = A.J('__ck.map(c=>c[3])'), q2 = B.J('__ck.map(c=>c[3])');
+ok(q1.length == 6 && q2.length == 6 && q1.join() == q2.join() && q1[0] > q1[5], 'six quick presses are six clicks on both pages, each knows its place in the row', [q1, q2]);
+for (const g of [A, B]) g.ev('__ck.length=0;0'); run(2, g => { if (g === B) B.ev(`IN.e.roar=1;0`) }); run(1); const f1 = A.ev('__ck.length'), f2 = B.ev('__ck.length'); ok(f1 >= 6 && f1 <= 9 && f1 == f2, `the host never sends more than four a second (${f1} in two seconds)`);
+B.ev(`IN.e.q=1;0`); run(5); B.ev(`IN.e.roar=1;0`); let up = 0, last = 1; run(4.5, (g, i) => { if (g === B) { last = g.ev(`echoEase(G.me,1/30);ECHO.k`); up = Math.max(up, last) } });
 ok(!(A.ev(`monsters()[0].pow`) > 0) && up > .97 && last < .01, 'with the sight off its own page is white for the one wave and then as it was', [up, last]);
 B.ev(`IN.e.q=1;0`); run(.6);
 /* somebody new comes in */
