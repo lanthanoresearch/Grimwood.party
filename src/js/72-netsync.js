@@ -457,7 +457,7 @@ function nsHunMove(e, I, dt) {
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
   if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
   const want = wl > .1, gun = gunUp(e);
-  const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
+  const aim = (gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0) || kicks(e)) && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const map = mapUp(e), run = I.run && !map /* (36d: until the host has folded it) */ && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
   if (run) { e.en -= dt * (9 + (e.tool && TWO[e.tool.k] ? 2.5 : 0) + 9 * smooth(.15, .75, e.wr || 0)) * breathOf(e); if (e.en <= 0) { e.en = 0; e.tired = true } }

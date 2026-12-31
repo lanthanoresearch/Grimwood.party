@@ -18,6 +18,18 @@ Rig.prototype.carryStep = function (e, dt, yaw, first) {
   sp(C.x, -ty * 5.5 * W, 8.5 / sqrt(W), .34); sp(C.z, -az * 1.5 * W, 8 / sqrt(W), .30); sp(C.y, -ay * .55 * W, 12 / sqrt(W), .42);
   return C;
 };
+/* ---------- a shotgun on its sights (owner message 389) ----------
+   With both hands on it the body stands side on, the shoulder of the hand in front turned forward (radians): squarely, that arm was
+   too short for the fore-end and both hands sat at the trigger. */
+const longBlade = e => e.aim && inHand(e) && inHand(e).k == 'shotgun' && e.state == 'ok' && !e.prone && !e.use && !e.act && (e.hold || []).some(q => q && q.r == 'off') ? .62 : 0;
+/* where the wrist at the trigger is: the butt in the shoulder; in your own view, on your feet, the barrels come up right under the dot */
+function longAim(e, P, D, lf, sg, fpv) {
+  if (fpv && CAMV.eo && e.state == 'ok' && !e.prone) {
+    const k = e.rig.k || 1, up = norm(cross(cross(D, [0, 1, 0]), D));
+    return add(madd(e.pos, CAMV.eo, 1 / k), add(mul(D, .25), add(mul(lf, sg * .015), mul(up, -.095))));
+  }
+  return add(P.che, add(mul(D, .25 - .06 * clamp(abs(e.rig.mgK || 0) / .62)), add(mul(lf, sg * .135), [0, .195 * sizeOf(e), 0])));
+}
 /* where the hand of a carried thing is and which way the thing points: {t, grip, pole}, relaxed (nothing aimed).
    sw: this arm's swing, st: the stride's phase, two: the other hand is on it as well */
 Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
