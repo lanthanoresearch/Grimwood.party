@@ -951,6 +951,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > And because the game doesn't really tell you when someone's dead, the monster shouldn't just immediately leave someone when they are dead. So sometimes it can, sometimes it can't. It might leave them early, it might just spend way too much time on them. It should just be realistic and, like, not enticing, but, like, it should be an experience that you get hooked on. So, like, I don't know the word I'm looking for, pretty much engaging.
 
+**361.**
+
+> and then make a third level for games. So it's not public or private. You can have semi, and it should be open to everyone, but, and then you can specifically stop certain people from being able to join it. And then you should have the ability to, or the option to boot somebody if they kill you. And that should be a toggle on by default in settings, but you can turn it off if it's like a death match or you just don't care. And then if it's on, which is default, then somebody kills you, you have the option to boot them. It's a one-time option. You choose yes, they get booted. They choose no, they don't. The other option is forgive. If you forgive, they can go on, and you don't have the option to kill them again, or boot them, that is. There should be automatic boots, so that if you do kill somebody, it automatically boots you from the game. That should be a toggle off by default, but you can turn it on. And those options, automatic boot and stuff, should be on, or not automatic boot, but the in public games you should give people the option to boot the person who killed them, and the boot lasts the whole game.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
