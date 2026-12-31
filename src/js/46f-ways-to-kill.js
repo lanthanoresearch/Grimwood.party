@@ -147,6 +147,8 @@ function swung(e) {
   const m = e.by != null && G.ents.find(x => x.id === e.by), a = m && m.anim; if (!a || m.vic !== e.id) return 0; const E = endOf(m);
   return E ? E.mv == 'knee' && a.t > 1.1 && a.t < 1.75 ? .7 : 0 : m.state == 'hold' && (a.n == 'slam' && a.t > .3 || a.n == 'mthrow' && a.t > .2) ? 2 : 0;
 }
+/* taken from behind they hang upright before it, back straight, hips under the chest (by the chest alone they doubled over forward) */
+const hangsUp = (m, v, c) => v.gs == 'b' && v.state != 'dead' ? {pel: add(c, [sin(m.yaw) * .07, -.4 * sizeOf(v), cos(m.yaw) * .07])} : null;
 function endGrip(m, v, F, W) {
   const E = endOf(m), a = m.anim, on = F && !F.end; if (a && a.gs) v.gs = a.gs; if (!E) { if (!(a && a.dash && on && W.hug)) return false; v.an = {che: [...W.hug]}; return true }
   const c = on && W.hug ? [...W.hug] : mix3(W.haL, W.haR, .5), s = on ? F.sa : -1, lf = dirOf(m.yaw + PI / 2), HA = s > 0 ? W.haL : W.haR, HB = s > 0 ? W.haR : W.haL;
@@ -156,7 +158,7 @@ function endGrip(m, v, F, W) {
     return true;
   }
   if (E.neck) { v.an = {nec: c}; return true }
-  v.an = {che: c}; const L = on ? lerp(F.c0.lay || 0, F.c1.lay || 0, F.u) : 0;
+  v.an = {che: c, ...hangsUp(m, v, c)}; const L = on ? lerp(F.c0.lay || 0, F.c1.lay || 0, F.u) : 0;
   if (L > .02) { const l = min(1, L); v.an.pel = add(c, add(mul(lf, -s * .62 * l), [0, -.42 * (1 - l) - .5 * max(0, L - 1), 0])) }
   if (E.off == 'head' && E.mv == 'pull' && a.t > .5 && !m.fatal) v.an.top = [...HA];
   return true;

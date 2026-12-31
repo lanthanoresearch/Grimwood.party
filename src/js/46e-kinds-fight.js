@@ -436,7 +436,7 @@ function fightDrag(m, v) {
 function fightGrip(m, v) {
   const F = m.rig.F, W = m.rig.w; if (endGrip(m, v, F, W)) return true;/* 46f */ if (!F || F.end || !W.hug) return false;
   if (F.leg) { v.an = {anR: [...W.hug]}; return true }
-  v.an = {che: [...W.hug]}; if (m.state == 'kill' && F.t > 1.95 && !m.fatal) v.an.top = mix3(add(W.hug, [0, .45, 0]), add(W.hea, m3v(W.Rh, [0, -.10, .50])), smooth(1.95, 2.3, F.t));
+  v.an = {che: [...W.hug], ...hangsUp(m, v, W.hug)}; if (m.state == 'kill' && F.t > 1.95 && !m.fatal) v.an.top = mix3(add(W.hug, [0, .45, 0]), add(W.hea, m3v(W.Rh, [0, -.10, .50])), smooth(1.95, 2.3, F.t));
   return true;
 }
 
