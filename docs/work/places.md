@@ -50,4 +50,7 @@
   waits there on an older page the night is made the old way; one who comes later into a new wood waits for the next night.
 - An added place is a region like any other, with numbers of its own (i from 100), so walls, tents, cars, fires and tasks work by number.
   It is looked up in a grid of 64 m (sitesAt), as are the paths nothing may be put on (xsPath).
+- Cost, picture quality Low, before and now (measure-places, one page, the same machine). Normal: loading the wood 0.73 and 0.71 s, memory
+  105 and 106 MB, a picture 19.1 and 19.8 ms, a step 4.3 and 4.6 ms. A lot: loading 0.50 and 1.59 s, memory 110 and 112 MB, a picture 23.9
+  and 23.5 ms, a step 6.7 and 6.5 ms, 232 and 253 draw calls. Not measured on a real phone.
 - Tests: scripts/test-density.mjs. Pictures: scripts/shots-density.mjs. Cost: scripts/measure-places.mjs.
