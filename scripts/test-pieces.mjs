@@ -43,6 +43,9 @@ await part('rules', () => {
   E('doIt(H(0),1);doIt(H(0),2);__step(.2)'); ok(!E('G.winner') && E('pcDone()') == 5, 'all the work is done, one piece still on the ground: not over');
   ok(E('doIt(H(2),5+0)') == '', 'somebody picks it up'); ok(E('__step(.5)') && E('G.winner') == 'set', 'the living have all five: won, though somebody died');
   const R = J(`(()=>{const R=G.R||result('set');return{a:riseHead(R),b:riseLine(R),ok:R.P.map(p=>p.ok),lv:R.P.map(p=>lvWon?lvWon(R,p.id):1)}})()`.replace('lvWon?lvWon(R,p.id):1', '1')); ok(R.ok.filter(Boolean).length == 2 && /All 5/.test(R.b), `the end: "${R.a}. ${R.b}"`);
+  /* the body at each kind of work, at a can, at a fallen piece */
+  const Q = night(10, 6, {n: 1}), pose = Q.J(`(()=>{const e=G.me,S=pcS(),o=[];const at=(p,i,sm)=>{put(e,p);const q=interact(e);if(!q||q.i!==i){o.push('no prompt at '+i);return}e.use={key:'mode',k:'mode',t:0,len:q.t,limb:0};for(let k=0;k<30;k++){T0+=.05;e.use.t+=.03;e.useP=q.p;e.rig.update(e,.05,surf)}e.use=null;e.useP=null};for(let i=0;i<S.n;i++){at(S.T[i].p,i);G.md.d[i]=1;G.md.cr[i]=e.id;at(S.T[i].sg,i,1);G.md.sm[i]=1}G.md.cs[2]=[...S.T[2].sg];pcSync();at(S.T[12].p,12);return o.concat(typeof OOPS=='undefined'?[]:[...OOPS.keys()])})()`);
+  ok(!pose.length, 'hands and body at all ten kinds of work, a can and a fallen piece ' + pose.join('; '));
   ok(!E('globalThis.__err'), 'no fault in the words ' + (E('globalThis.__err') || ''));
 });
 
