@@ -31,8 +31,11 @@
  .wj>.wjl{grid-column:2;grid-row:1/-1}.wjb{align-self:start;flex-wrap:wrap}.wjr{min-height:46px}.wjr .port{width:34px;height:34px}
 }
 /* boot or forgive: a small card, low in the middle while watching (over the name of whoever is watched, between the edges
-   that step to the next one); on the results and in the pause 95e finds it a free place */
+   that step to the next one); in the pause and on the results it is part of the page */
 #bfc{position:fixed;z-index:62;left:50%;bottom:calc(62px + var(--sb));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(400px,calc(100vw - 20px));display:grid;gap:2px;padding:11px 14px 12px;border-radius:12px;background:rgba(14,16,12,.94);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.6);text-align:center;animation:fade .3s both}
+#bfc:is([data-at=pause],[data-at=end]){position:static;transform:none;width:auto;max-width:none;box-shadow:none;background:rgba(14,16,12,.6)}#bfc[data-at=end]{margin:2px 2px 8px}
+/* a short message while the question is up: over it, not across it */
+body:has(>#bfc[data-at=watch]:not([hidden])) #toast{bottom:calc(192px + var(--sb))}
 #bfc[hidden]{display:none}#bfc .bft{font:400 var(--fs-l)/1.25 var(--serif);color:var(--ink);overflow-wrap:anywhere}#bfc .bfs{font-size:max(12px,var(--fs-xs));line-height:1.3;color:var(--dim)}
 .bfr{display:flex;gap:8px;margin-top:8px;justify-content:center}
 .bfr .sm{position:relative;overflow:hidden;min-height:44px;padding:0 16px;gap:8px;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-m);flex:1 1 auto;white-space:nowrap}
@@ -40,4 +43,4 @@
 .bfh{position:absolute;inset:0;background:var(--pg-sel);transform:scaleX(var(--h,0));transform-origin:left}
 .bfr kbd{display:inline-block;min-width:22px;padding:3px 6px;border-radius:5px;border:1px solid var(--line);font:600 13px/1 var(--sans);box-sizing:border-box}
 @media (max-width:420px){.bfr .sm{padding:0 11px}}
-@media (max-height:500px) and (min-aspect-ratio:4/5){#bfc{bottom:calc(46px + var(--sb));padding:7px 12px 9px}.bfr{margin-top:5px}.bfr .sm{min-height:40px}#bfc .bft{font-size:var(--fs-m)}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#bfc{bottom:calc(46px + var(--sb));padding:7px 12px 9px}body:has(>#bfc[data-at=watch]:not([hidden])) #toast{bottom:calc(158px + var(--sb))}.bfr{margin-top:5px}.bfr .sm{min-height:40px}#bfc .bft{font-size:var(--fs-m)}}

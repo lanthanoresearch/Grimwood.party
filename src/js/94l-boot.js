@@ -71,6 +71,10 @@ function bfUI() {
   /* alive again before it was answered (a mode with lives): it waits in the pause */
   if (q && !q.told && G.phase == 'play' && G.me && alive(G.me) && !G.winner) { q.told = 1; toast('Pause to boot or forgive ' + q.name + '.', 5) }
   if (!w) return;
+  /* part of the page in the pause (over the game's code) and on the results (first in the list): over nothing there. By
+     itself, over the lower edge, only while watching */
+  const home = w == 'pause' ? $('pcBox').parentNode : w == 'end' ? $('tbl') : document.body, next = w == 'pause' ? $('pcBox') : w == 'end' ? home.firstChild : null;
+  if (b.parentNode != home) { home.insertBefore(b, next); BF.at = performance.now(); if (w == 'end') home.scrollTop = 0 }
   const T = w == 'watch' && DEV != 'touch' ? bfToks() : [], k = [w, q.n, DEV, T.join(), innerWidth, innerHeight, w == 'end' ? $('end').className + G.phase : ''].join('|');
   if (k == BF.key) return; BF.key = k; BF.at = performance.now(); BF.hold = null;
   b.dataset.at = w; b.querySelector('.bft').textContent = q.name + ' killed you';
@@ -79,8 +83,6 @@ function bfUI() {
     x.querySelector('.bfl').textContent = i ? 'Forgive' : 'Boot ' + q.name; x.setAttribute('aria-label', (T[i] ? 'Hold ' + tokName(DEV == 'pad' ? 'pad' : 'kb', T[i]) + ': ' : '') + (i ? 'Forgive ' : 'Boot ') + q.name);
   });
   b.querySelector('.bfs').textContent = T.length ? 'Hold to choose' : 'Boot them from this game, or forgive?';
-  b.style.left = b.style.top = b.style.bottom = b.style.transform = '';
-  if (w != 'watch') { const p = noteSpot(b.offsetWidth, b.offsetHeight); if (p) { b.style.left = round(p[0]) + 'px'; b.style.top = round(p[1]) + 'px'; b.style.bottom = 'auto'; b.style.transform = 'none' } }
 }
 /* holding a key or a button while watching */
 const BFK = new Set();
