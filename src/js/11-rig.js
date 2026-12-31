@@ -239,6 +239,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===3?SKINJ:mon===2?PALEJ:mon?M
     if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
     if(PX_){const q=this.poseArm(e,i,sh,t,pole,grip,PX_,dt);t=q.t;pole=q.pole;grip=q.grip;pR=q.R;if(PX_.id)gmin=0}
+    if(e.hng>0){const q=ropeArm(this,e,i,sg,sh,t,pole,grip,fw,lf);t=q[0];pole=q[1];grip=q[2]}/* on the helicopter's rope: 54j */
     const t0_=t,p0_=pole;let DA=null;
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}
     if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=LB.flat>.5&&!(e.hold||[])[i]?null/* an empty hand lies open on the ground */:norm(mix3(grip,fw,LB.kneel))}

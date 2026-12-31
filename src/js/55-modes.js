@@ -110,13 +110,13 @@ function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
   const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say});
-  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning ' + w + '. Reach them and you are out.', 1, null, r1)) }
+  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning in a few places ' + w + '. A helicopter picks up whoever waits at one.', 1, null, r1)); /* more places, one helicopter for all of them (54h) */S[0].T.push(...heliSpots(s.seed, S[0].T[0].p, r0, r1, 2).map(p => tk('reach', p, 'the flares'))) }
   if (id == 'obj') {
     /* as many objectives as were chosen: single jobs first, then the longer one that ends with the way out */
     let end = null;
     if (s.goals) { const n = setGoals(s); end = goalEnd(n, rnd(), P.length, P.filter(r => r.t == 'camp').length); const keep = P.splice(0, end[0] == 'fires' ? 0 : end[1] == 4 ? 6 : 0), keepC = end[0] == 'fires' ? P.filter(r => r.t == 'camp').slice(0, 2) : []; for (const r of keepC) P.splice(P.indexOf(r), 1); goalJobs(n - end[1], rnd, P, S); P.unshift(...keep, ...keepC) }
     const camps = P.filter(r => r.t == 'camp' && !r.cold), sc = end ? end[0] : camps.length >= 2 && rnd() < .34 ? 'fires' : P.length < 3 ? 'flares' : rnd() < .5 || P.length < 5 ? 'truck' : 'radio';
-    if (sc == 'flares') S.push(flares(400, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
+    if (sc == 'flares') S.push(flares(400, 'Red flares are burning far out in the woods. A helicopter picks up whoever waits there.', 1));
     else if (sc == 'radio') {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
@@ -124,7 +124,7 @@ function modePlan(s) {
       S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
       S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
       S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
-      S.push(flares(200, 'They are landing. Get to the flares: whoever is there gets out.', 1, [R.x, R.z]));
+      S.push(flares(200, 'They are coming. Get to the flares: the helicopter takes whoever waits there.', 1, [R.x, R.z]));
     } else if (sc == 'truck') {
       const R = P.find(r => r.t == 'wreck') || take(1)[0]; if (R && P.includes(R)) P.splice(P.indexOf(R), 1);
       const L = take(4), has = L.map((_, i) => i < 2).sort(() => rnd() - .5);
@@ -140,7 +140,7 @@ function modePlan(s) {
       const C = camps.slice(0, 3); for (const r of C) { r.cold = 1; P.splice(P.indexOf(r), 1) }
       S.push({k: 'fire', T: C.map(r => tk('fire', fireP(r), PLACE_NM.camp, {ri: [r.i, r.j]})), need: C.length, say: 'Light the signal fires at the dark campsites. You need a burning torch: torches catch at any fire or lamp.'});
       S.push({k: 'wait', w: 90, say: 'The fires are burning. Someone will see them. Hold out.'});
-      S.push(flares(220, 'They are here. Get to the flares to get out.', 1));
+      S.push(flares(220, 'They are here. Get to the flares: the helicopter takes whoever waits there.', 1));
     }
     s.sc = sc;
   }
@@ -187,7 +187,7 @@ function goalOf(me) {
   const id = modeId();
   if (me.mon) return id == 'hunt' ? 'Survive' + (G.inf ? '' : ' until dawn') + '. The hunters are after you, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : id == 'roam' ? 'Hunt them. They keep coming.' : 'Kill them all before ' + (id == 'night' ? 'morning' : G.inf ? 'they kill you' : 'dawn') + '.';
   if (id == 'classic' && pubEndT()) return noMon() ? 'Stay alive until the time is up.' : 'Stay alive until the time is up, or kill it together. Die and you come back.';
-  return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning.' + (coldOn() ? ' Stay near fire.' : ''), hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
+  return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning.' + (coldOn() ? ' Stay near fire.' : ''), hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to a place with red flares and wait there: a helicopter picks you up.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
 }
 /* the same in a night without a monster: only where the words speak of it ('' for the rest) */
 const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + (coldOn() ? ' It only gets colder, so stay near fire.' : ' Nothing is out there tonight.') : '';
@@ -217,12 +217,13 @@ function modeStep(dt) {
   pubHurry(hunters());
   if (monReturnOn()) for (const m of monsters()) if (monReturnOn(m) && m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > monReturnWait()) respawnM(m) }
   if (M.howl) huntHowls();
+  fenced('helicopter', heliStep, dt);   // 54h
   const S = curStage(); if (!S) return;
   let ch = 0;
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
-  if (S.k == 'reach') for (const h of hunters()) {
+  if (S.k == 'reach' && !S.esc)/* (a way out: the helicopter takes them, 54h) */ for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held') continue;
-    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; modeSend({e: 'done', i, by: h.id}) } } });
+    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; modeSend({e: 'done', i, by: h.id}) } } });
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
   if ((S.k == 'wait' || S.k == 'board') && G.t >= D.wt) {
@@ -255,11 +256,11 @@ function huntHeard(m, loud) {
 function stageNext() { const D = G.md; D.st++; D.d = []; D.wt = 0; if (modeId() == 'roam') D.sc++; const S = curStage(); if (S && (S.k == 'wait' || S.k == 'board')) D.wt = G.t + S.w; modeSend({e: 'stage'}) }
 /* the host tells everyone (and itself, through fxHook) */
 function modeSend(o) { emit('mode', {...o, m: modeWire()}) }
-const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null, ...(D.kl ? {kl: D.kl} : {})} };
+const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null, ...(D.kl ? {kl: D.kl} : {}), ...(D.hl ? {hl: heliWire(D.hl)} : {})} };
 function modeApply(w) {
   if (!w || typeof w != 'object') return;
   const D = G.md || (G.md = {});
-  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null, kl: w.kl && typeof w.kl == 'object' ? w.kl : null});
+  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null, kl: w.kl && typeof w.kl == 'object' ? w.kl : null, hl: heliTold(w.hl)});
   for (const e of G.ents) if (D.out[e.id] && !e.out) { e.out = +D.out[e.id] || 1 }
 }
 
@@ -435,7 +436,7 @@ function modeFx(ev) {
     case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'a can of fuel' : 'a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'something') + '.' + (S.need > 1 ? ' ' + n + ' of ' + S.need + '.' : ''), 3.5); break }
     case 'empty': mapEmpty(ev.i, ev.by); if (by === me) say('Nothing here.', 2.5); break;
     case 'done': modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
-    case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
+    case 'esc': { const S0 = curStage(), h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) { if (S0 && S0.k == 'board') say('You got out.', 5) }/* (by helicopter: 54j says it) */ else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) { lifeKeep(old, e); replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
       { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
     case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, mtype: mtypeOf(ev.d), mx: mxClean(ev.d.mx), own: ev.d.own, name: ev.d.name, skin: ev.d.skin, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
@@ -639,7 +640,7 @@ function modeEnd() {
   const P = G.mp, done = P && G.md.st >= P.S.length && P.S.length;
   if (dead) endGame('people');
   else if (!live.length || done && out || over || allDone(H)) endGame(out ? 'esc' : bad);
-  else if (up) endGame(out ? 'esc' : 'lost');
+  else if (up && !heliBusy()/* (whoever hangs on the rope still gets out) */) endGame(out ? 'esc' : 'lost');
   return true;
 }
 

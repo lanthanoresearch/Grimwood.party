@@ -13,12 +13,14 @@ const SKYS = {top: 125, puffs: 36, rise: 5.2};
 const farClear = (d, r, thick) => { const W = wxAt(), R = lerp(r, thick, clamp(max(W.f, W.r * .8))); return clamp(1.15 - d / R) };
 function flareSigns(p, d, cam, parts, LC, i) {
   const wd = WX.wd, W = wxAt(), lean = .1 + .55 * clamp(W.w), k = farClear(d, 1500, 170), fl = .88 + .12 * sin(T0 * 6.1 + i * 2) * sin(T0 * 2.3 + i);
+  const blow = typeof heliBlow == 'function' ? heliBlow(p) : null;   // (a helicopter right over it blows the column apart: 54i)
   if (k > .01) {
     /* the column: puffs that rise, spread, lean and thin out; red from the fire below, then grey against the sky */
     for (let n = 0; n < SKYS.puffs; n++) {
       const u = frac(G.t * SKYS.rise / SKYS.top + n / SKYS.puffs + i * .37), y = u * SKYS.top, a = smooth(0, .05, u) * (1 - smooth(.55, 1, u)), g = hsh(n, i, 91), h = hsh(n, i, 92);
       const x = lean * y * (.6 + .4 * u) + (g - .5) * 3 * u, z = (h - .5) * 3 * u + sin(y * .05 + G.t * .1) * 1.6 * u, red = exp(-y / 34) * fl, lit = .02 + .03 * u;
-      parts.push({p: [p[0] + wd[0] * x - wd[1] * z, p[1] + .6 + y, p[2] + wd[1] * x + wd[0] * z], s: .7 + 7.5 * u ** .8, t: 3, r: 1.25, a: (g - .5) * 1.2, sd: h, c: [lit + .95 * red, lit + .075 * red, lit * 1.1 + .04 * red, .8 * a * k]});
+      const bw = blow ? blow.w * smooth(1.5, 9, y) : 0, bx = blow ? blow.x * bw * min(y, 14) * 1.3 : 0, bz = blow ? blow.z * bw * min(y, 14) * 1.3 : 0;
+      parts.push({p: [p[0] + wd[0] * x - wd[1] * z + bx, p[1] + .6 + y * (1 - .55 * bw), p[2] + wd[1] * x + wd[0] * z + bz], s: .7 + 7.5 * u ** .8, t: 3, r: 1.25, a: (g - .5) * 1.2, sd: h, c: [lit + .95 * red, lit + .075 * red, lit * 1.1 + .04 * red, .8 * a * k * (1 - .82 * bw)]});
     }
     /* the glare of the fire itself, small and bright (message 227: a distinct thing, never a red morning in the forest) */
     const q = k * smooth(10, 60, d) * fl;

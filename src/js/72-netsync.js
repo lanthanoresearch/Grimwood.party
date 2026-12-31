@@ -378,7 +378,7 @@ function nsCanPredict(e) {
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
     return true;
   }
-  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35) && !e.lad && !e.offs;
+  return (e.state == 'ok' || e.state == 'crawl') && !e.hng && !heliUp(e) && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35) && !e.lad && !e.offs;
 }
 function nsOwn(me, I, dt) {
   const w = NSY.W.get(me.id), P = NSY.pr; if (I) me.at = I.at || null;

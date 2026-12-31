@@ -188,7 +188,7 @@ function capHide() { $('cap').classList.remove('on') }
 let skipFn = null;
 function skipBtn(on, fn) { const b = $('bSkip'); if (on) { skipFn = fn; if (b.hidden) b.hidden = false } else if (!b.hidden) { b.hidden = true; skipFn = null } }
 $('bSkip').onclick = () => { if (skipFn) skipFn(); $('bSkip').hidden = true };
-addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape' || e.code == 'Space' || e.code == 'Enter') && (G.phase == 'rise' || G.phase == 'cut')) { e.preventDefault(); $('bSkip').click() } });
+addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape' || e.code == 'Space' || e.code == 'Enter') && (G.phase == 'rise' || G.phase == 'cut' || heliOwn())) { e.preventDefault(); $('bSkip').click() } });
 
 /* ---------- results ---------- */
 const RS = {R: null, f: -1, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => fmtDist(v);
