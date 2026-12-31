@@ -1,7 +1,7 @@
 // Loadouts from friends (docs/work/loadout-share.md) with the real server: made by hand over the wire (not a friend, rubbish,
 // too many, too often, blocked, unfriended), and with pages: friend online, offline then online, no thanks, four already, names, focus.
 // The woods are not drawn (lib-nav). Under a minute a size.
-// Usage: node scripts/test-loadout-share.mjs [size=wire|desk|side|up|small] [shots=dir]     (needs: node scripts/build.mjs; cd server && npm install)
+// Usage: node scripts/test-loadout-share.mjs [size=wire|desk|side|up|small|game] [shots=dir]     (needs: node scripts/build.mjs; cd server && npm install)
 import {mkdirSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, symlinkSync, rmSync} from 'node:fs';
 import {resolve, join} from 'node:path'; import {tmpdir} from 'node:os'; import {spawn} from 'node:child_process'; import {createHash} from 'node:crypto'; import {createRequire} from 'node:module';
 import {navBoot, PAD} from './lib-nav.mjs';
@@ -98,6 +98,28 @@ await Promise.all(Object.keys(SZ).filter(z => !only || only == z).map(async size
   for (const g of [ada, bea, eve, kid]) say(!g.errs.filter(e => !/WebSocket|ERR_|favicon/.test(e)).length, 'no page errors', g.errs.slice(0, 3));
   s.p.kill();
 }));
+if (!only || only == 'game') {
+  console.log('--- in a game: a kept loadout, worn; and one that comes during the night'); const s = await serve(); servers.push(s.p); let b = null, r, q;
+  const until = async (g, x, ms = 30000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await g.E(x)) return true; await sleep(100) } return false }, J = async (g, x) => JSON.parse(await g.E(`JSON.stringify((()=>{${x}})())`));
+  const boot = async (id, name, w, h, touch) => { const g = await navBoot({w, h, touch, url: `http://127.0.0.1:${s.port}/`, browser: b, store: {name, tok: 'tok-' + id, id, at: Date.now(), loadouts: los(1), loadout: 'l1', person: {h: 1, sk: 3, hair: 4}}}); if (!b) browsers.push(b = g.b); await until(g, `ACCT.ready&&FR.got&&Net.kind=='online'`);
+    await g.E(`S.tut=1;window.__toasts=[];{const t0=toast;toast=(t,s)=>{__toasts.push(String(t));return t0(t,s)}};(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);T0+=.05;logic(.05);specHud()}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})();0`); return g };
+  const ada = await boot('uada', 'Ada', 900, 560, false), bea = await boot('ubea', 'Bea', 390, 844, true), cal = await wire(s.port, 'ucal');
+  /* whatever somebody picked arrives whole: for my own person, by my own page's rules */
+  q = await J(ada, `const B=[];for(let i=0;i<400;i++){const a=cleanAp({...randAp(),hp:1+i%2,pg:i>>1&1}),x=splitAp(outAp(a)).l,me=splitAp(ME.saved).p,got=JSON.stringify(outAp(joinAp(me,gftAp(JSON.parse(JSON.stringify(x))))));if(got!=JSON.stringify(outAp(joinAp(me,x))))B.push([x,got])}return B.slice(0,2)`); ok(!q.length, 'four hundred loadouts: each arrives as it was, the gun too', q);
+  q = await J(ada, `const g=gftIn({g:'x',id:'<b>',n:'<img src=x onerror=1>',nm:{a:1},ic:'nope',ap:JSON.parse('{"__proto__":{"q":1},"constructor":5,"top":"<b>","hat":9999,"ol":-4,"sk":7,"st":{"a":1}}')});return [g.name,g.by,g.ap,g.ap.sk===undefined,/[<>]/.test(JSON.stringify([g.name,g.by,g.ap]))]`); ok(q[3] && !q[4] && Object.values(q[2]).every(Number.isFinite), 'rubbish from a server becomes a legal loadout', q);
+  /* Bea keeps a loadout with a shotgun rather than what is in the hands, and wears it; the game has no guns */
+  await ada.E(`gftAsk('l1');0`); await ada.E(`dlgCancel();ME.loadouts.push({id:'l2',name:'Winter kit',ic:'snow',ap:splitAp(cleanAp({...ME.ap,ol:5,st:4,hp:2,pg:1,sc:1})).l,on:['sea0','classic']});lookSave();gftAsk('l2');document.querySelector('.gftr[data-id=ubea]').click();document.querySelector('#dlgR .big').click();0`);
+  await until(bea, `GFT.L.length==1`); await bea.E(`gftKeep(GFT.L[0].g);0`); q = await J(bea, `return JSON.parse(localStorage.gw_loadouts)[1]`); ok(q.name == 'Winter kit' && q.ap.hp == 2 && q.ap.pg == 1 && !('on' in q), 'kept whole, and when it comes on by itself did not come along', q);
+  await bea.E(`loadoutUse('l2');0`); await ada.E(`SET.mode='night';SET.fill=false;SET.mon=1;SET.who='ai';SET.opt={...SET.opt,kit:1};saveSet();hostGame(0,false,'');0`); await until(ada, `/^[A-Z0-9]{4}$/.test(LB.code)`); await ada.E(`SET.mode='night';SET.fill=false;SET.who='ai';SET.opt.kit=1;LB.locked=1;pushLobby();lobbyUI();0`);
+  await bea.E(`joinCode('${await ada.E('LB.code')}');0`); r = await until(ada, `(LB.players.find(p=>p.name=='Bea')||{}).load=='Winter kit'`); ok(r, 'in the lobby the others see who wears it', await J(ada, `return LB.players.map(p=>[p.name,p.load])`));
+  await ada.E(`LB.stage=0;startNight();0`); for (const g of [ada, bea]) ok(await until(g, `G.phase=='play'&&G.ents.length>=2`, 60000), 'the night is on');
+  const look = g => J(g, `const e=G.ents.find(e=>e.name=='Bea'&&!e.mon);return [e.ap.ol,e.ap.sc,e.ap.st]`); q = [await look(ada), await look(bea)]; ok(q[0].join() == '5,1,4' && q[1].join() == '5,1,4', 'both see it on her, without the gun this game does not allow', q);
+  /* one that comes now */
+  await ada.E(`G.ents.forEach(e=>{if(e.mon){e.ai=null;e.pos=[e.pos[0]+300,e.pos[1],e.pos[2]]}});0`); await sleep(500); await bea.E(`__toasts.length=0;0`);
+  await cal.give(['uada'], {nm: 'Night kit'}); await until(ada, `GFT.L.length==1`); await sleep(400); q = await J(ada, `return [G.phase,!paused,NC.list.map(n=>n.id),NC.later.map(n=>n.id),__toasts,DLG.on]`); ok(q[0] == 'play' && q[1] && !q[2].includes('gft') && q[3].includes('gft') && !q[4].some(t => /kit|Cal/.test(t)) && !q[5], 'during a night nothing comes up', q);
+  await ada.E(`toMenu();0`); ok(await until(ada, `G.phase=='menu'&&/Night kit from Cal/.test($('nc').textContent)`), 'back in the menus it is there', await J(ada, `return [G.phase,NC.later,$('nc').textContent]`));
+  for (const g of [ada, bea]) ok(!g.errs.filter(e => !/WebSocket|ERR_|favicon/.test(e)).length, 'no page errors', g.errs.slice(0, 3)); s.p.kill();
+}
 } catch (e) { ok(false, e.stack.split('\n').slice(0, 5).join(' ')) }
 for (const b of browsers) await b.close(); for (const p of servers) p.kill(); for (const d of tmp) rmSync(d, {recursive: true, force: true});
 console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
