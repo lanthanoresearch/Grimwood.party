@@ -135,6 +135,16 @@ function freeCode() {
 }
 /* in and out of a game; 'active' counts sockets that are in at least one game (the site-wide cap counts these) */
 let active = 0;
+/* which accounts were together in a night, as this server saw it (its id is setup.mid; the host says it with 'go', and with its 'lob's
+   for who came later). What a page says of a night counts as played with others only if they are here (social.js statAdd), and a host
+   speaks only for somebody who really was in its night ('cred'). One new night a game every 10 s, so nobody can push the others out */
+const TOGETHER = new Map(), TOGETHER_MAX = 5000;
+function together(r, mid) {
+  if (typeof mid === 'string' && mid !== r.mid && /^[\w-]{8,40}$/.test(mid) && Date.now() - (r.midAt || 0) > 10e3) { r.mid = mid; r.midAt = Date.now(); }
+  if (!r.mid || mid !== r.mid) return;
+  let s = TOGETHER.get(mid); if (!s) { TOGETHER.set(mid, s = new Set()); if (TOGETHER.size > TOGETHER_MAX) TOGETHER.delete(TOGETHER.keys().next().value); }
+  for (const c of r.socks) if (c.acc && s.size < 60) s.add(c.acc);
+}
 let SOC = null;                              // social.js: accounts, friends, presence (made once the relay is up)
 let DOORS = null;                            // doors.js: who may come in, boot or forgive
 let CHAT = null;                             // chat.js: game chat, friend messages, voice signalling, reports
@@ -448,7 +458,7 @@ wss.on('connection', (ws, req) => {
     if ((m.t === 'join' || m.t === 'back') && typeof m.pid === 'string' && m.pid.length <= 60) ws.pid = m.pid;
     if (m.t === 'join' || m.t === 'back') DOORS.again(r, ws);
     if ((m.t === 'join' || m.t === 'back') && r.gone) r.gone = r.gone.filter(q => !sameWho(q, ws, m.pid));
-    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.acc = ws.acc || undefined; out = JSON.stringify(m); }
+    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.st = SOC.totalsOf(ws) /* (for their level: the server's own word) */; m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     // who is coming back, by their account (a page cannot claim to be someone else): the host gives them their own person
     if (m.t === 'back') { m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     if (m.t === 'lob') {
@@ -464,7 +474,7 @@ wss.on('connection', (ws, req) => {
       if (!r.meta) { const till = DOORS.outTill(r, ws); if (till) { leave(ws, code, true); return weekOut(ws, code, till); } }
       const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
       m.P = P;
-      for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
+      for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; if (p.id === ws.id) p.st = SOC.totalsOf(ws); }
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
       // full: every place in the night is taken (a bot's place counts as free in modes where bots make way)
@@ -478,7 +488,7 @@ wss.on('connection', (ws, req) => {
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
       // '-' in front: who that person was before they left the game for good (they have nobody to come back to)
       r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;
-      if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
+      if (ph === 'lobby') r.playing = false; else if (ph === 'night') { r.playing = true; together(r, m.mid || r.mid); }
       // who is dead or watching in the night (chat.js keeps the dead's chat among the dead)
       r.dead = ph === 'night' && Array.isArray(m.dead) ? new Set(m.dead.slice(0, 32).map(x => String(x).slice(0, 40))) : null;
       if (CHAT) CHAT.roomLob(r, m, ph);   // and who plays a monster (no chat or voice for them in a night, owner msg 94)
@@ -507,7 +517,7 @@ wss.on('connection', (ws, req) => {
       log('game', code, 'host removed', k.id);
       return;
     }
-    if (m.t === 'go') { if (r.host === ws) DOORS.night(r); r.playing = true; r.gone = null; if (CHAT) CHAT.roomGo(r, m); }
+    if (m.t === 'go') { if (r.host === ws) { DOORS.night(r); together(r, m.setup && m.setup.mid); } r.playing = true; r.gone = null; if (CHAT) CHAT.roomGo(r, m); }
     // the night is over: the host's results count for the accounts of those who are not here any more (left, or
     // still disconnected). Only for accounts that had a person in this night and are not here now (they count their own nights).
     if (m.t === 'cred') {
@@ -516,7 +526,8 @@ wss.on('connection', (ws, req) => {
       for (const x of m.L.slice(0, 16)) {
         const k = x && typeof x.k === 'string' ? x.k : '';
         if (k[0] !== 'a' || !(r.back.has(k) || r.back.has('-' + k)) || here.has(k.slice(1))) continue;
-        if (SOC.credit(k.slice(1), x.d)) log('game', code, 'night counted for an account that left');
+        if (!r.mid || !(TOGETHER.get(r.mid) || new Set()).has(k.slice(1))) continue;   // (once for each night: its id is this game's own)
+        if (SOC.credit(k.slice(1), {...x.d, id: r.mid})) log('game', code, 'night counted for an account that left');
       }
       return;
     }
@@ -580,7 +591,7 @@ function gameOf(code) {
   const n = m.n || r.socks.size, cap = m.cap || GAME_MAX;
   return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
 }
-SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), titleOf: loadTitles(ROOT, log), NAME_MAX});
+SOC = await makeSocial({with: (mid, acc) => { const s = TOGETHER.get(mid); return !!s && s.size > 1 && s.has(acc); }, DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), titleOf: loadTitles(ROOT, log), NAME_MAX});
 DOORS = makeDoors({rooms, send, log, txt, hasBlocked: (x, y) => SOC.hasBlocked(x, y), boots: makeBoots({DATA, log, madeAt: id => (SOC.byId(id) || {}).made || 0}), leave, migrate, relay, goneNote, NAME_MAX});
 CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));

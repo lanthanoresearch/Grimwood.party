@@ -43,7 +43,7 @@
 #lobby #plist .hst{order:1;color:var(--em2);font:400 max(12px,var(--fs-xs))/1.2 var(--sans);letter-spacing:0;text-transform:none}#lobby #plist .hst .tx{text-transform:capitalize}
 #lobby #plist :is(li.mon,.prow[aria-pressed=true]) .pnm{color:var(--em)}
 #lobby #plist .hst .pi{width:14px;height:14px}
-#lobby #plist .prk{order:2;flex:none;font:400 max(12px,var(--fs-xs))/1.2 var(--sans);color:var(--dim);white-space:nowrap}
+#lobby #plist .prk{order:2;flex:0 1 auto;min-width:0;font:400 max(12px,var(--fs-xs))/1.2 var(--sans);color:var(--dim)}
 #lobby #plist :is(li>.dim:not(:empty),li>.pm,.pk){flex:none;font-size:var(--fs-s)}
 #lobby #plist .kick{flex:none;margin:0 -8px 0 -4px}
 #lobby.inlobby .mwho{flex:none;margin:8px 0 0;font-size:var(--fs-s)}

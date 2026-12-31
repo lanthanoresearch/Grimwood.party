@@ -482,10 +482,10 @@ function lobbyUI() {
   LB.players.forEach((p, i) => {
     const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
     const n = el('span', 'pn'); n.append(el('span', 'pnm', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')));
-    n.append(el('span', 'prk', levelOf(p.st).tag));
     if (i == 0) n.append(lobHost());
     const mon = monWill(p); li.classList.toggle('mon', mon); li.classList.toggle('me', p.id == Net.id);
     const role = bar.includes(p.pid || p.id) ? 'h' : p.role;
+    n.children[0].after(el('span', 'prk', levelTag(p.st, mon ? 'm' : !wish || role == 'h' ? 'h' : role == 'm' ? 'm' : '', c.mode)));   // how good they are at what they are tonight (79-levels)
     li.append(!al && p.id != Net.id && p.fc ? profNameBtn(p, n) : n, mon ? lobMark('m', 'Monster', 'pm') : lobMark(role, wish ? ROLE[role] || '' : '', 'dim'));   // a name opens their profile (95b-profiles)
     if (!al && p.id != Net.id) frName(n.firstChild, p.fc);   // a friend's name is gold; anybody else is asked from their profile (95-friends)
     /* the host can remove someone (94b-modes-ui); everyone sees who just came in */
@@ -545,7 +545,7 @@ function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
   const night = G.phase != 'menu' && G.setup;
-  Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...p, po: p.id == Net.id ? lobPo() : poseN(p.po), st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), mk: LB.mk || undefined, pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
+  Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...p, po: p.id == Net.id ? lobPo() : poseN(p.po), st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), mk: LB.mk || undefined, pids: night ? G.pids : undefined, mid: night ? G.setup.mid : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
 }
 /* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */

@@ -93,7 +93,7 @@ function limiter() {
  * @param o.titleOf  titleOf(text) -> a typed title through the game's own filter (chat.js loadTitles)
  * @param o.mayIn    mayIn(code, account id): may they come into that game, and so see it? (a game of somebody who blocked them: doors.js)
  */
-export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, mayIn = () => true, titleOf = () => '', NAME_MAX = 14}) {
+export async function makeSocial({with: withOthers = () => false, DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, mayIn = () => true, titleOf = () => '', NAME_MAX = 14}) {
   const FILE = join(DATA, 'accounts.json');
   let ACC = {byId: {}};
   const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
@@ -109,7 +109,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
     a.made ||= now0; a.seen ||= now0;
     // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
-    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); if (!Array.isArray(a.lo)) delete a.lo; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
+    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); a.rl = rlOf(a.rl); if (!Array.isArray(a.lo)) delete a.lo; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
     if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
@@ -144,6 +144,17 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     return o;
   }
+  /* since message 372, apart from st so that a server from before keeps it: rl {c: [n, s, m, k, g] counted since then, h: {mode: [games, won,
+     won alone, more, part]} as a hunter, m: as the monster}. What the numbers are worth is the page's to say (79-levels, LV_PTS) */
+  function rlOf(rl) {
+    rl = obj(rl); const A = v => Array.isArray(v) ? v : [], o = {c: [0, 1, 2, 3, 4].map(i => int(A(rl.c)[i], 0, 1e9)), h: {}, m: {}};
+    for (const r of ['h', 'm']) for (const [k, x] of Object.entries(obj(rl[r])).slice(0, 12)) {
+      const n = int(A(x)[0], 0, 1e9); if (!MODE_RE.test(k) || !n) continue;
+      const v = int(x[1], 0, n), a = int(x[2], 0, v); o[r][k] = [n, v, a, int(x[3], 0, n - a), int(x[4], 0, n - a)];
+    }
+    return o;
+  }
+  const stFor = a => ({...a.st, rl: a.rl});   // the totals as a page gets them
   function freeFc() { for (let i = 0; i < 1000; i++) { const c = randCode(6); if (!byFc.has(c)) return c; } return randCode(8).slice(0, 6); }
 
   /* ---------- push (Web Push with VAPID; optional: without the web-push package there is simply no push) ---------- */
@@ -218,7 +229,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (nameOwner(name, a.id)) return {ok: 0, err: 'That name is taken.', code: 'taken', name, state};
     return {ok: 1, name, state};
   }
-  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made, nm: nameState(a),
+  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: stFor(a), at: a.at || 0, made: a.made, nm: nameState(a),
     devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length, age: ageView(a)});
   /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
      Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
@@ -427,7 +438,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}, nmc: {day: dayKey(now), n: 0}};
-    a.st = stOf(null); a.ns = []; achAdd(a, m.ach);
+    a.st = stOf(null); a.rl = rlOf(null); a.ns = []; achAdd(a, m.ach);
     byTok.set(H(tok), id); byFc.set(fc, id); save();
     return {a, tok, code};
   }
@@ -776,7 +787,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (!b || b !== a && b.blk[a.id]) return reply({err: 'This profile cannot be shown. The player may have left, or no longer be listed.', gone: 1, id: m.id, fc: m.fc});
     const pv = pvOf(b), own = b === a;
     const p = {id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
-      st: b.st, ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};
+      st: stFor(b), ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};
     if (own || pv.made) p.made = b.made;
     if (own || pv.first) p.first = b.st.f || undefined;
     if (own || pv.nfr) p.nfr = Object.keys(b.fr).length;
@@ -817,14 +828,24 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     const st = a.st, took = !!d.n && allow((host && id ? 'cred:' : 'stat:') + a.id, 1, 50e3);
     if (took) {
       if (id) { a.ns.push(id); if (a.ns.length > NIGHTS_KEPT) a.ns.shift(); }
-      st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
+      const c = a.rl.c, k = int(d.k, 0, 12);
+      st.n++; st.s += d.s ? 1 : 0; st.k += k; st.m += d.m ? 1 : 0;
+      const named = MODE_RE.test(String(d.mo || ''));   // (a page from before does not say the mode: like an earlier night, which still counts for a hunter)
+      if (named) { c[0]++; c[1] += d.s ? 1 : 0; c[2] += d.m ? 1 : 0; c[3] += k; }
       st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
       const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
       /* v: 1 won, 0 not, -1 a night nobody could win; a page from before that says only who survived and what the monster got */
       const v = d.v == null ? (d.s || d.m && int(d.k, 0, 12) >= 2 ? 1 : 0) : int(d.v, -1, 1);
       if (v >= 0) {
-        st.g++; st.v += v; const mo = String(d.mo || '');
-        if (MODE_RE.test(mo) && (Object.hasOwn(st.md, mo) || Object.keys(st.md).length < 12)) { const x = st.md[mo] = Object.hasOwn(st.md, mo) ? st.md[mo] : {n: 0, v: 0}; x.n++; x.v += v; }
+        st.g++; st.v += v; if (named) c[4]++; const mo = String(d.mo || ''), room = q => MODE_RE.test(mo) && (Object.hasOwn(q, mo) || Object.keys(q).length < 12);
+        if (room(st.md)) { const x = st.md[mo] = Object.hasOwn(st.md, mo) ? st.md[mo] : {n: 0, v: 0}; x.n++; x.v += v; }
+        /* as a hunter or as the monster, in this mode. a: nobody else was there, then only the win counts:
+           as the page says, and always when this server did not see them together (a made-up night, or one of a page that does not say) */
+        const q = a.rl[d.m ? 'm' : 'h'];
+        if (d.c !== 0 && room(q)) {
+          const x = q[mo] = Object.hasOwn(q, mo) ? q[mo] : [0, 0, 0, 0, 0];
+          x[0]++; x[1] += v; if (d.a == null || d.a || !withOthers(id, a.id)) x[2] += v; else { x[3] += d.l ? 1 : 0; x[4] += d.e ? 1 : 0; }
+        }
       }
       if (!st.f) st.f = Date.now();
     }
@@ -835,6 +856,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     account, friends, notify,
     /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
     credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d), 1); if (t) save(); return t; },
+    /* their totals for a lobby (79-levels), as they are here and not as a page says */
+    totalsOf: ws => { const a = accOf(ws); if (!a) return undefined; const {n, s, k, m, g, v, md} = a.st; return {n, s, k, m, g, v, md, rl: a.rl}; },
     /* hooks from the relay */
     closed: ws => unbind(ws),
     moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)

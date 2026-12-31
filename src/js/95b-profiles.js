@@ -294,7 +294,7 @@ function profDraw() {
   if (mine && !frOnline()) info.append(el('p', 'frempty', Net.kind == 'tabs' ? 'There is no game server here. Your profile, friends and code live on the game server.' : 'You are offline. Your profile comes up to date when the game reaches its server.'));
   /* totals from play */
   const st = mine ? statWithQueue(p.st || ME.st || {}) : p.st;
-  if (st) info.append(sec('Level'), levelBox(st), sec('Nights in the woods'), statTiles(st));
+  if (st) info.append(sec('Levels'), levelBox(st), el('p', 'pfnote', 'Score, 0 to 100: winning counts most, then staying alive and helping out, or how many you get as the monster. Alone, or against AI set to Weak, only winning counts.'), sec('Nights in the woods'), statTiles(st));
   /* achievements */
   if (p.ach) info.append(...achBlock(p.ach, mine));
   /* your loadouts: look at your person in each one (choosing one makes it the one you play) */
@@ -380,15 +380,28 @@ function statWithQueue(st) {
   }
   return o;
 }
-/* the level, what it is made of, and what is missing to the next one (79-levels) */
+/* the levels (79-levels): one card as a hunter and one as the monster, with what each is made of and what the next one takes, and under
+   it the same for every mode played */
+const lvGames = L => L.n ? L.n + (L.n == 1 ? ' game, ' : ' games, ') + L.v + ' won (' + L.pct + '%)' : 'No games yet';
 function levelBox(st) {
-  const L = levelOf(st), b = el('div', 'pflv'), t = el('div', 'pflvt'), say = el('div', 'pflvs');
-  const pc = (v, n) => round(100 * v / n) + '%', games = n => n + (n == 1 ? ' game' : ' games');
-  t.append(el('b', null, L.name), el('span', null, L.pct == null ? 'No games yet' : L.pct + '% won in ' + games(L.g)));
-  say.append(el('span', null, L.mode ? 'Plays ' + L.mode.name + ' most: ' + pc(L.mode.v, L.mode.n) + ' won in ' + games(L.mode.n) : L.g ? 'No favourite mode yet' : 'Play a game to start.'));
-  const bar = el('div', 'pflvb'); bar.setAttribute('aria-hidden', 'true'); bar.append(...LEVELS.map((x, i) => el('i', i <= L.i ? 'on' : '')));
-  b.append(t, bar, say, el('p', null, levelNext(L)));
-  return b;
+  const old = levelOld(st), box = el('div', 'pflvs');
+  for (const r of ['h', 'm']) {
+    const L = levelOf(st, r), b = el('div', 'pflv'), t = el('div', 'pflvt'), on = L.i >= 0; b.dataset.role = r;
+    t.append(el('span', 'pflvr', r == 'm' ? 'As the monster' : 'As a hunter'), el('b', on ? null : 'no', on ? L.name : 'Too early to tell'), el('span', 'pflvw', on ? L.say : L.left + (L.left == 1 ? ' more game' : ' more games')));
+    const bar = el('div', 'pflvb'); bar.setAttribute('aria-hidden', 'true'); bar.append(...LEVELS.map((x, i) => el('i', i <= L.i ? 'on' : '')));
+    b.append(t, bar, el('p', 'pflvg', lvGames(L) + (on ? ' · Score ' + L.score : '')), el('p', null, on ? levelNext(L) : 'A level takes ' + LV_FEW + ' games.'));
+    const ul = el('ul', 'pflvm'), none = [];
+    for (const k in LEVEL_MODES) {
+      const M = levelOf(st, r, k); if (!M.n) { none.push(LEVEL_MODES[k]); continue }
+      const li = el('li'), up = M.i >= 0; li.dataset.k = k; li.append(el('span', null, LEVEL_MODES[k]), el('b', up ? null : 'no', up ? M.name : 'Too early to tell'), el('small', null, lvGames(M) + (up ? ' · Score ' + M.score : '')), el('small', null, up ? levelNext(M) : M.left + (M.left == 1 ? ' more game' : ' more games')));
+      ul.append(li);
+    }
+    if (ul.firstChild) b.append(ul);
+    if (none.length && ul.firstChild) b.append(el('p', 'pflvn', 'Not played yet: ' + none.join(', ')));
+    const o = old[r]; if (o) b.append(el('p', 'pflvn', r == 'h' ? 'Counts ' + o + (o == 1 ? ' earlier night, ' : ' earlier nights, ') + old.s + ' lived through. Modes are counted since Dec 31.' : o + (o == 1 ? ' earlier night' : ' earlier nights') + ' not counted: who won was not written down before Dec 31.'));
+    box.append(b);
+  }
+  return box;
 }
 /* the totals, as tiles: the big number and what it counts */
 function statTiles(st) {

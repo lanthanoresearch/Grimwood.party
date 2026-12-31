@@ -88,12 +88,18 @@
 .pfa .txt{min-height:42px;padding:0 8px;text-decoration:none;font-size:var(--fs-s);color:var(--dim)}.pfa .txt:hover{color:var(--ink)}
 .pfa .frtag{min-height:42px;padding:0 16px}
 .pfa-n{font-size:var(--fs-xs);color:var(--dim)}
-/* the level: its name and what it is made of, one mark for each level there is, and the way to the next */
-.pflv{display:grid;gap:8px;padding:12px 14px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2)}
-.pflvt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px}
-.pflvt b{font:400 var(--fs-xl)/1.1 var(--serif);color:#fff}.pflvt span{font-size:var(--fs-s);color:#f6c3a3}
+/* the levels: a card as a hunter and one as the monster, beside each other where there is room; its name, one mark for each level there
+   is, what it is made of and the way to the next, then the same small for every mode */
+.pflvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;align-items:start}
+.pflv{display:grid;gap:8px;padding:12px 14px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2);min-width:0}
+.pflvt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 10px}
+.pflvt .pflvr{grid-column:1/-1;font-size:var(--fs-s);color:var(--dim)}.pflvt b{font:400 var(--fs-xl)/1.1 var(--serif);color:#fff}.pflvt .pflvw{font-size:var(--fs-s);color:#f6c3a3;text-align:right}
+.pflvt b.no{font-size:var(--fs-l);color:var(--dim)}
 .pflvb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;height:4px}.pflvb i{border-radius:2px;background:var(--line)}.pflvb i.on{background:var(--em)}
-.pflvs,.pflv p{margin:0;font-size:var(--fs-s);line-height:1.35;color:var(--dim)}.pflv p{color:var(--ink)}
+.pflv p{margin:0;font-size:var(--fs-s);line-height:1.35;color:var(--ink)}.pflv .pflvg,.pflv .pflvn{color:var(--dim)}.pflv .pflvn{font-size:var(--fs-xs)}
+.pflvm{list-style:none;margin:2px 0 0;padding:0}
+.pflvm li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line2);font-size:var(--fs-m)}
+.pflvm b{font-weight:400;color:#f6c3a3;text-align:right}.pflvm b.no{color:var(--dim);font-size:var(--fs-s)}.pflvm small{grid-column:1/-1;font-size:var(--fs-xs);line-height:1.35;color:var(--dim)}
 /* totals */
 .pft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pftt{display:grid;align-content:start;gap:3px;padding:10px 12px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2);min-width:0}

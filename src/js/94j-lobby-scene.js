@@ -7,10 +7,11 @@
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
-/* somebody's totals, as they travel with a lobby: what their level needs (79-levels), of the modes only the one played most */
+/* somebody's totals, as they travel with a lobby: what their level needs (79-levels). md, of the mode played most only, is for pages from
+   before the levels by role */
 function lobStClean(st) {
   const o = levelSt(st), f = levelMode(o);
-  return {n: o.n, s: o.s, k: o.k, m: o.m, g: o.g, v: o.v, md: f ? {[f.k]: {n: f.n, v: f.v}} : undefined};
+  return {n: o.n, s: o.s, k: o.k, m: o.m, g: o.g, v: o.v, md: f ? {[f.k]: {n: f.n, v: f.v}} : undefined, rl: o.rl};
 }
 /* your own totals, with the nights still waiting on this device to reach the server */
 function lobStMine() {

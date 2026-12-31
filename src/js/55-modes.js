@@ -221,7 +221,7 @@ function modeStep(dt) {
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
   if (S.k == 'reach') for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held') continue;
-    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i, by: h.id}) } } });
+    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; modeSend({e: 'done', i, by: h.id}) } } });
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
   if ((S.k == 'wait' || S.k == 'board') && G.t >= D.wt) {
@@ -281,9 +281,9 @@ function modeDo(e, x) {
   if (T.k == 'search') {
     /* (never a search that cannot be finished: when the places left are fewer than what is still missing, it is here) */
     const left = S.T.filter((q, i) => !D.d[i]).length, miss = S.need - D.d.filter(v => v == 1).length, has = T.has || left <= miss;
-    D.d[x.i] = has ? 1 : 2; modeSend({e: has ? 'found' : 'empty', i: x.i, by: e.id});
+    D.d[x.i] = has ? 1 : 2; if (has) e.gd = (e.gd || 0) + 1; modeSend({e: has ? 'found' : 'empty', i: x.i, by: e.id});
   }
-  else { D.d[x.i] = 1; modeSend({e: 'done', i: x.i, by: e.id}) }
+  else { D.d[x.i] = 1; e.gd = (e.gd || 0) + 1; modeSend({e: 'done', i: x.i, by: e.id}) }
   if (T.loud) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
   if (D.d.filter(v => v == 1).length >= S.need) stageNext();
 }
@@ -320,7 +320,7 @@ function replaceEnt(old, e) {
 function respawnH(h) {
   const S_ = respawnSpot(), d = {id: h.id, own: h.own, name: h.name, ap: h.ap};
   const e = mkLate(d, S_.p, S_.yaw); e.late = 0;
-  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
+  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl, gd: h.gd});
   if (h.ai) e.ai = mkHumAI(e.id);
   livesOver(h, e);
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
