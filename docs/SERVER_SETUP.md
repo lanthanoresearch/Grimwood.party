@@ -148,6 +148,8 @@ no Opus encoder); `GW_VOICE_KBPS` (default 30000, in kbit/s; 0 switches it off) 
 A relay of its own is better still (less delay, nothing for the game server to do): `bash
 /opt/grimwood/deploy/install-turn.sh` installs coturn on this server for that (optional; see `deploy/TURN.md`). Reports from players are appended to
 `/opt/grimwood/server/data/reports.jsonl`; game chat is never written anywhere.
+Who is out of public games for a week (booted by three people within a day) is in `data/public-boots.json`: `node server/reports.mjs
+boots` lists them, `letin <account>` lets one in again.
 
 ## How many players it can take
 

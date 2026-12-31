@@ -154,7 +154,7 @@ async function part3() {
   const A = await player('Ada'), B = await player('Bram', PHONE);
   const made = `SET.max=4;SET.fill=false;SET.who='ai';SET.mon=1;SET.len=10;SET.late=true;openPlay();$('cCreate').click()`;
   await A.E(made);
-  ok(await A.E(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&$('dlgB').querySelectorAll('.vispick button[data-v]').length==3&&$('dlgB').querySelectorAll('.vispick svg.ti').length==3&&[...$('dlgB').querySelectorAll('.vispick button[data-v]')].every(b=>b.getAttribute('aria-pressed')=='false')&&[...$('dlgR').children].map(b=>b.textContent).join()=='Cancel,Create game'&&$('dlgR').querySelector('.big').disabled`), 'making a game first asks, with a picture on each: public game or code only; the big Create game waits for a pick');
+  ok(await A.E(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&$('dlgB').querySelectorAll('.vispick button[data-v]').length==2&&$('dlgB').querySelectorAll('.vispick svg.ti').length==2&&[...$('dlgB').querySelectorAll('.vispick button[data-v]')].every(b=>b.getAttribute('aria-pressed')=='false')&&[...$('dlgR').children].map(b=>b.textContent).join()=='Cancel,Create game'&&$('dlgR').querySelector('.big').disabled`), 'making a game first asks, with a picture on each: public or private; the big Create game waits for a pick');
   await A.E(`$('dlgR').querySelector('.big').click()`);
   ok(await A.E(`!!DLG.on&&!LB.host&&$('lobby').hidden`), 'Create game does nothing until one of them is picked');
   await A.E(`$('dlgB').querySelector('.vispick [data-v="1"]').click()`);

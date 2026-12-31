@@ -7,16 +7,18 @@
 //   node /opt/grimwood/server/reports.mjs ban <account> [why]   keep them out of game chat and voice
 //   node /opt/grimwood/server/reports.mjs unban <account>
 //   node /opt/grimwood/server/reports.mjs bans            who is kept out
+//   node /opt/grimwood/server/reports.mjs boots           who is out of public games for a week (booted by three people within a day)
+//   node /opt/grimwood/server/reports.mjs letin <account> let them into public games again now
 //
 // Reports are in data/reports.jsonl (written by chat.js). A ban goes into data/chat-bans.json; the running server
 // reads it again within 10 seconds (no restart). Banned players still play; they cannot send or read game chat,
-// and nobody gets their voice. DATA_DIR changes the data folder, as for the server.
+// and nobody gets their voice. The weeks out of public games are in data/public-boots.json (boots.js), read again at once. DATA_DIR changes the data folder, as for the server.
 import {readFileSync, writeFileSync, renameSync, existsSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const DATA = process.env.DATA_DIR || join(dirname(fileURLToPath(import.meta.url)), 'data');
-const REP = join(DATA, 'reports.jsonl'), BANS = join(DATA, 'chat-bans.json');
+const REP = join(DATA, 'reports.jsonl'), BANS = join(DATA, 'chat-bans.json'), BOOTS = join(DATA, 'public-boots.json');
 const WHY = {harass: 'harassment', hate: 'hate', sexual: 'sexual talk', personal: 'personal details', minor: 'seems under 18', cheat: 'cheating', spam: 'spam', other: 'other'};
 const [cmd = 'new', arg, ...rest] = process.argv.slice(2);
 
@@ -54,6 +56,18 @@ if (cmd === 'new' || cmd === 'all') {
 } else if (cmd === 'bans') {
   const B = Object.entries(bansRead().byAcc || {});
   if (!B.length) console.log('Nobody is banned.'); else for (const [id, b] of B) console.log(`  ${who(id, b.name)}  since ${b.at.slice(0, 10)}: ${b.why}`);
+} else if (cmd === 'boots' || cmd === 'letin' && arg) {
+  let j = {}; try { j = JSON.parse(readFileSync(BOOTS, 'utf8')); } catch (e) {}
+  const by = j.by || {};
+  if (cmd === 'boots') {
+    const L = Object.entries(by).filter(([, e]) => e.till > Date.now()).sort((a, b) => a[1].till - b[1].till);
+    if (!L.length) console.log('Nobody is out of public games.');
+    for (const [k, e] of L) console.log(`  ${e.name || '(no name)'} [${k.replace(/^a/, '')}]  until ${new Date(e.till).toISOString().slice(0, 16).replace('T', ' ')} UTC`);
+  } else {
+    const k = ['a' + arg, arg].find(k => Object.hasOwn(by, k));
+    if (!k) console.log(arg + ' is not out of public games.');
+    else { delete by[k]; writeFileSync(BOOTS + '.tmp', JSON.stringify(j)); renameSync(BOOTS + '.tmp', BOOTS); console.log(arg + ' may play public games again.'); }
+  }
 } else {
-  console.log('Usage: node reports.mjs [all | of <account> | ban <account> [why] | unban <account> | bans]'); process.exit(1);
+  console.log('Usage: node reports.mjs [all | of <account> | ban <account> [why] | unban <account> | bans | boots | letin <account>]'); process.exit(1);
 }

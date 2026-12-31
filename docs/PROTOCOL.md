@@ -32,25 +32,18 @@ key and the same code and gets its game back.
 
 ## Who can join (`server/doors.js`)
 
-A game is public (`lv:'pub'`, listed), semi (`lv:'semi'`, its host chooses who) or private (`lv:'code'`), for good. The page
-says so with `{t:'host', key, pid, lv}`; a page from before says nothing, and the first `lob` decides (`cfg.vis:'semi'`, else
-`cfg.open`). A semi game has `cfg.open:false`, so pages and servers from before take it for a private one.
+A game is public (`lv:'pub'`, listed) or private (`lv:'code'`: only with its code or an invite), for good. The page says so
+with `{t:'host', key, pid, lv}`; a page from before says nothing, and the first `lob` decides (`cfg.open`). There was a third
+kind for a short while (`lv:'semi'`, `cfg.vis:'semi'`, `{t:'semi'}`): from a page that still makes one it is a private game,
+and nothing of it is passed on.
 
-- The server asks its host for the lists with `{t:'semi', ask:1}`. The host answers, and later changes them, with
-  `{t:'semi', code, way, only, ex, un?}`: friend codes, or a device id (`d...`) for somebody without an account. `way:'only'`:
-  only those in `only`; `way:'ex'`: everybody but those in `ex`. `un`: people let in again after a `kick`. Until the lists
-  are there, nobody comes in. They are never passed on. After its first `ask` a page also sends them as `semi` with every
-  `lob` (taken out before it is passed on), for a server that has just started again.
-- Whoever may not come in is answered `{t:'no', why:'shut'}` to `join`, `peek`, `back` and everything else, does not have the
-  game in their `list` or its count in `who`, and sees its players in friends' lists as online, without a game. The answer
-  never says that it was somebody's choice.
-- Taken off the list, still in the game, and then gone (a lost connection): refused too, and the host is told `gone`, so their
-  person does not stand there for good.
-- `way:'ex'`: the device somebody left out was seen on is left out with them, so another account there changes nothing.
-- Whoever made the game can always come in. An invite (`fr inv`) from its host puts that person on the list; an invite from
-  anybody else to somebody who may not come in is refused.
-- The lists stay with the game when its host changes. The next host never gets them and cannot change them; it is only told
-  who made the game (`mk` in its `mig`), and says it back in its `lob`.
+- Whoever the game's host has blocked is answered `{t:'no', why:'full'}` to `join`, `peek`, `back` and everything else, and does
+  not have the game in their `list`. A block is never told. Somebody with a person in this night comes back to it all the
+  same when that host only took the game over.
+- The public game that is always on has no owner, so nobody is kept out of it. `pub` leads somebody to one without people
+  who blocked them, or whom they blocked, when there is such a one, else to the one there is.
+- Who made the game (`mk`) is told to the next host's page in its `mig`, which says it back in its `lob`, for a server that
+  has just started again.
 
 ## Boot or forgive (`server/doors.js`)
 
@@ -63,17 +56,31 @@ anybody but the host, or outside a night, it is nothing.
 | `boot {op:'ask', n, name}` to whoever died | Boot or forgive `name`? Sent again when their page comes back. |
 | `boot {n, yes}` from whoever died | 1: boot, 0: forgive. Only they can answer, and only once. |
 | `boot {op:'drop', n}` / `{op:'done', n, name}` | The question is over (answered on another page, or they are out already) / they are out. |
-| `kicked {why:'boot', n}` to the booted | They killed `n`. The others get a plain `bye`; a host who is booted hands over as when it leaves. |
+| `kicked {why:'boot', n, b?, till?}` to the booted | They killed `n`. `b`, `till`: see Three boots. The others get a plain `bye`; a host who is booted hands over as when it leaves. |
 | `no {why:'booted'}` | The answer to everything they try from then on, until the game closes. No invite lifts it. |
 
-- `cfg.boot` (on unless false) and `cfg.autob` (off unless true: out at once, nobody is asked) are the host's two switches.
-  In the public game the first is always on and the second always off, whatever its host's page says; `kick` does nothing there.
-- Forgiven: this pair is never asked about again in this game. Whoever made the game is never asked about; the public game
-  was made by nobody. A new `go` lets open questions go. Killed by the same person again before the answer: still the one
+- `cfg.boot` (on unless false) and `cfg.autob` (off unless true: out at once, nobody is asked) are the host's two switches in a
+  private game. In every public one the first is always on and the second always off, whatever its host's page says. In the
+  public game that is always on `kick` does nothing either.
+- Forgiven: this pair is never asked about again in this game. Whoever made a private game is never asked about; in a
+  public one everybody is. A new `go` lets open questions go. Killed by the same person again before the answer: still the one
   question (the same `n`).
 - Which device a page is on (`dv` in its `acct hello`, never passed on) is part of a boot, and of who made a game: signing
   in to another account changes neither.
 - Whether it is the public game is what its first `lob` said; a later host's page cannot change it.
+
+### Three boots (`server/boots.js`)
+Booted by three different people within 24 hours in public games: out of public games for 7 days. Then they start again
+from nothing.
+- It counts for the account, or for the device id of somebody without one. The device is kept with it: a new account made
+  there after the week began is out too, somebody else's own account there is not.
+- A boot counts only when the game was public, the one who died chose it, and the booted one's own page had sent an attack
+  (`in` with `atk`, `thr`, `ah` or `hf`) within the 3 minutes before the kill. The host's page alone cannot make one up. Two
+  boots by the same account, device or address are one; one from the booted one's own address is none.
+- `kicked` carries `b` (how many now) and, with the third, `till` (ms). From then on `join`, `peek`, `back` and `pub`, and `host` with
+  `lv:'pub'`, are answered `{t:'no', why:'week', till}`, and so is a first `lob` that makes a game public. Private games, friends and everything else are as always.
+- Kept in `data/public-boots.json`, accounts, devices and addresses of those who booted only as salted hashes, for a day.
+  `node server/reports.mjs boots` lists who is out, `letin <account>` lets somebody in again at once.
 
 ## The site-wide cap and the line
 At most `GW_MAX_PLAYERS` real players (default 120, measured: see docs/SERVER_SETUP.md) are in games at once: sockets

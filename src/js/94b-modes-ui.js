@@ -184,7 +184,7 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
-const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, vis: '', late: true, name: 'The public game', pick: [], cast: null, bar: []};
+const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: []};
 /* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {

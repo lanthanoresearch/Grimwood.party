@@ -23,11 +23,11 @@ const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), d
 ok(!pre.inlobby && pre.dis && pre.stage && !pre.set, 'before the lobby is opened the host can still set everything up', pre);
 const preEarly = await J(`return {code:LB.code,room:Net.room,loadHidden:$('loadRow').hidden}`);
 ok(!!preEarly.code && preEarly.room==preEarly.code && preEarly.loadHidden, 'the game gets its code as soon as the settings open, so it can be joined, while loadout choice waits for the lobby', preEarly);
-/* joining mid-game is chosen here (it was hidden for everyone but the tests once); the name and public, semi or private are not: Create a game asks them */
+/* joining mid-game is chosen here (it was hidden for everyone but the tests once); the name and public or private are not: Create a game asks them */
 const late = await J(`const f0=SET.fill;SET.fill=false;SET.mode='classic';lobbyUI();const t=$('tLate'),r={late:!t.hidden,on:t.getAttribute('aria-pressed')};t.click();r.off=t.getAttribute('aria-pressed');t.click();SET.fill=f0;lobbyUI();return r`);
 ok(late.late && late.on == 'true' && late.off == 'false', 'while setting up, joining mid-game can be turned on and off', late);
 const once = await J(`const w=$('lobby').textContent+$('adv').textContent;return {name:/name of the game/i.test(w),inputs:[...document.querySelectorAll('#hostOnly input,#adv input')].filter(i=>i.type=='text').length,kind:$('lKind').textContent}`);
-ok(!once.name && !once.inputs && /Public|Semi|Private/.test(once.kind), 'the name and who can join are shown, and cannot be changed in the settings', once);
+ok(!once.name && !once.inputs && /Public|Private/.test(once.kind), 'the name and who can join are shown, and cannot be changed in the settings', once);
 {
   await E(`{const L=LB.code;hostGame(0,true,'Night owls');LB.stage=1;lobbyUI()}0`);
   const n = await J(`return {name:SET.name,open:SET.open,kind:$('lKind').textContent,cfg:[lobCfg().name,lobCfg().open],code:!!LB.code}`);
@@ -52,7 +52,7 @@ ok(side.show && side.disp != 'none' && side.pos == 'fixed' && side.vis, 'the set
 ok(side.head && side.x && /locked/i.test(side.hint) && side.behind, 'the overview says settings are locked, and the lobby behind it waits', side);
 ok(side.host == 'none' && side.bAdv == 'none' && side.bPre == 'none' && side.inputs == 0 && side.edBtns == 0, 'the sidebar is a read-only summary, not a second copy of the setup form, with no competing Advanced/Saved buttons', side);
 ok(/Last man standing/.test(side.rows) && /Woodland/.test(side.rows) && /PlayersUp to 8 · bots fill/.test(side.rows) && /Monster/.test(side.rows), 'the overview shows the game as it is set: mode, map, players and monsters', side.rows);
-ok(/When people can join/.test(side.rows) && !/anyone|only with the code|Kind of game|Public|Semi|Private/i.test(side.rows), 'the overview never shows who can join: that is chosen only when the game is made', side.rows);
+ok(/When people can join/.test(side.rows) && !/anyone|only with the code|Kind of game|Public|Private/i.test(side.rows), 'the overview never shows who can join: that is chosen only when the game is made', side.rows);
 ok(side.advBtn && side.advOff && side.edit && side.hasAdv, 'the host has Change settings there, and a button to the read-only advanced settings', side);
 await E(`$('bSumAdv').click();0`); await p.waitForTimeout(80);
 const adv = await J(`const a=$('lobAdvSum'),cs=getComputedStyle(a),r=a.getBoundingClientRect();return {show:$('lobby').classList.contains('showadv'), disp:cs.display, pos:cs.position, vis:r.width>100&&r.height>100, sumOff:getComputedStyle($('lobbySum')).display=='none', txt:$('sumAdv').textContent, n:$('sumAdv').children.length, inputs:a.querySelectorAll('input,select,textarea,.seg,.tl,[contenteditable]').length, edBtns:[...a.querySelectorAll('button')].filter(b=>b.id!='bAdvBack').length}`);

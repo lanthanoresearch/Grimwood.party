@@ -365,7 +365,7 @@ function profActs(p, rel) {
 }
 function blkAsk(p) {
   const nm = cleanName(p.name) || 'this player';
-  dlgOpen({title: 'Block ' + nm + '?', text: 'They can no longer send you friend requests or find you in the player list.' + (relNow(p) == 'fr' ? ' You stop being friends.' : '') + ' They are not told. You can unblock them on their profile.',
+  dlgOpen({title: 'Block ' + nm + '?', text: 'They cannot join your games, send you friend requests or find you in the player list.' + (relNow(p) == 'fr' ? ' You stop being friends.' : '') + ' They are not told. You can unblock them on their profile.',
     buttons: [['Cancel', 'txt'], ['Block', 'big', () => { Net.send('fr', {op: 'blk', id: p.id, v: 1}); FR.fr = FR.fr.filter(x => x.id != p.id); FR.rin = FR.rin.filter(x => x.id != p.id); FR.rout = FR.rout.filter(x => x.id != p.id); FR.blk = [...(FR.blk || []).filter(x => x.id != p.id), {id: p.id, fc: p.fc, name: p.name, at: Date.now()}]; frChanged() }]], cls: 'ask', focus: 0});
 }
 /* your totals with the nights still waiting on this device to reach the server (played offline, or just now) */
