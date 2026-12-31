@@ -25,7 +25,7 @@ function endOpen(R, hist) {
   EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
   EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
-    ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, name: cleanName(p.n) || monName(p.sk ?? i, R.M.length), kind: p.ok ? 'live' : 'dead'}))];
+    ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, name: cleanName(p.n) || kindName(p.sk ?? i, resKinds(R)), kind: p.ok ? 'live' : 'dead'}))];
   endPlaces();
   const rows = $('tbl').querySelectorAll('.rw');
   EN.L.forEach((q, i) => {

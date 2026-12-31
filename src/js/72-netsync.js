@@ -476,7 +476,7 @@ function nsMonMove(m, I, dt) {
   const want = wl > .1, look = I.yaw ?? m.look;
   m.leapT = max(0, (m.leapT || 0) - dt); m.noLatch = max(0, (m.noLatch || 0) - dt);
   const sl = m.slow > 0 ? .8 : 1, run = I.run && want;
-  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? carrySlow(m.tool.k) : 1) * monAnimMul(m) * (blowBack(m, wx, wz) ? .4 : 1);
+  let sp = (run ? MONSTER_STATS.run * monMul(m, 'run') : MONSTER_STATS.walk * monMul(m, 'walk')) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? carrySlow(m.tool.k) : 1) * monAnimMul(m) * (blowBack(m, wx, wz) ? .4 : 1);
   if (I.crouch) sp = min(sp, 1.5);
   if (I.canc) m.charge = 0;   // a loaded leap called off (40b monCancel)
   monYaw(m, want, wx, wz, look, dt); if (m.anim && m.anim.cx == null) monBlowTurn(m, m.anim, dt);
@@ -484,9 +484,9 @@ function nsMonMove(m, I, dt) {
     if (I.jumpHeld) m.charge = min(1, (m.charge || 0) + dt * 1.7);
     else if (m.charge > 0) {
       NSY.lc = m.charge;   // the host makes the same leap (nsSendIn, nsUseIn)
-      const c = max(.35, m.charge) * (m.slow > 0 ? .6 : 1), f = leapDir(m, want, wx, wz, look); m.charge = 0;
+      const c = max(.35, m.charge) * (m.slow > 0 ? .6 : 1), f = leapDir(m, want, wx, wz, look), lp = monMul(m, 'leap'); m.charge = 0;
       const pitch = I.pitch ?? m.pitch, d = [sin(look) * cos(pitch), sin(pitch), cos(look) * cos(pitch)];
-      m.vel = [f[0] * (5 + 11 * c), 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * (5 + 11 * c)]; m.ground = false; m.leapT = 2; m.noLatch = .25;
+      m.vel = [f[0] * (5 + 11 * c) * lp, 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * (5 + 11 * c) * lp]; m.ground = false; m.leapT = 2; m.noLatch = .25;
     }
   }
   monHome(m, dt); monPounce(m, dt);

@@ -77,13 +77,20 @@ test('the first one in', () => {
   join(B, 'm'); m = mon(A); ok(!B.E('G.me.mon') && m.own == 'p1' && said(B, /^The monster was taken\. You are a person\.$/), '  the next one who asks for it is a person, and hears why', B.J('__said')); agree('  then');
   open('h'); ok(!A.E('G.me.mon') && mon(A).bot, 'wanted to be a person: they are'); open('e'); ok(!A.E('G.me.mon') && mon(A).bot, 'either, alone: a person');
 });
+test('the other kind', () => {
+  /* the Pale One (39b-monsters): the same body, its own words, and the AI's name for it when it is given back */
+  A.E('window.__ck=castKinds;castKinds=(k,n)=>Array(n).fill(1);0'); open('h'); A.E('castKinds=__ck;0'); run(1); const ml = A.E('monsters()[0].maxLife');
+  join(B, 'm'); wait(B); ok(A.E('isPale(monsters()[0])') && B.E('isPale(G.me)') && B.E('G.me.maxLife') == ml, 'a Pale One is taken over as a Pale One', [A.E('isPale(monsters()[0])'), B.E('isPale(G.me)'), ml, B.E('G.me.maxLife')]);
+  ok(said(B, /You are the Pale One/), '  and hears so', B.J('__said')); plays(B, '  their stick moves it'); agree('  then');
+  leaves(B); run(1); const m = mon(A); ok(m.bot && m.ai && A.E('isPale(monsters()[0])') && m.name == 'The Pale One', '  they leave: the AI has it again, under its own name', m);
+});
 test('taken over', () => {
   open('h'); run(1); A.E(`{const m=monsters()[0];m.life=Math.round(m.maxLife*.6);m.gore=.4}0`); const m0 = mon(A), ml = A.E('monsters()[0].maxLife');
   ask(B, 'm'); deliver(); run(.05, {slow: [B]}); const m1 = mon(A); ok(m1.own == 'p2' && m1.sub && m1.ai && m1.id == m0.id && Math.hypot(m1.p[0] - m0.p[0], m1.p[2] - m0.p[2]) < 3, 'it is kept for them at once, and the AI goes on while their page is still building the woods', m1);
   run(3, {slow: [B]}); ok(mon(A).ai && A.J('__give').length == 0, '  for as long as that takes'); ok(A.E('G.ents.filter(e=>!e.left).length') == A.E('G.setup.ents.length') && !B.E('G.me&&G.me.mon&&0'), '  nobody new is added');
   const l0 = mon(A).life; wait(B); const m2 = mon(A); ok(B.E('!!G.me&&!!G.me.mon&&!G.me.sub') && !m2.ai && !m2.sub && m2.id == m0.id, 'then it is theirs, the same one', m2);
   ok(Math.abs(m2.life - l0) < ml * .25 && m2.life < ml, `  with its wounds (${m0.life}, ${m2.life} of ${ml})`); ok(m2.pow && m2.name == 'Bram' && mon(B).name == 'Bram' && !A.E('aiIsBot(monsters()[0].id)'), '  under their name, with night sight');
-  ok(said(B, /You are the monster/) && said(A, /^Bram is the monster now\.$/), '  and everybody hears it', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
+  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram is the monster now\.$/), '  and everybody hears it', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
   ok(B.E('nsCanPredict(G.me)||G.me.state!="ok"') && B.E('chatWho&&G.me.mon'), '  and on their own screen it answers at once');
   join(C, 'h'); ok(!C.E('G.me.mon') && !said(C, /taken/), 'a person who asked for a person: a person'); ok(C.J('monsters().map(m=>[m.name,m.own])')[0][1] == 'p2', '  who knows who the monster is'); agree('  three');
 });

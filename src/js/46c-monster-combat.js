@@ -207,7 +207,7 @@ function monSwipe(m) {
   const arm = m.combo == 1 ? 0 : 1, dir = m.combo == 3 ? -1 : 1;
   m.anim = {n: 'claw', t: 0, len: .9, v: m.combo, arm, dir, tg: H ? H.id : null, rt: 0, hits: []}; m.cd = .1;
   if (H) {
-    let r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
+    let r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = monHitAt(r), L = monLead(H, th);
     /* it turns into the blow fast, but it turns: a heading, not a snap (monLunge, monCombatStep) */
     m.anim.hd = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); th += turnExtra(m, m.anim.hd);
     /* from further off it charges first: the swing waits (plays at almost nothing) until .36 s before the blow */
@@ -267,7 +267,7 @@ function swipeStep(m, a) {
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at) } return }
-  if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
+  dmg *= mtOf(m).hit; if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   /* (an AI creature does not always kill with it: 50c-left) */
@@ -384,7 +384,7 @@ function monGrab(m) {
   const H = monTarget(m, MA.range, MA.cone);
   m.anim = {n: 'grab', t: 0, len: .85, tg: H ? H.id : null, rt: 0, low: H && lowBody(H) ? 1 : 0}; m.cd = .2;
   if (H) {
-    let r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
+    let r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = monHitAt(r), L = monLead(H, th);
     m.anim.hd = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); th += turnExtra(m, m.anim.hd);
     if (m.ground) { m.anim.th = th; if (th > .37) m.anim.sp = 1e-4 }
   } else m.anim.hd = aimYaw(m);
@@ -398,7 +398,7 @@ function grabStep(m, a) {
   /* a body: its hands get hold of a part, wrench it and let it drop (88o) */
   if (H && !alive(H)) { if (a.t < at) return; a.hit = 1; const [q] = [bodyMid(H)]; if (canStrike(m, H) && dist2(q, m.pos) < MC.grabReach + .4 && monCanTouch(m, H)) bodyWrench(m, H); else emit('snd', {n: 'whoosh', p: m.pos, v: 1}); return }
   const near = H && alive(H) && H.state != 'held' && H.state != 'pinned' && !(H.grabT > G.t) && monCanTouch(m, H);
-  if (!m.ground && a.t > .1 && near && dist(add(H.pos, [0, .9, 0]), add(m.pos, [0, 1.6, 0])) < MA.grabAir) { a.hit = 1; monSeize(m, H); return }
+  if (!m.ground && a.t > .1 && near && dist(add(H.pos, [0, .9, 0]), add(m.pos, [0, 1.6, 0])) < MA.grabAir * (snapMul(m, H) > 1 ? 1.12 : 1)) { a.hit = 1; monSeize(m, H); return }
   if (a.t < at || !m.ground && a.t < .6) return;
   a.hit = 1;
   if (near && monReach(m, H, MC.grabReach) == 2) { monSeize(m, H); return }
@@ -588,11 +588,11 @@ function monPounce(m, dt) {
   /* when and where it will come down (ground taken at its feet) */
   const gy = terrainH(m.pos[0], m.pos[2]), h = y0 - gy, T = (vy + sqrt(max(0, vy * vy + 2 * g * h))) / g; if (!(T > .08) || T > 2) return;
   const L = [m.pos[0] + m.vel[0] * T, 0, m.pos[2] + m.vel[2] * T], f = norm([m.vel[0], 0, m.vel[2]]);
-  let best = null, bd = 3.2;
+  let best = null, bd = 9;
   for (const H of hunters()) {
     if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
     const P = H.rig && H.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : H.pos;
-    const d = hypot(c[0] - L[0], c[2] - L[2]); if (d > bd) continue;
+    const d = hypot(c[0] - L[0], c[2] - L[2]); if (d > min(bd, 3.2 * snapMul(m, H))) continue;
     /* only someone ahead of the leap, not behind where it took off */
     if ((c[0] - m.pos[0]) * f[0] + (c[2] - m.pos[2]) * f[2] < 0) continue;
     if (!monCanTouch(m, H)) continue;

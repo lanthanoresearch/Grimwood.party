@@ -122,7 +122,7 @@ function roleTake(p, e) {
 function roleLet(e) {
   const d = G.setup.ents.find(d => d.id == e.id), was = cleanName(e.name), us = LV.us;
   roleClear(e);
-  Object.assign(e, {own: null, name: monName(e.skin || 0, monsters().length), sub: 0, subN: 0, subW: null, subF: null, subD: null, ai: mkMonAI(e.skin || 0)});
+  Object.assign(e, {own: null, name: monCalled(e), sub: 0, subN: 0, subW: null, subF: null, subD: null, ai: mkMonAI(e.skin || 0)});
   Object.assign(d, {own: null, ai: 1, name: e.name, fc: undefined, pap: undefined, left: 0, away: 0}); NSY.full = 1;
   roleSend(e, d, {off: was}); pushLobby();
   toast(was + ' left the game.' + us, us ? 5 : 3); modeTone('leave');
@@ -236,10 +236,11 @@ function roleAgain(c) {
 } }
 
 /* ---------- this page: in a few words, what we got ---------- */
+const roleKind = m => isPale(m) ? 'the Pale One' : 'the monster';
 /* someone new mid-game (94-play-flow buildResume) */
 function roleLate() {
   const me = G.me; if (!me) return '';
-  if (me.mon) return me.sub ? 'You are the monster. You take over in a moment.' : 'You are the monster.';
+  if (me.mon) return 'You are ' + roleKind(me) + '.' + (me.sub ? ' You take over in a moment.' : '');
   if (LB.pw != 'm') return '';
   return (G.ents.some(e => e.mon && e.own) ? 'The monster was taken.' : 'No monster is free right now.') + ' You are a person.';
 }
@@ -255,7 +256,7 @@ function roleUI() {
   }
   if (!me.mon) return;
   if (me.sub) { if (!paused && !waiting && alive(me) && (!PRL.sub || performance.now() - PRL.at > 3000)) { PRL.at = performance.now(); if (PRL.sub) say('You take over in a moment.', 3.4) } PRL.sub = 1 }
-  else { if (PRL.sub && alive(me)) { G.acc = {}; say(PRL.had == mid ? 'The monster is yours again.' : 'You are the monster now.', 3) } PRL.sub = 0; PRL.had = mid }
+  else { if (PRL.sub && alive(me)) { G.acc = {}; say(PRL.had == mid ? 'The monster is yours again.' : 'You are ' + roleKind(me) + ' now.', 3) } PRL.sub = 0; PRL.had = mid }
 }
 setInterval(roleUI, 250);
 
