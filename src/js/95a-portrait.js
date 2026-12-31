@@ -96,12 +96,12 @@ function portFlame(cv, e, VP, W, Hh) {
    them (portDraw's yaw): turned themselves, a step at a time with no time to follow, their hips, legs and arms were still
    on the way round when the picture was made, twisted at the elbows and knees, and the clothes with them (owner message 246) */
 /* a look's key: a person's look, or a monster's ({mon: 1, sk: its skin}, for an AI monster's profile) */
-const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) : JSON.stringify(cleanAp(ap));
+const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) + (ap.mt ? 'p' + (MS.pale | 0) : '') : JSON.stringify(cleanAp(ap));
 function portPerson(ap) {
   const key = portKey(ap);
   let e = PORT.ent;
   if (!e || PORT.key != key) {
-    if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
+    if (ap.mon) e = mkMonster({id: 9991, mtype: mtypeOf(ap), skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
     else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); menuEquip(e, e.ap.st, true) }   // (dressed, with what they start with in hand and on the belt, as on the main menu)
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }

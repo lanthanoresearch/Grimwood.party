@@ -1,8 +1,8 @@
 /* ===== The shader of everything furred: the monster, hair, beards and brows =====
    The people's own shader (13-charshader) draws bodies and clothes. This one draws what grows on them, and the whole
-   monster, so neither has to carry the other's code. uKind:
+   second monster, the Pale One, so neither has to carry the other's code. uKind:
      0 short hair as shells over the skin (beard, moustache, brows, a buzz cut: 17-hair headShells)
-     2 the monster (19m-monster-shader.js: hide, coat shells, eyes, mouth)
+     2 the Pale One (19m-monster-shader.js: hide, eyes, mouth); the first monster has a shader of its own (19a)
      3 hair cards (17-hair.js; the monster's mane and tufts are the same thing, material 30)
    Bones come as dual quaternions (uQ: two vec4 each, uK: the rig's scale), so the monster's joints keep their volume;
    shells are moved exactly as the people's shader moves the skin under them (a weighted sum of the bones).
@@ -34,7 +34,7 @@ void main(){
   float F_=127.*${HUMF.toFixed(4)},x_=abs(p.x),bw=.004*smoothstep(.03,.068,x_);
   float l=uShL.x*smoothstep(-.001,.008,cA.y*F_)*mix(.25,1.,smoothstep(1.45,.95,atan(x_,p.z-uLand.w)))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*F_)+uShL.z*smoothstep(-.0015+bw,.003+bw,cA.z*F_)+uShL.w*smoothstep(.5,.6,cU.y)*mix(1.,.35,smoothstep(.010,.028,x_));
   P+=vN*l*uSh*uK;P.y-=l*uSh*uSh*.35*uK;}
- else if(uSh>0.){${MON_VS_SHELL}}
+
  vP=P;vR=p;vNr=n;vQ=qr;vM=cM;vA=cA;vL=L;vU=cU;vE=vec2(cN.w,hd);
  gl_Position=uVP*vec4(P,1.);}`;
 
@@ -167,13 +167,12 @@ void main(){
  o=vec4(1);
 #else
  /* the monster */
- vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;vec3 N=Ng,gN=Ng,nr=normalize(vNr);
+ vec3 Ng=normalize(vN);/* (it is never cut open: the inside of a deep fold is its hide too) */if(!gl_FrontFacing)Ng=-Ng;vec3 N=Ng,gN=Ng,nr=normalize(vNr);
  vec3 A=vec3(.1);float R=.8,sp=.045,tr=0.;vec3 em=vec3(0),dn=vec3(0),xs=vec3(0);
 ${MON_FS}
- if(gore){N=-Ng;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);R=.2;sp=.15;dn=vec3(f-.5);if(uLess>.5){A=mix(vec3(.030,.017,.015),vec3(.058,.031,.027),f);R=.92;sp=.01;}tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.3,bl);sp=mix(sp,.08,bl);
  /* rest-space detail normal, carried into the world by the bone rotation */
- if(!gore){vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}
+ {vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}
  if(uRw>.004){/* rain: the coat and the hide go darker and run with water */float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*42.,p.y*6.+uTime*.35*uWf.y,p.z*42.)),dr=smoothstep(.56,.68,wv)*k;
   A*=1.-.45*k;xs*=1.-.2*k;if(uSh<=0.){R=mix(R,min(R,.42),k);sp=mix(sp,max(sp,.12),k);R=mix(R,.2,dr*.7);sp=mix(sp,.4,dr*.7);}}
  o=vec4(lit(vP,N,gN,A,R,ao,tr,sp)+xs+em,1.);
@@ -181,11 +180,11 @@ ${MON_FS}
 }`;
 /* the creature in the heat pass (35-heat): warm-blooded, not as hot as a person; hair is not drawn there */
 const furHeatFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vA,vL,vU;in vec2 vE;out vec4 o;
-uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;
+void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.22+zf*.012)discard;
  float head=clamp(vE.y,0.,1.),h=(.5+.08*head)*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP))));
- o=vec4(vec3(h*mix(uHeat.y,uHeat.x,head)*uHeat.w),1.);}`;
+ o=vec4(vec3(h*mix(uHeat.y,uHeat.x,head)*uHeat.w),1.);if(uHeat.w<0.)o=vec4(-uHeat.w,-uHeat.w*abs(dot(normalize(vN),normalize(uCam-vP))),0.,1.);}`;
 
 /* the fur program that goes with a people's program (lit, depth, mask, heat), made with it */
 const FURP = new Map();

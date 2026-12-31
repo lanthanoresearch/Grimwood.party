@@ -46,7 +46,7 @@ window.__SHOT=o=>{
   /* the person (kept between shots with keep:1) */
   let e=window.__e;
   if(!o.keep||!e){
-    e=o.mon!=null?mkMonster({id:1,skin:o.mon,eye:o.eye||0}):mkHunter0({id:2,ap:cleanAp(eval('({'+(o.raw?'':window.__BASE||'')+(o.ap||'')+'})')),name:'Robin Hale'});
+    e=o.mon!=null?mkMonster({id:1,skin:o.mon,mtype:o.pale?1:0,eye:o.eye||0}):mkHunter0({id:2,ap:cleanAp(eval('({'+(o.raw?'':window.__BASE||'')+(o.ap||'')+'})')),name:'Robin Hale'});
     window.__e=e;if(!e.mon){e.lt=null;e.tool=null}
     e.pos=[0,0,0];e.vel=[0,0,0];e.yaw=e.look=0;e.pitch=o.lookp??-.04;
   }

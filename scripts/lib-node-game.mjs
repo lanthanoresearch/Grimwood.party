@@ -41,6 +41,7 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
   if (bare) { ev(`Q=QUAL['${quality}'];initGL(document);CHNB=BN;parseHuman(__bin('assets/models/human.bin'));parseFeet(__bin('assets/models/feet.bin'));0`); return {E: async s => ev(s), ev, errs, close: async () => {}} }
   ev(`loadBin=async u=>__bin(u);Q=QUAL['${quality}'];initGL(document);0`);
   await ev(`(async()=>{reseed(7);await buildAssets(()=>Promise.resolve());return 0})()`);
+  if (process.env.MK) pre = `SET.mk='${process.env.MK}';` + pre;   // MK=p: with the Pale One (39b-monsters)
   ev(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
   /* nothing here ever un-pauses (no page to see the game) */
   ev('paused=false;TOUCH=false;DEV="kb";try{S.crouchToggle=false}catch(e){}0');

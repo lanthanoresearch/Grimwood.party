@@ -22,10 +22,13 @@
    - Kills: a victim caught unaware (looking away), already down or badly hurt (under half health) dies in a quick snap,
      the kill playing at MA.snap (2.2x, about 1.8 s from the catch to the fatal moment); anyone else at MA.kill (1.4x). A hunter in its
      hands can still shoot, stab, burn or fight free exactly as before, only with less time.
+   - The Pale One with its sight on (snapMul, 53e-stir): the lock, the charge, the homing and the grab in the air reach 1.3 times as far,
+     to whoever it can see (moving or heard); somebody still and silent only from the usual range. Its claws are no longer: it charges
+     further, and takes that much longer over it (hitFar a metre), so the dodge stays what it is.
    Items: the creature uses nothing as a tool. It cannot light or carry a light (a burning torch it picks up is crushed out),
    fire a gun, use a flashlight, goggles or a tourniquet. Whatever it holds it can only THROW (Aim button / right mouse /
    aim trigger) or BASH with as a club (Use / left mouse). */
-const MA = {hit0: .36, hit1: .75, near: 2.4, hitPer: .14, stop: 1.1, reach: 2.3, steer: .5, set: .15, arc: .94, arcRake: .71, range: 5.2, cone: .62, lunge: 10, mag0: .52, mag1: .27, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
+const MA = {hit0: .36, hit1: .75, near: 2.4, hitPer: .14, hitFar: .08, stop: 1.1, reach: 2.3, steer: .5, set: .15, arc: .94, arcRake: .71, range: 5.2, cone: .62, lunge: 10, mag0: .52, mag1: .27, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
 
 /* Where the creature's look converges: the third-person camera sits behind and beside it, so it looks from its eyes to
    the first solid thing (or person) under the middle of the screen (87-aim-dot aimUnder), never nearer than 4 m past its
@@ -36,7 +39,7 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = aimYaw(m)) {
   const f = dirOf(look), dotted = look === aimYaw(m) && m.at && m.aimO && m.aimD; let best = null, bs = 1e9;
   for (const h of hunters()) {
     if (!canStrike(m, h)/* (88o: a body too) */ || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
-    const v = sub(alive(h) ? h.pos : bodyMid(h), m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
+    const v = sub(alive(h) ? h.pos : bodyMid(h), m.pos), r = hypot(v[0], v[2]); if (r > (R < MA.range ? R /* a blow's true reach */ : r > R ? R * snapMul(m, h) : r) || abs(v[1]) > 2.6) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
     /* nobody behind a wall (46c wallCut) */
     if (!monCanTouch(m, h)) continue;
@@ -53,6 +56,8 @@ function monLocked(m, R) {
   const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.at && a.hd != null ? a.hd : m.yaw);
   return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) && monCanTouch(m, H) ? H : null;
 }
+/* how long after the swing starts a blow at somebody r metres off falls */
+const monHitAt = r => clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1) + max(0, r - MA.range) * MA.hitFar;
 /* pull the aim ray toward the target's chest when it is roughly right */
 function monMagnet(o, d, H) {
   const W = H.rig && H.rig.w, c = W && W.che ? W.che : add(H.pos, [0, H.state == 'crawl' || H.state == 'down' ? .35 : 1.2, 0]);
@@ -73,7 +78,7 @@ function monLunge(m, dt) {
   if (a.n == 'barge') return a.t < .5 ? [sin(m.yaw), cos(m.yaw), max(MC.bargeV, a.v0 * (1 - .35 * a.t))] : null;
   if (a.n == 'stomp') return m.ground ? stompMove(m, a, dt) : null;
   if (a.n != 'claw' && a.n != 'bash' && a.n != 'grab') return null;
-  const H = a.hit || a.tg == null || !m.ground ? null : monLocked(m, MA.range + 2.5);
+  const H = a.hit || a.tg == null || !m.ground ? null : monLocked(m, MA.range * (mtOf(m).on ? mtOf(m).on.snap : 1) + 2.5);
   /* the charge is over (or there is nobody to charge at): the swing plays on at its own speed */
   if (!H) { if (a.sp) a.sp = 0; return null }
   a.rt = (a.rt || 0) + dt;
@@ -100,7 +105,7 @@ function monHome(m, dt) {
   if (m.ground || !(m.leapT > 0) || m.state != 'ok') return;
   const v = [m.vel[0], 0, m.vel[2]], s = hypot(v[0], v[2]); if (s < 3) return;
   const H = monTarget(m, MA.homeR, MA.homeCone, atan2(v[0], v[2])); if (!H) return;
-  const want = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), cur = atan2(v[0], v[2]), d = clamp(wrapA(want - cur), -MA.homeRate * dt, MA.homeRate * dt);
+  const want = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), cur = atan2(v[0], v[2]), q = MA.homeRate * snapMul(m, H) * dt, d = clamp(wrapA(want - cur), -q, q);
   m.vel[0] = sin(cur + d) * s; m.vel[2] = cos(cur + d) * s;
 }
 /* can a blow falling now reach H? 2 = yes, 1 = only a rake with the claw tips, 0 = air. Centre to centre, flat,

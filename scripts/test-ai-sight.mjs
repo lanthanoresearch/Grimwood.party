@@ -63,12 +63,15 @@ if (!only || only == 'dist') {
     check(r('monster/grass/moon/prone') <= 6, `lying still in tall grass hides you from its eyes even under the moon (${r('monster/grass/moon/prone')} m)`);
     check(r('monster/open/moon/prone') < r('monster/open/moon/stand') * .6, 'lying down is much harder to see than standing');
     check(r('monster/open/moon/walk') >= r('monster/open/moon/stand'), 'moving is easier to see than keeping still');
-    check(r('heat/open/dark/stand') >= 40, `its heat sight finds a warm body in the dark (${r('heat/open/dark/stand')} m)`);
-    check(r('heat/grass/dark/prone') < r('heat/open/dark/prone'), 'cover still helps against heat sight');
-    /* warm clothes hide body heat: the same person in a wool coat is found from less far */
-    const reach = o => { E(`__S.dress(${JSON.stringify(o)})`); let far = 0; for (let d = 2; d <= 120; d += 2) if (E(`__S.put(${JSON.stringify(spots.open)},'dark','stand','heat',${d})`) >= .2) far = d; return far };
-    const plain = reach({}), coat = reach({ol: 5}); E('__S.dress();0');
-    check(coat < plain && coat > 10, `warm clothes hide some of your heat, not all (${plain} m plain, ${coat} m in a coat)`);
+    if (process.env.MK == 'p') check(r('heat/open/dark/stand') <= r('monster/open/dark/stand') + 6, `its sight shows sounds: a silent body in the dark is no plainer than to its eyes (${r('heat/open/dark/stand')} m)`);
+    else {
+      check(r('heat/open/dark/stand') >= 40, `its heat sight finds a warm body in the dark (${r('heat/open/dark/stand')} m)`);
+      check(r('heat/grass/dark/prone') < r('heat/open/dark/prone'), 'cover still helps against heat sight');
+      /* warm clothes hide body heat: the same person in a wool coat is found from less far */
+      const reach = o => { E(`__S.dress(${JSON.stringify(o)})`); let far = 0; for (let d = 2; d <= 120; d += 2) if (E(`__S.put(${JSON.stringify(spots.open)},'dark','stand','heat',${d})`) >= .2) far = d; return far };
+      const plain = reach({}), coat = reach({ol: 5}); E('__S.dress();0');
+      check(coat < plain && coat > 10, `warm clothes hide some of your heat, not all (${plain} m plain, ${coat} m in a coat)`);
+    }
     check(r('nvg/open/dark/stand') > r('hunter/open/dark/stand') * 2, 'night-vision goggles see much further in the dark');
   }
 }

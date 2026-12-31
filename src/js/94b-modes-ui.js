@@ -117,13 +117,13 @@ Net.on.kicked = m => {
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
 /* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'who', 'fill', 'late', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
   const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', n = setMon(s);
-  return [M.n, ownTxt(s), map, monTxt(n, n ? tg : ''), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, ownTxt(s), map, n && mkOf(s) != 'b' ? [mkTxt(s), tg].filter(Boolean).join(', ') : monTxt(n, n ? tg : ''), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 /* a setup as a picture: its land under its own moon and weather, its mode's symbol, and how many people and monsters */
 function presetCard(s, name) {
@@ -133,7 +133,7 @@ function presetCard(s, name) {
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
   bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (seaOf(o)) bit('', 'Winter', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
-  bit(nm ? artSvg(artMon(), 24, 24, 'pi').repeat(nm) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', monTxt(nm, nm ? tg.toLowerCase() : ''));
+  bit(nm ? mkArt(s) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', nm && mkOf(s) != 'b' ? mkTxt(s) : monTxt(nm, nm ? tg.toLowerCase() : ''));
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }
 function presetLoad(p) {
@@ -141,6 +141,7 @@ function presetLoad(p) {
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   SET.monBack = s.monBack === true;   // (a setup saved before it was kept: off)
+  if (!s.mk) SET.mk = 'b';   // saved before there were two kinds
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];
@@ -185,10 +186,12 @@ $('bPre').onclick = openPresets;
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
 const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: []};
+/* which monster the public game has: 'r' either, drawn anew each game; 'b' only the Beast, 'p' only the Pale One (39b-monsters) */
+const PUB_MK = 'r';
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
 }
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The public game: the server says where to go */
