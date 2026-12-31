@@ -1078,3 +1078,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **385.** (Dec 31, about 4:27 PM Central)
 
 > How long is the shrike going to take? And why not work on the other stuff first? They don't need another monster. They have 3. If you can do the other stuff, unless it's really quick.
+
+**386.** (Dec 31, about 4:42 PM Central)
+
+> Okay, go ahead and merge the AI people finding missions and different kills, monsters throwing bodies, and merge those into the next update. And then when that update is ready, push them all at once to avoid multiple updates. And then the next update, if there is another update, I'll tell you when to push it, or push them if there's no players playing right now.
