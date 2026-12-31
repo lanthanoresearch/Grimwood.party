@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="0c536adba931">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="8c4b88e5ea8b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1086,7 +1086,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 @media (min-width:1600px) and (min-height:900px){
  .lcols{grid-template-columns:420px minmax(0,1fr);gap:30px}#hostOnly{--land:76px}
  .tonite .tnt b{font-size:28px}.tonite .tnt span,.tonite .tnr>div{font-size:16px}
- #hostOnly .tl.sym>button,#hostOnly .tl.pic>button,.lside>#psec .tl>button{font-size:16px}#hostOnly .monr .tl>button{font-size:15px}#lobby:not(.solo) #sWho>button{font-size:13.5px}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.wide[viewBox="0 0 48 24"]{width:64px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
+ #hostOnly .tl.sym>button,#hostOnly .tl.pic>button,.lside>#psec .tl>button{font-size:16px}#hostOnly .monr .tl>button{font-size:15px}#lobby:not(.solo) #sWho>button{font-size:12.2px;letter-spacing:-.02em}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.wide[viewBox="0 0 48 24"]{width:64px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
  .lopts .f>span,.lside>#psec>.f>span,.mapd{font-size:15px}
  #adv .tl>button{min-height:78px}#adv #amts .tl>button{min-height:58px}#adv .tl.sym>button{font-size:16px}#adv #sWx>button{font-size:15px}#adv .tl.find>button{font-size:14px;min-height:88px}#adv .tl .ti{width:44px;height:44px}#adv .tl.find>button .tn::before{width:50px;bottom:calc(100% + 26px)}#adv .lopts .tog{font-size:17px}#adv #amts .f>span{font-size:15px}#adv #amts .f{grid-template-columns:124px minmax(0,1fr)}
 }
@@ -45787,7 +45787,7 @@ const roleParty = () => roleOK(LB.pw) ? {pw: LB.pw, pub: 1} : {};
 if (PARTY0 && PARTY0.pub && roleOK(PARTY0.pw)) { LB.pw = PARTY0.pw; PRL.code = PARTY0.code }
 /* the wish belongs to the public game: any other way into a game drops it */
 { const j0 = joinCode; joinCode = (c, typed) => { if (String(c || '').toUpperCase() != PRL.code) roleDrop(); return j0(c, typed) } }
-{ const h0 = hostGame; hostGame = a => { roleDrop(); return h0(a) } }
+{ const h0 = hostGame; hostGame = function () { roleDrop(); return h0.apply(this, arguments) } }
 { const t0 = toMenu; toMenu = function () { roleDrop(); PRL.lost = ''; return t0.apply(this, arguments) } }
 { const l0 = lobbyLeave; lobbyLeave = () => { roleDrop(); return l0() } }
 { const o0 = Net.on.ok; Net.on.ok = m => { PRL.fresh = 0; return o0(m) } }
