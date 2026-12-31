@@ -23,6 +23,7 @@ for (const [name, opt] of DEVS) {
   const focus = () => E(`(document.activeElement&&document.activeElement.closest('#pRole')&&document.activeElement.dataset.v)||''`), btn = k => `#pRole .choice[data-v="${k}"]`;
   await start(); await p.waitForTimeout(600); await tap('#cPub');
   ok(await view() == 'role' && !await pub(), 'a tap on the public game asks, and nothing is asked of the server yet', await view());
+  if (!touch) ok(await J(`[...$('pRole').querySelectorAll('.choice')].filter(b=>b.matches(':hover,:focus')).length`) <= 1, '  one card is lit, the one under the mouse', await focus());
   await p.waitForTimeout(700); if (OUT) await p.screenshot({path: `${OUT}/ask-${name.replace(/ /g, '-')}.png`});
   const R = await J(`(()=>{const W=innerWidth,H=innerHeight,f=e=>{const r=e.getBoundingClientRect();return[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]},B=[...$('pRole').querySelectorAll('button')].filter(e=>e.offsetParent).map(f),T=[...$('pRole').querySelectorAll('b,.choice span,#roG,h2')].map(e=>[e.textContent,e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display=='inline',f(e)]);return{W,H,B,T,scroll:document.querySelector('#play').scrollHeight-document.querySelector('#play').clientHeight,svg:[...$('pRole').querySelectorAll('.choice svg')].map(e=>f(e))}})()`);
   ok(R.B.length == 4 && R.B.every(r => r[0] >= 0 && r[1] >= 0 && r[2] <= R.W + 1 && r[3] <= R.H + 1) && R.T.every(t => t[1] && t[2][2] <= R.W + 1 && t[2][3] <= R.H + 1), '  all of it is on the screen, no word cut off', R);

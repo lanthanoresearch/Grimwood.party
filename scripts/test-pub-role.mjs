@@ -62,7 +62,10 @@ const leaves = q => { const id = q.E('Net.id'); q.E('leaveGame()'); q.on = 0; bu
 const back = (q, id) => { q.on = 1; q.E(`Net.id='${id}';G.setup.ents.forEach(d=>{if(G.me&&d.id==G.me.id)d.own=Net.id});waitFor('Connection lost','');Net.room=LB.code;askBack();0`); deliver() };
 const said = (q, re) => q.J('__said').some(s => re.test(s));
 /* it is really theirs: their stick moves it, and nobody else thinks for it */
-const plays = (q, what) => { const a = mon(host, 0), me = q.E('G.me&&G.me.id'); hold(q, {f: 1}); run(1.5); hold(q, {}); const p1 = host.J(`(e=>[v2(e.pos),e.ai?1:0,e.sub||0])(G.ents.find(e=>e.id==${me}))`), p0 = a.id == me ? a.p : null; ok((!p0 || Math.hypot(p1[0][0] - p0[0], p1[0][2] - p0[2]) > 1) && !p1[1] && !p1[2], what, [p0, p1]) };
+const plays = (q, what) => { const a = mon(host, 0), me = q.E('G.me&&G.me.id'); let p1; const now = () => host.J(`(e=>[v2(e.pos),e.ai?1:0,e.sub||0])(G.ents.find(e=>e.id==${me}))`), p0 = a.id == me ? a.p : null;
+  /* (up against a rock, a trunk or the edge of the world: another way) */
+  for (let i = 0; i < 4; i++) { if (i) q.E('IN.yaw+=PI/2;0'); hold(q, {f: 1}); run(1.5); hold(q, {}); p1 = now(); if (!p0 || Math.hypot(p1[0][0] - p0[0], p1[0][2] - p0[2]) > 1) break }
+  ok((!p0 || Math.hypot(p1[0][0] - p0[0], p1[0][2] - p0[2]) > 1) && !p1[1] && !p1[2], what, [p0, p1]) };
 const gives = (what, H = host) => { const L = H.J('__give'); ok(L.length && L.every(g => !g.a && (g.s == 'ok' || g.s == 'tree') && (g.near >= 10 || g.quick)), what + ' (handed over: ' + JSON.stringify(L) + ')') };
 const wait = (q, s = 60) => run(s, {each: () => q.E(`!!G.me&&!!G.me.mon&&!G.me.sub&&G.phase=='play'`)});
 const CASES = [];

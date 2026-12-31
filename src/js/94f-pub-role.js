@@ -274,11 +274,12 @@ function roleBuild() {
 /* does the answer matter? With a server (or another window) and a monster in this game or the next. (Every public game
    has one: the first in may be it, and whoever comes later may take it over now or be it in the next) */
 const roleMatters = () => (Net.kind == 'online' || Net.kind == 'tabs') && (() => { const P = pubNow(); return pubGame(P.n).mon > 0 || pubGame(pubNextN(P)).mon > 0 })();
-function roleAsk() {
+function roleAsk(ev) {
   if (!roleMatters()) { roleGo(); return }
   audioInit(); if ($('play').hidden) openPlay();
   roleBuild(); PRL.from = pView == 'open' ? 'open' : 'choose'; playView('role');
-  const last = store.get('pubwish', 'h'), b = $('pRole').querySelector(`[data-v="${roleOK(last) ? last : 'h'}"]`);
+  /* the answer of last time is ready; after a click with the mouse, the card it is on now, so that only one is lit */
+  const last = store.get('pubwish', 'h'), at = ev && ev.detail && document.elementFromPoint(ev.clientX, ev.clientY), b = at && at.closest('#pRole .choice') || $('pRole').querySelector(`[data-v="${roleOK(last) ? last : 'h'}"]`);
   if (DEV != 'touch') b.focus({preventScroll: true}); else if (document.activeElement) document.activeElement.blur();
 }
 /* no monster an AI plays right now: said on its button. It can still be chosen, for the next game */
@@ -288,7 +289,7 @@ function roleNote() {
 }
 function roleSet(v) { PRL.pw = v; PRL.fresh = 1; store.set('pubwish', v); roleGo() }
 function roleGo() { const f = PRL.from; PB.again = 0; pubFind(); if (pView == 'go') GOV.from = f }
-$('cPub').onclick = PBL.onclick = () => { PRL.pw = ''; roleAsk() };
+$('cPub').onclick = PBL.onclick = e => { PRL.pw = ''; roleAsk(e) };
 /* the server's word where to go: the wish goes there with us */
 { const p0 = Net.on.pub; Net.on.pub = m => {
   if (m.from == 'server' && m.code && G.phase == 'menu' && !LB.code) { PRL.code = String(m.code); LB.pw = PRL.pw || LB.pw }
