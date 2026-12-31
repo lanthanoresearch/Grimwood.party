@@ -167,9 +167,7 @@
  #cust .cpanel::after{left:calc(var(--rail) + var(--sl))}
  #cust .chead{padding:4px 8px 4px calc(4px + var(--sl));gap:6px}
  #cust .chead .back{padding-right:6px}
- /* (a long name: smaller, then on two lines, never cut) */
- #cust{--nmw:86px}
- #cust #nm.nmttl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:clamp(12.5px,calc(var(--nmw)*1.9/var(--nl,9)),calc(17px*var(--k)));line-height:1.1}
+ #cust #nm.nmttl{font-size:calc(17px*var(--k))}
  #cust .chead .save{padding:0 11px;font-size:16px}
  #cust .ctabs{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:5px 4px 4px calc(4px + var(--sl))}
  #cust .ctabs button[data-v]{gap:0;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:16px;height:16px}
@@ -216,7 +214,7 @@
 }
 
 /* the narrowest header */
-@media (max-height:500px) and (max-width:760px){#cust{--nmw:66px}#cust .chead{gap:4px}#cust .chead .save{padding:0 8px}}
+@media (max-height:500px) and (max-width:760px){#cust .chead{gap:4px}#cust .chead .save{padding:0 8px}}
 
 /* a tablet: things as large as the wide sheet has room for */
 @media (max-aspect-ratio:4/5) and (min-width:600px){

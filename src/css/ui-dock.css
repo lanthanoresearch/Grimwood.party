@@ -51,7 +51,7 @@
  .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:11px;line-height:16px}
  #mHome #mloPick{padding:2px 3px;border-radius:10px}
  #mHome .mlo .mloB{width:34px;height:30px;font-size:21px}
- #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM b{font-size:15px}
+ #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM small{flex:none}#mHome .mloM b{min-width:0;font-size:15px}
  #mHome .mstat{font-size:12px}
  .mtools{top:calc(8px + var(--st));right:calc(10px + var(--sr) + var(--hit) + 8px);gap:6px}
  .mtools .ic svg{width:21px;height:21px}

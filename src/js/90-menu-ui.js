@@ -61,7 +61,7 @@ $('bHist').onclick=openHist;$('hb').onclick=()=>{openPlay();if(DEV!='touch')$('b
 function toMenu(lost){document.body.classList.remove('cine');if(Net.room)Net.send('bye',{host:LB.host,drop:lost?1:undefined});LB.host=false;Net.room=null;paused=false;waiting=0;if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();clearInterval(waitFor.t);menuScene();show('menu')}
 /* a host's night goes on while its tab is hidden, or its graphics are lost (no frames then): the sunset too, or it would never end and nobody's night would start */
 setInterval(()=>{if((document.hidden||GLX.lost)&&G.host&&(G.phase=='play'||G.phase=='cut'))for(let i=0;i<20;i++)logic(.05)},1000);
-async function boot(){const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
+async function boot(){picLoad();/* (before the big files) */const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
  let gpu='';try{const g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)+'';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
  const big=/nvidia|geforce|rtx|radeon (rx|pro)|apple m\d/i.test(gpu);/* the quality to build with: Settings, Graphics (97-graphics) */gfxBoot(big);
  if(!initGL($('c'))){$('lt').textContent='This browser cannot run the game. It needs WebGL 2.';return}
