@@ -38,6 +38,7 @@ E(`globalThis.__fp={barn:[4.95,7.15,0],cabin:[3.2,4.0,0],house:[4.25,6.2,0]};
    const[a,b]=h||[2,2];for(const[u,w]of[[0,0],[a,b],[-a,b],[a,-b],[-a,-b],[a,0],[-a,0],[0,b],[0,-b],...(h?[[0,b+2],[0,b+4]]:[])]){const[x,z]=toW(r,u,w);if(waterAt(x,z)!=null)say(r,'in water');if(abs(terrainH(x,z)-r.h)>.25)say(r,'not on level ground, '+(terrainH(x,z)-r.h).toFixed(2));if(maskAt(x,z,0)>.6&&w<=b&&ROAD&&__roadD(x,z)<3)say(r,'on the road')}
    if(CLIFFS.some(C=>abs(hypot(r.x-C.x,r.z-C.z)-C.R)<r.R+4))say(r,'over a cliff');
    treesNear(r.x,r.z,t=>{const[u,w]=toLoc(r,t.x,t.z);if(abs(u)<a+t.r+.1&&w<b+t.r+(h?2:.1)&&w>-b-t.r-.1)say(r,'a tree in it')});
+   for(const B of SPANS){const u=(r.x-B.x)*B.c-(r.z-B.z)*B.s,w=(r.x-B.x)*B.s+(r.z-B.z)*B.c;if(hypot(max(0,abs(u)-B.hw),max(0,abs(w)-B.hl-2.5))<DENS_T[r.t].f)say(r,'on a bridge or its end')}
    for(const p of PROPS)if(hypot(p.x-r.x,p.z-r.z)<16&&!p.ri&&p.k!='lantern'&&p.k!='shelf'){const[u,w]=toLoc(r,p.x,p.z),q=/fence|sign|lamp/.test(p.k)?.05:(PT[p.k].r||.5)*.55;if(h?abs(u)<a+q&&abs(w)<b+q:hypot(u,w)<1+q)say(r,'a '+p.k+' in it')}}
   return O};
  globalThis.__roadD=(x,z)=>min(...ROAD.pts.map(p=>hypot(p[0]-x,p[1]-z)));
@@ -67,7 +68,7 @@ for (let m = 0; m < 5; m++) {
   ok(Math.min(...led) > .72 && W[4].every(w => w.nearB < 90) && W[2].every(w => w.nearB < 140), `${LAND[m]}: a trail leads to ${led.map(v => f0(v * 100)).join(' / ')}% of the new doors (${m ? 'Normal / A lot' : 'Normal / Many / A lot'}); the nearest building ${W[2].map(w => f0(w.nearB)).join(', ')} m from the start at Normal, ${W[4].map(w => f0(w.nearB)).join(', ')} at A lot`);
   if (!m) ok(T[1].home >= .8 && T[2].home >= 2.6 && T[2].empty < .08 && T[3].home > T[2].home * 1.4 && T[4].home > T[3].home * 1.3 && T[4].all < 5200, `things within 8 m of a building: ${[1, 2, 3, 4].map(v => T[v].home.toFixed(1)).join(' / ')}, in all ${[1, 2, 3, 4].map(v => T[v].all).join(' / ')} and ${[1, 2, 3, 4].map(v => T[v].sticks).join(' / ')} sticks`);
 }
-ok(!bad.length, 'nothing stands in anything else, in water, over a cliff, on the road, or on a slope' + (bad.length ? `: ${bad.length} do: ` + bad.slice(0, 25).join(' | ') : ''));
+ok(!bad.length, 'nothing stands in anything else, in water, over a cliff, on the road, on a bridge, or on a slope' + (bad.length ? `: ${bad.length} do: ` + bad.slice(0, 25).join(' | ') : ''));
 ok(!shut.length, `${doors} doors tried: all can be walked in at${shut.length ? '; not ' + shut.join(' | ') : ''}`);
 
 /* ---- the same twice; the mark ---- */

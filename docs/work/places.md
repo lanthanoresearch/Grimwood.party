@@ -54,3 +54,6 @@
   105 and 106 MB, a picture 19.1 and 19.8 ms, a step 4.3 and 4.6 ms. A lot: loading 0.50 and 1.59 s, memory 110 and 112 MB, a picture 23.9
   and 23.5 ms, a step 6.7 and 6.5 ms, 232 and 253 draw calls. Not measured on a real phone.
 - Tests: scripts/test-density.mjs. Pictures: scripts/shots-density.mjs. Cost: scripts/measure-places.mjs.
+- On the maps (the paper one and the one at the end of a night, 36c): at Many and A lot the signs of all these places covered the whole
+  sheet. They are now smaller the more there are (signSize; full size again when the map is looked at from close), and a sign that would lie
+  on another is left out (signsShown). At Normal and below nothing changed.

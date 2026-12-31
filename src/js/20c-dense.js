@@ -159,3 +159,15 @@ function denseSmoke(cam, parts) {
     for (let i = 0; i < 6; i++) { const t = frac(T0 * .055 + i / 6 + a), q = 1 - t; parts.push({p: [x + t * t * 5 + .3 * sin(a + i * 2 + T0 * .3) * t, r.h + y + t * 9, z + t * t * 3], s: .3 + t * 2.1, r: .7, a: 0, t: 3, c: [f[0] * 1.9 + .01, f[1] * 1.9 + .01, f[2] * 1.9 + .012, .5 * q * q * min(1, t * 9)], sd: frac(a + i * .37)}) }
   }
 }
+
+/* ---------- on the maps (36c-ink-map) ----------
+   At Many and A lot the signs of all these places covered the whole sheet: no path, no water to be seen between them. So the further apart
+   they are drawn (q: px of the drawing for a metre, for a line of 1), the nearer they come to their full size */
+const signSize = q => XS.on ? clamp(DENS.b[XS.lv] * q / 22, .5, 1) : 1;
+/* and where one would lie on another (a farmyard is one spot on the whole sheet) only the first is drawn, buildings before the rest.
+   m: metres that a line of 1 covers there. Gives a question: is this place, or something else standing at (x, z), shown? */
+function signsShown(m, small) {
+  if (!small) return null; const L = [], R = r => (HOUSE[r.t] ? 6.4 : r.t == 'camp' ? 6 : r.t == 'lamp' ? 5 : 3) * m, on = new Set();
+  for (const h of [1, 0]) for (const r of REGL) if (r.S && !HOUSE[r.t] == !h && !L.some(q => hypot(q[0] - r.x, q[1] - r.z) < q[2] + R(r))) { on.add(r); L.push([r.x, r.z, R(r)]) }
+  return (x, z) => z == null ? on.has(x) : !L.some(q => hypot(q[0] - x, q[1] - z) < q[2] + 3 * m);
+}
