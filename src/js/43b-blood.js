@@ -51,4 +51,4 @@ function deadBlood(h) {
   if (P && P.hea && !rimOver(h.pos)) emit('blood', {p: [P.hea[0], P.hea[1], P.hea[2]], r});
 }
 /* how red the edges of the view go when it goes badly for you: only as red as you are bloody. Anything else darkens it */
-const bloodView = e => !e ? 0 : bleeding(e) ? 1 : !e.mon && (e.drown || (e.cold || 0) >= 1) ? 0 : clamp(((e.gore || 0) - .03) * 5);
+const bloodView = e => !e ? 0 : !e.mon && bleeding(e) ? 1 : !e.mon && (e.drown || (e.cold || 0) >= 1) ? 0 : clamp(((e.gore || 0) - .03) * 5);

@@ -70,6 +70,8 @@ if (!only) {
   /* on a guest's page: the same person and the same blows */
   { ev(`{const h=fresh();h.gore=.31;h.nos=.4;window.W1=JSON.parse(JSON.stringify(packEnt(h)));h.gore=0;h.nos=0;unpack(W1,1)}0`); const r = J('sum()'); ok(r.gore == .31 && r.nos == .4, 'a guest sees the same blood on them', r);
     ev(`fresh();${hit('slam', 34, .3).replace(/\bh\b/g, 'G.me')};window.E1=JSON.parse(JSON.stringify(EVS.find(e=>e.type=='mhit')));0`); const n = ev('DR'); ev('DR=0;fxHook(E1);0'); ok(n == ev('DR') && n < 5, 'and the same drops from the same blow', [n, ev('DR')]) }
+  /* the red in your own view: also as the creature, which has no wounds of a person's kind */
+  { const r = J(`(()=>{const m=monsters()[0],g=m.gore;m.gore=0;const a=bloodView(m);m.gore=.5;const b=bloodView(m);m.gore=g;const h=fresh();const c=bloodView(h);h.wound=[1,0,0,0];return[a,b,c,bloodView(h)]})()`); ok(r.join() == '0,1,0,1', 'the red of your own view, for the creature too', r) }
   /* less gore: only what is drawn */
   { const pic = l => { ev(`S.less=${l};__seed(9);{const h=fresh();blowTo(h,40,null,'m_axe')}0`); run(3); const r = J('sum()'); return [JSON.stringify([r.gore, r.cm2]), ev(`goreK('skin')`), ev(`goreK('stain')`)] }, a = pic('false'), b = pic('true'); ev('S.less=false;0'); ok(a[0] == b[0] && a[1] == 1 && b[1] < .5 && b[2] < .5, 'less gore: the same blood, drawn less', [a, b]) }
 }
