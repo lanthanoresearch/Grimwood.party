@@ -56,8 +56,12 @@
 .mxr{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid var(--line2)}.mxr:last-child{border-bottom:0}
 .mxr>.mcpt>b{color:var(--ink)}.mxr>.mcpt>small{white-space:normal}
 @container mxl (min-width:560px){.mxr{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:14px;padding:7px 0}}
+/* the choices scroll; the title, Put all back and Done stay in sight (a phone held sideways: beside the title) */
+.dlg.mxd{grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}.mxd>#dlgB{min-height:0;margin:-4px -8px -8px;padding:4px 8px 12px;-webkit-mask:linear-gradient(#000 calc(100% - 14px),transparent);mask:linear-gradient(#000 calc(100% - 14px),transparent);overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
 @media (min-width:700px){.dlg.mxd{width:min(680px,100%)}}
-@container mcbox (min-width:480px){.mxc{grid-template-columns:128px minmax(0,1fr) auto;gap:3px 8px}.mxc:not(.ro)>.mxs{grid-column:2;grid-row:1}.mxc:not(.ro)>.mxn{grid-column:2/-1;grid-row:2}.mxc:not(.ro)>.mxn:not(.own){display:none}.mxc>.mxm{grid-column:3;grid-row:1}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.dlg.mxd{padding:10px 16px;gap:4px 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}.mxd>#dlgR{grid-area:1/2/3/3;margin:0;flex-wrap:nowrap}.mxd>#dlgB{grid-column:1/-1}.dlg.mxd #dlgT{font-size:20px}.dlg.mxd #dlgR>button{min-height:42px;min-width:84px;padding:0 14px}}
+@container mcbox (min-width:480px){.mxc{grid-template-columns:128px minmax(0,1fr) auto;gap:3px 8px}.mxc:not(.ro)>.mxs{grid-column:2;grid-row:1}.mxc:not(.ro)>.mxn{grid-column:2/-1;grid-row:2}.mxn:empty{display:none}.mxc>.mxm{grid-column:3;grid-row:1}
  .mcbox.one .mxc{grid-template-columns:auto minmax(0,1fr) auto}}
 /* Same is quiet: what was set for this one stands out */
 .mxs.tl.num>button[data-v="-1"][aria-pressed=true]{background:var(--pg-sel);color:var(--ink);font-weight:400;box-shadow:inset 0 0 0 1px var(--pg-selb)}
+@media (max-height:500px){@container mcbox (min-width:480px){.mxc:not(.ro)>.mxn:not(.own){display:none}}}

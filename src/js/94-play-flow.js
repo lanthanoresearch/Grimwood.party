@@ -373,7 +373,7 @@ function lobbySumUI(c, o, max, who, al) {
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
     ['Players', 'Up to ' + max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
-    ['Monsters', n ? [up(mcAllB(mcKinds(c)) ? monTxt(n) : mkTxt(c)), mcWhoSay(), wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (c.monBack ? 'comes back a minute later if killed' : 'killing it ends the night') : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Monsters', n ? [up(mcAllB(mcKinds(c)) ? monTxt(n) : mkTxt(c)), mcWhoSay(), wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (B => B.every(Boolean) ? 'comes back a minute later if killed' : B.some(Boolean) ? 'not all of them come back if killed' : 'killing it ends the night')(mcPlan(c).map(s => mxV({mx: s.x}, 'b') ?? !!c.monBack)) : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
     ['When people can join', lateOn(c) ? 'Before and during the night' : 'Before the night'],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
@@ -1372,12 +1372,12 @@ function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
-  { const n = t => ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) * t.life / MON_GUN.revolver), K = mcKinds(c), T = MTYPES.filter(t => K.includes(t.k) || K.includes('r'));
-    $('toughH').textContent = T.length > 1 ? 'About ' + T.map((t, i) => n(t) + (i ? '' : ' revolver shots to kill') + (i ? ' for ' : ' ') + lowA(t.n)).join(', ') : `About ${n(T[0] || MTYPES[0])} revolver shots to kill it` }
+  { const n = t => ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) * t.life / MON_GUN.revolver), L = mcPlan(c), F = L.filter(s => mxV({mx: s.x}, 't') == null)/* (those with a life of their own: 94m) */, K = F.map(s => s.k), T = MTYPES.filter(t => K.includes(t.k) || K.includes('r'));
+    $('toughH').textContent = L.length && !F.length ? (L.length > 1 ? 'Each has' : 'It has') + ' its own, under Monsters' : (T.length > 1 ? 'About ' + T.map((t, i) => n(t) + (i ? '' : ' revolver shots to kill') + (i ? ' for ' : ' ') + lowA(t.n)).join(', ') : `About ${n(T[0] || MTYPES[0])} revolver shots to kill ${F.length < L.length && T[0] ? lowA(T[0].n) : 'it'}`) }
   $('wxD').textContent = wxSay(seaOf(o), o.wx | 0);
   /* how well the AI plays it counts only when it can be the AI */
   $('hardRow').hidden = !mcMayAI();
-  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', setMon(c) && (o.tough ?? 1) != 1 ? pick('sTough', o.tough) + (setMon(c) > 1 ? ' monsters' : ' monster') : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Gatling gun: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', mcPlan(c).some(s => mxV({mx: s.x}, 't') == null) && (o.tough ?? 1) != 1 ? pick('sTough', o.tough) + (setMon(c) > 1 ? ' monsters' : ' monster') : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Gatling gun: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
 const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit', 'tough', 'hard', 'leg', 'lives'];

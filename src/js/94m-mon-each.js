@@ -12,11 +12,12 @@ function mxRows(s) {
   const P = powersIn([s.k]), R = [['t', 'Life'], ['d', 'How hard it hits'], ['r', 'Speed'], ['s', 'Eyes and ears'], ...(mxAI(s) ? [['h', 'How clever']] : [])].map(([k, n]) => [k, n, MX_KN[k].map(mxUp)]);
   R.push(['p', P.length == 1 ? P[0].n : 'Its power', ['Off', 'On']]); if (mxC().mode == 'night') R.push(['b', 'Comes back when killed', ['No', 'Yes']]); return R;
 }
-/* what it comes to, in numbers where there are any (a random kind: the Beast's) */
+/* what it comes to, in numbers where there are any (a random kind: the Beast's, and it says so) */
 function mxSay(s, k) {
   const v = mxNow(s, k), T = MTYPES[mcKind(s.k)] || MTYPES[0], pc = (x, a, b) => x == 1 ? 'As usual' : round(abs(x - 1) * 100) + '% ' + (x > 1 ? a : b);
-  if (k == 't') return 'About ' + round((MON_TOUGH[v] || MON_TOUGH[1]) * T.life);
-  if (k == 'r') return 'Runs ' + fmtSpeed(MONSTER_STATS.run * T.run * MX_RUN[v]);
+  const by = mcKind(s.k) < 0 ? ' as ' + lowA(MTYPES[0].n) : '';
+  if (k == 't') return 'About ' + round((MON_TOUGH[v] || MON_TOUGH[1]) * T.life) + by;
+  if (k == 'r') return 'Runs ' + fmtSpeed(MONSTER_STATS.run * T.run * MX_RUN[v]) + by;
   if (k == 'd') return pc(MX_BLOW[v], 'more harm', 'less harm'); if (k == 's') return pc(MX_SEN[v], 'further', 'less far');
   return k == 'h' ? (mxAI(s) == 1 ? 'The AI plays it' : 'If the AI plays it') + ': ' + MX_KN.h[v] : k == 'b' ? v ? 'A minute later' : 'Killed, it stays dead' : v ? 'It can use it' : 'Not tonight';
 }
