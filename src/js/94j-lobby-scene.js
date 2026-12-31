@@ -116,10 +116,10 @@ function lobSceneSync() {
       h = LOB_SC.ents.get(p.id);
       if (!h || !G.ents.includes(h)) {
         h = mkHunter({id: 300 + (++LOB_SC.seq), ap, name: '', show: 1});
-        h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0]; const come = !open && !again && !S.calm, k = come ? 1 + 7.5 / lobRingR(P.length) : 1; h.pos = lobAt(L[i].x * k, L[i].z * k);
+        h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0]; const come = !open && !again && !S.calm, w = come ? lobWalker(L[i], 1 + 7.5 / lobRingR(P.length), 1) : null; h.pos = w ? lobAt(sin(w.a) * L[i].rx * w.k, cos(w.a) * L[i].rz * w.k) : lobAt(L[i].x, L[i].z);
         lobDress(h, ap, sig); G.ents.push(h); LOB_SC.ents.set(p.id, h);
         /* whoever was here when the lobby opened stands in it; who comes later walks in out of the dark */
-        if (come) h._w = lobWalker(L[i], k, 1);
+        if (w) { h._w = w; h.yaw = h.look = w.yaw }
       } else if (h._apSig !== sig) lobDress(h, ap, sig);
     }
     h._p = p; h._i = i;
@@ -130,7 +130,11 @@ function lobSceneSync() {
   }
   lobGroups(); lobPoseUI();
 }
-const lobWalker = (q, k = 1, come = 0) => ({a: q.a, k, va: 0, vk: 0, come, out: 0, yaw: k > 1 ? atan2(-sin(q.a) * q.rx, -cos(q.a) * q.rz) : q.yaw, ox: come ? 0 : q.ox || 0, oz: come ? 0 : q.oz || 0, p: null, set: 1});
+/* (a joiner starts in the dark behind the fire, where everybody can see them come, whatever is at the side of the screen, and goes
+   round outside the ring to their place) */
+const LOB_BACK = 2.45;
+const lobWalker = (q, k = 1, come = 0) => { const w0 = wrapA(q.a), a = come && abs(w0) < LOB_BACK ? q.a + (w0 < 0 ? -1 : 1) * (LOB_BACK - abs(w0)) : q.a;
+  return {a, k, va: 0, vk: 0, come, out: 0, yaw: k > 1 ? menuR.yaw + atan2(-sin(a) * q.rx, -cos(a) * q.rz) : q.yaw, ox: come ? 0 : q.ox || 0, oz: come ? 0 : q.oz || 0, p: null, set: 1} };
 /* a speed that sets off and stops softly over the way that is left */
 const lobPace = (v, left, top, acc, dt) => { const w = min(top, sqrt(2 * acc * abs(left))) * sign(left); return v + clamp(w - v, -acc * 1.6 * dt, acc * 1.6 * dt) };
 function lobStep(dt) {
@@ -139,17 +143,17 @@ function lobStep(dt) {
   LOB_SC.R = !LOB_SC.R || still ? R0 : damp(LOB_SC.R, R0, 1.5, dt); const rk = LOB_SC.R / R0;
   const walk = (h, q) => {
     let w = h._w; if (!w) w = h._w = lobWalker(q);
-    const rx = q.rx * rk, rz = q.rz * rk, r = (rx + rz) / 2, ta = w.out ? w.a : w.a + wrapA(q.a - w.a), da = ta - w.a, tk = w.out ? 1 + 9 / r : 1, dk = tk - w.k;
+    const rx = q.rx * rk, rz = q.rz * rk, r = (rx + rz) / 2, ta = w.out ? w.a : w.a + wrapA(q.a - w.a), da = ta - w.a, tk = w.out ? 1 + 9 / r : w.come ? 1 + min(1.15, max(0, abs(da) * r - .35)) / r : 1, dk = tk - w.k;
     if (still && !w.out) { w.a = q.a; w.k = 1; w.va = w.vk = 0; w.ox = q.ox || 0; w.oz = q.oz || 0 }
     else {
       /* first up from the knee or the log, then off */
       const lo = h.rig.px ? max(h.rig.px.b.kn || 0, h.rig.seatK || 0) : 0, go = 1 - smooth(.08, .35, lo);
-      w.va = lobPace(w.va, da * r, 1.15 * go, 1.3, dt); w.a += clamp(w.va * dt / r, -abs(da), abs(da));
-      w.vk = lobPace(w.vk, dk * r, (w.come || w.out ? 1.75 : .9) * go, 1.5, dt); w.k += clamp(w.vk * dt / r, -abs(dk), abs(dk));
+      w.va = lobPace(w.va, da * r, (w.come ? 1.8 / max(1, w.k) * smooth(3.6, 1.4, (w.k - 1) * r) : 1.15) * go, 1.3, dt); w.a += clamp(w.va * dt / r, -abs(da), abs(da));
+      w.vk = lobPace(w.vk, dk * r, (w.come ? sqrt(max(.1, 1.85 ** 2 - (w.va * w.k) ** 2)) : w.out ? 1.75 : .9) * go, 1.5, dt); w.k += clamp(w.vk * dt / r, -abs(dk), abs(dk));
       /* nearer to somebody for a pose together, and back */
       const ex = (w.out ? 0 : q.ox || 0) - w.ox, ez = (w.out ? 0 : q.oz || 0) - w.oz, el = hypot(ex, ez); if (el > 1e-4) { const s = min(el, .8 * dt, el * 3 * dt + .0004); w.ox += ex / el * s; w.oz += ez / el * s }
     }
-    if (w.come && w.k < 1.02) w.come = 0;
+    if (w.come && w.k < 1.02 && abs(da) * r < .1) w.come = 0;
     const p = lobAt(sin(w.a) * rx * w.k + w.ox, cos(w.a) * rz * w.k + w.oz), o = w.p, first = !o || hypot(p[0] - o[0], p[2] - o[2]) > (still ? .2 : .6);
     w.p = p; w.first = first; h.pos = p; h.state = 'ok'; h.ground = true; h.tt = 0;
     h.vel = first || !(dt > 0) ? [0, 0, 0] : [(p[0] - o[0]) / dt, 0, (p[2] - o[2]) / dt];

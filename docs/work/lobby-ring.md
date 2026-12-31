@@ -17,7 +17,12 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
   dragging, by the right stick, and back with a double tap on the ground.
 - The menu's lamp post is not drawn and gives no light while the ring stands beside it (30-render, 85): the fire is the light of the place.
 - With the row of poses open the ring moves up over it, so it covers nobody.
-- Light: the fire (warm, the only one that throws shadows), a soft one from where you look so that faces can be read, a cold one from behind.
+- Light: the fire (warm, the only one that throws shadows), two soft ones low from where you look so that they reach the faces and hardly the
+  ground, a cold one from behind. Torches and flashlights only glow here: as strong as in a night, twelve of them burnt the ground out and took
+  the few places for lights from those on the faces (`keep` in 85 keeps the lobby's own). Judge faces with 12 people AND torches.
+- The ring stands in a glade (`lobGlade`, `lobPlant`): no tree within 21 m of the fire, so no branch hangs before the lens; no plants, sticks or
+  stones where people stand. The plants go down as the ring opens.
+- Two together in a small ring stand beside the fire, never before it.
 
 ## Poses
 - `POSES` in 11e: the number of a pose goes over the net and is remembered. **Add at the end, never move one.** The head of the file says how
@@ -27,7 +32,7 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
 - Whoever has not chosen gets one by their gear, never the one of the person beside them, another one after a while. From four people on two
   stand together (arm round a friend, back to back); the more people, the more of the wild ones. All of it is worked out from the lobby itself,
   so every page shows the same party.
-- A joiner walks in out of the dark, the others make room and look, the joiner waves, then takes their pose. Who leaves walks off. A full
+- A joiner comes out of the dark behind the fire, where the list hides nobody, and goes round outside the ring to their place (5 to 9 s); the others make room and look, the joiner waves, then takes their pose. Who leaves walks off. A full
   lobby and the start of the night are cheered.
 - Reduced motion (`S.calm`): everybody is simply in their place; no walks, no drift, no cheer.
 
