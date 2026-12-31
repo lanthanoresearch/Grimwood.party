@@ -4,6 +4,8 @@
    a column for each kind (39b-monsters MTYPES); a kind without a column of its own does it as the Beast does. To give a kind its
    own way: add its column here, and its movements to FMOV.
    0 The Beast: the huge ape. Its movements are in the rig itself (11-rig), its times and numbers in MC (46c).
+   2 The Skinwalker has no column yet: as itself it fights as the Beast does, with the arms its own rig gives it (11g); as a person
+     it does not come here at all, it hits as people do (53e-skin-form).
    1 The Pale One: starved, long-armed, sudden. It coils, whips, and is dead still. It is never a weight coming down on them: it
      slashes with stretched fingers, springs on them with all fours, crouches over whoever is down, clings and bites.
    Only the movement, the times and the sound are the kind's; on the wire an attack keeps the name it always had, so a page of
@@ -37,7 +39,7 @@ const MFIGHT = {
 const mfOf = (m, k) => { const r = MFIGHT[k]; return r[mtypeOf(m)] || r[0] };
 /* what killed them, where the Beast's own words would be wrong (46c MON_DIE) */
 const MF_DIE = {backhand: 'claw', smash: 'pounce', ram: 'pounce', crush: 'claw', slam: 'neck'};
-const mfHow = (m, how) => mfOf(m, 'claw') !== MFIGHT.claw[0] && MF_DIE[how] || how;   // (a kind that fights as the Beast does kills as it does)
+const mfHow = (m, how) => mfOf(m, 'claw').mv && MF_DIE[how] || how;   // (a kind that moves as the Beast kills as it does)
 
 /* ---------- the movements ----------
    A movement is moments [t, what, how it gets there]; between two of them everything glides, before the first and where nothing
