@@ -34,6 +34,21 @@ if (on('ring')) for (const [sn, S] of Object.entries(SCREENS)) {
   ok(!bad.length, `${sn}: 1 to 12 people stand in one ring, all in the picture, none too close, no face hidden, no back turned`, bad.slice(0, 12));
 }
 
+/* two who pose together in a small ring stand beside the fire, never before it, and in their places from the first moment; who is alone is offered no pose for two */
+if (on('ring')) {
+  const bad = []; for (const [sn, S] of Object.entries(SCREENS)) for (const n of [2, 3, 4, 5]) for (const po of [13, 14]) for (const at of [0, 1]) {
+    const L = Array(n).fill(0); L[at] = po; const q = J(`S.calm=false;__screen(${S[0]},${S[1]},${JSON.stringify(S[2])});lobSceneClear();LOB_PLC.k='';LOB_PLC.n=0;__people(${n},4,${JSON.stringify(L)},${JSON.stringify(Array(n).fill(1))});lobSceneSync();__step(2);const f=lobPx(lobAt(0,0)),t=lobPx(add(lobAt(0,0),[0,1.5,0]));
+      return {f,h:f[1]-t[1],P:LOB_SC.roster.map((p,i)=>{const h=lobScenePlayerEnt(p),a=lobPx(add(h.pos,[0,1,0])),q=LOB_SC.L[i],b=lobAt(q.x+q.ox,q.z+q.oz);return {two:!!p.mate,x:a[0],z:a[2],off:Math.hypot(h.pos[0]-b[0],h.pos[2]-b[2])}})}`);
+    if (q.P.filter(p => p.two).length != 2) bad.push([sn, n, po, 'no pair']); if (q.P.some(p => p.off > .02)) bad.push([sn, n, po, 'not in their places']);
+    if (q.P.some(p => p.two && p.z < q.f[2] && Math.abs(p.x - q.f[0]) < q.h * .28)) bad.push([sn, n, po, 'before the fire']);
+  }
+  ok(!bad.length, 'two together stand beside the fire, not before it, from the first moment', bad.slice(0, 8));
+  const g_ = J(`__people(1,4);const a=lobPoseList('none').filter(i=>POSES[i].pair).length;__people(2,4);return {a,b:lobPoseList('none').filter(i=>POSES[i].pair).length}`); ok(!g_.a && g_.b == 2, 'who is alone is offered no pose for two', g_);
+  const l = J(`S.calm=true;__people(12,4,null,Array(12).fill(0));lobSceneClear();lobSceneSync();__step(2);const LC=[];for(let i=0;i<12;i++)LC.push({p:[0,1,0],c:[19,9,3],r:29,i,tor:1});lobLights(LC);const fire=LC.find(l=>l.i==771);return {keep:LC.filter(l=>l.keep).length,t:LC[0].c[0]/fire.c[0],fire:!fire.f,glade:lobGlade(LOB_SC.at[0]+8,LOB_SC.at[2]),in0:lobPlant([0,LOB_SC.at[0]+1,0,LOB_SC.at[2]]),out:lobPlant([0,LOB_SC.at[0]+8,0,LOB_SC.at[2]])}`);
+  ok(l.keep == 4 && l.t < .8 && l.fire && l.glade && l.in0 == 0 && l.out == 1, 'twelve torches do not outshine the fire nor push out the lights on the faces; nothing grows where people stand', l);
+  const o = J(`lobSceneClear();return {g:!!lobGlade(0,0),p:MFB.L.length||mfPlant([0,LOB_SC.at[0],0,LOB_SC.at[2],1])}`); ok(!o.g && o.p, 'when the lobby closes the woods are as they were', o);
+}
+
 /* ---------- who stands how ---------- */
 if (on('who')) {
   const r = J(`const o={n:0,alike:[],unfit:[],two:0,same:[],kinds:{},lone:0,seats:0};S.calm=true;
@@ -57,6 +72,10 @@ if (on('net')) {
   const c = J(`__people(3,9);__sent.length=0;Net.room=LB.code;LOB_SC.poT=0;LOB_SC.poAt=-1e9;for(let i=1;i<9;i++)lobPoseSet(i);const s=__sent.filter(x=>x[0]=='pose');return {n:s.length,first:s[0]&&s[0][1],kept:store.get('pose',0)}`);
   ok(c.n == 1 && c.kept == 8, 'tapping on and on says it once, not every time, and the last one is kept', c);
   E(`LOB_SC.poT=0;0`); const d = J(`__people(2,9,[1,0],[1,1]);LB.players[0].ap.st=1;const s=[];for(let i=0;i<POSES.length;i++){lobPoseNext(1);s.push(lobPo())}return s`); ok(d.every(v => v > 0) && new Set(d).size >= 18, 'Pose goes round all the poses that fit what you carry', d);
+}
+
+if (on('net')) {
+  const f = J(`__screen(1280,720,[356,70,910,540]);__people(4,9);const was=LB.host;LB.host=false;LB.cfg={ppl:4,max:4};S.calm=false;lobSceneClear();lobSceneSync();__step(20);const a=LOB_SC.full;LB.cfg={ppl:8};__step(3);const b=LOB_SC.full;LB.host=was;return {a,b}`); ok(f.a == 1 && !f.b, 'a guest knows a full lobby too', f);
 }
 
 /* ---------- the poses: hands clear of the body, feet still, nothing jumps ---------- */

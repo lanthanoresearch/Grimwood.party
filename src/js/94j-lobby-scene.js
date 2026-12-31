@@ -80,6 +80,11 @@ function lobFree(P, n) {
   let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D > cz) s = min(s, abs(a.x) - .62 / cz - .2 / a.D + .03); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .015) + o * .5 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
   return s;
 }
+/* the ring stands in a glade: no tree so near that its branches hang before the lens, nothing lying about where people stand
+   and walk, and the plants there go down as the ring opens (30-render, 34, 85, 54d mfPlant) */
+const LOB_GLADE = 21;
+const lobGlade = (x, z, r = LOB_GLADE) => LOB_SC.on && LOB_SC.at && (x - LOB_SC.at[0]) ** 2 + (z - LOB_SC.at[2]) ** 2 < r * r;
+const lobPlant = o => lobGlade(o[1], o[3], 9) ? smooth(-.1, .7, hypot(o[1] - LOB_SC.at[0], o[3] - LOB_SC.at[2]) - (LOB_SC.R || 0) * 1.06 - (o[0] == 3 || o[0] == 4 ? .9 : .35)) : 1;
 const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp post, which is not drawn while they stand here: 30-render)
 
 /* ---------- who is here, and where they are going ----------
@@ -100,7 +105,7 @@ function lobSceneSync() {
     if (typeof MENU == 'object' && MENU) MENU.swap = null;
     G.ents = G.ents.filter(e => !e._lob); LOB_SC.ents.clear(); LOB_SC.gone = []; own._w = null; LOB_SC.R = 0;
   }
-  LOB_SC.roster = P; LOB_SC.sig = P.map(p => [p.id, p.name, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
+  LOB_SC.roster = P; LOB_SC.at = lobAt(0, 0); LOB_SC.sig = P.map(p => [p.id, p.name, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
   const keep = new Set(), L = lobPlaces(P.length);
   P.forEach((p, i) => {
     const ap = cleanAp(p.ap || (p.me ? ME.ap : AP0 || {})), sig = JSON.stringify(ap); let h = own;
@@ -125,7 +130,7 @@ function lobSceneSync() {
   }
   lobGroups(); lobPoseUI();
 }
-const lobWalker = (q, k = 1, come = 0) => ({a: q.a, k, va: 0, vk: 0, come, out: 0, yaw: k > 1 ? atan2(-sin(q.a) * q.rx, -cos(q.a) * q.rz) : q.yaw, ox: 0, oz: 0, p: null, set: 1});
+const lobWalker = (q, k = 1, come = 0) => ({a: q.a, k, va: 0, vk: 0, come, out: 0, yaw: k > 1 ? atan2(-sin(q.a) * q.rx, -cos(q.a) * q.rz) : q.yaw, ox: come ? 0 : q.ox || 0, oz: come ? 0 : q.oz || 0, p: null, set: 1});
 /* a speed that sets off and stops softly over the way that is left */
 const lobPace = (v, left, top, acc, dt) => { const w = min(top, sqrt(2 * acc * abs(left))) * sign(left); return v + clamp(w - v, -acc * 1.6 * dt, acc * 1.6 * dt) };
 function lobStep(dt) {
@@ -179,7 +184,7 @@ function lobScenePlayerEnt(p) { return p.me ? (G.ents && G.ents[1]) : LOB_SC.ent
 /* ---------- the camera ----------
    It looks at the ring from the side you stand on, a little from above so that those behind are seen between and over those in
    front, and just far enough to have all of them in the free part of the screen. */
-function lobRise() { const n = LOB_SC.roster ? LOB_SC.roster.length : 1, r = LOB_SC.st0, a = r ? r.width / max(1, r.height) : 1.6, q = clamp((n - 1) / 9); return lerp(lerp(.16, .42, q), lerp(.085, .30, q ** .8), smooth(.8, 1.7, a)) }
+function lobRise() { const n = LOB_SC.roster ? LOB_SC.roster.length : 1, r = LOB_SC.st0, a = r ? r.width / max(1, r.height) : 1.6, q = clamp((n - 1) / 9); return lerp(lerp(.16, .44, q), lerp(.085, .345, q ** .8), smooth(.8, 1.7, a)) }
 /* the way there and the distance for one view of the ring: the points to have in the picture, in the free part of it */
 function lobFit(yaw, el, C, pts, V) {
   const back = [sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el)], {hx, hy, nx, ny, w, h} = V; let lo = 2.6, hi = 60, D = null, cam = null;
@@ -215,7 +220,7 @@ function lobCamTick(dt) {
   orb.lo = -(rise - .035) / 1.05; orb.pitch = max(orb.pitch, orb.lo);
   const n = P.length, yaw = menuR.yaw + orb.yaw + LOB_SC.sway * .07 * sin(T0 * .16), el = clamp(rise + orb.pitch * 1.05 + LOB_SC.sway * .008 * sin(T0 * .11 + 1), .03, 1.2), C = lobAt(0, 0); C[1] += .85;
   /* what has to be in it: the places themselves (people on their way to them walk into the picture) */
-  const hi = n < 5 && P.map((p, i) => { const h = lobScenePlayerEnt(p), t = POSES[p.pose]; return h && h.kit0 && t && t.k == 'high' ? 1 : 0 }), sd = [cos(yaw), 0, -sin(yaw)], pts = []; lobPlaces(n).forEach((q, i) => { const p = lobAt(q.x, q.z); for (const s of [-.5, .5]) for (const y of [-.02, hi && hi[i] ? 2.75 : 1.98]) pts.push([p[0] + sd[0] * s, p[1] + y, p[2] + sd[2] * s]) });
+  const hi = n < 5 && P.map((p, i) => { const h = lobScenePlayerEnt(p), t = POSES[p.pose]; return h && h.kit0 && t && t.k == 'high' ? 1 : 0 }), sd = [cos(yaw), 0, -sin(yaw)], pts = []; lobPlaces(n).forEach((q, i) => { const m = LOB_SC.L && LOB_SC.L[i] || q, p = lobAt(q.x + (m.ox || 0), q.z + (m.oz || 0)), w = n < 6 ? .66 : .55; for (const s of [-w, w]) for (const y of [-.02, hi && hi[i] ? 2.75 : 1.98]) pts.push([p[0] + sd[0] * s, p[1] + y, p[2] + sd[2] * s]) });
   for (const s of [-.8, .8]) { const p = lobAt(0, 0); pts.push([p[0] + sd[0] * s, p[1], p[2] + sd[2] * s]) }
   const key = [n, hi, yaw.toFixed(3), el.toFixed(3), hx.toFixed(3), hy, V.w.toFixed(3), V.h.toFixed(3), V.nx.toFixed(3), V.ny.toFixed(3)].join();
   if (!LOB_SC.fit || LOB_SC.fit.key != key) LOB_SC.fit = {key, d: lobFit(yaw, el, C, pts, V)};
@@ -236,8 +241,10 @@ function lobCamTick(dt) {
 }
 
 /* ---------- the fire and the light ----------
-   The fire is the light of the place: warm on every face turned to it, long shadows behind them. A soft light from where you
-   look, never as strong, keeps the faces turned to you readable, and a cold one from behind parts them from the dark. */
+   The fire is the light of the place: warm on everybody, long shadows behind them. Two soft lights from where you look, low so
+   that they reach faces and hardly the ground, keep every face readable, and a cold one from behind parts people from the dark.
+   A torch or a flashlight here is only a glow beside whoever holds it: twelve of them as strong as in a night burnt the ground
+   out and took the places of the lights that show the faces. */
 function lobEnv() {
   menuEnv(); env.amU = [.115, .125, .15]; env.amD = [.06, .062, .07];
 }
@@ -250,13 +257,14 @@ function lobMeshes() {
 }
 function lobLights(LC) {
   const P = LOB_SC.roster; if (!P || !P.length) return;
-  const R = LOB_SC.R || lobRingR(P.length), f = lobAt(0, 0), cam = MENU.camInfo && MENU.camInfo.cam, F = flick(771) * .75 + .28;
+  const R = LOB_SC.R || lobRingR(P.length), f = lobAt(0, 0), cam = MENU.camInfo && MENU.camInfo.cam, F = flick(771) * .6 + .42;
   const ux = cam ? cam[0] - f[0] : 0, uz = cam ? cam[2] - f[2] : 1, ul = hypot(ux, uz) || 1, u = [ux / ul, 0, uz / ul], sd = [u[2], 0, -u[0]];
   const at = (z, x, y) => [f[0] + u[0] * z + sd[0] * x, f[1] + y, f[2] + u[2] * z + sd[2] * x], k = .86 + R * .13;
-  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.05, f[2] + cos(T0 * 9) * .03], c: [10.5 * F * k, 4.8 * F * k, 1.8 * F * k], r: R + 15, i: 771});
-  LC.push({p: at(R + 3.4, 1.9, 3.1), c: [6.2 * k, 5.4 * k, 4.5 * k], r: R * 2 + 11});
-  LC.push({p: at(R + 2.6, -2.6, 2.3), c: [3.0 * k, 3.0 * k, 3.1 * k], r: R * 2 + 9});
-  LC.push({p: at(-R - 2.4, .6, 4.2), c: [2.6 * k, 3.4 * k, 4.8 * k], r: R * 2 + 9});
+  for (const l of LC) if (l.tor || l.own) { l.c = l.c.map(v => v * .3); l.r *= .6 }
+  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.2, f[2] + cos(T0 * 9) * .03], c: [8.4 * F * k, 3.7 * F * k, 1.3 * F * k], r: R + 15, i: 771, keep: 1});
+  LC.push({p: at(R + 6, 2.8, 1.45), c: [13 * k, 10.8 * k, 8.6 * k], r: R * 2 + 16, keep: 1});
+  LC.push({p: at(R + 6, -3.2, 1.45), c: [9.4 * k, 9.2 * k, 9.2 * k], r: R * 2 + 16, keep: 1});
+  LC.push({p: at(-R - 3.4, .6, 3.4), c: [3.0 * k, 3.9 * k, 5.6 * k], r: R * 2 + 10, keep: 1});
 }
 /* the fire itself, the logs people sit on and what they set down (85 draw; flame: its own drawing of a flame) */
 function lobDraw(cam, LC, parts, dt, props, flame) {

@@ -8,8 +8,8 @@
 const LOBPO = new Map();                       // what somebody said themselves, till the host's list has it: id -> {v, t}
 const lobPo = () => poseN(store.get('pose', 0));
 const lobKit = p => START_KIT[(wornAp(cleanAp(p.ap || AP0 || {})).st | 0)] || 'none';
-/* the ones to choose from with this in the hands, in the order of the list */
-const lobPoseList = k => POSES.map((_, i) => i).filter(i => i && poseFits(k, i));
+/* the ones to choose from with this in the hands, in the order of the list; a pose for two only when somebody else is here */
+const lobPoseList = k => POSES.map((_, i) => i).filter(i => i && poseFits(k, i) && (!POSES[i].pair || LB.players.length > 1));
 function lobPoseSet(v) {
   v = poseN(v); store.set('pose', v); const me = LB.players.find(p => p.id == Net.id); if (me) me.po = v || undefined;
   /* said at once, but not more than a few times a second however quickly somebody taps */
@@ -17,7 +17,8 @@ function lobPoseSet(v) {
   if (!LOB_SC.poT) { const w = 350 - (performance.now() - (LOB_SC.poAt || -1e9)); if (w <= 0) say(); else LOB_SC.poT = setTimeout(say, w) }
   lobPoseUI(); if (LOB_SC.on) lobSceneSync();
 }
-const lobPoseNow = () => { const p = LOB_SC.roster && LOB_SC.roster.find(p => p.me); return lobPo() || p && p.pose || 1 };
+/* (one that does not go with what you carry now is kept for later: the button names how you really stand) */
+const lobPoseNow = () => { const p = LOB_SC.roster && LOB_SC.roster.find(p => p.me), v = lobPo(); return v && lobPoseList(lobKit(p || {ap: ME.ap})).includes(v) ? v : p && p.pose || 1 };
 function lobPoseNext(d = 1) { const me = LB.players.find(p => p.id == Net.id), L = lobPoseList(lobKit(me || {ap: ME.ap})), i = L.indexOf(lobPoseNow()); lobPoseSet(L[(i + d + L.length) % L.length]) }
 /* somebody said how they stand (70-net) */
 Net.on.pose = m => {
@@ -76,7 +77,9 @@ function lobTogether(R, at) {
     const m = p.mate, j = m ? R.indexOf(m) : -1; if (j < 0) return;
     /* two together: side by side as the camera sees them, half way between their places */
     const o = L[j], fy = atan2(sin(q.yaw) + sin(o.yaw), cos(q.yaw) + cos(o.yaw)), ax = [cos(fy), -sin(fy)], s = (o.x - q.x) * ax[0] + (o.z - q.z) * ax[1] || (i < j ? 1 : -1), g = s > 0 ? 1 : -1, back = D.k == 'back', w = back ? .20 : .27;
-    q.sd = g > 0 ? 0 : 1; q.ox = (q.x + o.x) / 2 - g * ax[0] * w - q.x; q.oz = (q.z + o.z) / 2 - g * ax[1] * w - q.z; q.face = back ? fy - g * 1.12 : fy;
+    /* in a small ring the middle between them can be right before the fire: they stand beside it, on the side with more room */
+    let mx = (q.x + o.x) / 2; if (R.length < 6 && q.z + o.z > 0 && abs(mx) < 1.12) { const free = s => Math.min(9, ...L.filter(c => c !== q && c !== o && c.z > -1).map(c => abs(c.x - s * 1.12))); mx = (free(-1) >= free(1) - .05 ? -1 : 1) * 1.12 }
+    q.sd = g > 0 ? 0 : 1; q.ox = mx - g * ax[0] * w - q.x; q.oz = (q.z + o.z) / 2 - g * ax[1] * w - q.z; q.face = back ? fy - g * 1.12 : fy;
   });
   return L;
 }
@@ -133,7 +136,7 @@ function lobMind(h, w, dt) {
 }
 /* once a frame: a full lobby and the start of the night are cheered, once; and who chose nothing changes now and then */
 function lobParty(dt) {
-  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.cap) || GAME_MAX, 1, GAME_MAX));
+  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.ppl) || GAME_MAX, 1, GAME_MAX));
   const all = !LOB_SC.gone.length && R.every(p => { const h = lobScenePlayerEnt(p); return h && h._w && !h._w.come });
   if (full && all && !LOB_SC.full) { LOB_SC.full = 1; if (LOB_SC.ready) LOB_SC.cheer = T0 + 3.6 } else if (!full) LOB_SC.full = 0;
   if (LB.cd && !LOB_SC.cd) { LOB_SC.cd = 1; LOB_SC.cheer = T0 + 3.2 } else if (!LB.cd) LOB_SC.cd = 0;
@@ -146,7 +149,7 @@ function lobThings(cam, LC, dt, props, flame) {
     if (x.pl > .02 && x.was) { const t = x.was == 'torch', p = lobDown(h);
       if (!t) { if (x.stuck) props.push({m: 'rock1', p: add(p, [0, .04, 0]), q: [0, 0, 0, 1], s: [.066, .054, .062], ts: 1}); continue }
       if (!x.stuck) continue; const g = norm([lf[0] * .10, 1, lf[2] * .10]), b = madd(p, g, .22); props.push({m: 'torch', p: b, q: m3q(basis(g, fw)), ts: 0});
-      const f = madd(b, g, .47), F = flick(h.id); LC.push({p: add(f, [0, .1, 0]), c: [13 * F, 6.2 * F, 2.2 * F], r: 20, i: h.id}); flame(f, .21, h.id);
+      const f = madd(b, g, .47), F = flick(h.id); LC.push({p: add(f, [0, .1, 0]), c: [13 * F, 6.2 * F, 2.2 * F], r: 20, i: h.id, tor: 1}); flame(f, .21, h.id);
     }
   }
 }
@@ -193,12 +196,15 @@ function lobNames(dt) {
   const L = []; for (const p of R) { const h = lobScenePlayerEnt(p), o = LOBN.el.get(p.id); if (!h || !o || !h.rig.w || !h.rig.w.hea) { if (o) o.e.classList.remove('on'); continue }
     const a = lobPx(add(h.rig.w.hea, [0, .10, 0])), b = lobPx([h.rig.w.hea[0], h.pos[1], h.rig.w.hea[2]]); if (!a || !b) continue; const u = innerHeight / (2 * MENU.camInfo.hy * a[2]), P = VC.peers.get(p.id), talk = p.me ? VC.talk : !!(P && P.talk);
     if (!o.w) { o.w = o.e.offsetWidth; o.h = o.e.offsetHeight }
+    /* hands held up over the head carry the name up with them */
+    let up = 0; for (const s of ['haL', 'haR']) { const q = h.rig.w[s]; if (!q || q[1] < h.rig.w.hea[1] + .12) continue; const c = lobPx(add(q, [0, .10, 0])); if (c && abs(c[0] - a[0]) < o.w / 2 + u * .07) up = max(up, a[1] - u * .19 - c[1]) }
+    o.up = o.on && o.up != null ? damp(o.up, up, 5, dt) : up;
     L.push({p, o, h, x: a[0], y: a[1], fy: b[1], z: a[2], u, talk, pr: (LOB_SC.hov == p.id ? 40 : 0) + (talk ? 20 : 0) + (h._w && h._w.hi > T0 ? 10 : 0) + (o.on ? 1.2 : 0) - a[2] * .5}) }
   LOBN.at = L; const heads = L.map(q => [q.x - q.u * .13, q.y - q.u * .14, q.x + q.u * .13, q.y + q.u * .16, q]), put = [], hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   /* the fire is no place for a name; a small picture has only those of the nearest */
   const f0 = lobPx(add(lobAt(0, 0), [0, .1, 0])), f1 = lobPx(add(lobAt(0, 0), [0, 1.5, 0])); if (f0 && f1) { const w = (f0[1] - f1[1]) * .42; heads.push([f0[0] - w, f1[1], f0[0] + w, f0[1] + w * .4, null]) }
   let left = clamp(Math.round(st.width / 62), 4, GAME_MAX);
-  for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, ya = q.y - q.u * .19 - o.h, yb = q.fy + q.u * .05 + 2, sh = min(q.u * .3, o.w * .45), tryAt = [[ya, 0], [ya, -sh], [ya, sh], [yb, 0]]; let y = null, k = 0;
+  for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, ya = q.y - q.u * .19 - o.up - o.h, yb = q.fy + q.u * .05 + 2, sh = min(q.u * .3, o.w * .45), tryAt = [[ya, 0], [ya, -sh], [ya, sh], [yb, 0]]; let y = null, k = 0;
     o.dn = o.pos > 2 ? (o.dn || 0) + dt : 0;   /* (under the feet only while there is no room over the head) */
     if (left > 0 || q.pr > 5) for (const i of o.pos < 3 ? [o.pos, 0, 1, 2, 3] : o.dn > .9 ? [0, 1, 2, 3] : [3, 0, 1, 2]) { const [Y, dx] = tryAt[i], x = clamp(q.x + dx, st.left + w, st.left + st.width - w), r = [x - w, Y - 1, x + w, Y + o.h + 1]; if (abs(x - q.x) > w || r[1] < st.top - 4 || r[3] > st.top + st.height + 2 || heads.some(b => b[4] !== q && hit(r, b)) || put.some(b => hit(r, b))) continue; y = Y; k = i; left--; put.push(r); q.nx = x; break }
     const c = (y != null ? ' on' : '') + (q.talk ? ' tk' : '') + (LOB_SC.hov == q.p.id ? ' hov' : ''); if (c != o.cls) { o.cls = c; o.e.className = 'wn' + (q.p.me ? ' me' : '') + c } o.on = y != null; if (y == null) continue; o.pos = k;
