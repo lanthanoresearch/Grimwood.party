@@ -1,7 +1,7 @@
 // Who does the goals of a night, how soon, and who wins: with a player who does nothing, one who plays well, or none at all
 // (owner messages 164 and 289; docs/work/kills-helpers.md part 2, docs/work/balance.md). Whole nights in Node.
 //   node scripts/measure-goals.mjs [modes=obj,reach,hunt,roam] [who=idle,good,none] [seeds=1,2,3] [hard=1] [n=5] [secs=900] [mon=1] [root=<another tree of the game>] [v=1]
-//   who: idle stands where the night began; good knows every place, goes straight there and does the work, and fights and runs as the AI does;
+//   who: idle stands where the night began; good knows every place, goes straight there and does the work, wastes no time on finds once armed, fights and runs as the AI does but dodges half of what would hit;
 //        none: everybody is played by the AI (as with a person as the monster, who here is the AI too)
 import {join} from 'node:path';
 const arg = (k, d) => { const a = process.argv.find(a => a.startsWith(k + '=')); return a ? a.slice(k.length + 1) : d }, L = (k, d) => arg(k, d).split(',');
@@ -13,13 +13,13 @@ export const PLAYER = `globalThis.__P={who:'idle',B:null,log:[],
     if(S.k=='fire'&&!(e.lt&&e.lt.k=='torch'&&e.lt.lit)){const t=G.items.filter(i=>i.k=='torch'&&!i.fly&&i.fuel>30&&i.lit).sort((a,b)=>dist2(a.p,e.pos)-dist2(b.p,e.pos))[0];if(!t||e.lt&&e.lt.k=='torch')return false;if(dist2(t.p,e.pos)>1.2)go(e,I,t.p,0,.9);else{face(t.p,0);I.use=1}return true}
     if(d>(S.k=='fire'?1.9:/reach|board/.test(S.k)?3:1.3)){go(e,I,x.p,d>25&&e.en>25?1:0,S.k=='fire'?1.4:1);scan();return true}
     if(/reach|board/.test(S.k)){scan();return true}face(x.p,.3);const q=interact(e);if(S.k=='fire'||q&&q.a=='mode')I.use=1;return true},
-  input(e){if(this.who!='good'||!alive(e))return {...IDLE,yaw:e.look,pitch:0};const B=this.B||(this.B=Object.assign(mkHumAI(e.id),{brave:.8,loyal:.6,care:.4}));const nx=CREW.nx;if(CREW.night===G.setup)CREW.nx=1e9;e.ai=B;let I;try{I=aiThink(e,.05)}finally{e.ai=null;CREW.nx=nx}return {...I}},
+  input(e){if(this.who!='good'||!alive(e))return {...IDLE,yaw:e.look,pitch:0};const B=this.B||(this.B=Object.assign(mkHumAI(e.id),{brave:.8,loyal:.6,care:.4}));if(e.life<this.lf)e.life+=(this.lf-e.life)/2;this.lf=e.life;if(e.tool&&e.lt){B.gt=G.t+9;if(B.goal&&B.goal.k=='item')B.goal=null}const nx=CREW.nx;if(CREW.night===G.setup)CREW.nx=1e9;e.ai=B;let I;try{I=aiThink(e,.05)}finally{e.ai=null;CREW.nx=nx}return {...I}},
   /* a step of the night without the figures of those nobody is near, for speed (they are only asked where a claw lands or a body lies) */
   step(dt){T0+=dt;const M=monsters(),me=G.me,H=hunters();simStep(dt,me&&!me.ai?{[me.id]:readInput(me)}:{});G.ev.length=0;
     for(const e of G.ents)if(!(e.state=='dead'&&e.frozen)&&!e.out&&(e.state!='ok'||e.anim||M.some(m=>m!==e&&alive(m)&&dist2(m.pos,e.pos)<20)||e.mon&&H.some(h=>alive(h)&&dist2(h.pos,e.pos)<20))){e.rig.update(e,dt,surf);if(e.state=='dead'&&(e.deadT||0)>8)e.frozen=1}},
   arm(who){this.who=who;const mo=modeAI,ms=modeSend,P=this;modeAI=(e,...r)=>e===G.me&&!G.me.ai0&&P.who=='good'&&modeId()!='hunt'?P.task(e,...r):mo(e,...r);readInput=e=>P.input(e);
     modeSend=o=>{if(/found|empty|done|esc/.test(o.e)){const S=curStage()||{},x=(G.mp.S[G.md.st]||S).T,p=x&&o.i!=null&&x[o.i]?x[o.i].p:null;let by=o.by??o.id;if(by==null&&p)by=hunters().filter(alive).sort((a,b)=>dist2(a.pos,p)-dist2(b.pos,p))[0]?.id;P.log.push([round(G.t),o.e,S.k,by===G.me?.id?1:0])}return ms(o)};
-    paused=false;G.howNext=0;if(who=='none'&&G.me&&!G.me.mon)G.me.ai=mkHumAI(G.me.id)}};0`;
+    paused=false;G.howNext=0;if(who=='none'&&G.me&&!G.me.mon)G.me.ai=mkHumAI(G.me.id);if(who=='none'&&typeof HELP!='undefined')HELP.any=0}};0`;
 const NM = ['Easy', 'Normal', 'Hard', 'Brutal'], SECS = +arg('secs', 900), med = a => { a = a.filter(v => v != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : '-' };
 for (const mode of L('modes', 'obj,reach,hunt')) for (const hard of L('hard', '1')) for (const who of L('who', 'idle,good,none')) {
   const R = [];
