@@ -727,7 +727,10 @@ function lobLoUI() {
     card.append(det); box.append(card);
   });
 }
-function lobLoOpen() { if (lobLoadList().length) { lobLoUI(); lobPop('lobLo') } }
+function lobLoOpen() {
+  if (!lobLoadList().length) return; lobLoUI(); lobPop('lobLo');
+  const L = $('lobLoList'), c = L.querySelector('.cur'); if (c) L.scrollTop = c.offsetTop - L.offsetTop - (L.clientHeight - c.offsetHeight) / 2;   // (the one you wear, in sight on a small screen)
+}
 $('bLobLoX').onclick = () => lobPop('');
 /* from setting up to the lobby: who is here, and Start */
 function createLobbyNow() {
