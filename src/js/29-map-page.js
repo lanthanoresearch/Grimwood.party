@@ -9,7 +9,7 @@ vec3 mapPage(vec2 u,float back,float k,float sd,inout vec3 N,inout float R,inout
  float T=texture(uWsp,p+.5).r+(n.r-.5)*.05+(texture(uNo,u*9.).g-.5)*.02,w=wet-T,o=st-T,s=smoothstep(0.,.055,w)*step(.005,wet),dp=clamp(w*2.,0.,1.)*s,od=smoothstep(0.,.03,o),bl=max(s*(.35+.65*dp),od*(.25+.3*clamp(o*2.,0.,1.)));
  if(back<.5&&bl>.01){vec2 f=(vec2(texture(uNo,u*6.1).r,texture(uNo,u*6.1+.37).g)-.5)*.013*bl;vec3 a=textureLod(uPap,u+f,lo+.4).rgb,b=textureLod(uPap,u+f*.4,lo+1.2+1.5*bl).rgb,d=textureLod(uPap,u-vec2(f.x*.6,.0035+.0045*bl),lo+1.).rgb;
   c=mix(c,mix(min(c,mix(a,vec3(1.),.10)),b,.34)*mix(vec3(1.),d,.30),.9*bl);}
- c*=mix(vec3(1.),mix(vec3(.83,.812,.78),vec3(.785,.765,.725),dp),s)*(1.-.09*wet);
+ c*=mix(vec3(1.),mix(vec3(.84,.82,.785),vec3(.83,.808,.765),dp),s)*(1.-.05*wet);
  float ln=smoothstep(.0,.012,w)*smoothstep(.045,.014,w)*s*.5+(1.-s)*(smoothstep(0.,.008,o)*smoothstep(.034,.010,o)+.55*smoothstep(0.,.008,o-st*.42)*smoothstep(.03,.010,o-st*.42));
  c*=1.-vec3(.13,.19,.27)*ln-vec3(.02,.045,.09)*od*(1.-s);
  N=normalize(N+(n-.5)*(.30*wet*s+.24*st*(.4+.6*od)));R=mix(R,.55,s);sp=mix(sp,.055,s);return c;}`;
