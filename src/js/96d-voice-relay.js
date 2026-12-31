@@ -95,7 +95,7 @@ const voiceTapSrc = () => '(' + voiceTapWorklet + ')((' + vrCore + ')());';
 
 /* ok: the server takes voices ('ice' says so). cap: what this browser plays (1 ADPCM, 2 Opus too), 0 not known yet */
 const VR = {ok: false, C: vrCore(), cap: 1, opus: false, tap: null, rate: 0, to: [], q: 0, out: [], b: 0, c: 0, st: {p: 0, i: 0}, idle: 0, sent: 0, lost: 0, got: 0, bad: 0};
-const OPUS_R = 48000, ADPCM_R = 16000, VR_FULL = 4096;   // VR_FULL: bytes this page's socket may still have waiting
+const OPUS_R = 48000, ADPCM_R = 16000, VR_FULL = 4096;   // VR_FULL: bytes this page's socket may still have waiting (vrFlush)
 const vrOpusCfg = {codec: 'opus', sampleRate: OPUS_R, numberOfChannels: 1};
 /* what this browser can do, asked once */
 async function vrProbe() {
@@ -136,7 +136,7 @@ function vrPiece(x, first, rate) {
       E.e = new AudioEncoder({output: k => { if (VR.enc !== E) return; if (k.byteLength > E.buf.length) return; k.copyTo(E.buf); vrPack(E.buf.subarray(0, k.byteLength), 1) }, error: () => { if (VR.enc === E) vrNoOpus() }});
       E.e.configure({...vrOpusCfg, bitrate: 28000, bitrateMode: 'variable', opus: {application: 'voip', frameDuration: 20000}});
     }
-    if (VR.enc.e.encodeQueueSize > 10) { VR.lost++; return }
+    if (VR.enc.e.encodeQueueSize > 60) { VR.lost++; return }
     const a = new AudioData({format: 'f32-planar', sampleRate: OPUS_R, numberOfFrames: x.length, numberOfChannels: 1, timestamp: VR.enc.t, data: x}); VR.enc.t += 20000; VR.enc.e.encode(a); a.close();
   } catch (e) { vrNoOpus() }
 }
@@ -150,7 +150,9 @@ function vrPack(u, c) {
 const vrEnd = () => {};   // (nothing to do: what is left goes out by its timer)
 function vrFlush() {
   const d = VR.out, s = Net.sock; VR.out = []; if (!d.length || !VR.to.length || Net.kind != 'online') return;
-  if (s && s.bufferedAmount > VR_FULL) { VR.lost++; return }   // the line is full: the game's own messages come first
+  /* the line is full: the game's own messages come first. (Full for a quarter of a second, or very full: after a hiccup of this
+     page a second of voice goes out at once, and that is no slow line) */
+  const w = s ? s.bufferedAmount : 0; if (w <= VR_FULL) VR.full = 0; else if (w > 3 * VR_FULL || Date.now() - (VR.full = VR.full || Date.now()) > 250) { VR.lost++; return }
   Net.send('vr', {to: VR.to, q: VR.q = VR.q + 1 & 65535, c: VR.outC, b: VR.b || undefined, d}); VR.b = 0; VR.sent++;
 }
 
