@@ -46,3 +46,5 @@ dark; but the Beast and the Pale One are better off using their ability. The Ski
 - The Skinwalker: patient, prefers somebody alone, follows at a distance as a person, strikes from close by; hurt, it changes shape or goes off to come back.
 - The Shrike: from above, picks off whoever stands in the open, lifts and drops; keeps away from trees and houses.
 Also two of the same kind in one night should not act alike (temper per monster, by its number).
+
+**What the owner means first of all (message 366): the fighting itself must LOOK different.** The Pale One has exactly the Beast's moves. Each kind gets attack movements of its own (w366/moves for the Pale One; the Skinwalker and the Shrike when they are in). The table above about whom they go for and how they behave is "fine" and comes with it.

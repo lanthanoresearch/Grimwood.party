@@ -992,3 +992,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **365.** (after being asked to try with Brave's Shields off)
 
 > The shields were not up on Brave, and another thing to fix eventually is make sure the monsters have different preferences and different ways they fight or whatever, so they're not just copies of each other.
+
+**366.** (about 365, after a table of whom each kind goes for and how it behaves)
+
+> That's fine, but I meant more of like their actual fighting actions look different. Because I noticed with the pale one, it's literally the exact same moves as the beast.
