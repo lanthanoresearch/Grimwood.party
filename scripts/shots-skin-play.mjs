@@ -38,7 +38,7 @@ if (P('strike')) {
   await hold('{grab:0}'); for (let i = 0; i < 6 && !await E(`+(__m.state=='kill'||__v.state=='dead')`); i++) { await key('atk'); await step(8) } await say('kill', st); await step(20); await outs('kill-a', 1.6, 7, 1.6); await step(30); await outs('kill-b', 1.6, 7, 1.6); await step(60); await own('kill-own', 1); await say('killed', st);
 }
 if (P('shot')) {
-  for (const f of [0, 1]) { await E(`__me(${f},0);__vic(9);__v.tool={id:G.nid++,k:'rifle',ammo:5};refreshHold(__v);0`); await step(5); for (let i = 0; i < 2; i++) { await E(`hurtMon(__m,70,__v,'rifle');FX.parts&&0;0`); await step(4); await outs(`shot-${f}-${i}`, .8, 6, 1.3); await step(12) } await say('shot as ' + f, st); await step(20); await outs(`shot-${f}-after`, .8, 6, 1.3); await own(`shot-${f}-own`, 1); await step(60); await say('  later', st) }
+  for (const f of [0, 1]) { await E(`__me(${f},0);__vic(9);__v.tool={id:G.nid++,k:'revolver',ammo:5};refreshHold(__v);0`); await step(5); for (let i = 0; i < 2; i++) { await E(`hurtMon(__m,70,__v,'shot');0`); await step(4); await outs(`shot-${f}-${i}`, .8, 6, 1.3); await step(12) } await say('shot as ' + f, st); await step(20); await outs(`shot-${f}-after`, .8, 6, 1.3); await own(`shot-${f}-own`, 1); await step(60); await say('  later', st) }
 }
 if (P('person')) {
   await E(`__me(1,0);__vic(1.25);0`); await step(4); await key('atk'); await step(6); await outs('fist-a', 1.7, 4, 1.2); await own('fist-own', 1); await step(12); await say('a fist', st);
@@ -46,7 +46,7 @@ if (P('person')) {
   await E(`__v.life=3;0`); await step(10); await key('atk'); await step(24); await say('killed as a person', st); await outs('axe-dead', 1.7, 5, .9);
 }
 for (const [k, f, fm] of [['dead0', 0, 0], ['dead1', 1, 1], ['deadm', 1, .42], ['deadb', 0, .6]]) if (P(k)) {
-  await E(`__me(${f},0);__m.fm=${fm};if(${fm}&&!__m.dis)__m.dis=skinLook();__vic(9);0`); await step(3); await outs(k + '-0', .8, 6, 1.2); await E(`hurtMon(__m,5000,__v,'rifle');0`); await say(k, st);
+  await E(`__me(${f},0);__m.fm=${fm};if(${fm}&&!__m.dis)__m.dis=skinLook();__vic(9);0`); await step(3); await outs(k + '-0', .8, 6, 1.2); await E(`hurtMon(__m,5000,__v,'shot');0`); await say(k, st);
   let t = 0; for (const n of [8, 18, 30, 40, 60]) { await step(n); t += n; await outs(`${k}-${t}`, .8, 6, .8) } await say('  ', st); await own(k + '-own', 2);
 }
 /* its picture on the pages about players and results, as itself and as a person */
