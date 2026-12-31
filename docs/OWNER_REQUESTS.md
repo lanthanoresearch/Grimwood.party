@@ -1101,3 +1101,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > Amd a whole camp and stuff is into the ground because the ground is a hill.
 > Fix the big issues first
+
+**391.** (Dec 31, about 5:40 PM Central; the freeze fix was not live yet)
+
+> Now lobby seems fine
