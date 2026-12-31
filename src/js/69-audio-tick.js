@@ -26,7 +26,7 @@ const SND = {
   mbreath: ['mbreath', .75, 4.5, 1.25], clicks: ['clicks', .85, 7, 1.05], sniff: ['sniff', .8, 5, 1.15],
   bump: ['thud', .35, 2.5, 1.3], rustle: ['swish', .7, 2.5, 1.3],
   yes: ['mhm', .5, 3.5, 1.25], no: ['uhuh', .52, 3.5, 1.25], talk: ['murm', .48, 3.5, 1.25], shiv: ['shiv', .6, 3.6, 1.3],
-  paper: ['paper', .32, 1.6, 1.4], gogdn: ['gogdn', .4, 2.2, 1], gogup: ['gogup', .4, 2.2, 1], snslump: ['snslump', .42, 5, 1.1],
+  paper: ['paper', .32, 1.6, 1.4], papflap: ['papflap', .30, 1.5, 1.45], gogdn: ['gogdn', .4, 2.2, 1], gogup: ['gogup', .4, 2.2, 1], snslump: ['snslump', .42, 5, 1.1],
   fthump: ['fthump', 1.7, 26, 1], fhiss: ['fhiss', .85, 16, 1], fpop: ['fpop', 1.1, 60, .7], fburn: ['fburn', .55, 3.2, 1.25],
   mg: ['mg', 1.75, 20, .82], mgend: ['mgend', .95, 20, .8], mgspin: ['mgspin', .42, 7, 1.1], mgslow: ['mgslow', .36, 7, 1.1],
   thundc: ['thundc', 2.8, 90, .5], bird: ['bird', .16, 6, .8],
@@ -45,7 +45,7 @@ const AU_SX = {
   owl: { bus: 'amb', pri: 1, send: .6 }, coyote: { bus: 'amb', pri: 1, send: .8 }, fox: { bus: 'amb', pri: 1, send: .7 }, song: { bus: 'amb', pri: 1 }, caw: { bus: 'amb', pri: 1, send: .5 },
   frog: { bus: 'amb', pri: 1, h: 0 }, frogb: { bus: 'amb', pri: 1, h: 0 }, twig: { bus: 'amb', pri: 1, send: .5, h: .1 }, cricket: { bus: 'amb', pri: 0, h: .1 }, drip: { bus: 'amb', pri: 0, h: .1 },
   thunder: { bus: 'amb', pri: 4, send: 0 }, thundc: { bus: 'amb', pri: 4, send: 0 }, bird: { bus: 'amb', pri: 1 },
-  mg: { pri: 4, raw: 1, send: .3, dh: .5, duck: .3 }, mgend: { pri: 3, send: .5 }, fthump: { pri: 4, send: .5, duck: .15 }, fpop: { pri: 3, send: .5 }, fhiss: { pri: 2 }, paper: { pri: 1 }, gogdn: { pri: 3 }, gogup: { pri: 3 }, snslump: { h: .2 }, shiv: { pri: 1 },
+  mg: { pri: 4, raw: 1, send: .3, dh: .5, duck: .3 }, mgend: { pri: 3, send: .5 }, fthump: { pri: 4, send: .5, duck: .15 }, fpop: { pri: 3, send: .5 }, fhiss: { pri: 2 }, paper: { pri: 1 }, papflap: { pri: 0 }, gogdn: { pri: 3 }, gogup: { pri: 3 }, snslump: { h: .2 }, shiv: { pri: 1 },
   treecreak: { bus: 'amb', pri: 1 }, branchfall: { bus: 'amb', pri: 1 }, gust: { bus: 'amb', pri: 0, h: 0, send: .1 },
   /* (k: the music is turned down by default, a fright is not) */
   sting: { bus: 'music', pri: 5, send: 0, k: 1.6 }, sting_big: { bus: 'music', pri: 5, send: 0, k: 1.6 }, wph: { bus: 'music', pri: 1, send: .3, rate: [.7, .5] },
