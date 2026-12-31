@@ -11,7 +11,7 @@ await set(0, false); await E(`setDev('pad');0`);
 ok(await hold() == ' / ', 'the main menu, nobody there: nothing');
 await E(`Net.kind='online';hostGame(0);LB.code=Net.room='WXYZ';LB.players.push({id:'p2',pid:'dp2',name:'Mara',role:'h',ap:randAp()});lobbyUI();0`); await E(`setDev('pad');navMode('pad');0`); await step(3);
 ok(await hold() == 'talk / quiet', 'the lobby'); await wait(500);
-const foot = await E(`navHints();($('navH')||{}).textContent||''`); ok(/Hold to talk/.test(foot), 'the foot of the screen says how: ' + foot); if (process.argv[2]) await g.shot('pad-talk-lobby', process.argv[2]);
+const foot = await E(`navHints();($('navH')||{}).textContent||''`); ok(/Hold to talk/.test(foot), 'the foot of the screen says how: ' + foot); const lb = await E(`$('vM').textContent`); ok(lb == 'Hold View', 'and the mic button: ' + lb); if (process.argv[2]) await g.shot('pad-talk-lobby', process.argv[2]);
 await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup)}for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);LB.solo=false;Net.room=LB.code;setDev('pad');0`);
 ok(await E(`G.phase=='play'&&!navUi()&&!!chatGame()&&!G.me.mon`), 'a night with others'); await v();
 ok(await hold() == 'talk / quiet', 'in a night, held');
