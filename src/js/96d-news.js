@@ -7,7 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-31e', date: '2026-12-31', title: 'The Pale One', items: [
-    'A second monster: white, starved and fast. The host picks it in the setup, under Monster: the Beast, the Pale One, either by chance, or one of each.',
+    'A second monster: white, starved and fast. The host picks it when setting up the night: Monsters, Which monster. Or pick Random, or One of each.',
     'It hunts by sound. With its sight on, everything goes white, and only what moves or makes a noise shows. It is faster then, too.',
     'Its eyes shine white while it listens. Stand still and keep quiet, and you are not there.',
     'It has less life than the Beast, and its blows are lighter.',
