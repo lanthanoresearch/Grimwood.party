@@ -58,19 +58,21 @@ function mapMark(c, k, x, y, u) {
   else if (k == 'start') { pen(at([-3, 7, -3, -7.5]), 1.7); c.moveTo(...at([-3, -7.5])); c.lineTo(...at([6.5, -4.2])); c.lineTo(...at([-3, -1])); c.closePath() }
   else if (k == 'fire') { const P = inkCurve(at([0, 4, -3.4, 2, -3, -1.4, -.6, -3.4, -.4, -7, 2.6, -3.6, 3.6, -.2, 3, 2.6, 0, 4]), 4); pen(P, 1.3); pen(at([-4.4, 5.6, 4.4, 5]), 1.4) }
 }
-const MAP_R = {task: 9.5, out: 9.5, drop: 9.5, start: 8.5, fire: 7}, MAP_H = {task: 9, out: 9, drop: 9, start: 8.2, fire: 6.8};
+const MAP_R = {task: 9.5, out: 9.5, drop: 9.5, start: 8.5, fire: 7}, MAP_H = {task: 9, out: 9, drop: 9, start: 8.4, fire: 7.6};
 function mapPlaces(c, V, u, L, keep = []) {
   const n = c.canvas.width, s = n / V.w, B = keep.map(b => [...b]), e_ = 12 * u, over = (b, q) => b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3], hit = b => b[0] < e_ || b[1] < e_ || b[0] + b[2] > n - e_ || b[1] + b[3] > n - e_ || B.some(q => over(b, q));
+  /* where there are fires everywhere (A lot of places, 20c) the little flame says it: smaller, and the word is not written fifty times */
+  const lots = L.filter(q => q.k == 'fire').length > 24, uF = q => lots && q.k == 'fire' ? .7 * u : u;
   /* tasks first: theirs is the place and the word that must be there */
-  const o = ['task', 'out', 'drop', 'start', 'fire'], M = L.map(q => ({q, x: (q.p[0] - V.x0) * s, y: (q.p[2] - V.z0) * s, r: MAP_R[q.k] * u})).filter(m => isFinite(m.x + m.y)).sort((a, b) => o.indexOf(a.q.k) - o.indexOf(b.q.k)), out = [];
+  const o = ['task', 'out', 'drop', 'start', 'fire'], M = L.map(q => ({q, x: (q.p[0] - V.x0) * s, y: (q.p[2] - V.z0) * s, r: MAP_R[q.k] * uF(q)})).filter(m => isFinite(m.x + m.y)).sort((a, b) => o.indexOf(a.q.k) - o.indexOf(b.q.k)), out = [];
   for (const m of M) { const b = [m.x - m.r, m.y - m.r, 2 * m.r, 2 * m.r]; if (m.q.k == 'fire' && hit(b)) continue; B.push(b); out.push(m) }
   /* the words: right beside their sign where there is room, else further off with a line to it. No word on another, none on a sign, and no
      line through a word. Who has the least room round them chooses first, what is
      done last. If nothing is free, the line may go over a sign */
   const W = [], room = m => out.filter(a => a.q.k != 'fire' && hypot(a.x - m.x, a.y - m.y) < 60 * u).length;
   for (const m of [...out].sort((a, b) => (a.q.k == 'fire') - (b.q.k == 'fire') || a.q.done - b.q.done || room(b) - room(a))) {
-    const {q, x, y, r} = m, h = m.h = MAP_H[q.k] * u, w = m.w = inkWide(q.w, h); m.at = null; if (!q.w) continue;
-    for (const f of q.k == 'fire' ? [0] : [0, 10, 20, 32, 46, 62, 80, 100, 125, 150, -20, -46, -80, -125, -170]) {
+    const {q, x, y, r} = m, h = m.h = MAP_H[q.k] * u, w = m.w = inkWide(q.w, h); m.at = null; if (!q.w || lots && q.k == 'fire') continue;
+    for (const f of q.k == 'fire' ? [0] : [0, 10, 20, 32, 46, 62, 80, 100, 125, 150, 180, -20, -46, -80, -125, -170, -210]) {
       const f_ = abs(f), no = f < 0 ? W : B;
       for (let i = 0; i < 24 && !m.at; i++) {
         const a = (i & 1 ? -1 : 1) * ((i + 1) >> 1) * PI / 12, C = cos(a), S_ = sin(a), d = r + (3 + f_) * u, X = x + C * d + (C - 1) / 2 * w, Y = y + S_ * d + (S_ - 1) / 2 * h, b = [X - 2 * u, Y - 2 * u, w + 4 * u, h + 4 * u]; if (hit(b)) continue;
@@ -84,8 +86,8 @@ function mapPlaces(c, V, u, L, keep = []) {
   }
   /* clean paper round all of it first, then the ink, so that no sign wipes out part of the next */
   c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = PAPER; c.fillStyle = INK;
-  const go = m => { const {q, x, y} = m; c.beginPath(); mapMark(c, q.k, x, y, u); if (m.at) inkWrite(c, q.w, m.at[0], m.at[1], m.h, 1.3 * u, x | 0); if (m.li) inkPen(c, m.li, u) };
-  c.lineWidth = 3.4 * u; c.globalAlpha = .9; for (const m of out) { go(m); c.stroke() } c.globalAlpha = 1;
+  const go = m => { const {q, x, y} = m; c.beginPath(); mapMark(c, q.k, x, y, uF(q)); if (m.at) inkWrite(c, q.w, m.at[0], m.at[1], m.h, 1.55 * u, x | 0); if (m.li) inkPen(c, m.li, u) };
+  c.lineWidth = 4.6 * u; c.globalAlpha = .94; for (const m of out) { go(m); c.stroke() } c.globalAlpha = 1;
   for (const m of out) {
     go(m); c.fill(); if (!m.q.done) continue; const {x, y, r, h, w, at} = m;
     c.beginPath(); inkPen(c, [x - r * .95, y + r * .8, x + r * .1, y, x + r * .95, y - r * .85], 1.9 * u, 2 * u, 5 * u, 1); inkPen(c, [x - r * .9, y - r * .8, x, y + r * .05, x + r * .9, y + r * .8], 1.8 * u, 3 * u, 4 * u, 2);

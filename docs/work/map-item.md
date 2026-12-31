@@ -1,4 +1,4 @@
-# The map of the area (owner messages 214, 216, 223, 290)
+# The map of the area (owner messages 214, 216, 223, 290, 352)
 
 One sheet, drawn by one function (`src/js/36c-ink-map.js` `inkSheetGen`). In play it has on it what stays in its place tonight; at the end of the night the same land has everybody's way and an X for the dead (docs/work/end-of-night.md).
 
@@ -21,7 +21,19 @@ One sheet, drawn by one function (`src/js/36c-ink-map.js` `inkSheetGen`). In pla
   With nobody to write to (alone, chat off, under 18) the phone comes out all the same, with only the square on it. Taking it out folds an open map.
 - In its free corner a few handwritten words say what the night is about (`MAP_NOTE`, by mode): people have no mission display while they play (owner message 238).
 - The paper lets light through (30-render, material 51), so that it is not black with the moon behind it.
-- Speed 1.12 against 1.14 for empty hands (39-stats `CARRY.map`).
+- Speed 1.12 against 1.14 for empty hands (39-stats `CARRY.map`), and only when it is all there is in the hands. Beside a light, on the belt or on the back it weighs a little and speeds nobody up (`mapb`): what is in the hands decides.
+- **To be read** (owner message 352): water is thinned ink between firm banks, so that it is not taken for the road; one half of every roof is solid; hills and trees are in thinner ink than what is to be read, trees stand a
+  little further apart; words, letters and numbers are larger and stand on clean paper. The texture is taken a little sharper than its distance asks for (29-map-page). In the dusk the page has a little more light than before.
+- **A sheet, not a board** (`src/js/36d-map-sheet.js`): `mapSkin(x, y, K)` says where every point of it is: creases, a slight bow, the top leaning back, and what wind, water and folding do. The hands (`mapHand`)
+  and the drawing (`mapSheet`, `mapBend`: 19 x 19 points bent anew each frame, a third of a millisecond) both ask it, so they stay together. `mapRise`, once a frame from the rig, moves it: up and out of its folds in .6 s, breath, steps, a moment behind your look, as fast as your body turns, so that the hands keep up with it.
+  - Held (`mapHoldAt`) by both sides; on an upright screen by the lower edge; by one hand when the other has a light in it or that arm is broken (then the far side hangs). Thumb on the page, fingers flat behind it (15g `GRIPS.mapO`: its own bends).
+    In your own view the sheet is drawn exactly where the hands have it (`mpS.f`), not worked out again from the camera, which is a frame further on: turning and walking pulled the fingers through the page. Your own sheet and
+    body are drawn a little nearer than they are (`mapNearer`, depths only), so that a trunk or a twig before your face does not cut the map in two.
+  - Wind: the night's own gusts (31b `wxGust`) where the person is, none under a roof, a third behind walls, less between trees (`mapAir`). What is held does not move, the corners the most (on an ordinary night some 4 cm to and fro, in a storm 8 to 11: they curl over and back, the middle stays to be read). A gust close by is heard (`papflap`, 63c).
+- **Rain**: `wet` (0 to 1) and `stn` (the wettest it has been) on the item, in hundredths, so they go wherever the item goes. Only the host counts (`mapWet`, 40-sim): open, under open sky, about a fifth after half a minute of the hardest rain, two thirds after two minutes,
+  all of it after four; next to nothing under thick crowns, nothing under a roof or folded; snow slower and to .4 at most; swimming soaks it, folded too. It dries in minutes, by a fire in under one; `stn` stays: faint brown rims and cockles.
+  - Where the spots are: one picture made once (`mapSpots`), the same on every page, turned by the item's number: how wet the sheet has to be for each point to be wet. The page in the shader (`src/js/29-map-page.js`) darkens it there and lets the ink run.
+    Nothing is drawn again as it gets wet. The two numbers go to the shader in the instance's own data (`mapTold`), so sheets of several people differ.
 - Where from: a choice of start kit (`START_KIT`), and by chance on tables, beds and floors of farmhouses, cabins and barns, in wrecks and cars, and by camps (`mapLoot`, called last by 39c-loot, so nothing else
   lies elsewhere because of it; more with more Gear, none with Gear on None). Loot version 2: nights of older hosts have none. The host can leave them out (Things to find, Finding your way).
 - AI people carry it like anything else, never open it, and let go of it to fight.

@@ -55,6 +55,7 @@ ok(J(`(()=>{IN.e={};const r=[];for(const c of ['Digit1','Digit3','Digit5']){r.pu
 E(fl + ';0'); ok(hold('b14', 100) == '1,1,0,0,false,0,0', 'left on the d-pad is Back, at once'); ok(hold('KeyY', 50, '', 'kb') == '1,1,0,0,false,0,0', 'and Y');
 E(`G.me.lt={k:'torch',id:83,lit:1,fuel:99};0`); ok(hold('b14', 100) == '0,1,0,0,false,0,0' && hold('b14', 600) == '0,0,0,1,false,0,0', 'with a light, held it puts the light down');
 ok(hold('b12', 100) == '0,0,0,0,true,0,0' && hold('b12', 600) == '0,0,0,0,false,1,0', 'up on the d-pad: tapped the view, held the torch higher');
+E(`G.me.lt={k:'flash',id:84,lit:1,fuel:99};0`); ok(hold('b12', 100) == '0,0,0,0,true,0,0' && hold('b12', 600) == '0,0,0,0,false,1,0', 'and with a flashlight the same');
 E(`G.me.lt=null;0`); ok(hold('b12', 600) == '1,0,0,0,true,0,0', 'without a torch the view does not wait');
 ok(J(`(()=>{G.me.pk.fg=null;G.me.pk.hf=0;G.me.hip=[];return beltList(G.me).length})()`) == 0 && hold('b15', 600) == '0,0,1,0,false,0,0', 'nothing on the belt: nothing is shown');
 ok(J(`[bindLbl('flare'),bindLbl('sback'),(DEV='pad',bindLbl('dropl')),bindTxt('torch')]`).every((s, i) => i > 1 ? s.startsWith('Hold ') : s == 'RY'[i]) || J(`(DEV='kb',[bindLbl('flare'),bindLbl('sback')])`).join() == 'R,Y', 'and the hints say hold where it is held');
@@ -85,4 +86,13 @@ ok(J(`(()=>{const a=padSwap();S.ply='south';const b=padSwap();ctlSet('swap','pad
 E(`setBind('kb','drop',0,'KeyP');setBind('pad','drop',0,'b3');jobSplit('punch');setBind('pad','oPunch',0,'b16');jobSplit('swing',2);ctlStd('kb');0`);
 ok(J(`[Object.keys(S.dv.kb).length,ctlOf('swap','pad'),bindsOf('kb','drop')[0],bindsOf('pad','drop')[0],JSON.stringify(S.sep)]`).join() == '0,false,KeyG,b3,{"punch":1}' && !J(`jobsDead('kb')`).length, 'back to standard for one leaves the other alone');
 E(`ctlStd('pad');ctlStd('touch');0`); ok(J(`!Object.keys(S.sep).length&&!Object.keys(S.pb).length&&S.ply=='std'&&!padSwap()`), 'and then the other');
+/* ---------- talking with a controller (owner message 358) ---------- */
+E(`__fresh();DEV='pad';S.vc={mode:'ptt'};window.__v=[];vPttDown=()=>__v.push('talk');vPttUp=()=>__v.push('quiet');phoneKey=()=>__v.push('phone');AGE.v='a';AGE.lk='';Net.kind='online';Net.room=LB.code='ABCD';LB.solo=false;LB.host=true;window.__ui=false;uiBlocked=()=>__ui;G.phase='play';G.winner=null;G.setup=G.setup||{};G.me=G.me||G.ents.find(e=>!e.mon);BH.clear();IN.hp={};0`);
+const wait = ms => new Promise(r => setTimeout(r, ms)), v = () => J(`__v.splice(0)`).join();
+E(`bindTok('pad','b8',1);0`); await wait(60); E(`bindTick(.02);bindTok('pad','b8',0);0`); ok(v() == 'phone', 'View tapped takes out the phone, and nobody talks');
+E(`bindTok('pad','b8',1);0`); await wait(300); E(`bindTick(.02);0`); const a1 = v(); E(`bindTick(.02);bindTok('pad','b8',0);0`); ok(a1 == 'talk' && v() == 'quiet', 'View held talks until it is let go, and no phone comes out');
+E(`LB.solo=true;bindTok('pad','b8',1);0`); ok(v() == 'phone', 'alone there is nobody to talk to: the phone at once'); E(`bindTok('pad','b8',0);LB.solo=false;0`); v();
+E(`__ui=true;window.__B=n=>Array.from({length:17},(x,i)=>i===n);padTalk(__B(8),__B(-1));0`); const b1 = v(); E(`padTalk(__B(8),__B(8));padTalk(__B(-1),__B(8));0`); ok(b1 == 'talk' && v() == 'quiet', 'and in the lobby, the results and the menus of a game');
+E(`padTalk(__B(8),__B(-1));DEV='kb';padTalkTick();0`); ok(v() == 'talk,quiet', 'the controller put away: nobody is left talking');
+
 console.log(fails ? fails + ' failed' : 'binds ok'); process.exit(fails ? 1 : 0);

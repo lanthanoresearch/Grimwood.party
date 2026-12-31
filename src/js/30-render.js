@@ -57,7 +57,7 @@ vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}${WIND}
 void main(){vec3 s=iS.xyz;if(uFR>0.)s*=smoothstep(uFR,uFR*.78,distance(iP.xyz,uCam));vec3 l=aP*s;vec3 P=iP.xyz+qr(iQ,l);vN=qr(iQ,normalize(aN/s));float sw=aE.y;
  if(sw>0.){vec3 W=wind(P,sw*(1.+uTreeS*l.y*.06),l.y)-P;/* needles and leaves stay on their tree in a storm's gust: past a hand's width they give less and less */if(uStf>0.){float q=length(W),m=mix(.05,.18,uTreeS);if(q>m)W*=(m+m*(1.-exp((m-q)/.35)))/q;}P+=W;}if(uTreeS>0.){float g=gust(iP.xz),b=l.y*l.y*.0011*g;P.xz+=uWd.xy*b*(.62+.62*sin(uTime*(.75+iS.w*.3)+iS.w*9.))+vec2(-uWd.y,uWd.x)*b*.35*cos(uTime*(.66+iS.w*.25)+iS.w*7.);}
  if(uBend>0&&sw>0.)for(int i=0;i<8;i++){vec3 d=P-uCh[i].xyz;d.y*=.6;float q=dot(d,d),r=uCh[i].w;if(q<r*r){float k=1.-sqrt(q)/r;P.xz+=normalize(d.xz+1e-3)*k*.5*sw;P.y-=k*k*.45*sw*min(1.,l.y*2.);}}
- vP=P;vU=aU;vE=vec4(floor(aE.z*255.+.5)/* (a card may make 12.000001 of 12) */,aE.w,0,0);vA=vec2(aE.x,l.y);vS=iS.w;gl_Position=uVP*vec4(P,1.);}`;
+ vP=P;vU=aU;vE=vec4(floor(aE.z*255.+.5)/* (a card may make 12.000001 of 12) */,aE.w,iP.w/* (a map: how wet, 36d) */,0);vA=vec2(aE.x,l.y);vS=iS.w;gl_Position=uVP*vec4(P,1.);}`;
 const SFS=`${RIM_GLSL}in vec3 vP,vN;in vec2 vU;flat in vec4 vE;in vec2 vA;flat in float vS;uniform sampler2DArray uA,uN;uniform sampler2D uNo;uniform float uMoss,uMs,uFl;uniform vec4 uBl[8],uSee;uniform vec3 uSeeK;uniform int uBlN;
 #ifdef BAKE
 layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
@@ -65,6 +65,9 @@ layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
 out vec4 o;uniform sampler2D uPap;
 #endif
 ${LIT}${TBN}${SNOW_GLSL}
+#if !defined(BAKE)&&!defined(DEPTH)
+${MAP_GLSL}
+#endif
 void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/* 33 corn, 34 dry stalks (20b); from 36 on the things and houses with their own pictures (02d, 02e), from 44 on things without one: 44 polished brass, 45 walnut (40c), 46 army paint (39k), 47 red enamel (39b), 48 blades (40d) */vec2 u=vU+(fo||l>35.5?0.:vS*3.7);vec4 A;
 #ifdef DEPTH
  if(fo){if(texture(uA,vec3(u,l>33.5?8.:l>32.5?21.:l)).a<.4)discard;}
@@ -92,7 +95,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
 #endif
  }
 #ifndef BAKE
- else if(l>50.5){/* the map of the area (36d): its front is the sheet, the back bare paper */vec3 c=vE.y>.5?vec3(.86,.80,.67)*(.90+.18*texture(uNo,vU*1.3).r):texture(uPap,vU).rgb;alb=c*c*.66;R=.93;sp=.02;}
+ else if(l>50.5){/* the map of the area (36d): its front is the sheet, the back bare paper */R=.93;sp=.02;vec3 c=mapPage(vU,vE.y,vE.z,vS,N,R,sp);alb=c*c*.66;}
  #endif
  else if(l>42.5){/* old wallpaper (02e), vU in metres: faded stripes with a small flower, brown where water ran, torn off the plaster and the laths */
   vec2 q=vU;float n=texture(uNo,q*.31).r,n1=texture(uNo,q*vec2(1.7,1.1)+.3).r,n2_=texture(uNo,q*vec2(.62,.12)+.7).g;
@@ -147,7 +150,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #ifndef BAKE
  /* blood on what is not earth: floorboards, boulders, logs (the ground's own is in TFS) */
  for(int i=0;i<uBlN;i++){vec3 d=vP-uBl[i].xyz;if(d.y>.3||d.y<-1.3)continue;float r=uBl[i].w,q=length(d.xz);if(q>r+.4)continue;q+=(texture(uNo,vP.xz*.061).r-.5)*.9+(texture(uNo,vP.xz*.33).g-.5)*.4;float k=smoothstep(r,r*.6,q)*smoothstep(.25,.55,gN.y);alb=mix(alb,vec3(.034,.0024,.0018)*(.75+.5*al),k*.93);R=mix(R,.24,k);sp=mix(sp,.12,k);}
- if(uWf.x>.004){/* the rain (31c): under a roof everything stays dry; water runs down what stands upright */float W=uRfN<1?uWf.x:uWf.x*(1.-wxRoof(vP+(texture(uNo,vP.xz*.6).rgb-.5)*.3,.02));
+ if(uWf.x>.004&&!(l>50.5&&l<51.5)/* (a map is as wet as it is: 36d) */){/* the rain (31c): under a roof everything stays dry; water runs down what stands upright */float W=uRfN<1?uWf.x:uWf.x*(1.-wxRoof(vP+(texture(uNo,vP.xz*.6).rgb-.5)*.3,.02));
 #ifdef WINTER
   W*=1.-.85*snCov;
 #endif
@@ -159,7 +162,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #ifdef BAKE
  o=vec4(sqrt(alb*mix(.55,1.,ao)),1.);o1=vec4(normalize(vN)*.5+.5,1.);
  #else
- vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));if(l>24.5&&l<25.5)L_+=vec3(.55,.42,.20)*ao;/* a lit phone screen glows *//* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
+ vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.55,vec3(.14,.153,.176)*smoothstep(1.2,.7,distance(vP,uCam)));if(l>24.5&&l<25.5)L_+=vec3(.55,.42,.20)*ao;/* a lit phone screen glows *//* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
 #ifdef WINTER
  L_=snowSees(L_,snCov);
 #endif
@@ -421,9 +424,9 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* structures & items */
  {const td=min(.05,max(0,T0-(tentsFrame.t??T0)));tentsFrame(cam,td);smashFrame(cam,td)}tentsFrame.t=T0;/* all that share a model go in one drawing: with places everywhere (20c) that is a dozen fewer each frame */const gM=new Map(),gS=new Map(),gT=new Map(),gA=(G_,m,x)=>{const a=G_.get(m);if(a)a.push(x);else G_.set(m,[x])};for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))gA(gM,regMesh(r),r);if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)gA(gS,regMesh(r),r);if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)gA(gT,regMesh(r),r);if(r.ct&&r.ct.m&&d<Q.R){const m=r.ct.m,P=()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7));if(inFr(fr,r.x,r.h+1,r.z,4))list(m,P);if(d<55)list(m,P,{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(m,P,{ts:1})}}
  {const pR=a=>()=>{for(const r of a)push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7))};for(const[m,a]of gM)list(m,pR(a));for(const[m,a]of gS)list(m,pR(a),{sh:1});for(const[m,a]of gT)list(m,pR(a),{ts:1})}
- const it={it:1},iM=new Map(),iS=new Map(),iT=new Map();
- for(const p of S.props){if(p.many){/* many small things of one kind in one drawing (belt, cases: 40b) */if(inFr(fr,p.p[0],p.p[1],p.p[2],9))list(MS[p.m],()=>{for(const[c,q,k]of p.many)push(c[0],c[1],c[2],1,q,...k,.4)},it);continue}if(dist2(p.p,S.focus)<30)gA(iS,MS[p.m],p);if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){gA(iM,MS[p.m],p);if(tp&&p.ts&&dist(p.p,tp)<12)gA(iT,MS[p.m],p)}}
- {const pI=a=>()=>{for(const p of a)push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4)};for(const[m,a]of iS)list(m,pI(a),{sh:1});for(const[m,a]of iM)list(m,pI(a),it/* no moss grows on what is carried, and it is lit as people are (uKp) */);for(const[m,a]of iT)list(m,pI(a),{ts:1})}
+ const it={it:1},iM=new Map(),iN_=new Map(),iS=new Map(),iT=new Map();
+ for(const p of S.props){if(p.many){/* many small things of one kind in one drawing (belt, cases: 40b) */if(inFr(fr,p.p[0],p.p[1],p.p[2],9))list(MS[p.m],()=>{for(const[c,q,k]of p.many)push(c[0],c[1],c[2],1,q,...k,.4)},{it:1,nr:p.nr});continue}if(dist2(p.p,S.focus)<30)gA(iS,MS[p.m],p);if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){gA(p.nr?iN_:iM,MS[p.m],p);if(tp&&p.ts&&dist(p.p,tp)<12)gA(iT,MS[p.m],p)}}
+ {const pI=a=>()=>{for(const p of a)push(p.p[0],p.p[1],p.p[2],p.w||1,p.q,...(p.s||[1,1,1]),p.sd||.4)};for(const[m,a]of iS)list(m,pI(a),{sh:1});for(const[m,a]of iN_)list(m,pI(a),{it:1,nr:1});for(const[m,a]of iM)list(m,pI(a),it/* no moss grows on what is carried, and it is lit as people are (uKp) */);for(const[m,a]of iT)list(m,pI(a),{ts:1})}
  try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */
  const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1)||S.see&&S.see.lie&&seePlant(S.see.lie,o)==0||mfPlant(o)<.05/* 54d */)continue;const k=(o[0]==3?40+stickLie(o):o[0])*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
@@ -440,17 +443,17 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
   if(L_.d){ts_=1;const u=abs(L_.d[1])>.95?[1,0,0]:[0,1,0];uTM=M4.mul(L_.q?M4.persp(34/L_.n,34/L_.n,max(1,L_.n-60),L_.n+34):M4.persp(.62,.62,.35,60),M4.look(L_.p,add(L_.p,L_.d),u));pass(uTM)}
   else for(let f=0;f<4;f++){const D=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]][f],o=[[0,0],[1,0],[0,1],[1,1]][f];gl.viewport(o[0]*H,o[1]*H,H,H);pass(M4.mul(M4.persp(1.03,2.4,.2,34),M4.look(L_.p,add(L_.p,D),[0,1,0])))}gl.disable(gl.POLYGON_OFFSET_FILL)}
  /* main */
- const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uPap:T(mapTex(),14),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
+ const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uPap:T(mapTex(),14),uWsp:T(mapSpotTex(),13),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
  fenced('edge light',rimSkyLight,LU,S);/* 31e */
  if(SEA.n)fenced('tracks',trkDraw,cam);/* 20f */
  gl.bindFramebuffer(gl.FRAMEBUFFER,Q.ms?R.m:R.f);gl.viewport(0,0,R.w,R.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- chars(PR.ch,VP,e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),{...LU,uKp:KNEE*env.ex});
+ {const cu={...LU,uKp:KNEE*env.ex},sees=e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),mn=mapNear()/* 36d */;chars(PR.ch,VP,mn?e=>e!==G.me&&sees(e):sees,cu);if(mn)mapNearer(()=>chars(PR.ch,VP,e=>e===G.me,cu))}
  fenced('name tags',()=>tagDraw(VP,{...LU,uKp:KNEE*env.ex},cam,S.ents,e=>inFr(fr,e.pos[0],e.pos[1]+.9,e.pos[2],2),env.ex));/* 14t */
  fenced('wild animals',()=>wilDraw(WILM_.P,VP,LU,(x,y,z,r)=>inFr(fr,x,y,z,r),cam,WILD_FAR()));fenced('wild small',wilSmallDraw,VP,LU);
  const use=P=>{gl.useProgram(P.p);setU(P,LU)};
  use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open,...fieldU(),uHol:WIN.hol,...SEA.n?trkU():0});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);fenced('cliff',()=>rimCliffDraw(LU,cam,fr,S.warm));/* 21c */
- use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it?0:b.ug?.3:1,uMs:b.mo||0/* less moss: patches of it (22b, 22c) */,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uStf:b.tree||b.m.stf?1:0,uBend:b.ug?1:0,uSnw:b.it?0:1});drawI(b.m,b.o,b.n)}
+ use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it?0:b.ug?.3:1,uMs:b.mo||0/* less moss: patches of it (22b, 22c) */,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uStf:b.tree||b.m.stf?1:0,uBend:b.ug?1:0,uSnw:b.it?0:1});if(b.nr)mapNearer(()=>drawI(b.m,b.o,b.n));else drawI(b.m,b.o,b.n)}
  use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:env.morn||0,uCam:cam,...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
