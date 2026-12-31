@@ -57,7 +57,7 @@ or what is in front). All of it is distance, not brightness, so the Brightness s
 stay: it finds its way. `senseSee` halves the AI's reach by the same number.
 Measured (`shots-see.mjs all=1`: how far off somebody standing in the open is told apart; before, it was the Beast's): a usual night 17 m to 8, full moon
 60 to about 28, fog 22 to about 10, storm 36 and more to 8, with Brightness at 1.8 36 to 17. The AI: clear 45 m to 24, a usual night 11 to 5.5, fog and
-storm 9 to 4.5.
+storm 9 to 4.5. On a bare slope, where nobody stands out against anything: fog 8 to 4, storm 8 to 6, a usual night 8 to 8 but fainter.
 
 **Clicks at will** (message 363; 53b `CLICK`, `paleClicks`). The button the Beast roars with. One hard click: a wave of 46 m (its own ones 30), stronger,
 at once. It is the sound `pclick` with a loudness of 2, so older pages play and draw it too; `clickHard(e)` knows it, `pclack` is what it sounds like
