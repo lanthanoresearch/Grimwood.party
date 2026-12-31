@@ -65,11 +65,11 @@ async function check(title) {
 const gone = (A, id) => A.E(`{const h=G.ents.find(e=>e.name=='${id}');h.killer=monsters()[0].id;h.lastMon=monsters()[0].id;killH(h,'claw',1);0}`);
 const over = (...Ps) => Promise.all(Ps.map(P => P.until(`G.phase=='rise'||G.phase=='res'`, 'the night is over')));
 async function night(host, others, set, mon) {
-  await host.E(`Object.assign(SET,{open:false,max:4,fill:false,mon:1,who:'pick',len:30,wake:240,late:true,lives:1},${J(set)});if(!LB.code)hostGame(0);else{nextNight()}`);
+  await host.E(`Object.assign(SET,{open:false,max:4,fill:false,mon:1,who:'rand',cast:null,pick:[],len:30,wake:240,late:true,lives:1},${J(set)});if(!LB.code)hostGame(0);else{nextNight()}`);
   await host.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&!$('lobby').hidden`, 'a game'); const code = await host.E('LB.code');
   for (const P of others) { await P.E(`if(LB.code!='${code}'||G.phase!='menu'){if(LB.code=='${code}')nextNight();else{openPlay();playView('join');joinCode('${code}')}}`); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby') }
   await host.until(`LB.players.length==${others.length + 1}`, 'everybody in the lobby');
-  await host.E(`SET.pick=[LB.players.find(p=>p.name=='${mon}').pid];$('bGo').click()`);
+  await host.E(`Object.assign(SET,{who:'pick',cast:null,pick:[LB.players.find(p=>p.name=='${mon}').pid]});$('bGo').click()`);
   for (const P of [host, ...others]) await P.until(`G.phase=='play'&&!!G.me`, 'the night is on', 150000);
   ok(await host.E(`modeId()=='${set.mode}'&&${ent(mon)}.mon&&G.ents.length==${others.length + 1}`), set.mode + ' is on, ' + mon + ' the monster'); await sleep(1500);
 }
