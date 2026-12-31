@@ -3,6 +3,7 @@
 // monster failing when the night is up, Objectives with 1 to 8 of them played through by hand over several seeds, who
 // may still come in, old setups, a night from a host with the older game.
 // Usage: node scripts/test-mode-rules.mjs
+import {heliTakes} from './lib-heli.mjs';
 import {bootNode} from './lib-node-game.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5}), E = g.ev;
@@ -55,7 +56,7 @@ for (const n of [1, 2, 3, 4, 5, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od
     const k = E(`curStage()?curStage().k:''`); if (!k) break;
     const before = E('goalsDone()');
     E(`(()=>{const S=curStage(),me=G.me;for(const h of hunters())h.life=100;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}})()`);
-    run(.3); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2); E('G.t=G.md.wt+.01'); run(.2) }
+    if (E('!!heliStage()')) E(heliTakes()); run(.3); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2); E('G.t=G.md.wt+.01'); run(.2) }
     if (E('!G.winner&&!!curStage()&&curStage().k') == k && E('goalsDone()') == before && k != 'wait' && k != 'board') bad += k + ' stuck ';
   }
   ok(tot == n && !bad && E('G.winner') == 'esc' && twice <= 0, `objectives ${n} (${seed}): ${plan}: ${E('G.winner')}, ${E('G.R?modeLine(G.R):""')} ${bad}${twice > 0 ? ' a place used twice' : ''}`);

@@ -4,6 +4,7 @@
 // woods never end and keep making tasks, Last man standing ends with the last one standing, each mode's own choice, the
 // late-join rules, presets, and the lobby's new options.
 // Usage: node scripts/test-modes.mjs [classic,hunt,reach,obj,night,roam,lobby]   (after build.mjs)
+import {heliTakes} from './lib-heli.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
@@ -80,8 +81,10 @@ try {
     const fp = await E(`JSON.stringify(curStage().T[0].p)`); const fd = await E(`dist2(curStage().T[0].p,G.me.pos)`);
     ok(fd > 200, 'escape: the flares are far out (' + Math.round(fd) + ' m)');
     await E(`(()=>{const p=${fp};G.me.pos=[p[0]+1,p[1]+.1,p[2]+1];G.me.vel=[0,0,0]})()`);
-    await run(1);
-    ok(await E(`!!G.me.out&&!alive(G.me)`), 'escape: reaching the flares gets you out');
+    await run(3);
+    ok(await E(`!G.me.out&&alive(G.me)`), 'escape: reaching the flares does not get you out at once');
+    await E(heliTakes('me'));
+    ok(await E(`!!G.me.out&&!alive(G.me)`), 'escape: the helicopter takes you from there');
     await E(`(()=>{for(const h of hunters())if(!h.out)killH(h,'claw')})()`);
     const we = await run(1); ok(we == 'esc', 'escape: everyone else dead, one out: they got out (' + we + ')');
     ok(await E(`G.R.P.find(p=>p.id==G.me.id).ok==1&&/Got out/.test(fate(G.R.P.find(p=>p.id==G.me.id)))`), 'the results: you got out at ' + await E(`fate(G.R.P.find(p=>p.id==G.me.id))`));
@@ -100,6 +103,7 @@ try {
           else if(S.k=='fire'){for(const x of S.T){const r=reg(x.ri[0],x.ri[1]);r.lit=G.setup}}
           else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}
           else if(S.k=='wait')G.t=G.md.wt+.01})()`);
+        if (await E(`!!heliStage()`)) await E(heliTakes());
         await run(.5);
         if (await E(`curStage()&&(curStage().k=='board')`)) await E(`G.t=G.md.wt+.01`);
       }

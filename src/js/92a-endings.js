@@ -131,6 +131,12 @@ function finFlight(a, yaw, sp, T, t0 = 0) {
   const f = [sin(yaw), 0, cos(yaw)]; let y = -1e9; for (let d = -20; d <= sp * T + 30; d += 14) { const q = madd(a, f, d); y = max(y, heliFloor(q[0], q[2])) }
   return t => { const p = madd(a, f, sp * (t - t0)), pi = .10 + .008 * sin(t * .8), ro = .02 * sin(t * .6 + 1); return {p: [p[0], y - 3, p[2]], v: mul(f, sp), sp, yaw, pitch: pi, roll: ro, R: rotYXZ(yaw, pi, ro), hov: 0, k: 'fly', i: -1} };
 }
+/* somebody who got out sits in what carries them: at p (their feet), h over it, facing yaw. (posed at once: it moves faster than a frame's old place) */
+function finSit(e, p, h, yaw, look = yaw) {
+  Object.assign(e, {state: 'ok', pos: p, vel: [0, 0, 0], yaw, look, pitch: -.12, ground: true, crouch: false, prone: false, hng: 0, seat: [p[0], p[1] + h, p[2], yaw], tool: null, lt: null, fh: null, kst: 0});
+  refreshHold(e); try { e.rig.update(e, 1e-3, surf) } catch (x) { }
+}
+const finUp = L => { for (const e of L) { e.seat = null; e.pos = [e.pos[0], -400, e.pos[2]]; e.rig.first = 1 } };
 /* it is in the picture (54i draws HV.S; finOver takes it away) */
 function finHeli(H, o) { HV.film = 1; HV.S = {H, rope: null, beam: null, day: .7, ...o} }
 function finOver() { if (HV.film) { HV.film = 0; HV.S = null } if (RISE.film) for (const s of RISE.film) if (s.end) fenced('ending', s.end); RISE.film = null; RISE.fill = null }
@@ -159,13 +165,13 @@ function finFlown(R) {
   const ride = {d: d2, foc: {pos: s.f}, air: 1,
     cam(t, u, dt) {
       const H = F(t); finHeli(H, {dim: 1.6, day: .8});
-      On.forEach((e, i) => { const p = heliW(H, [.93, -1.28, z[i]]); if (e.state == 'dead') return; Object.assign(e, {state: 'ok', pos: p, vel: [0, 0, 0], yaw: yaw + PI / 2 + (i - 1) * .1, look: yaw + PI / 2 - .5 + .35 * sin(t * .5 + i * 2), pitch: -.12, ground: true, crouch: false, prone: false, hng: 0, seat: [p[0], p[1] + .46, p[2], yaw + PI / 2], tool: null, lt: null, fh: null, kst: 0, limb: e.limb}); refreshHold(e); try { e.rig.update(e, 1e-3, surf) } catch (x) { } });
+      On.forEach((e, i) => { const p = heliW(H, [.93, -1.28, z[i]]); if (e.state == 'dead') return; finSit(e, p, .46, yaw + PI / 2 + (i - 1) * .1, yaw + PI / 2 - .5 + .35 * sin(t * .5 + i * 2)); });
       this.foc.pos = On.length ? On[0].pos : H.p;
       /* beside them first, then back and up behind it, the whole forest under it and the sun ahead */
       const q = smooth(.22, .95, u), o = [lerp(4.2, 9, q), lerp(.15, 3.4, q), lerp(1.9, -17, q)], P = heliW({p: H.p, R: rotYXZ(yaw, 0, 0)}, o), a = heliW(H, [lerp(.75, 0, q), lerp(-.45, .1, q), lerp(.15, -.9, q)]); P[1] = max(P[1], heliFloor(P[0], P[2]) - 4);
       return {cam: P, aim: a, fov: lerp(.40, .52, q)};
     },
-    end() { for (const e of On) { e.seat = null; e.pos = [e.pos[0], -400, e.pos[2]]; e.rig.first = 1 } }};
+    end() { finUp(On) }};
   return pass ? [pass, ride] : [ride];
 }
 
@@ -178,11 +184,13 @@ function finDriven(R, S) {
     /* the camera beside its way, seeing it come and go */
     for (const s of [1, -1]) for (const o of [4.2, 5.2, 6.4, 3.6]) for (const k of [0, 3, -3, 6]) { if (C) break; const q = add(mid, add(mul(lf, s * o), mul(W.f, k))); q[1] = terrainH(q[0], q[2]) + 1.15; if (finFree(q, add(mid, [0, .9, 0])) && [.12, .3, .75, .95].every(v => { const p = madd(p0, W.f, W.l * v); p[1] = terrainH(p[0], p[2]) + 1; return sweep(q, p, .12) > .9 })) C = q }
   }
-  if (!C) return null; const D = finLen(R); let D_ = null;
+  if (!C) return null; const D = finLen(R), me = G.me, On = R.P.filter(p => p.out).map(p => G.ents.find(e => e.id == p.id)).filter(e => e && e.state != 'dead').sort((a, b) => (b === me) - (a === me)).slice(0, 2); let D_ = null;
   return [{d: D, foc: {pos: mid}, cam(t, u, dt) {
     const l = min(W.l, W.l * u / .92 * (.8 + .2 * u)), p = madd(p0, W.f, l), g = q => surf(q[0], q[2], terrainH(q[0], q[2]) + .1), a = g(madd(p, W.f, 1.4)), b = g(madd(p, W.f, -1.4)), s1 = g(madd(p, lf, .8)), s2 = g(madd(p, lf, -.8)); p[1] = (a + b) / 2;
-    RISE.car = {p, R: rotYXZ(W.y, atan2(b - a, 2.8) + .012 * sin(t * 9), atan2(s1 - s2, 1.6) + .015 * sin(t * 7)), f: W.f, t}; const q = norm(sub(add(p, [0, .8, 0]), C)); D_ = D_ ? norm(mix3(D_, q, 1 - exp(-6 * dt))) : q; CAMV.see = {p: [p[0], p[1] + .8, p[2], 1.6], k: [0, 0, 0], lie: null, meter: 0}; return {cam: C, D: D_, fov: .56};
-  }, end() { RISE.car = null }}];
+    RISE.car = {p, R: rotYXZ(W.y, atan2(b - a, 2.8) + .012 * sin(t * 9), atan2(s1 - s2, 1.6) + .015 * sin(t * 7)), f: W.f, t};
+    On.forEach((e, i) => finSit(e, add(p, m3v(RISE.car.R, [i ? .36 : -.36, .30, -.02])), .44, W.y));   // two of them in front
+    const q = norm(sub(add(p, [0, .8, 0]), C)); D_ = D_ ? norm(mix3(D_, q, 1 - exp(-6 * dt))) : q; CAMV.see = {p: [p[0], p[1] + .8, p[2], 1.6], k: [0, 0, 0], lie: null, meter: 0}; return {cam: C, D: D_, fov: .56};
+  }, end() { RISE.car = null; finUp(On) }}];
 }
 /* the soft light on what a scene is about: the open sky through a gap in the crowns (92 stageLights) */
 function finFill(LC) { const f = RISE.fill; if (!f || G.phase != 'rise') return; const k = f.k * smooth(0, 5, RISE.t), a = f.a; LC.push({p: add(a, [CAMV.D ? -CAMV.D[0] * 2.6 : 0, 3.6, CAMV.D ? -CAMV.D[2] * 2.6 : 0]), c: [5.2 * k, 4.6 * k, 4.9 * k], r: 13, keep: 1, i: 61}) }

@@ -25,3 +25,16 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - **Escape**: the helicopter with those aboard over the forest at first light; if some stayed behind, the light passes over the trees.
 - **Objectives**: what they finished (radio mast, truck leaving, fires burning). **Hunt, time up**: the creature goes, unharmed. **Last man standing**: the one who is left. **Public game**: short, on to the next.
 - Test: every mode, every way to end, 0-3 creatures, with bodies in water, indoors, on a slope, at the rim: a scene plays, the camera is outside of everything and the results come (Node), then one picture each.
+
+## As built
+- `54h-heli.js`: what it does and where it is. The host keeps one small record (`G.md.hl`, about 260 bytes, sent with the mode's state and saved with the night); the place, the tilt, the rope and everybody
+  on it follow from that record and the night's clock, so every page and the next host work out the same. Over the woods it keeps 52 m above the highest ground about (the tallest trees are 45 m); over a
+  flare place it comes down as low as the trees there let it (`heliTops`). Later messages count: no countdown anywhere, it wanders between the places with its light on the ground and zooms off across the map.
+- Escape has up to three flare places (the first one is where it always was); Objectives that end by air have one. Nobody is taken before they have waited 24 s; it usually arrives after 40 to 60 s.
+- On the rope: both hands free (what they held falls down there), 7 to 10 s, one every 2.7 s, four at a time; then it takes them away and is back about a minute later. Whoever is hit on the rope falls.
+  The noise tells what hunts them where the people under it stand.
+- `54i-heli-look.js`: the model, the lamps, the searchlight, the blurred rotors, the wind (its own two shader programs: two draws for the hull and rotor, up to three for tail rotor, beam and rope).
+- `54j-heli-ride.js`: your own pick-up seen from outside, Skip, "You made it out.", then the others. `63d-audio-heli.js`: two loops made by the sound lab, near and far.
+- `92a-endings.js`: the table `FINALES` (how it ended -> scene). Every scene looks for a side where the camera stands free the whole way and gives up if there is none; then the plain sunrise
+  (`lightSet`, `lightCam` in 92-cutscenes) is shown, which works anywhere (bodies in deep water, people in houses, at the rim).
+- Tests: `scripts/test-heli.mjs`, `scripts/test-endings.mjs` (Node, under a minute each).

@@ -4,6 +4,7 @@
 // against the growing cold, dawn, the way out). With three: each somewhere else, with a name and a coat of its own, they
 // hunt together, and only all three dead is a win.
 // Usage: node scripts/test-monster-count.mjs [0|3]
+import {heliTakes} from './lib-heli.mjs';
 import {bootNode} from './lib-node-game.mjs';
 let fails = 0; const only = process.argv[2], ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 11}), E = g.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`));
@@ -17,7 +18,7 @@ const MODES = J('MODE_LIST'), noise = () => J(`__ev.filter(x=>/roar|howl|wake|mr
 const work = () => { for (let c = 0; c < 40 && !E('G.winner'); c++) {
   const k = E(`curStage()?curStage().k:''`); if (!k) break;
   E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board')for(const h of hunters())if(alive(h)){h.pos=[...S.T[0].p];h.pos[1]=surf(h.pos[0],h.pos[2],500)}})()`);
-  run(.3, 1); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2, 1); E('G.t=G.md.wt+.01'); run(.2, 1) }
+  if (E('!!heliStage()')) E(heliTakes()); run(.3, 1); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2, 1); E('G.t=G.md.wt+.01'); run(.2, 1) }
 } };
 
 if (only != '3') {
