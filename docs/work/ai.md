@@ -46,3 +46,7 @@ hiding from a monster is actually realistic, but you're not going to be able to 
 
 LATER (owner message 360): the monster stays over a body on purpose now, sometimes far too long (50d-over-the-dead.js, A.why 'over'), because leaving at once told everybody
 that somebody was dead. It always does something there and always goes; a monster that only stares is still a fault (test-ai-stuck, test-over-dead).
+
+LATER (owner messages 226, 265, 289): AI people find the night's places for themselves (55h-know.js; see modes.md) and use ladders and the silo stairs (51b-lookout.js, `A.lo`): a crew's
+leader goes up a stand, a tower or a silo near by to look round, somebody chased goes up when the ladder is nearer to them than the monster is, and they come down the way they went up.
+`standClear` (55i-help.js) moves whoever stands idle at a ladder's foot or in a doorway for five seconds. `scripts/test-seekers.mjs` checks all of it.

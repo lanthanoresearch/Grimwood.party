@@ -36,6 +36,7 @@ One sheet, drawn by one function (`src/js/36c-ink-map.js` `inkSheetGen`). In pla
     Nothing is drawn again as it gets wet. The two numbers go to the shader in the instance's own data (`mapTold`), so sheets of several people differ.
 - Where from: a choice of start kit (`START_KIT`), and by chance on tables, beds and floors of farmhouses, cabins and barns, in wrecks and cars, and by camps (`mapLoot`, called last by 39c-loot, so nothing else
   lies elsewhere because of it; more with more Gear, none with Gear on None). Loot version 2: nights of older hosts have none. The host can leave them out (Things to find, Finding your way).
-- AI people carry it like anything else, never open it, and let go of it to fight.
+- AI people carry it like anything else and let go of it to fight. With nothing after them they stop, open it once, read it for about four seconds and fold it (`mapAI` in
+  55h-know.js): from then on they know the marked places, and nobody else does until told.
 - The drawing is a texture (`MAPT`), made a couple of milliseconds a frame from the moment you have a map or somebody close holds one open; until then the sheet is bare paper.
 - Tests: `scripts/test-map-item.mjs`, `scripts/test-map-places.mjs`, `scripts/test-grid.mjs` (Node), `scripts/test-phone-gps.mjs` (browser), `scripts/shots-map-item.mjs` (browser: mouse, touch, controller, pictures).
