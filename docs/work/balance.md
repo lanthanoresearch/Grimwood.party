@@ -63,8 +63,8 @@ hundred (Easy / Normal / Hard / Brutal). It goes for somebody else, or on the ea
 one nobody helped. A deadly blow only brings them down in about 80 / 65 / 40 / 15 in a hundred. Shooting or stabbing it from the ground draws it back. A
 person playing the monster is not touched. `node scripts/test-left.mjs` checks the shares, `node scripts/measure-left.mjs` plays scenes.
 **Over somebody on the ground** (`MULL` in 50d-over-the-dead.js, owner message 360): the AI monster cannot tell whether whoever it struck down is dead. It
-used to know, and turned away that instant, which told everybody. Now it is gone at once in about 25 to 40 in a hundred, else stays about 15 / 12 / 8 / 5 s in the
-middle (Easy / Normal / Hard / Brutal), now and then four times that, and never over 95 / 80 / 50 / 28 s for one body, coming back included. It strikes,
+used to know, and turned away that instant, which told everybody. Now it is gone within 2.5 s in about 20 / 25 / 40 / 60 in a hundred (Easy / Normal / Hard /
+Brutal), and stays 14 / 10 / 6 / 2 s in the middle of 60 deaths with nobody else near, 50 / 35 / 25 / 8 s or more in one of ten, and never over 95 / 80 / 50 / 28 s for one body, coming back included. It strikes,
 stamps, lifts and shakes, drags, pushes, sniffs, stands and listens, goes round, looks up, walks off and comes back, in no order and never one thing twice running.
 Nothing that chooses for it asks `alive()`: somebody living who lies still gets the same. People near by, light, shots and screams call it off by chance (within
 4.5 m at once), a blow or a shot always. A death far off or long after its blow means nothing to it. `MULL_KIND` gives each kind of monster its own temper by a row of

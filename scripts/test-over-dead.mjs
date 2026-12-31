@@ -34,7 +34,7 @@ if (PART == 'stay') {
   console.log(`     bodies it struck again: ${R.filter(r => r.maul.length).length}, pulled or thrown more than 3 m: ${R.filter(r => r.moved > 3).length}, limbs lost: ${R.filter(r => r.limbs < 4).length}; means to look again: ${R.filter(r => r.note).length}`);
   ok(st.some(t => t < 3) && pct(st, .9) > [22, 18, 10, 4.5][HARD], 'sometimes off at once, sometimes far too long');
   ok(Math.max(...st) <= [122, 104, 68, 40][HARD], 'and never without end');
-  ok(new Set(st).size > n * .6, 'no two alike as a rule');
+  const lg = st.filter(t => t >= 2.5); ok(new Set(lg).size > lg.length * .6, 'no two alike as a rule');
   ok(R.every(r => r.L.every((a, i) => !i || a[1] != r.L[i - 1][1])), 'never the same thing twice running');
   ok(R.every(r => r.L.every((a, i) => (r.L[i + 1] ? r.L[i + 1][0] : r.stay) - a[0] < 24)), 'never at one thing without end');
   ok(new Set(R.filter(r => r.L.length > 2).map(r => r.L.slice(0, 3).map(a => a[1]).join())).size > R.filter(r => r.L.length > 2).length * .6, 'no order it keeps to');
