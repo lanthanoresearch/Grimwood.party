@@ -429,7 +429,11 @@ Net.on.fr = m => {
   if (op == 'uninvd') { FR.inv = FR.inv.filter(x => !(x.id == m.id && x.code == m.code)); ncDrop('inv' + m.code); frChanged(); return }
   if (op == 'invall' || op == 'uninvall') { invAllGot(m); return }
   if (op == 'uninv') { if (m.err) toast(m.err, 4); return }
-  if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
+  if (op == 'inv') {
+    if (m.err) { delete FR.invTo[m.id]; toast(m.err, 4); frChanged(); return }   // (not sent: the row and the box for all friends say so)
+    if (FR.invNo) FR.invNo.ids = FR.invNo.ids.filter(id => id != m.id);
+    toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return;
+  }
   if (op == 'add') {
     const away = $('fr').hidden || PROF.view != 'friends';   // the Friends view says it in its own line
     if (m.err) { for (const k in FR.pend) delete FR.pend[k]; frMsg(m.err, 'bad'); if (away) toast(m.err, 4) }

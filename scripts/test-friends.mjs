@@ -386,6 +386,9 @@ async function part7() {
   /* by hand: the box says so */
   const otto = `FR.fr.find(f=>f.name=='Otto')`; await A.E(`frUninvite(${otto})`); await is(false, '1 of 2 invited', 'Otto taken back by hand: the box is off and says how many'); await cards(B, 0, 'his is gone');
   await A.E(`frInvite(${otto})`); await is(true, '2 friends invited', 'and by hand again: on'); await cards(B, 1, 'he has it'); await said();
+  /* one the server refuses is not shown as sent (asked twice within 20 seconds) */
+  await A.E(`{const f=${otto};delete FR.invTo[f.id];frInvite(f)}`); await A.until(`!FR.invTo[${otto}.id]`, 'a refused invite'); await is(false, '1 of 2 invited', 'refused: the box does not count it'); await said();
+  await P.click('#tInvAll'); await is(true, '2 friends invited', 'ticked again: true again'); await cards(B, 1, 'still one'); await said();
   /* the keyboard: all taken back */
   await A.E(`${box}.focus()`); await P.keyboard.press('Space'); await is(false, '2 friends', 'Space: taken back'); ok(await said() == 'Invites taken back', 'and said once'); await cards(B, 0, 'Otto\'s is gone');
   /* one by hand, then the rest: he gets no second one */
@@ -398,6 +401,8 @@ async function part7() {
   await B.E(`lobbyLeave()`); await sleep(300); await make(false); await is(false, '2 friends', 'the next private game starts with it off');
   await A.E(`toMenu();createGame(false,'Quick');LB.stage=1;lobbyUI();if(LB.code)throw 1;${box}.click()`); await A.until(`LB.code&&!FR.lot`, 'code and invites'); await is(true, '2 friends invited', 'ticked before the code was there: sent once it is'); const q = await A.E('LB.code');
   await B.until(`FR.inv.some(i=>i.code=='${q}')`, 'Otto\'s invite has the code of the new game'); await B.E(`frJoin('${q}','Nell')`); await A.until(`LB.players.some(p=>p.name=='Otto')`, 'and it lets him in');
+  /* more friends than places: who comes too late is told so */
+  await A.E(`while(ROOM()>2&&SET.max>2)SET.max--;lobbyUI();pushLobby()`); await X.E(`frJoin('${q}','Nell')`); await X.until(`!LB.joining&&/That game is full/.test(document.body.innerText)`, 'the last place taken: the next one is told that it is full'); ok(await A.E(`LB.players.length`) == 2, 'and only two are in');
   await make(true); ok(await A.E(`${box}.hidden`), 'a public game has no such box');
   await close(A, B, X);
 }

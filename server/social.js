@@ -656,20 +656,20 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (m.op == 'mute') { if (m.v) a.mute[b.id] = 1; else delete a.mute[b.id]; save(); tell(a, {t: 'fr', from: 'server', op: 'up', f: entry(b, a)}); return; }
     // an invite into the game you are in: friends only, and only to a game with room
     if (m.op == 'inv') {
-      if (!a.fr[b.id]) return reply({err: 'You can only invite friends.'});
+      if (!a.fr[b.id]) return reply({id: b.id, err: 'You can only invite friends.'});
       const code = String(m.code || '');
-      if (!ws.rooms || !ws.rooms.has(code)) return reply({err: 'Join or make a game first.'});
+      if (!ws.rooms || !ws.rooms.has(code)) return reply({id: b.id, err: 'Join or make a game first.'});
       const g = gameOf(code);
-      if (!g) return reply({err: 'Your game is not running.'});
-      if (g.cap && g.n >= g.cap) return reply({err: 'Your game is full.'});
+      if (!g) return reply({id: b.id, err: 'Your game is not running.'});
+      if (g.cap && g.n >= g.cap) return reply({id: b.id, err: 'Your game is full.'});
       // someone the host removed from it: the host inviting them back lets them in again; nobody else can
       unban(code, a.id, b.id);
       // (one line for whoever was removed, booted or left out: which it was is not theirs to know)
-      if (barred(code, b.id) || !mayIn(code, b.id)) return reply({err: (b.name || 'They') + ' cannot join this game.', id: b.id});
-      if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({err: 'You just invited ' + (b.name || 'them') + '.'});
-      if (!allow('inv:' + a.id, 30, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
+      if (barred(code, b.id) || !mayIn(code, b.id)) return reply({id: b.id, err: (b.name || 'They') + ' cannot join this game.'});
+      if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({id: b.id, err: 'You just invited ' + (b.name || 'them') + '.'});
+      if (!allow('inv:' + a.id, 30, 600e3)) return reply({id: b.id, err: 'You have sent a lot of invites. Wait a few minutes.'});
       allow(invKey(a, b, code), 1, INV_OUT);   // (they have it: inviting all friends leaves them out)
-      const pushed = invGive(a, b, code, g, true);
+      const pushed = invGive(a, b, code, g);
       reply({ok: 1, id: b.id, name: b.name || '', on: isOn(b) ? 1 : 0});
       if (pushed) pushed.catch(() => {});
       return;
@@ -685,9 +685,10 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     reply({err: 'Unknown request.'});
   }
   /* one invite: the card where they have the game open, else (and if they turned it on) a notification */
-  function invGive(a, b, code, g, push) {
+  function invGive(a, b, code, g, lot) {
     tell(b, {t: 'fr', from: 'server', op: 'inv', inv: {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()}});
-    return push && !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined}) : null;
+    if (isLooking(b) || b.mute[a.id] || !allow('invring:' + a.id + '>' + b.id + ':' + code, 1, 600e3) && lot) return null;   // (all friends, taken back and sent again: a phone does not ring twice)
+    return pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined});
   }
   const invKey = (a, b, code) => 'invout:' + a.id + '>' + b.id + ':' + code, inIt = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code));
   /* all friends at once, into the private game this one hosts: everybody who has no invite to it yet and is not in it. The same rules
@@ -706,7 +707,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       if (barred(code, id) || !mayIn(code, id)) { no.push(id); continue; }
       ids.push(id); if (!allow(invKey(a, b, code), 1, INV_OUT)) continue;   // (they have it already)
       const one = 'inv:' + a.id + '>' + id; allow.drop(one); allow(one, 1, 20e3); n++;
-      const p = invGive(a, b, code, g, allow('invring:' + a.id + '>' + id + ':' + code, 1, 600e3));   // (taken back and sent again: their phone does not ring twice)
+      const p = invGive(a, b, code, g, true);
       if (p) p.catch(() => {});
     }
     reply({ok: 1, n, ids, no: no.length ? no : undefined});

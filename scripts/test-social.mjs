@@ -304,7 +304,10 @@ try {
     f1.send('join', {code: hc, name: 'Fay 1', pid: 'dfay1'}); await sleep(100); f1.clear();
     ok((await lot('uninvall')).ok && await got(f0, 'uninvd') == 1 && await got(f1, 'uninvd') == 0 && await got(f4, 'uninvd') == 0, 'taken back from everybody who did not come');
     pushed.length = 0; const r3 = await lot('invall'); ok(r3.n == 32 && await got(f0) == 1 && !(await waitPush('fay3', 600)), 'and sent again, without a second ring on the phone');
-    for (let i = 0; i < 2; i++) await lot('invall'); ok(/a lot of invites/.test((await lot('invall')).err || ''), 'five lots in ten minutes, no more');
+    f0.ws.close(); const sub0 = newSub('fay0'), f0b = await device('fay0', 'Fay 0', 'fay-token-0'); f0b.fr('sub', {sub: sub0.json}); await f0b.wait('fr', m => m.op == 'sub'); f0b.ws.close(); await sleep(150);
+    await lot('uninvall'); pushed.length = 0; await lot('invall'); ok(!!(await waitPush('fay0')), 'who had only a card before and has the game closed now does get a notification');
+    h.clear(); h.fr('inv', {id: f5.me.id, code: 'ZZZZ'}); const bad = await h.wait('fr', m => m.op == 'inv'); ok(bad.err && bad.id == f5.me.id, 'an invite that cannot be sent says whose it was');
+    await lot('invall'); ok(/a lot of invites/.test((await lot('invall')).err || ''), 'five lots in ten minutes, no more');
     for (const f of [h, ...F]) f.ws.close(); await sleep(200) }
   /* remove */
   b.fr('rm', {id: c.me.id}); ok(!!(await c.wait('fr', m => m.op == 'gone' && m.id == b.me.id)), 'Bram removes Cleo: she hears it');
