@@ -38,7 +38,7 @@ function treeCutIs(c) {
   const k = e.tool && e.tool.k; if (G.host && (k == 'axe' || k == 'machete') && !e.anim.jab) { const t = treeFront(e, WPN[k].r * reachOf(e) - .75), N = t ? null : snagFront(e, 1.6); if ((t || N) && !meleePick(e, WPN[k])) {
     const s = strOf(e) * (e.anim.bad ? .45 : 1) * (.9 + random() * .2), p = e.pos, X = t || N, r = X.r; if (k == 'machete' && r > treeThin) { emit('snd', {n: 'knock', p: [X.x, e.pos[1] + 1, X.z], v: .8}); return }
     const m = k == 'machete' ? .4 : 1; if (N) snagHurt(N, s * m / treeBlows({r, sp: 2})); else treeHurt(t, s * m / treeBlows(t), t.x - p[0], t.z - p[2], e.id, 1); return
-  } } f(e);
+  } if (!meleePick(e, WPN[k]) && wallHack(e, k)) return } else if (G.host && k == 'bar' && !e.anim.jab && !meleePick(e, WPN[k]) && wallHack(e, k)) return; f(e);
 } }
 /* the creature: a swipe, a club or both fists (88h wallBlow), and its weight at a run */
 { const f = wallBlow; wallBlow = (m, reach, pow, v) => {
@@ -60,8 +60,8 @@ function treeLine(F, th, o) { const T = F.T, d = [sin(F.y), 0, cos(F.y)], q = [d
 /* where the foot of it ends up: off the stump, on the ground before it */
 function treeFoot(F) { const d = [sin(F.y), 0, cos(F.y)], k = F.R * 1.15 + .12, x = F.B[0] + d[0] * k, z = F.B[2] + d[2] * k; return [d[0] * k, min(0, terrainH(x, z) + F.R * .92 - F.B[1]), d[2] * k] }
 function treeRest(F, light) {
-  const o = treeFoot(F), up = TREES[F.t.sp].dead ? 0 : .2; let th = .85; const n = trunkOf(F.t).p.length;
-  for (let q = .87; q < 2.05; q += .025) { const L = treeLine(F, q, o); let hit = 0; for (let i = 1; i < L.length && !hit; i++) for (const f of [.5, 1]) { const p = mix3(L[i - 1][0], L[i][0], f), r = lerp(L[i - 1][1], L[i][1], f); if (hypot(p[0] - F.B[0] - o[0], p[2] - F.B[2] - o[2]) < 1.2) continue; if (p[1] - r * .92 - up * smooth(.3, .7, i / n) < treeBed(p[0], p[2], light) - .04) { hit = 1; break } } if (hit) break; th = q }
+  const o = treeFoot(F), up = TREES[F.t.sp].dead ? 0 : .12; let th = .85; const n = trunkOf(F.t).p.length;
+  for (let q = .87; q < 2.05; q += .025) { const L = treeLine(F, q, o); let hit = 0; for (let i = 1; i < L.length && !hit; i++) for (const f of [.25, .5, .75, 1]) { const p = mix3(L[i - 1][0], L[i][0], f), r = lerp(L[i - 1][1], L[i][1], f); if (hypot(p[0] - F.B[0] - o[0], p[2] - F.B[2] - o[2]) < 1.2) continue; if (p[1] - r * .62 - up * smooth(.3, .7, i / n) < treeBed(p[0], p[2], light) - .09) { hit = 1; break } } if (hit) break; th = q }
   return r3_(th);
 }
 const r3_ = v => round(v * 1e3) / 1e3;
@@ -117,20 +117,20 @@ function treeHits(F, P, t) {
   if (F.t0 + F.Tn - G.t < .12 && !F.brk) { F.brk = 1; treeSmash(F) }
   if (P.th < .45) return; const T_ = TREES[F.t.sp], cw = (T_.dead ? .8 : T_.f ? 1.6 : (T_.w || 2) * .45) * F.t.s;
   for (const e of G.ents) {
-    if (e.out || e.away || !alive(e) || F.hit.has(e.id) || e.state == 'held' || e.state == 'tree') continue; const x = e.pos[0] - O[0], z = e.pos[2] - O[2], a = x * d[0] + z * d[1], la = x * d[1] - z * d[0]; if (a < .5 || abs(la) > cw + 1) continue; let i = 1; while (i < L.length && al[i] < a) i++; if (i >= L.length) continue;
-    const f = clamp((a - al[i - 1]) / (al[i] - al[i - 1] || 1)), y = lerp(L[i - 1][0][1], L[i][0][1], f), r = lerp(L[i - 1][1], L[i][1], f), v = P.w * hypot(a, y - O[1]), wide = r + (e.mon ? .65 : .27), in_ = abs(la) < wide; if (!in_ && !(abs(la) < cw && a > F.t.H * .4)) continue;
-    if (y - r > e.pos[1] + treeTall(e) || y + r < e.pos[1] - .3) continue; F.hit.add(e.id); treeHit(F, e, in_ ? max(9, 14 * v * min(3, r / .2)) : 5 + random() * 8, d, la < 0 ? -1 : 1, in_);
+    if (e.out || e.away || !alive(e) || F.hit.has(e.id) || e.state == 'held' || e.state == 'tree') continue; const x = e.pos[0] - O[0], z = e.pos[2] - O[2], a = x * d[0] + z * d[1]; let la = x * d[1] - z * d[0]; if (a < .5 || abs(la) > cw + 1.8) continue; let i = 1; while (i < L.length && al[i] < a) i++; if (i >= L.length) continue;
+    const f = clamp((a - al[i - 1]) / (al[i] - al[i - 1] || 1)), lt = q => (q[0][0] - O[0]) * d[1] - (q[0][2] - O[2]) * d[0], c = lerp(lt(L[i - 1]), lt(L[i]), f)/* (trunks bend) */, y = lerp(L[i - 1][0][1], L[i][0][1], f), r = lerp(L[i - 1][1], L[i][1], f), v = P.w * hypot(a, y - O[1]), wide = r + (e.mon ? .65 : .27); la -= c; const in_ = abs(la) < wide; if (!in_ && !(abs(la) < cw && a > F.t.H * .4)) continue;
+    if (y - r > e.pos[1] + treeTall(e) || y + r < e.pos[1] - .3) continue; F.hit.add(e.id); treeHit(F, e, in_ ? max(9, 14 * v * min(3, r / .2)) : 5 + random() * 8, d, la < 0 ? -1 : 1, in_, c);
   }
 }
-function treeHit(F, e, D, d, s, trunk) {
+function treeHit(F, e, D, d, s, trunk, c) {
   const by = G.ents.find(q => q.id == F.by && q !== e), n = [d[1] * s, -d[0] * s]; emit('snd', {n: 'thud', p: e.pos, v: 1});
-  if (e.mon) { if (!trunk) return; hurtMon(e, clamp(D * .9, 18, 240), by && !by.mon ? by : null, 'throw'); if (!alive(e)) return; if (e.state == 'ok' || e.state == 'tree') { e.anim = null; e.charge = 0; e.fallK = [n[0] * 2, -.3, n[1] * 2]; setState(e, 'down'); e.deadDir = 1; e.downT = 2 + min(1.2, D / 120); emit('snd', {n: 'mdown', p: e.pos, id: e.id}) } treeClear(F, e, n); return }
+  if (e.mon) { if (!trunk) return; hurtMon(e, clamp(D * .9, 18, 240), by && !by.mon ? by : null, 'throw'); if (!alive(e)) return; if (e.state == 'ok' || e.state == 'tree') { e.anim = null; e.charge = 0; e.fallK = [n[0] * 2, -.3, n[1] * 2]; setState(e, 'down'); e.deadDir = 1; e.downT = 2 + min(1.2, D / 120); emit('snd', {n: 'mdown', p: e.pos, id: e.id}) } treeClear(F, e, n, c); return }
   D *= .85 + random() * .3; if (by && !by.mon) { if (ffOn()) { friendly(by, e); e.killer = by.id } else e.killer = null; if (D >= e.life) wrongDone(by, e, e.life, true) } else e.killer = null; e.lastMon = by && by.mon ? by.id : e.lastMon;
   cancelAct(e); e.fl = 1; e.hurtT = G.t; e.lastHow = 'tree'; e.life -= D; e.fallK = [n[0] * 1.2 + d[0] * .5, -.6, n[1] * 1.2 + d[1] * .5]; if (trunk && D > 14) emit('blood', {p: e.pos, r: min(.6, D / 160)});
-  if (e.life <= 0) { emit('snd', {n: 'crunch', p: e.pos, v: 1}); killH(e, 'tree'); return } const K = e.fallK; e.dz = max(e.dz || 0, min(1.4, D / 40)); if (e.state == 'ok') { fall(e, 'hit'); e.fallK = K } emit('snd', {n: D > 25 ? 'scream' : 'hurt', p: e.pos, id: e.id, v: .9}); if (trunk && D > 28 && random() < .6) breakLimb(e, floor(random() * 4)); if (trunk) treeClear(F, e, n);
+  if (e.life <= 0) { emit('snd', {n: 'crunch', p: e.pos, v: 1}); killH(e, 'tree'); return } const K = e.fallK; e.dz = max(e.dz || 0, min(1.4, D / 40)); if (e.state == 'ok') { fall(e, 'hit'); e.fallK = K } emit('snd', {n: D > 25 ? 'scream' : 'hurt', p: e.pos, id: e.id, v: .9}); if (trunk && D > 28 && random() < .6) breakLimb(e, floor(random() * 4)); if (trunk) treeClear(F, e, n, c);
 }
 /* nobody ends up in the wood: beside the trunk */
-function treeClear(F, e, n) { const O = F.B, x = e.pos[0] - O[0], z = e.pos[2] - O[2], la = abs(x * cos(F.y) - z * sin(F.y)), k = F.R + (e.mon ? .8 : .38) - la; if (k > 0) { const p = clearOf([e.pos[0] + n[0] * k, e.pos[1] + .3, e.pos[2] + n[1] * k], .3, 1); e.pos[0] = p[0]; e.pos[2] = p[2]; e.pos[1] = max(e.pos[1], terrainH(p[0], p[2])) } }
+function treeClear(F, e, n, c = 0) { const O = F.B, x = e.pos[0] - O[0], z = e.pos[2] - O[2], la = abs(x * cos(F.y) - z * sin(F.y) - c), k = F.R + (e.mon ? .8 : .38) - la; if (k > 0) { const p = clearOf([e.pos[0] + n[0] * k, e.pos[1] + .3, e.pos[2] + n[1] * k], .3, 1); e.pos[0] = p[0]; e.pos[2] = p[2]; e.pos[1] = max(e.pos[1], terrainH(p[0], p[2])) } }
 /* what is light under it breaks: furniture outside, fences, a car's roof; a heavy trunk goes through a house (host) */
 function treeSmash(F) {
   const L = treeLine(F, F.h, F.o), d = [sin(F.y), cos(F.y)], by = G.ents.find(q => q.id == F.by), S = new Set(), n = 22; let house = null, last = null;
@@ -141,7 +141,7 @@ function treeSmash(F) {
     const s = structAt(p[0], p[2]), B = s && HOUSE[s.t]; if (!B || F.R < .15) { last = null; continue } const [u, w] = toLoc(s, p[0], p[2]), in_ = abs(u) < B.w && abs(w) < B.l; if (!in_ && !(last && last[0] === s)) { last = [s, p]; continue }
     house = s; if (last && last[0] === s) { const h = wallMet(last[1], p); if (h) wallHurt(null, h, 99, d[0], d[1], 4) } if (in_ && !roofOpen(s, u, w)) roofBreak(s, u, w, null); last = [s, p];
   }
-  if (house && typeof downCheck == 'function') downCheck(house);
+  if (house) { const W = wallOf(house); if (W) W.hvy = (W.hvy || 0) + min(.4, F.R * F.t.H * .035); downCheck(house, by && by.mon ? by.id : 0) }
   /* and the low branches of the trees it brushes past */
   let m = 0; for (let i = 1; i < L.length && m < 5; i++) for (const b of branchesNear(L[i][0], 1.7)) if (m < 5 && b.tree && !treeGone(b.tree)) { m++; const [x, z] = b.id.split('_').map(v => v / 20); emit('rk', {x, z}); takeRock(x, z) }
 }
@@ -154,7 +154,7 @@ function treeLies(F, quiet) {
   if (!quiet) treeLandFx(F, L); if (!G.host || quiet) return;
   const E = L[L.length - 1][0]; noiseMade([t.x, t.y + 1, t.z], 170, 'steps', {g: 'treef' + F.key, by: F.by}); if (WIL.s) WIL.q.push({p: mix3(F.B, E, .5), r: 110});
   /* who had just stepped there anyway stands beside it, not in it */
-  for (const e of G.ents) if (!e.out && alive(e)) for (const l of F.logs) if (spSeg(l, e.pos[0], e.pos[2]) < l.r * .95 && e.pos[1] < lerp(l.a[1], l.b[1], .5) + l.r * .4) { const s = (e.pos[0] - F.B[0]) * cos(F.y) - (e.pos[2] - F.B[2]) * sin(F.y) < 0 ? -1 : 1; treeClear(F, e, [cos(F.y) * s, -sin(F.y) * s]); break }
+  for (const e of G.ents) if (!e.out && alive(e)) for (const l of F.logs) if (spSeg(l, e.pos[0], e.pos[2]) < l.r * .95 && e.pos[1] < lerp(l.a[1], l.b[1], .5) + l.r * .4) { const c = ((l.a[0] + l.b[0]) / 2 - F.B[0]) * cos(F.y) - ((l.a[2] + l.b[2]) / 2 - F.B[2]) * sin(F.y), s = (e.pos[0] - F.B[0]) * cos(F.y) - (e.pos[2] - F.B[2]) * sin(F.y) < c ? -1 : 1; treeClear(F, e, [cos(F.y) * s, -sin(F.y) * s], c); break }
   for (const e of G.ents) if (e.ai) { e.ai.stT = 0; if (e.ai.pt) e.ai.pt = null }
   treesLimit();
 }
@@ -166,7 +166,7 @@ function treeClean(v) { const F = treesOf().fell.get(v.i + '_' + v.j); if (!F ||
 function treeHides(a, b) {
   if (TREEF.of !== PROPS || !TREEF.fell.size) return false; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], D2 = dx * dx + dz * dz || 1e-6;
   for (const F of TREEF.fell.values()) { if (F.st != 2) continue; const q = clamp(((F.B[0] - a[0]) * dx + (F.B[2] - a[2]) * dz) / D2); if (hypot(a[0] + dx * q - F.B[0], a[2] + dz * q - F.B[2]) > F.t.H + 2) continue;
-    for (const l of F.logs) { const lx = l.b[0] - l.a[0], lz = l.b[2] - l.a[2], den = dx * lz - dz * lx; if (abs(den) < 1e-6) continue; const ex = l.a[0] - a[0], ez = l.a[2] - a[2], u = (ex * lz - ez * lx) / den, v = (ex * dz - ez * dx) / den; if (u < .02 || u > .98 || v < 0 || v > 1) continue; if (abs(a[1] + dy * u - lerp(l.a[1], l.b[1], v)) < l.r * .92) return true } }
+    for (const l of F.logs) { const lx = l.b[0] - l.a[0], lz = l.b[2] - l.a[2], den = dx * lz - dz * lx; if (abs(den) < 1e-6) continue; const ex = l.a[0] - a[0], ez = l.a[2] - a[2], u = (ex * lz - ez * lx) / den, v = (ex * dz - ez * dx) / den; if (u < .02 || u > .98 || v < 0 || v > 1) continue; const h = a[1] + dy * u - lerp(l.a[1], l.b[1], v); if (h < l.r * .92 && h > -l.r - .3/* (grass and twigs close the gap under it) */) return true } }
   return false;
 }
 /* the creature that fell out of its tree (host) */
