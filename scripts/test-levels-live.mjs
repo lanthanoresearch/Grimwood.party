@@ -3,7 +3,7 @@
 //   1. Last man standing: a dead one, two alive, the monster with a third of them.   2. Hunt: one reloads on the way, one leaves early, the monster dies.
 //   3. Escape: the host leaves, a guest goes on as the host; one is out, one dies, the monster's page is closed before the end.
 //   4. The public game, two players.   5. A night offline before there is an account; the same night sent again, and from two tabs.
-// Usage: node scripts/test-levels-live.mjs [parts=1,2,3,4,5]   (after node scripts/build.mjs; cd server && npm install). 6 to 10 minutes.
+// Usage: node scripts/test-levels-live.mjs [1,2,3,4,5]   (the parts to run; after node scripts/build.mjs; cd server && npm install). 6 to 10 minutes.
 import {createRequire} from 'node:module';
 import {mkdtempSync, readFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -11,7 +11,8 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-const PARTS = (process.argv[2] || '1,2,3,4,5').split(',').map(Number), DATA = mkdtempSync(join(tmpdir(), 'gw-lvl-'));
+const PARTS = (process.argv[2] || '1,2,3,4,5').replace(/^parts=/, '').split(',').map(Number), DATA = mkdtempSync(join(tmpdir(), 'gw-lvl-'));
+if (!PARTS.length || PARTS.some(n => !(n >= 1 && n <= 5))) { console.error('which parts? like 1,2: ' + process.argv[2]); process.exit(2) }
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:${port}/`;
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
@@ -23,7 +24,7 @@ const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
 for (let i = 0; i < 100 && !srvLog.includes('server on'); i++) await sleep(100);
 if (!srvLog.includes('server on')) { console.error('server did not start:\n' + srvLog); process.exit(1) }
-log('server on', port);
+log('server on', port, 'parts', PARTS.join(','));
 
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
 const errs = [];
@@ -64,11 +65,11 @@ async function check(title) {
 const gone = (A, id) => A.E(`{const h=G.ents.find(e=>e.name=='${id}');h.killer=monsters()[0].id;h.lastMon=monsters()[0].id;killH(h,'claw',1);0}`);
 const over = (...Ps) => Promise.all(Ps.map(P => P.until(`G.phase=='rise'||G.phase=='res'`, 'the night is over')));
 async function night(host, others, set, mon) {
-  await host.E(`Object.assign(SET,{open:false,max:4,fill:false,mon:1,who:'pick',len:30,wake:240,late:true,lives:1},${J(set)});if(!LB.code)hostGame(0);else{nextNight()}`);
+  await host.E(`Object.assign(SET,{open:false,max:4,fill:false,mon:1,who:'rand',cast:null,pick:[],len:30,wake:240,late:true,lives:1},${J(set)});if(!LB.code)hostGame(0);else{nextNight()}`);
   await host.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&!$('lobby').hidden`, 'a game'); const code = await host.E('LB.code');
   for (const P of others) { await P.E(`if(LB.code!='${code}'||G.phase!='menu'){if(LB.code=='${code}')nextNight();else{openPlay();playView('join');joinCode('${code}')}}`); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby') }
   await host.until(`LB.players.length==${others.length + 1}`, 'everybody in the lobby');
-  await host.E(`SET.pick=[LB.players.find(p=>p.name=='${mon}').pid];$('bGo').click()`);
+  await host.E(`Object.assign(SET,{who:'pick',cast:null,pick:[LB.players.find(p=>p.name=='${mon}').pid]});$('bGo').click()`);
   for (const P of [host, ...others]) await P.until(`G.phase=='play'&&!!G.me`, 'the night is on', 150000);
   ok(await host.E(`modeId()=='${set.mode}'&&${ent(mon)}.mon&&G.ents.length==${others.length + 1}`), set.mode + ' is on, ' + mon + ' the monster'); await sleep(1500);
 }

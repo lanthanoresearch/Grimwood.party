@@ -31,7 +31,9 @@ function mcSaved() {
   const L = mcNameless(mcPlan(SET, LB.solo)), o = {...SET, ...mcOld(L, myPid(), LB.solo)}; if (o.who == 'pick') { o.who = 'rand'; o.pick = [] }
   return {who: o.who, mk: o.mk, cast: L.length ? {w: mcW(o, LB.solo), k: o.mk, L} : null};
 }
-function mcFresh() { SET.bar = []; if (SET.who == 'pick' || SET.cast && SET.cast.L && SET.cast.L.some(s => s.w == 'p')) Object.assign(SET, {pick: []}, mcSaved()) }
+function mcFresh() {
+  SET.bar = []; if (SET.who == 'pick' && !(SET.pick || []).length && !(SET.cast && SET.cast.L)) SET.who = 'rand';   // (kept from before, with nobody named: by chance, not the AI, who would take a person's place)
+  if (SET.who == 'pick' || SET.cast && SET.cast.L && SET.cast.L.some(s => s.w == 'p')) Object.assign(SET, {pick: []}, mcSaved()) }
 /* to the others: people by their connection, never by their account */
 const mcCfg = () => ({cast: {L: mcPlan(SET).map(s => { const p = mcWho(s); return s.w == 'm' || s.w == 'p' ? {w: 'p', id: p ? p.id : '-', n: p ? nOK(p.name) : s.n, k: s.k, x: s.x} : s })}, bar: LB.players.filter(p => SET.bar.includes(p.pid || p.id)).map(p => p.id)});
 function mcClean(c) {

@@ -1026,3 +1026,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **373.** (Dec 31, about 10:45 AM Central)
 
 > I don't really want the game semi. Just make sure that when you're setting up the game in private for your friends and only your friends or whatever, that you can just invite whoever you want to play from there, or you can create it a public game, but the only 2 are needed. That's why I was thinking about having a 3rd. And then make sure that you can set all monsters difficulty, so you can have like the normal monster being ridiculous, or the white monster being weak, or different monsters being different levels and different things. So pretty much have full customization.
+
+**374.** (Dec 31, about 11:18 AM Central)
+
+> And when you're setting up a private game, there should be a checkbox or whatever that you can check that says invite all my friends.
