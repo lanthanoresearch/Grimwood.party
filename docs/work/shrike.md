@@ -3,8 +3,22 @@
 The fourth monster (39b-monsters.js, kind 3, key `f`, `isShrike(m)`). four-monsters.md decides (and owner messages 345, 365, 366); three-monsters.md part 3 has the feel of its flight and
 its body, without its outline sight, tiring wings and heartbeats: those are dropped. Its body will have its own paper, shrike-body.md.
 
-**Now**: the bare kind. It walks, fights and sounds like the others in the Pale One's body; its button does nothing. `soon: 1` in its row of MTYPES keeps it out of the cards, Random and
-the public game. A setup that says its letter has it: `SET.mk='f'` (tests: `pre: "SET.mk='f'"`, the other monster tests: `MK=f`).
+**Now**: the rules are in: it flies, falls on people, snatches and drops them, is shot down, has its own mind, and people know what to do about it. Its body, voice and movements come from the other
+half; until then it is drawn as the Pale One. `soon: 1` in its row of MTYPES keeps it out of the cards, Random and the public game. A setup that says its letter has it: `SET.mk='f'`.
+
+## How it plays
+- **Flight** (53g): its button takes off (a hop up, wings open) and lands. Move goes where you look, always level; Jump up, Crouch down (down onto the ground is landing too). It hovers, stops within half a
+  metre, turns on the spot. No tiring, no wait. One function moves it on the host's page and its own (`flyMove`).
+- **What stops it**: ground, walls, roofs, silos, wires; under a roof it cannot go or take off (`flyRoofed`, `coverOver`); living crowns are solid (`crownPush`), also big enough to sit on. The world's edge as for
+  everybody. Not from water, not with its hands full of something big. Roofs and silos bear it: it sits there, nothing caves in.
+- **The fall** (46f): Attack in the air when nobody is within reach of its claws: it falls on who is nearest to the middle of the view and has nothing over them, else to where it looks. 3 m hurts (34), 18 m
+  and more is death. The last .45 s it can no longer turn: who runs flat out then gets away, and it lies helpless 1.6 s. Jumping down from a tree or a leap counts the same way: that is all it has without its power.
+- **Snatch**: Grab in the air swoops up to 7.5 m and takes somebody off the ground: at most 8 m up, 7 s, slow. Attack, Grab, Drop or Throw lets go; the fall does the rest (`dropped`). They fight free as from any grab.
+- **Struck down**: one blow of 50, or enough pain in a short time, and it drops like a stone and lies 1.7 s.
+- **Its mind** (53h): circles, sits on tree tops and listens, goes for who stands in the open and alone, from as high as `SKA.high`; waits outside a roof or trees, then somebody else, or on foot; goes off when hurt.
+- **People** (53h): hear its wings (22 m gliding, 52 m climbing; 12 m in the fall; nothing when it sits), get under a tree or a roof and wait there, shoot at it, jump aside.
+- **Controls** (88t): on touch Jump turns into an arrow up while it flies and an arrow down stands beside it; on a controller Crouch is down while held. The camera hangs a little farther off and higher. What it
+  could do to somebody under it is said at the bottom.
 
 ## What it is doing: `wingOf(m)` (53g-shrike-fly.js)
 The rules write it with `shrikeSet(m, {...})`; the body, the voice and the view only read it. It is there on every page, for every Shrike, also in portraits (all 0).
@@ -18,6 +32,7 @@ The rules write it with `shrikeSet(m, {...})`; the body, the voice and the view 
 | `stun` | 1 while it lies helpless after a miss. `left`: how much longer, only the host's | bit 4 |
 | `hit` | 1 from being struck out of the air until it is on the ground (then `state` 'down' as for every kind) | bit 8 |
 | `perch` | 0, or what it sits on: 1 a tree top, 2 a roof, 3 a post. It sits where `m.pos` is; `air` is 0 | bits 16, 32 |
+| `ld` | 1 while its button is bringing it down (the rules' own; the body can bend its legs for it) | bit 64 |
 | `t` | seconds since any of these changed: the clock for the fall, the stun, being struck, perching, the landing | no, runs by itself |
 | `b`, `n`, `hard` | the wing beat: `b` 0..1 through one beat (down from 0, lowest at .5), `n` how many so far (a sound, a push on the body each time it goes up), `hard` 0..1 (0 glides or is folded) | no, every page makes it from the speed |
 
@@ -26,7 +41,7 @@ What every kind has already is used as it is: speed and climb `m.vel` (climb is 
 On the wire: `wg` in its snapshot (packEnt), nothing on foot, one number in the air, `[number, from, at]` in a fall: 2 to 12 characters, only when it changes. A new field goes into this table first.
 Only one of `dive`, `stun`, `hit`, `perch` at a time. Everything is 0 when it dies, swims or climbs.
 
-Its numbers: `MTYPES[3]`, and `fly` in it (metres, seconds): run 10.7, walk 5.5, up 5.5, down 7, drift .5, off .7, land .5, high 45, dive 30, crush [3, 14], miss 1.6. Only run is the owner's; the rest is a start.
+Its numbers: `MTYPES[3]`, and `fly` in it (metres, seconds): run 10.7, walk 5.5, up 5.5, down 7, drift .5, off .7, land .5, high 45, dive 30, crush [3, 18], miss 1.6, hurt [34, 88], hit 1.25, struck 50, carry (run 5.2, up 3, high 8, t 7).
 
 **Blows**: `MFIGHT` (46e) has a column for it in 46f. Times and numbers there are the rules' (start: `claw` from .24, len .7, chain .42; the third in a row is the peck). The body says which movement shows
 a blow: it adds its movements to `FMOV` in its own file and then sets `MFIGHT.claw[3].mv` and so on, so nobody asks for a movement that is not there. `m.anim.n` keeps the names there are (claw, grab, lift, slam, stomp, ...):
@@ -57,16 +72,12 @@ Camera, input and touch are changed by wrapping them in 88t, not in 85. `release
 - 12-human drawChars, 85 (eyes glow white), 90-menu-ui startMatch and 94-play-flow lobbyUI (make its body in time), 94-play-flow advSum (shots to kill), 95a `portKey`. 46f.
 - By number alone, nothing to do: 40-sim mkMonster, 55-modes (`mresp`), 86-hud `TLAY.kd`, 92c (`mt`), 94-play-flow castNight, 94f `roleKnows`, 95c, 96g. The server knows no kinds. 96a/b, 79: none by kind.
 
-**Still to do: the rules**
-- 53g monsterStep: the button; flight in place of moveBody and the leap; landing on ground, roof, post; no flight under a roof (`roofOf` 88p, `lowRoof` 22f, `structAt`), crowns stop it (`treesNear`, `trunkOf` 45, `canopyAt` 31), the rim (88/31e), wires and silos (`surf`, `sweep`, `propHit`).
-- 72 `nsMonMove`, `nsCanPredict`: its own page flies it by the same function as the host (as 53e does it); `nsHist` for blows from the air.
-- 40-sim: a hard blow in the air (`hurtMon`) strikes it down; `landed` (no harm from its own landing); `monTreeCatch`, `monPounce`, `trample`, `monBumble`, `footsteps`, `waterStep`, `monWallBody`: not in the air.
-- 46c: `monGrab` from the air, `monHoldStep` and `holdPoint` in the air (as slow as carrying is), dropping (how high: `landShock`, 42), `struggle` 40-sim frees them; `MON_DIE` words for the fall, the drop and the peck, and 96b counts them; without its power only the jump down on people.
-- 50-ai monAI (leaps, ladders, `leapDo` 88p, `leapPlan`, `monMinds` 88 cross water and bridges: it flies over), 50b/50c/50d (over the dead: land first), 53-sense eye height, `noiseOf` 40-sim and 53d (wings: heard, also by the map's circles), AI people (hear it, trees or a roof, shoot), 46d-screams, 34-wildlife (birds go up), 31b hush.
-- 88g/i/k/m/f, 48, 20f, 31c: what a monster breaks, splashes or treads on going past: only on the ground (`!wingOf(m).air`; tracks and breath are the body's). 88f-tent, 40b `meleePick`/aim and 54c, 40b-belt-gun, 87-aim-dot, 40e: hit where its body is, 3 m of standing column is wrong in the air.
-- 55-modes: monster asleep (`monAsleep`), respawn; 94c leave and 94f taking over: comes down first; 92c kept nights and 70 applyFull: dead or alive in the air; 92b/92e night map: its way through the air; 52u/spectate 92d.
-- 86c: on touch a down button while in the air (monsters have no Crouch button), Jump is up; 81-binds words of Ability ("The Shrike flies.") and `HOWM` (Jump, Crouch, Attack in the air); the button's name when it would land.
-- Controller and first person (88t); no change of view: `m.pow` and `m.eye` stay 0.
+**Done by the rules**: 53g, 46f, 53h, 88t; 39b numbers; 40e `monTall` (what a shot can hit in the air), 40b-belt-gun, 54c; 53b `monSees` (leaves and roofs hide from above); 88g; 72 and 53g for the net and
+prediction; 81, 80b, 86, 86c, 90, 90b for controls and words; 92c kept nights; 96b which deaths and kills count as what.
+
+**Still to do: the rules** (small)
+- 92b night map: its way through the air is drawn as a walk. Achievements of its own. Birds going up from under it, a hush (31b already goes by distance).
+- Pads of light under it, a shadow on the ground: the body's, if wanted.
 
 **Still to do: the body**
 - 11-rig: `SK` and `PO` mark what the Skinwalker and the Pale One do another way; `this.pale ? this.fight` must let it in. 46e `FEYE`. 45-climb `this.pale`. 39b `rigFor` needs no change.
@@ -77,4 +88,5 @@ Camera, input and touch are changed by wrapping them in 88t, not in 85. `release
 then nothing of it shows to players. A page with the bare kind already says that it knows it (`mk` 3), so do not put this in a release long before the rest: an open page would play the stand-in.
 
 ## Tests
-`node scripts/test-shrike.mjs [part=cast,state]` (Node), `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.
+`node scripts/test-shrike.mjs [part=cast,state,fly,cover,fall,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
+nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.

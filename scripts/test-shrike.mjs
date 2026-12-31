@@ -19,6 +19,7 @@ if (P('cast')) {
 }
 if (P('state')) {
   ok(J("MTYPES.map((t,i)=>powerEyes({mon:1,mtype:i}))").join() == 'true,true,false,false', 'only the Beast and the Pale One begin with a sight of their own on');
+  E('__s.ai=null;Object.assign(wingOf(__s),{air:0,k:0,perch:0,dive:0});0'); // (its own mind has it in the air by now)
   const s0 = J('[wingOf(__s),packEnt(__s).wg===undefined]'); ok(s0[1] && !s0[0].air && !s0[0].k, 'on foot nothing about its wings goes over the network');
   E(`__drive(__s,60,i=>({mz:1,fw:1,run:1,q:i==5?1:0}));0`); const w = J('({p:__s.pow,e:__s.eye,v:hypot(__s.vel[0],__s.vel[2]),st:__s.state,a:wingOf(__s).air,fin:__s.pos.every(isFinite)})');
   ok(!w.p && w.e < .01 && w.fin && w.a == 1, 'its button turns on no other sight: it flies', w);
