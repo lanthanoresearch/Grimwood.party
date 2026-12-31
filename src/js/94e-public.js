@@ -93,8 +93,10 @@ function pubTick() {
     if (performance.now() - PB.lag > 8000) { const c = LB.code; PB.lag = PB.at = 0; pubEndUI(); LB.code = ''; menuScene(); joinCode(c); GOV.title = 'The public game'; goHead(); return }
   } else PB.lag = 0;
   const end = G.winner || G.phase == 'rise' || G.phase == 'res';
-  if (!end) { PB.at = 0; pubEndUI(); return }
+  if (!end) { PB.at = PB.saw = 0; pubEndUI(); return }
   if (!PB.at) PB.at = performance.now() + PUB_REST * 1000;
+  /* (whoever comes to the results late still has a while with them; the host's clock is the one that counts) */
+  if (G.phase == 'res' && !PB.saw) { PB.saw = 1; PB.at = max(PB.at, performance.now() + 20e3) }
   const s = (PB.at - performance.now()) / 1000; pubEndUI(s);
   if (s > 0) return;
   if (pubIdle()) { leaveGame(); toast('You were away, so you left the public game.', 6); return }
