@@ -71,4 +71,11 @@ Nothing that chooses for it asks `alive()`: somebody living who lies still gets 
 numbers (m.mtype). `node scripts/test-over-dead.mjs` (parts) checks it, `node scripts/measure-over.mjs` plays whole nights, `node scripts/shots-over-dead.mjs` makes the pictures.
 **Lives** (55e-lives.js) are one in every mode, Hunt too, unless Advanced options says otherwise; the public game has no end of them.
 **Hunt** (`WARY` in 50c-left.js): the AI monster does not walk into guns that point at it or into several armed people together. It circles, keeps to cover and
-picks who is alone, looks away or has an empty gun, but never waits longer than about 36 / 26 / 17 / 7 s for that. `node scripts/measure-hunt.mjs` plays whole hunts.
+picks who is alone, looks away or has an empty gun, but never waits longer than about 24 / 15 / 9 / 4 s for that. `node scripts/measure-hunt.mjs` plays whole hunts.
+Measured with four AI people with full revolvers, with the wariness against without. Normal, seven woods (1-6 and 8): the people win all of them both ways; 7 attacks against 12, 3 people killed
+against 2. Woods 1-3 alone looked worse with it (1 attack against 6), woods 4-6 and 8 did not (6 against 6, 3 killed against 1): too few to say it is more or less dangerous. Woods 7 and 9 were cut off
+on one side each and are left out. Brutal, three woods: it wins one against none, 5 killed against 2, 4 attacks against 6. An earlier, longer wait (36 / 26 / 17 / 7 s) gave fewer attacks on both (2 and 3).
+Without guns it killed all four in five minutes on Normal (one wood).
+Measured again from the moment it meets them (`near=60`: it starts 60 m away), Normal, woods 11-16, each with and without: with the wariness it lives longer in all six (115-218 s, on average
+165, against 73-109, on average 82) and gets to attack 6 times against 1; one person killed on each side. So it is no less dangerous for it, and the hunt lasts about twice as long. Four AI people
+with full revolvers still win every one of them on Normal.

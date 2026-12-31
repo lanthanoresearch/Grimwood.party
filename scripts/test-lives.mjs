@@ -56,6 +56,16 @@ const D = []; for (let k = 0; k < 3; k++) { D.push(J(`v2([hunters()[1].pos[0],0,
   ok(p.lvs[0].tr && p.lvs[0].tr.length >= 4, 'and its own way there');
   ok(J(`nmLives(${JSON.stringify(p)})`).length == 3, 'three ways to draw'); }
 { const L = E(`{const mk=n=>livesPack(Array.from({length:n},()=>({p0:[1,2],dp:[3,4],tr:Array.from({length:120},(_, i)=>i),at:5})));[mk(2),mk(19)].map(l=>l.reduce((a,q)=>a+q.tr.length/2,0)).join()}`).split(',').map(Number); ok(L[0] == 120 && L[1] < 280, 'many lives are thinned out, so the result stays small (' + L + ' points)'); }
+/* ---------- with others in it (94c lvEnd), and more than one life ---------- */
+{ const net = () => E(`LB.solo=false;G.setup.solo=0;LV.stuck=0;for(const h of hunters())if(h!==G.me)h.own=h.own||'x'+h.id;0`), end = () => { const w = wait(1); E('LB.solo=true;0'); return w };
+  night('reach', 'lives:2'); net(); E(`for(const h of hunters())h.out=G.t;0`); ok(end() == 'esc', 'Escape with friends: everybody got out, so they got out (it said the monster had them)');
+  night('reach', 'lives:2'); net(); E(`{const h=hunters()[0];h.out=G.t;for(const o of hunters())if(o!==h){G.md.dn[o.id]=1}}0`); for (const i of [1, 2, 3]) kill(i); wait(70); E('LB.solo=true;0'); ok(E('G.winner') == 'esc', 'one got out, the rest have no life left: some got out', E('G.winner'));
+  night('hunt', 'lives:2'); net(); for (let i = 0; i < 4; i++) { E(`G.md.dn[hunters()[${i}].id]=1;0`); kill(i) } ok(end() == 'monster', 'a hunt with friends, nobody has a life left: the monster\'s');
+  night('night', 'lives:2'); net(); E(`G.ents=hunters();0`); for (let i = 0; i < 4; i++) { E(`G.md.dn[hunters()[${i}].id]=1;hunters()[${i}].lastMon=null;hunters()[${i}].state='dead';0`) } ok(end() == 'lost', 'no monster in it and nobody has a life left: the night had them'); }
+
+/* ---------- a page that is not the host keeps the ways too, so that whoever takes the night over has them ---------- */
+night('hunt', 'lives:3'); E(`{G.host=false;const h=hunters()[1];h.trail=[[0,0],[40,10]];h.p0=[0,0];killH(h,'claw');G.trT=0;trailStep(.1);const e=mkLate({id:h.id,own:null,name:h.name,ap:h.ap},[90,0,90],0);modeFx({e:'resp',id:h.id,d:{id:h.id,own:null,name:h.name,ap:h.ap},o:packEnt(e)});G.host=true}0`);
+ok(J('hunters()[1].lvs').length == 1 && J('hunters()[1].lvs[0].tr').length >= 4 && J('result("time")').P[1].lvs.length == 1, 'taken over from another host: the life before is on the map');
 /* the public game: unlimited, whatever its setup says */
 ok(E(`setLives({...SET_DEF,opt:{...SET_DEF.opt,lives:1}})`) == 1, 'a new game: one life each');
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

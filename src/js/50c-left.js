@@ -74,7 +74,7 @@ function leftRound(m, I) {
    It does not come straight at somebody who aims at it, or at several armed ones together. It gets behind something, goes
    round them through the dark and comes for the one who stands apart, looks away or has nothing left in the gun; driven off,
    it runs from all of the guns. It never hides for ever: after WARY.wait seconds near them it comes anyway. */
-const WARY = {wait: [36, 26, 17, 7]};
+const WARY = {wait: [24, 15, 9, 4]};
 const isHunted = () => !!modeOf().howl;
 const gunHot = o => o.state == 'ok' && !!o.tool && o.tool.ammo > 0;
 const looksAt = (o, p, c) => dot(dirOf(o.look), norm([p[0] - o.pos[0], 0, p[2] - o.pos[2]])) > c;

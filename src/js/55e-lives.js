@@ -31,7 +31,7 @@ function livesCarry(e, was) {
 /* somebody comes back (respawnH): what the end of the night needs of the life that is over. Its way and where it ended, for
    the map (92b lifePack); and who ended it, so that a monster is told how many people it got, each once however often */
 function livesOver(h, e) {
-  e.dn0 = h.dn0; e.lvs = [...(h.lvs || []), lifePack(h)].slice(-LIFE_MAX);
+  e.dn0 = h.dn0; lifeKeep(h, e);
   if (h.lastMon != null) { const K = G.md.kl || (G.md.kl = {}), M = K[h.lastMon] || (K[h.lastMon] = {}); if (M[h.id] == null) M[h.id] = round(h.deadAt || G.t) }
 }
 /* when monster m killed each of the people it got, first to last (since its player took it over, m.tk: 94f-pub-role) */

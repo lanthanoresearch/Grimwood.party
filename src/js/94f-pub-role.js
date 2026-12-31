@@ -269,16 +269,17 @@ const roleArt = () => {
 };
 function roleBuild() {
   const w = $('pRole').querySelector('.choices'); if (w.childElementCount) return;
-  const A = roleArt(); for (const [k, n, t] of ROLE_ASK) { const b = el('button', 'choice'); b.type = 'button'; b.dataset.v = k; b.innerHTML = '<i class="cpic" aria-hidden="true">' + artSvg(A[k], 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"') + '</i>'; b.append(el('b', null, n), el('span', null, t)); b.onclick = () => roleSet(k); w.append(b) }
+  const A = roleArt(); for (const [k, n, t] of ROLE_ASK) { const b = el('button', 'choice'); b.type = 'button'; b.dataset.v = k; b.innerHTML = '<i class="cpic" aria-hidden="true">' + artSvg(A[k], 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"') + '</i>'; b.append(el('b', null, n), el('span', null, t)); b.onclick = () => roleSet(k); b.onpointermove = e => { if (e.pointerType == 'mouse' && (e.movementX || e.movementY) && document.activeElement != b) b.focus({preventScroll: true}) }/* (one card lit, not two) */; w.append(b) }
 }
 /* does the answer matter? With a server (or another window) and a monster in this game or the next. (Every public game
    has one: the first in may be it, and whoever comes later may take it over now or be it in the next) */
 const roleMatters = () => (Net.kind == 'online' || Net.kind == 'tabs') && (() => { const P = pubNow(); return pubGame(P.n).mon > 0 || pubGame(pubNextN(P)).mon > 0 })();
-function roleAsk() {
+function roleAsk(ev) {
   if (!roleMatters()) { roleGo(); return }
   audioInit(); if ($('play').hidden) openPlay();
   roleBuild(); PRL.from = pView == 'open' ? 'open' : 'choose'; playView('role');
-  const last = store.get('pubwish', 'h'), b = $('pRole').querySelector(`[data-v="${roleOK(last) ? last : 'h'}"]`);
+  /* the answer of last time is ready; after a click with the mouse, the card it is on now, so that only one is lit */
+  const last = store.get('pubwish', 'h'), at = ev && ev.detail && document.elementFromPoint(ev.clientX, ev.clientY), b = at && at.closest('#pRole .choice') || $('pRole').querySelector(`[data-v="${roleOK(last) ? last : 'h'}"]`);
   if (DEV != 'touch') b.focus({preventScroll: true}); else if (document.activeElement) document.activeElement.blur();
 }
 /* no monster an AI plays right now: said on its button. It can still be chosen, for the next game */
@@ -288,7 +289,7 @@ function roleNote() {
 }
 function roleSet(v) { PRL.pw = v; PRL.fresh = 1; store.set('pubwish', v); roleGo() }
 function roleGo() { const f = PRL.from; PB.again = 0; pubFind(); if (pView == 'go') GOV.from = f }
-$('cPub').onclick = PBL.onclick = () => { PRL.pw = ''; roleAsk() };
+$('cPub').onclick = PBL.onclick = e => { PRL.pw = ''; roleAsk(e) };
 /* the server's word where to go: the wish goes there with us */
 { const p0 = Net.on.pub; Net.on.pub = m => {
   if (m.from == 'server' && m.code && G.phase == 'menu' && !LB.code) { PRL.code = String(m.code); LB.pw = PRL.pw || LB.pw }
