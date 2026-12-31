@@ -344,7 +344,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const t = AN[q], T0_ = r.anT || (r.anT = {});
       /* the hold moving to another hand (or another spot) in one frame is a jump of the target, not of the body:
          it goes into the gap that closes over time */
-      if (S0[q] && T0_[q] && dist(T0_[q], t) > .2 / k) S0[q] = add(S0[q], sub(T0_[q], t));
+      if (S0[q] && T0_[q] && dist(T0_[q], t) > (e.anF ? .7 : .2)/* (swung down hard: 46f) */ / k) S0[q] = add(S0[q], sub(T0_[q], t));
       T0_[q] = t;
       const o0 = S0[q] || (S0[q] = sub(p[q], t));
       const d = mul(o0, 1 - exp(-(firm ? 9 : 6) * dt)), l = len(d);

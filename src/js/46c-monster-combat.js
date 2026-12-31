@@ -421,8 +421,9 @@ function monSeize(m, H) {
 /* someone a creature has lifted and is holding (state 'hold', not a kill): after the first half second of the lift
    their chest is held where its hands are, firmly (41-ragdoll ragStep); the rest of the body hangs and kicks */
 function heldFirm(e, t) {
+  if (e.anF && e.an) return true;/* (swung: 46f endGrip) */
   if (e.state != 'held' || e.by == null || !(t > .45)) return false;
-  const m = G.ents.find(x => x.id === e.by); return !!m && m.state == 'hold';
+  const m = G.ents.find(x => x.id === e.by); return !!m && (m.state == 'hold' || !!endOf(m) && !endOf(m).lie);
 }
 /* where its hands hold someone: between them (the rig's real hands), else in front of its chest */
 function holdPoint(m) {
@@ -470,11 +471,11 @@ function monHoldStep(m, I, dt) {
     else if (I.thr) { m.anim = {n: 'mthrow', t: 0, len: 1.0}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
     else if (I.g || dead && I.jump) { monRelease(m, v, 'drop'); return }
     /* a body: once more, by whatever is nearest */
-    else if (dead) { if (fin && !(m.wrT > G.t)) { m.usedE = 1; m.wrT = G.t + .8; bodyWrench(m, v) } }
+    else if (dead) { if (fin && !(m.bwT > G.t)) { m.usedE = 1; m.bwT = G.t + .8; bodyWrench(m, v) } }
     /* tapped, or held down: two ways to finish them (46f). An AI has made up its mind */
     else if (fin || m.fnT > 0) {
-      if (!(m.fnT > 0)) { m.fnT = G.t; m.usedE = 1 } const big = G.t - m.fnT > .28;
-      if (big || m.ai && !m.human || m.kvWant != null || !(I.gh || I.use)) { m.fnT = 0; monFinish(m, v, big); return }
+      if (!(m.fnT > 0)) { m.fnT = G.t; m.fnB = 0; m.usedE = 1 } if (!m.fnB && G.t - m.fnT <= .28 && !(I.gh || I.use)) m.fnB = 1; const big = m.fnB != 1 && G.t - m.fnT > .28;
+      if (big || m.ai && !m.human || m.kvWant != null || !(I.gh || I.use)) { if (v.gs != 'l' || m.ht > .75/* (up off the ground first) */ || m.kvWant != null) { m.fnT = 0; monFinish(m, v, big); return } }
     }
   }
   /* it walks (slowly) with them; a slam or throw roots it */

@@ -20,7 +20,7 @@ const ENDS = {
   press: {mv: 'press', kv: 2, fat: 2.4, out: 2.9, len: 3.5, how: 'choked', quiet: 1, lie: 1.05, snd: [[2.1, 'crunch', .35]]},
   snap:  {mv: 'twist', kv: 0, fat: 1.12, out: 1.75, len: 2.5, how: 'snapped', quiet: 1, snd: [[1.08, 'snap', 1]]},
   swipe: {mv: 'swiped', kv: 0, fat: 1.56, out: 2.4, len: 3.1, how: 'swiped', off: 'head', snd: [[.55, 'growl', .8], [1.42, 'mswing', 1]]},
-  nape:  {mv: 'headb', kv: 0, fat: 2.35, out: 3.05, len: 3.7, how: 'nape', snd: [[1.2, 'growl', .6]]},
+  nape:  {mv: 'nape', kv: 0, fat: 2.32, out: 3.0, len: 3.6, how: 'nape', snd: [[.5, 'sniff', .7], [1.52, 'crunch', .5], [1.7, 'growl', .7]]},
 };
 /* what each kind does: from the front, from behind, off the ground; [tapped, held down]. bite, half and throat are the old three (40-sim killStep) */
 const END_BY = [
@@ -112,6 +112,16 @@ Object.assign(FMOV, {
     [1.70, {u: .94, p: .56, w: -1.0, h: -.3, r: -.12, np: -.05, nr: -.3, j: .8, k: .6, q: 0, A: ['b', -.92, 1.20, .46], Ad: [-.9, -.2, -.1], eA: [.4, .3, .9], B: ['v', .02, -.02, -.02], Bd: [-.3, .1, 1], eB: [1, -.2, -.2], hug: [.06, 1.36, 1.02]}, 'o'],
     [2.3, {u: .96, p: .44, w: -.80, h: -.25, r: -.1, np: .15, nr: -.4, j: .3, k: .5, q: 0, A: ['b', -.80, 1.10, .50], Ad: [-.9, -.2, -.1], eA: [.4, .3, .9], B: ['v', .02, -.02, -.02], Bd: [-.3, .1, 1], eB: [1, -.2, -.2], hug: [.04, 1.28, 1.04]}, 'l'],
     [3.1, {}, 's']],
+  /* from behind: it smells their neck, opens its jaws over it, and shuts them; shakes; and tears back */
+  nape: [
+    [0, {p: .30, np: .2, j: .3, k: .5, q: 0, H: ['v', .17, 0, .04], Hd: [-.6, 0, .8], eH: [1, .1, 0], hug: [0, 1.34, .92]}],
+    [.6, {u: 1.0, p: .46, np: .30, nr: .35, j: .2, k: .5, q: 0, H: ['v', .16, .02, .06], Hd: [-.7, 0, .7], eH: [1, .1, .3], hug: [0, 1.36, .66]}, 's'],
+    [1.3, {u: 1.0, p: .44, np: .15, nr: .55, j: 1.1, k: .5, q: 0, H: ['v', .16, .02, .06], Hd: [-.7, 0, .7], eH: [1, .1, .3], hug: [0, 1.38, .62]}, 's'],
+    [1.52, {u: .98, p: .66, np: .45, nr: .5, j: .15, k: .6, q: 0, H: ['v', .15, .02, .06], Hd: [-.7, 0, .7], eH: [1, .1, .3], hug: [0, 1.40, .54]}, 'i'],
+    [2.05, {u: .98, p: .66, np: .45, nr: .4, j: .12, k: .6, q: 0, shake: .8, H: ['v', .15, .02, .06], Hd: [-.7, 0, .7], eH: [1, .1, .3], hug: [0, 1.40, .54]}, 'l'],
+    [2.34, {u: 1.05, p: .16, np: -.25, nr: -.3, j: .3, k: .4, q: 0, H: ['v', .17, 0, .04], Hd: [-.6, 0, .8], eH: [1, .1, .2], hug: [0, 1.26, .80]}, 'x'],
+    [3.0, {u: 1.02, p: .22, np: .1, nr: .1, j: .8, k: .4, q: 0, H: ['v', .17, 0, .04], Hd: [-.6, 0, .8], eH: [1, .1, 0], hug: [0, 1.14, .86]}, 's'],
+    [3.6, {}, 's']],
   /* driven into the trunk or the wall in front of it: back over the hips, and all of its weight after them */
   dashed: [
     [0, {p: .28, np: .1, j: .3, k: .5, q: 0, H: ['v', .17, 0, .02], Hd: [-.6, 0, .8], eH: [1, .1, 0], hug: [0, 1.36, .92]}],
@@ -132,7 +142,7 @@ function wayMove(e) {
 }
 /* (46e fightGrip, 85 grips) by the chest; by the neck; laid across; on the ground; a half in each hand */
 function endGrip(m, v, F, W) {
-  const E = endOf(m), a = m.anim, on = F && !F.end; if (a && a.gs) v.gs = a.gs; if (!E) { if (!(a && a.dash && on && W.hug)) return false; v.an = {che: [...W.hug]}; return true }
+  const E = endOf(m), a = m.anim, on = F && !F.end; if (a && a.gs) v.gs = a.gs; v.anF = !!E && E.mv == 'knee' && a.t > 1.1 && a.t < 1.75; if (!E) { if (!(a && a.dash && on && W.hug)) return false; v.an = {che: [...W.hug]}; return true }
   const c = on && W.hug ? [...W.hug] : mix3(W.haL, W.haR, .5), s = on ? F.sa : -1, lf = dirOf(m.yaw + PI / 2), HA = s > 0 ? W.haL : W.haR, HB = s > 0 ? W.haR : W.haL;
   if (E.lie) {
     const g = [m.kp[0], surf(m.kp[0], m.kp[2], m.kp[1] + .4) + .16, m.kp[2]], q = on ? lerp(F.c0.part || 0, F.c1.part || 0, F.u) : 0; v.an = {che: g};
@@ -146,7 +156,7 @@ function endGrip(m, v, F, W) {
   return true;
 }
 /* the view for each of them, round from behind its shoulder and nearer: [how far round, how near, how high] */
-const END_CAM = {pull: [.7, .86, .1], hugged: [-.8, .84, -.3], knee: [1.0, .95, -.5], rend: [-.7, .85, .3], choke: [1.15, .85, -.4], press: [.9, .8, -.1], twist: [-.6, .84, 0], swiped: [.45, 1.05, 0], headb: [-.9, .85, 0], dashed: [.35, 1, 0]};
+const END_CAM = {pull: [.7, .86, .1], hugged: [-.8, .84, -.3], knee: [1.0, .95, -.5], rend: [-.7, .85, .3], choke: [1.15, .85, -.4], press: [.9, .8, -.1], twist: [-.6, .84, 0], swiped: [.45, 1.05, 0], nape: [-.9, .85, 0], dashed: [.35, 1, 0]};
 const endV = [0, 1, 0];
 function endCam(e, dt) {
   const M = e.mon && wayMove(e), w = M && (END_CAM[M.k] || null), k = clamp(S.shake ?? 1, .3, 1), t = w && M.t < (e.anim.len || 3) - .5 ? w : [0, 1, 0];
@@ -257,7 +267,7 @@ function wayDid(m, how) { const M = wayMem(m), w = wayFam(how); if (w == 'bled')
 const wayUsed = (m, how) => wayMem(m).last.includes(wayFam(how));
 /* one of [[way, how well it fits], ...]: never the last two while there is another, and the more often the seldomer */
 function wayPick(m, L) {
-  const M = wayMem(m), H = M.tried || [], fam = o => wayFam(END_HOW(o[0])); let Q = L.filter(o => o[1] > 0 && !M.last.includes(fam(o)) && !H.includes(o[0])); if (!Q.length) Q = L.filter(o => o[1] > 0 && !M.last.includes(fam(o))); if (!Q.length) Q = L.filter(o => o[1] > 0); if (!Q.length) return null;
+  const M = wayMem(m), H = M.tried || [], fam = o => wayFam(mfHow(m, END_HOW(o[0]))); let Q = L.filter(o => o[1] > 0 && !M.last.includes(fam(o)) && !H.includes(o[0])); if (!Q.length) Q = L.filter(o => o[1] > 0 && !M.last.includes(fam(o))); if (!Q.length) Q = L.filter(o => o[1] > 0); if (!Q.length) return null;
   const W = Q.map(o => o[1] / (1 + (M.n[fam(o)] || 0)) ** 1.5); let r = r01() * W.reduce((a, b) => a + b, 0), i = 0; while (i < W.length - 1 && (r -= W[i]) > 0) i++;
   M.tried = [Q[i][0], H[0]]; return Q[i][0];
 }
@@ -269,7 +279,7 @@ function wayHold(m, A, v) {
   const edge = home ? null : wayEdge(m); let near = null, far = null, nd = 7, fd = 11;
   if (!home) treesNear(m.pos[0], m.pos[2], t => { const d = hypot(t.x - m.pos[0], t.z - m.pos[2]), q = [t.x, m.pos[1], t.z]; if (t.r < .15) return; if (d > 1.3 && d < nd) { nd = d; near = q } if (d > 3.2 && d < fd && !rayTree(add(m.pos, [0, 1.6, 0]), add(mix3(m.pos, q, (d - t.r - .6) / d), [0, 1.6, 0]))) { fd = d; far = q } });
   const wall = home && dashAt(m, 5);
-  if (end) { L.push([E[0], 1], [E[1], 1]); if (!O.length && !home) L.push(['taken', 2.2]); if (edge) L.push(['over', 3]) }
+  if (end) { L.push([E[0], 1], [E[1], 1]); if (v.gs != 'l') L.push(...waysOf(m).l.filter(w => !E.includes(w)).map(w => [w, .45]))/* (down on the ground with them first) */; if (!O.length && !home) L.push(['taken', 2.2]); if (edge) L.push(['over', 3]) }
   else { if (near) L.push(['dashTree', 1.3]); if (wall) L.push(['dashWall', 1.5]); if (far) L.push(['thrownTree', 1.3]); if (mate) L.push(['bowled', 1.6]); if (edge) L.push(['over', .5]); L.push(['slam', .8]) }
   P.w = wayPick(m, L) || 'slam';
   P.p = P.w == 'dashTree' ? near : P.w == 'dashWall' ? wall.p : P.w == 'thrownTree' ? far : P.w == 'over' ? edge.p : null; P.a = edge && edge.a; P.id = mate && mate.id;

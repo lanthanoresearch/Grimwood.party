@@ -40,7 +40,7 @@ await Promise.all(KINDS.map(async kind => {
     window.__sheet=null})();0`);
   const reset = (r, js) => g.E(`(()=>{const m=G.me;setState(m,'ok');m.anim=null;m.cd=0;m.vic=null;m.tool=null;m.stag=0;m.slow=0;m.pain=0;m.vel=[0,0,0];m.ground=true;m.pos=[__O[0],terrainH(...__O),__O[1]];m.yaw=m.look=0;m.life=m.maxLife;m.combo=0;m.pow=0;m.eye=0;IN.yaw=0;IN.pitch=-.12;IN.d={};IN.e={};S.fp=0;
     for(const o of hunters()){setState(o,'ok');o.life=maxLife(o);o.limb=[1,1,1,1];o.brk=[0,0,0,0];o.wound=[0,0,0,0];o.cut=[0,0,0,0];o.by=null;o.grabT=0;o.vel=[0,0,0];o.headless=0;o.torn=0;o.kst=0;o.gore=0;o.dz=0;o.bal=0;o.an=null;o.rig.rag=null;o.pos=[__O[0]+60+o.id*3,0,__O[1]-60];o.pos[1]=terrainH(o.pos[0],o.pos[2])}
-    const h=window.__h=hunters()[0];h.ap={...h.ap};h.pos=[m.pos[0],0,m.pos[2]+${r}];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;${js || ''};return 0})()`);
+    const h=window.__h=hunters()[0];h.scarfT=1;h.helm=0;h.ap={...h.ap};h.pos=[m.pos[0],0,m.pos[2]+${r}];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;${js || ''};return 0})()`);
   for (const nm of ONLY) {
     const s = SC[nm]; if (!s) continue;
     await g.E(s.tree ? `(()=>{const m=G.me;let b=null,bd=1e9;for(let i=0;i<60;i++){const x=__O[0]+(i%10-5)*9,z=__O[1]+(floor(i/10)-3)*9;treesNear(x,z,t=>{let c=0;if(t.r<.17||t.r>.4)return;treesNear(t.x,t.z,q=>{if(q!==t&&hypot(q.x-t.x,q.z-t.z)<5)c++});const s=c*5+abs(terrainH(t.x,t.z)-terrainH(t.x,t.z-6))*3+abs(terrainH(t.x+4,t.z)-terrainH(t.x-4,t.z));if(s<bd){bd=s;b=t}})}window.__O0=__O0||[...__O];__O[0]=b.x;__O[1]=b.z-3.6;return 0})()` : `if(window.__O0){__O[0]=__O0[0];__O[1]=__O0[1]}0`);
