@@ -14,7 +14,7 @@ for (const q of process.argv[2] ? [process.argv[2]] : ['low', 'high']) {
   const E = s => p.evaluate(s => window.__E(s), s), till = s => p.waitForFunction(s => window.__E(s), s, {polling: 400});
   const low = await E('auLow()'); need(low == (q == 'low'), `${q}: the engine knows how strong the device is`);
   need(await E('!AU.ctx'), `${q}: no audio before the first touch`);
-  await E(`audioInit();auRecWant('winter');0`); await till(`AU.ctx.state=='running'?1:0`);
+  await E(`audioInit();for(const g in AU_REC)auRecWant(g);0`); await till(`AU.ctx.state=='running'?1:0`);
   /* the menu's night, on the lab's sounds first */
   await E(`G.ents=G.ents||[];window.__st={ear:[0,terrainH(0,0)+2,0],fwd:[0,0,-1],time:0,torch:0,dread:0,live:1,mons:null};window.__go=(s,o)=>{Object.assign(__st,o);const t=[];for(let i=0;i<s*40;i++){__st.time+=.025;const a=performance.now();audioTick(.025,__st);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return[t[t.length>>1],t[t.length*.95|0],t[t.length-1]]};0`);
   await till('AU.done?1:0'); await E('__go(2);0');

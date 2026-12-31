@@ -74,7 +74,7 @@ come, else at the sunset. `paleTurn` (11e) turns its head and ears to what it he
 **Its AI** (53b, 50-ai) lives by the same: with its sight on it knows only who stirs, a runner within
 24 m, a creeper within a few, never through a house wall. Whoever goes still and quiet is lost to it: it goes to where it last had them and
 finds them there only by touch or by opening its plain eyes.
-**Its voice** (69p-pale-voice.js): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
+**Its voice** (69p-pale-voice.js; recordings since message 378: audio.md): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
 
 **Choosing it**: Setup, Monsters: a card for each monster, who plays it and which kind (monster-picker.md). The older setting `SET.mk` (b, p, s, r any,
 o all different) is still written and read. A page from before this sends no `mk` when it joins: whoever plays on one is always cast as the

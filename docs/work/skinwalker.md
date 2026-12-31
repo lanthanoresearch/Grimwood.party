@@ -66,7 +66,7 @@ hands while it is a person: it becomes itself over them and goes on from there (
 **It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after. Its long arms slide
 out from under it (`flop`, 41), so that it lies flat within about 3 s and does not stay on its hands and knees.
 
-## Sounds (69q-skin-voice.js)
+## Sounds (69q-skin-voice.js; recordings since message 378: audio.md)
 `skroar` hollow roar, `skgrowl`, `skrattle` breath, `skhurt`, `skstep` and `skdrag` steps, `skturn` the change, `skpain` struck as a person, `skhum`.
 The game asks for the usual names; the file turns them into its own.
 

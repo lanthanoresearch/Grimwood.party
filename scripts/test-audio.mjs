@@ -59,7 +59,7 @@ async function build(dir) {
   await p.addInitScript(l => { window.__T = 1; if (l) window.__noRec = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} }, opt.lab);
   await p.goto('file://' + dir + '/index.html'); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s), till = s => p.waitForFunction(s => window.__E(s), s, {polling: 500});
-  await E(`audioInit();if(typeof auRecWant!='undefined'&&!window.__noRec)auRecWant('winter');0`); await till('AU.done?1:0'); if (!opt.lab) await till(`typeof AU_REC=='undefined'||Object.keys(AU_REC).every(g=>AU.recOn&&AU.recOn[g])?1:0`);
+  await E(`audioInit();if(typeof auRecWant!='undefined'&&!window.__noRec)for(const g in AU_REC)auRecWant(g);0`); await till('AU.done?1:0'); if (!opt.lab) await till(`typeof AU_REC=='undefined'||Object.keys(AU_REC).every(g=>AU.recOn&&AU.recOn[g])?1:0`);
   await E(`try{AU.ctx.close()}catch(e){};` + RUNNER);
   if (opt.part) await E(`for(const k in AU_BUS)if(k!='${opt.part}')AU_BUS[k][1]=0;0`);
   let night = 0;

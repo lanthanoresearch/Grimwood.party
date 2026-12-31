@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the game's real sounds out of public-domain (CC0) recordings.
 
-  sh scripts/audio/fetch.sh /tmp/sounds && python3 -I scripts/audio/bake.py /tmp/sounds
+  sh scripts/audio/fetch.sh /tmp/sounds && python3 -I scripts/audio/bake.py /tmp/sounds [parts...] [--write]
   needs ffmpeg (with rubberband and libmp3lame), numpy, scipy
 
 Writes assets/audio/<group>.mp3 (many short clips in a row) and src/js/64a-audio-recdata.js (where each clip is, how loud
@@ -421,6 +421,182 @@ def music():
     put('music', 'sting', [fade(hall(flt(mix((Z('C2', 1, a), 0, 1), (Z('G2', 1, b), .02, .6), (Z('D3', 1, d), .05, .5)), 40, 2200), .9, 2.5), .003, 1.2) for a, b, d in ((2, 3, 1), (1, 2, 4))])
     put('music', 'sting_big', [fade(hall(flt(mix((Z('C2', 2, -10), 0, 1), (Z('C2', 1, 2), 0, .9), (Z('D3', 2, 1), .01, .6), (Z('A3', 1, 6), .03, .4), (Z('A3', 2, 7), .05, .4)), 35, 3200), 1.0, 3.5), .003, 2)])
 
+# ---- the other monsters ----
+def shape(x, *p):
+    """loudness along (seconds, factor), bent softly from one to the next"""
+    t = np.arange(len(x)) / SR; y = np.zeros(len(x)); P = list(p)
+    for (a, u), (b, v) in zip(P, P[1:]): m = (t >= a) & (t < b); q = (t[m] - a) / (b - a); y[m] = u + (v - u) * q * q * (3 - 2 * q)
+    y[t < P[0][0]] = P[0][1]; y[t >= P[-1][0]] = P[-1][1]; return x * y
+def glide(x, *p):
+    """a tape whose speed changes along (seconds of what comes out, speed)"""
+    n = int(len(x) / min(v for _, v in p)); v = np.interp(np.arange(n) / SR, [a for a, _ in p], [b for _, b in p]); at = np.cumsum(v); at = at[at < len(x) - 1]; return np.interp(at, np.arange(len(x)), x)
+def long(x, d, lo=.6):
+    """stretched to about d seconds without a change of pitch"""
+    return ff(x, 'rubberband=tempo=%.4f:pitchq=quality:transients=smooth' % max(lo, len(x) / SR / d))
+def body(x, f, g, q=5.0, m=(1, 2.02, 3.1, 4.7)):
+    """what a hollow thing of that pitch gives back of a sound: an empty trunk, a dry chest"""
+    y = x.copy(); e = np.sqrt((x * x).mean())
+    for k, a in zip(m, (1, .7, .5, .3)):
+        c = f * k; z = sosfilt(butter(1, (c * (1 - .5 / q), c * (1 + .5 / q)), 'bp', fs=SR, output='sos'), x); y += z * a * g * e / (np.sqrt((z * z).mean()) + 1e-9)
+    return y
+def wood(x, g=.16, n=9, first=.018, last=.17):
+    """trunks close by answer a click: a few late, duller, softer copies, never the same twice"""
+    o = np.r_[x, np.zeros(int((last + .02) * SR))]; d = flt(x, 300, 2600, 1)
+    for t in np.sort(rng.uniform(first, last, n)): s = int(t * SR); k = g * np.exp(-(t - first) * 14) * rng.uniform(.5, 1); o[s:s + len(d)] += d[:len(o) - s] * k
+    return o
+def bones(x, d, n, at, g=1.0, hi=5200):
+    """n small bones knocking, at: how they are strewn over d seconds (0..1 -> 0..1)"""
+    B = [flt(trim(rd('oga9/bones-rattle/bones_rattle/%d.ogg' % i)), 250, hi) for i in range(10)]; o = np.zeros(int((d + .4) * SR))
+    for u in np.sort(rng.random(n)):
+        b = rate(B[rng.integers(10)], rng.uniform(.42, .8)); b = b / np.abs(b).max() * rng.uniform(.25, 1); s = int(at(u) * d * SR); o[s:s + len(b)] += b[:len(o) - s] * g
+    return o
+SC = 'oga9/%s'; GH = 'oga10/hungry-ghoul/hungry-ghoul_0.ogg'
+
+def pale():
+    """The Pale One: a throat no longer than a person's, dry, with hardly any low end. Where the Beast rumbles it wheezes, ticks and
+    shrieks. A peacock, a bat, a hungry ghoul and a screech somebody made with her own throat"""
+    P = lambda x, o=.15, lo=190, hi=7600: fade(trim(flt(x, lo, hi), -36, -40), .005, o)
+    pea = rd('oga11/peacock-scream/*.flac'); bat = [flt(rd('oga9/bat-screeches/bat/flac/bat_0%d.flac' % i), 700) for i in (1, 2, 3)]; gh = flt(rd(GH), 90); ev = segs(flt(rd('oga8/evil-screech-1/*.ogg'), 120), -30, .3, .3); dino = segs(rd('oga9/small-dino*/*.mp3'), -26, .1, .2)
+    air = flt(rd('Free-SFX/Owlish/**/Human/scared-breathing.opus'), 350, 6500); gb = flt(rd('oga12/ghost-breath/*.flac'), 300, 6500)
+    print('screeches', [round(len(q) / SR, 2) for q in ev], 'dino', [round(len(q) / SR, 2) for q in dino])
+    # the shriek: a breath in, up into a cry that rubs against a second one a little beside it, and the throat rattling as the air runs out
+    out = []
+    # (e, r, g1, w: which screech, how fast; v: how loud each of the three is; dip: where the cry breaks and starts again)
+    for k, (e, r, g1, w, v, dip) in enumerate(((0, .50, .54, 1.0, (.8, .95, .42), None), (3, .39, .46, .88, (.45, 1.05, .6), None), (2, .60, .66, 1.12, (1.0, .6, .36), .95))):
+        a = glide(pea, (0, r * .72), (.25, r), (1.1, r * 1.06), (2.2, r * .62)); a2 = glide(pea, (0, r * .70), (.35, r * 1.045), (1.3, r * .99), (2.4, r * .55))
+        q = ev[e % len(ev)]; b = glide(q, (0, g1), (.6, g1 * 1.12), (2, g1 * .74)); rat = rate(cut(gh, .1, 2.0), 1.12 - .06 * k)
+        inh = shape(rate(cut(air, .7, 1.25), w), (0, 0), (.38, 1), (.5, 0)); n = len(a) / SR
+        x = mix((inh, 0, .20), (shape(a, (0, 0), (.1, .8), (.5, 1), (n * .8, .8), (n, 0)), .34, v[0]), (shape(fade(a2, .002, .5), (0, 0), (.3, .7), (1.4, 1), (2.6, 0)), .42, .45), (shape(fade(b, .002, .3), (0, 0), (.06, .9), (.7, 1), (2.2, .5)), .36, v[1]), (shape(rat, (0, 0), (.6, .7), (1.7, .3)), 1.35 if dip else 1.7, v[2]))
+        if dip: x = shape(x, (0, 1), (dip, 1), (dip + .12, .12), (dip + .22, 1))
+        x = np.tanh(near(flt(x, 190, 5600), 1500, .25) / np.abs(x).max() * 1.7); out.append(P(cut(x, 0, 3.35), .75))
+    put('pale', 'pshriek', out)
+    # in place of a growl: a bat's chatter slowed until each tick is one of a throat, over a ghoul's breath
+    T = [rate(cut(bat[1], .88, 1.62), .36), rate(cut(bat[0], .42, .92), .30), np.r_[rate(cut(bat[1], .88, 1.4), .33), rate(cut(bat[2], .85, 1.2), .36)]]
+    put('pale', 'pchit', [P(cut(mix((shape(flt(t, 300, 4800), (0, .3), (.7, 1), (len(t) / SR, .5)), 0, 1), (shape(rate(cut(gh, a, a + 2.2), r), (0, 0), (.5, 1), (1.4, .8), (2.1, 0)), 0, .62)), 0, d), .3, 170, 5600) for t, a, r, d in ((T[0], .1, .95, 1.8), (T[1], 5.4, 1.05, 1.7), (T[2], 3.2, 1.0, 2.1))])
+    # its breath: thin and shaking in, a stop, and out over something dry
+    put('pale', 'pwheeze', [P(cut(mix((shape(rate(cut(air, a, a + .8), .66), (0, 0), (.7, 1), (1.15, 0)), 0, .55), (shape(rate(cut(gb, .5, 1.7), 1.15), (0, 0), (.7, 1), (1.05, 0)), .05, .16), (shape(rate(cut(gh, b, b + 2.4), r), (0, 0), (.18, 1), (.8, .6), (1.75, 0)), 1.28, 1)), 0, 3.0), .4, 240, 4200) for a, b, r in ((.68, 3.05, 1.22), (2.0, 5.3, 1.3), (4.5, .2, 1.18))])
+    # hurt: a yelp that breaks
+    put('pale', 'pyelp', [P(np.tanh(cut(mix((glide(ev[e], (0, .95), (.1, 1.25 * r), (.9, .8 * r)), 0, 1), (shape(glide(pea, (0, .66 * r), (.12, .82 * r), (.9, .5 * r)), (0, 1), (.4, .7), (1.1, 0)), 0, .6), (shape(rate(cut(gh, 3.2, 4.4), 1.2), (0, 0), (.4, .8), (.9, 0)), .35, .4)), 0, 1.2) * 1.4), .4) for e, r in ((1, 1.0), (0, .9), (2, 1.1))])
+    # the clicks it listens to. A tongue against a dry palate: a finger's snap for the hollow of the mouth, a small bone for the edge
+    sn = trim(flt(rd('Free-SFX/Owlish/**/Human/click-finger-snap.opus'), 280, 7000)); bn = [flt(trim(rd('oga9/bones-rattle/bones_rattle/%d.ogg' % i)), 500, 6000) for i in range(10)]; hv = [trim(rd('lav/kenney_impactsounds/Audio/impactWood_light_00%d.ogg' % i)) for i in range(5)]
+    def tick(r, i, h=.3): return fade(cut(mix((rate(sn, r), .001, 1), (cut(rate(bn[i % 10], r * .95), 0, .05), 0, .5), (flt(rate(hv[i % 5], r * 1.7), 500, 4000), .001, h)), 0, .11), .0008, .06)
+    def run(ts, r, h, g=.15):
+        o = np.zeros(int((ts[-1][0] + .13) * SR))
+        for j, (t, v) in enumerate(ts): x = tick(r * rng.uniform(.95, 1.06), j + int(r * 10), h); s = int(t * SR); o[s:s + len(x)] += x / np.abs(x).max() * v
+        return wood(o, g)
+    C = lambda x, hi=6200: fade(flt(np.tanh(x / np.abs(x).max() * 1.3), 300, hi), .0008, .06)
+    put('pale', 'ptongue', [C(run(ts, r, .4), 3900) for ts, r in ((((0, .8), (.10, 1), (.19, .7)), 1.35), (((0, 1), (.085, .7), (.2, .9), (.285, .75)), 1.28), (((0, .7), (.11, .9), (.19, 1), (.265, .8), (.36, .6)), 1.42), (((0, 1), (.09, .8), (.165, .6)), 1.5))])
+    # the click at will: one hard clack and a small one after it (five of them: it can click fast)
+    put('pale', 'pclack', [C(run(((0, 1), (t, v)), r, .7, .26), 5600) for t, v, r in ((.13, .42, .88), (.15, .36, .82), (.12, .45, .95), (.14, .3, .86), (.125, .5, .91))])
+    # a blow: long arms through the air, and breath between its teeth
+    sw = [trim(flt(rd('oga12/swish-bamboo*/swoshes/swosh-%02d.flac' % i), 160), -30, -36) for i in (5, 11, 23, 31)]
+    put('pale', 'pslash', [P(cut(mix((rate(q, .52), 0, 1), (shape(cut(rate(d, 1.1), 0, .5), (0, 0), (.06, 1), (.42, 0)), .03, .5), (shape(cut(rate(cut(gh, 3.2, 4.2), 1.35), 0, .55), (0, 0), (.1, 1), (.52, 0)), .05, .35)), 0, .62), .3, 220, 4600) for q, d in ((sw[0], dino[0]), (sw[1], dino[-1]), (sw[2], dino[0][::-1]), (sw[3], dino[-1]))])
+    # a bare foot or an open hand: a slap on the ground, the leaves under it, and the claws a moment later
+    sl = [cut(trim(flt(rd('oga12/40-wet-towel*/**/wet_towel_on_body-%02d.flac' % i), 90, 4200)), 0, .16) for i in (4, 9, 14, 21, 33)]; lf = [peakwin(flt(rd('oga12/20-rustles-dry-leaves/**/rustle%02d.flac' % i), 350, 6000, 1), .03, .2) for i in (4, 6, 13, 15, 18)]
+    cl = lambda i: mix(*[(cut(rate(bn[(i + j) % 10], 1.1), 0, .04), .022 + .011 * j, .5) for j in range(3)])
+    put('pale', 'pstep', [fade(mix((sl[i], .004, 1), (flt(lf[i], None, 3600), 0, .42), (flt(cl(i), 900, 4500), .01, .14)), .002, .07) for i in range(5)])
+    put('pale', 'pcreep', [fade(flt(mix((rate(lf[i], .8), 0, 1), (flt(cl(i), 900, 4500), .03, .10)), 200, 3400), .02, .08) for i in range(4)])
+
+def skin():
+    """The Skinwalker: a huge chest with nothing alive in it. Bears, a gorilla and moans far too slow, through an empty trunk;
+    bones that knock; and the change, which is bones breaking and setting"""
+    P = lambda x, o=.2, lo=42, hi=4600: fade(trim(flt(x, lo, hi), -36, -40), .006, o)
+    go = rd('oga9/gorilla-sounds/**/gorilla_roar.flac'); gs = [rd('oga9/gorilla-sounds/**/gorilla_snarl_0%d.flac' % i) for i in (1, 2, 3, 4)]; be = [rd('oga9/bear-growls/bear/flac/bear_0%d.flac' % i) for i in (1, 2)]
+    gm = [rd('oga11/ghost-monster-voice*/**/qubodup-GhostMoan0%d.wav' % i) for i in (1, 2, 3, 4, 5)]; un = [cut(rd('oga10/undead-moans/**/undead-%d.ogg' % i), .05, 2.0) for i in (1, 2, 3)]; zo = rd('oga10/zombie-moans/*.ogg'); wo = rd('oga9/wolf-monster-sound/*.mp3'); gb = flt(rd('oga12/ghost-breath/*.flac'), 90, 4500); gh = rd(GH); tr = segs(rd('oga10/big-scary-troll-sounds/troll-roars_0.ogg'), -28, .25, .4)
+    db = [trim(rd('oga8/deep-bone*/deep_breaks/Deep Break %d.wav' % i)) for i in range(1, 11)]; wb = [trim(rd('oga8/fleshy*/wet_breaks/Wet Break %d.wav' % i)) for i in range(1, 11)]; cu = [trim(rd('oga8/crunch-sounds-cucumber/crunch_%d_0.ogg' % i)) for i in range(1, 7)]; ck = rd('oga9/tree-creaking/*.flac'); sq = [trim(rd('oga12/8-wet-squish*/**/impactsplat0%d.mp3.flac' % i)) for i in (2, 3, 5, 7)]
+    A = lambda x, d: cut(np.r_[fade(x, .002, min(.5, len(x) / SR * .3)), np.zeros(int(d * SR))], 0, d)
+    # the roar: it comes up slowly, a moan that was a person's lies in it, and what is loose inside rattles as the air runs out
+    out = []
+    for f, a, b, m, r, v, dip in ((92, rate(go, .46), rate(be[1], .42), 0, .62, (1, .8, .55), None), (112, rate(tr[1], .5), rate(be[0], .46), 1, .57, (.6, .7, 1.0), None), (76, rate(gs[3], .40), rate(tr[3], .52), 2, .5, (1, 1, .3), 1.5)):
+        u = A(glide(un[m], (0, r * .8), (.8, r * 1.1), (2, r), (3.6, r * .62)), 3.9)
+        x = mix((shape(A(a, 3.6), (0, 0), (.35, 1), (2, .9), (3.5, 0)), .12, v[0]), (shape(A(b, 3.4), (0, 0), (.5, 1), (2.4, .8), (3.3, 0)), .25, v[1]), (shape(u, (0, 0), (.7, .8), (1.7, 1), (3.7, 0)), 0, v[2]), (shape(A(rate(gm[2], .85), 4.0), (0, 0), (.4, .7), (2.6, 1), (3.9, 0)), 0, .7), (shape(A(rate(gb, .6), 4.0), (0, 0), (1.4, .6), (3.0, 1), (3.95, 0)), 0, .10))
+        if dip: x = shape(x, (0, .75), (dip - .25, .8), (dip, .22), (dip + .35, 1))
+        x = body(flt(x, 40, 4200), f, .55); x = mix((np.tanh(x / np.abs(x).max() * 1.8), 0, 1), (bones(x, 1.9, 24, lambda q: q ** .8, 1, 3800), 2.25, .16)); out.append(P(near(cut(x, 0, 4.3), 420, 1.1), .6))
+    put('skin', 'skroar', out)
+    put('skin', 'skgrowl', [P(near(cut(mix((body(np.tanh(shape(A(x, d), (0, 0), (d * .35, 1), (d, 0)) / np.abs(x).max() * w), f, .5), 0, 1), (shape(A(rate(gm[g], .8), d), (0, 0), (d * .5, 1), (d, 0)), 0, .45), (bones(x, d * .75, 9, lambda q: q, 1, 3600), .15, .10)), 0, d), 350, n), .3) for x, f, g, d, w, n in ((rate(wo, .62), 96, 0, 1.95, 2.4, 4), (rate(gs[1], .55), 88, 3, 2.1, 1.4, 1), (rate(be[0], .46), 104, 1, 2.25, 3, 8))])   # (w, n: the two deep ones would be gone on a phone)
+    # its breath: drawn in through an empty trunk, a stop, and out over something loose
+    put('skin', 'skrattle', [P(near(cut(mix((body(shape(rate(cut(gb, a, a + 1.1), .74), (0, 0), (1.05, 1), (1.45, 0)), f, 1.6, 7), 0, .42), (body(shape(A(rate(y, r), 1.95), (0, 0), (.22, 1), (1.1, .6), (1.9, 0)), f * .9, .5), 1.62, 1), (bones(gb, 1.6, 15, lambda q: q, 1, 3200), 1.75, .13)), 0, 3.65), 300, 1.3), .5, 60, 3400) for a, y, r, f in ((.4, cut(gh, .1, 2.1), .56, 150), (1.0, cut(zo, 3.7, 6.2), .82, 128), (1.7, cut(gh, 5.3, 7.4), .5, 168))])
+    put('skin', 'skhurt', [P(near(cut(mix((flt(q, 60, 5000), 0, .55), (body(np.tanh(A(x, 1.5) / np.abs(x).max() * 1.6), 118, .45), .02, 1), (shape(A(rate(un[m], .72), 1.5), (0, 0), (.1, 1), (1.4, 0)), .03, .5)), 0, 1.5), 400, .9), .45) for q, x, m in ((db[0], rate(be[0], .62), 0), (db[6], rate(gs[2], .6), 1), (db[3], rate(cut(go, 0, 1.0), .6), 2))])
+    # the change. Bones go one after the other, sinew creaks as it is drawn over them, something wet gives way, and a throat that is neither
+    out = []
+    for k, (B, W, C, m) in enumerate((((3, 0, 6, 8, 1), (2, 7), (0, 3), 0), ((7, 5, 2, 9, 4), (4, 0), (1, 4), 1), ((1, 8, 3, 0, 6), (6, 9), (5, 2), 2))):
+        L = []; t = .0
+        for j, b in enumerate(B): L.append((flt(rate(db[b], rng.uniform(.74, .94)), 55, 6000), t, (.75, .9, 1, .95, .8)[j])); t += rng.uniform(.40, .56)
+        L.append((flt(rate(db[(B[0] + 5) % 10], .62), 45, 5200), 2.32, 1.15))
+        L += [(flt(wb[W[0]], 80, 5500), .55 + .1 * k, .62), (flt(rate(wb[W[1]], .82), 80, 5000), 1.55 - .08 * k, .7), (flt(rate(cu[C[0]], .72), 160, 5000), .28, .36), (flt(rate(cu[C[1]], .66), 160, 4500), 1.2, .42), (flt(rate(sq[k], .7), 90, 3800), .85 + .2 * k, .4), (flt(rate(sq[k + 1], .62), 90, 3400), 1.95, .42)]
+        L += [(shape(flt(rate(cut(ck, 1.1 + k * .1, 2.1 + k * .1), .55), 120, 4500), (0, 0), (.3, 1), (1.4, 1), (1.8, 0)), .5, .34)]
+        v = glide(un[m], (0, .5), (.9, .82), (1.4, .66), (2.2, 1.02), (2.9, .74)); v2 = A(rate(be[k % 2], .5), 2.6)
+        L += [(shape(flt(A(v, 2.7), 70, 3600), (0, 0), (.5, .5), (1.3, .5), (2.2, 1), (2.42, .2), (2.65, 0)), .1, .27), (shape(flt(v2, 50, 2600), (0, 0), (.6, .6), (2.2, 1), (2.45, 0)), .1, .19)]
+        # (the same throat, running backwards into the last break: nothing living swells like that)
+        L += [(shape(flt(A(glide(un[(m + 1) % 3], (0, .9), (1.6, .62)), 1.5)[::-1], 90, 3200), (0, 0), (1.0, .35), (1.46, 1), (1.5, 0)), .84, .34)]
+        x = mix(*L); x = x[:int(2.95 * SR)]; out.append(P(np.tanh(x / np.abs(x).max() * 1.25), .4, 50, 5600))
+    put('skin', 'skturn', out)
+    # struck while it looks like a person: a man's grunt that comes from too deep
+    gr = [rd('oga11/male-gruntyelling-sounds/**/%s.wav' % n) for n in ('3grunt3', '3grunt4', '3grunt5')]
+    put('skin', 'skpain', [P(cut(mix((flt(pitch(trim(g), -3.5, .85), 80, 5000), 0, 1), (shape(A(rate(b, .55), .9), (0, 0), (.06, 1), (.9, 0)), .02, .55), (shape(A(rate(un[i], .5), .9), (0, 0), (.3, 1), (.9, 0)), .05, .4)), 0, .9), .25, 60, 4200) for i, (g, b) in enumerate(zip(gr, (be[0], gs[0], be[1])))])
+    # its hum: somebody with their mind elsewhere, until a note slides off, and a second throat below keeps time with it
+    hu = flt(rd('oga8/ghostly-humming/*.ogg'), 110, 3800); AT = (.75, 2.0, 5.65, 1.2)
+    def tune(N, st, z):
+        o = np.zeros(int(2.7 * SR))
+        for j, r in enumerate(N):
+            q = pitch(cut(hu, AT[j], AT[j] + .75), st + 12 * np.log2(r)); q = cut(q, .08, .68); q = glide(np.r_[q, np.zeros(SR)], (0, .97), (.06, 1), (.24, 1), (.5, z if j == 3 else 1.0))[:int(.6 * SR)]
+            q = q / np.abs(q).max(); q = np.tanh(2.2 * (q + .3)) - np.tanh(.66)   # (it was hummed so softly that a phone would play nothing of it: a little more nose)
+            q = shape(q, (0, 0), (.08, 1), (.38, .8), (.52, .12), (.6, 0)); k = int((.04 + .52 * j) * SR); o[k:k + len(q)] += q
+        return o[:int(2.4 * SR)]
+    out = []
+    for N, st, z in (((1, 1.122, .943, .75), -6.5, .82), ((1, .891, 1.06, 1.41), -8.5, .85), ((1, 1.19, 1.335, 1.1), -7, .8)):
+        q = tune(N, st, z); lo = A(flt(tune([r * .5 for r in N], st, .9), 60, 1400), 2.4); out.append(fade(near(flt(mix((q, 0, 1), (shape(lo, (0, 0), (.8, .2), (1.8, 1), (2.35, .3)), .035, .30)), 80, 3200), 450, 4), .02, .12))
+    he = segs(rd('oga8/h-hello/*.ogg'), -30, .12, .15); vo = max(he, key=len); print('hello', [round(len(q) / SR, 2) for q in he])
+    # and its call: a voice that says nothing, because it goes the wrong way round
+    for st, z, d in ((-8.5, 1.25, .95), (-10.5, .8, 1.2)):
+        q = pitch(vo[::-1], st, len(vo) / SR / d * 1.05); q = glide(np.r_[q, np.zeros(SR // 2)], (0, 1), (d * .6, 1), (d, z))[:int(d * SR)]; out.append(fade(flt(mix((shape(q, (0, 0), (.09, 1), (d * .75, 1), (d, 0)), 0, 1), (shape(A(rate(q, .5), d), (0, 0), (d, 1)), .03, .22)), 90, 3600), .015, .16))
+    put('skin', 'skhum', out)
+    # its weight comes down, and what it does not lift is dragged after
+    dg = flt(rd('Free-SFX/Freesound/Foley/*digging*.opus'), 180, 3000); dr = [cut(dg, a, a + .75) for a in (.85, 1.95, 4.3, 6.3, 7.2)]; hit = [rd('oga12/37-hitspunches/**/*%02d*.flac' % i, 0) for i in (2, 6, 11, 14, 20)]; ru = [peakwin(flt(rd('oga12/20-rustles-dry-leaves/**/rustle%02d.flac' % i), 250, 5000, 1), .04, .3) for i in (1, 13, 14, 16, 19)]
+    def foot(x): i = int(np.argmax(env(x) > env(x).max() * .5)); return fade(x[max(0, i - int(.006 * SR)):], .003, .01)   # (from where it strikes: a step that comes late limps)
+    dg_ = lambda i, d: shape(level(rate(dr[i], .9), .5)[:int(d * SR)], (0, 0), (d * .3, .8), (d * .55, 1), (d, 0))
+    put('skin', 'skstep', [fade(mix((rate(flt(cut(foot(hit[i]), 0, .5), 28, 1600), .55), .002, 1), (rate(ru[i][int(.028 * SR):], .72), 0, .5), (dg_(i, .6), .22, .22), (bones(dr[i], .12, 2, lambda q: q, 1, 3000), .03, .10))[:int(.86 * SR)], .003, .12) for i in range(5)])
+    put('skin', 'skdrag', [fade(mix((dg_(i, .7), 0, 1), (rate(flt(cut(trim(hit[i]), 0, .3), 40, 900), .6), 0, .25))[:int(.74 * SR)], .012, .12) for i in range(4)])
+
+def more():
+    """what the lab alone still made: a tin roof in the rain, a flare, wings, a bullfrog, a raccoon, a deer's alarm, paper in the wind"""
+    V = lambda x, o=.06, lo=70, hi=None: fade(trim(flt(x, lo, hi)), .003, o)
+    put('more', 'L_roof', [loop(level(near(flt(cut(rd('oga11/rain-gutter-loop/*.mp3'), .5, 8.3), 110, 6500, 1), 900, .5), .8), .8)], lp=True)
+    # a flare: fire with a hard blast of gas behind it, not a hiss from nowhere
+    ig = flt(rd('oga12/flare-ignition/*.flac'), 160, 5200, 1); fi = flt(rd('oga9/fireplace-sound-loop/fire.wav'), 300, 6000); fu = flt(rd('oga10/simple-fuse-sound/*.ogg'), 300, 5000, 1); fl = flt(rd('oga10/catching-fire/*.ogg'), 90, 2600)
+    def burn(d, a): # grains of the two real flames, strewn so that nothing repeats
+        o = np.zeros(int((d + .5) * SR)); t = 0.0
+        while t < d + .1:
+            for q, n, g in ((fu, .26, .55), (fl, .30, .8), (cut(ig, .3, .85), .4, .6)):
+                s = int(rng.integers(0, max(1, len(q) - int(n * SR)))); z = rate(q[s:s + int(n * SR)], rng.uniform(.78, 1.12)); z = z * np.hanning(len(z)) / (np.sqrt((z * z).mean()) + 1e-9) * g * rng.uniform(.7, 1.2); k = int(t * SR); o[k:k + len(z)] += z[:len(o) - k]
+            t += .06
+        o = o[int(.15 * SR):int((d + .15) * SR)]; f = cut(fi, a, a + d); return flt(o / np.sqrt((o * o).mean()) + .4 * f / np.sqrt((f * f).mean()), None, 3800, 3)
+    fb = burn(6.6, 4); put('more', 'L_flare', [loop(np.tanh(fb / np.sqrt((fb * fb).mean()) * .4), .6)], lp=True); put('more', 'fburn', [shape(burn(1.6, a), (0, 0), (.22, 1), (1.15, 1), (1.6, 0)) for a in (11, 14, 18)])
+    put('more', 'fhiss', [fade(mix((shape(burn(3.0, a), (0, 1), (.5, .6), (1.6, .22), (3.0, 0)), .02, 1), (flt(ig, None, 4000), 0, .5 + .2 * k)), .006, .5) for k, a in enumerate((20, 24))])
+    # wings: one flap of a big cloth, quick, for each bird of the covey, crowded at first
+    bl = [q for i in (1, 2, 3, 4, 5, 6) for q in tops(flt(rd('Free-SFX/Owlish/**/*blanket-movement-%d.opus' % i), 140, 5000), 2, .02, .10)]
+    def wings(birds, d, thin):
+        o = np.zeros(int((d + .3) * SR))
+        for b in range(birds):
+            t = rng.uniform(0, .45); f = rng.uniform(9, 13); g0 = rng.uniform(.4, 1); r = rng.uniform(1.1, 1.8)
+            while t < d: x = fade(rate(bl[rng.integers(len(bl))], r)[:int(.055 * SR)], .008, .03); k = int(t * SR); o[k:k + len(x)] += x / (np.abs(x).max() + 1e-9) * g0 * np.exp(-t * thin) * rng.uniform(.5, 1); t += rng.uniform(.9, 1.1) / f
+        return o
+    ru = lambda i: peakwin(flt(rd('oga12/20-rustles-dry-leaves/**/rustle%02d.flac' % i), 400, 6000, 1), .1, .5)
+    put('more', 'burstb', [fade(mix((flt(wings(n, 2.4, 1.3), 150, 4500), 0, 1), (ru(a), 0, .35), (ru(b), .18, .25)), .004, .5) for n, a, b in ((5, 4, 15), (4, 6, 17), (6, 13, 18))])
+    # paper in the wind: the edge of a map that beats
+    pp = [q for f in sorted(find('oga12/scorchers-foley-sounds/**/*aper*')) for q in tops(flt(rd(os.path.relpath(f, SRC)), 220, 4200), 3, .015, .06)]
+    def flap(n):
+        o = np.zeros(int(1.1 * SR)); t = .01
+        for j in range(n): x = fade(mix((pp[rng.integers(len(pp))], 0, .8), (bl[rng.integers(len(bl))][:int(.07 * SR)], 0, 1)), .006, .03); k = int(t * SR); o[k:k + len(x)] += x / np.abs(x).max() * np.sin(np.pi * (j + .7) / (n + .6)) * rng.uniform(.6, 1); t += rng.uniform(.055, .10) * (1 + j * .06)
+        return o
+    put('more', 'papflap', [V(flap(n), .06, 200, 3800) for n in (5, 6, 7, 8)])
+    fr = [trim(flt(rd('oga1/frog-croaks/croak_0%s.mp3' % n), 250, 3800)) for n in ('1_0', '3')]; put('more', 'frogb', [V(near(rate(q, .28)[:int(.95 * SR)], 300, 1.2), .25, 60, 1300) for q in fr] + [V(near(rate(fr[1], .32)[:int(.8 * SR)], 300, 1.2), .2, 60, 1300)])
+    ba = [flt(rd('oga9/bat-screeches/bat/flac/bat_0%d.flac' % i), 1500) for i in (1, 2, 3)]; put('more', 'chitter', [V(rate(cut(ba[1], .9, 1.45), .50), .12, 200, 5200), V(rate(cut(ba[0], .44, .88), .46), .12, 200, 5200), V(rate(cut(ba[2], .4, .95), .52), .12, 200, 5200)])
+    # the alarm of a deer: air forced through the nose
+    H = 'Free-SFX/Owlish/**/Human/%s.opus'; bm = segs(flt(rd(H % 'breath-male'), 300, 6000), -16, .1, .1); sf = trim(flt(rd(H % 'sniff'), 400)); di = segs(rd('oga9/small-dino*/*.mp3'), -26, .1, .2)
+    bw = lambda i, r, g: shape(mix((rate(bm[i][int(.03 * SR):], r), 0, 1), (rate(di[0], 1.3), 0, g)), (0, 0), (.012, 1), (.08, .65), (.17, .85), (.38, 0))[:int(.4 * SR)]
+    put('more', 'blow', [V(bw(1, 1.35, .30), .06, 350, 4800), V(mix((bw(2, 1.25, .22), 0, 1), (bw(3, 1.3, .2), .56, .8)), .06, 350, 4800), V(bw(3, 1.2, .35), .06, 350, 4800), V(mix((bw(1, 1.3, .2), 0, 1), (bw(2, 1.4, .3), .6, .75)), .06, 350, 4800)])
+
 # ---- packing ----
 GAP = int(.07 * SR); PAD = int(.06 * SR); MARK = int(.05 * SR)
 def pack():
@@ -439,15 +615,17 @@ def pack():
             a = pos + (PAD if lp else 0); o += [y, np.zeros(GAP)]; pos += len(y) + GAP
             B.setdefault(bank, []).append([round(a / SR, 4), round(len(x) / SR, 4), round(float(k), 3)] + ([who] if who is not None else []))
             rep.append((g, bank, len(x) / SR, k * .8, s * k * .8 / pk))
-        raw = np.concatenate(o + [np.zeros(SR // 10)]).astype(np.float32); f = 'assets/audio/%s.mp3' % g; br = {'woods': '56k', 'music': '32k', 'men': '64k', 'women': '64k'}.get(g, '72k'); ar = ['-ar', '24000'] if g == 'music' else []
+        raw = np.concatenate(o + [np.zeros(SR // 10)]).astype(np.float32); f = 'assets/audio/%s.mp3' % g; br = {'woods': '56k', 'music': '32k', 'men': '64k', 'women': '64k', 'pale': '64k', 'skin': '48k', 'more': '56k'}.get(g, '72k'); ar = ['-ar', '24000'] if g == 'music' else []
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', *ar, '-c:a', 'libmp3lame', '-b:a', br, '-compression_level', '0', '-map_metadata', '-1', '-fflags', '+bitexact', os.path.join(ROOT, f)], input=raw.tobytes(), check=True)
         n = os.path.getsize(os.path.join(ROOT, f)); tot += n; out[g] = [n, '%08x' % zlib.crc32(open(os.path.join(ROOT, f), 'rb').read()), B]; print('%-7s %5.1f s %5d KB %3d clips' % (g, len(raw) / SR, n // 1024, len(L)))
     print('all %d KB' % (tot // 1024))
+    P = os.path.join(ROOT, 'src/js/64a-audio-recdata.js'); L = {g: '  %s: [%d, "%s", %d, {\n' % (g, n, crc, {'music': 12000, 'skin': 12000, 'pale': 16000, 'more': 16000}.get(g, 0)) + ''.join('    %s: %s,\n' % (b, re.sub(r'(?<!\d)0\.', '.', json.dumps(v, separators=(',', ':')))) for b, v in B.items()) + '  }],\n' for g, (n, crc, B) in out.items()}
+    if len(sys.argv) > 2:                              # only some parts: a try-out, unless --write puts them in their places in the table
+        if '--write' not in sys.argv: return
+        old = open(P).read(); L = {**{m[1]: m[0] for m in re.finditer(r'^  (\w+): \[.*?^  \}\],\n', old, re.S | re.M)}, **L}
     js = '/* made by scripts/audio/bake.py: do not edit. Real recordings (who made them: assets/CREDITS.md): for each group its file\'s size and checksum (its version), the\n   rate to decode it at (0: the device\'s) and, for each sound, [start, length, level, whose voice] in seconds */\nconst AU_REC = {\n'
-    for g, (n, crc, B) in out.items(): js += '  %s: [%d, "%s", %d, {\n' % (g, n, crc, 12000 if g == 'music' else 0) + ''.join('    %s: %s,\n' % (b, re.sub(r'(?<!\d)0\.', '.', json.dumps(v, separators=(',', ':')))) for b, v in B.items()) + '  }],\n'
-    if len(sys.argv) > 2: return                       # only some groups: a try-out, the table is not written
-    open(os.path.join(ROOT, 'src/js/64a-audio-recdata.js'), 'w').write(js + '};\n')
+    open(P, 'w').write(js + ''.join(L.values()) + '};\n')
 
-PARTS = [f for f in (voices, beast, steps, things, gear, winter, water, wild, woods, music) if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]
+PARTS = [f for f in (voices, beast, steps, things, gear, winter, water, wild, woods, music, pale, skin, more) if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]
 for part in PARTS: part()
 pack()
