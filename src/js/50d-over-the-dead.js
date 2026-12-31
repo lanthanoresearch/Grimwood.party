@@ -21,7 +21,7 @@ const MULL = {
   most: [95, 80, 50, 28],        /* but never longer than this for one body, coming back included (s) */
   fool: [.62, .5, .34, .18],      /* a blow, and the one on the ground lies still: it stops to look, dead or not, instead of striking on */
   see: [1.2, 2, 3.2, 6],         /* how soon it notices that they do move or cry out (times a second) */
-  call: [.15, .22, .38, .8],     /* how readily people near by call it off (times a second, for somebody running about in plain sight) */
+  call: [.13, .19, .32, .7],     /* how readily people near by call it off (times a second, for somebody running about in plain sight) */
   back: [.55, .5, .5, .5],       /* does it come back for another look; and when (s, up to as much again) */
   when: [40, 32, 24, 16],
   play: .3,                      /* an AI person on the ground with the monster right there keeps still, sometimes (times how careful they are) */
@@ -70,7 +70,7 @@ function mullStart(m, A, h, vis, sum, p) {
   let s = MULL.mid[k] * T.stay * exp(n * 1.73 * MULL.wide) * lerp(1, .75, nightQ()) * (isHunted() ? .5 : 1);
   if (vis) s *= .55; else if (r01() < MULL.hold[k]) s *= 4;
   if (!vis && r01() < MULL.go[k] + (hot ? .3 : 0)) s = .3 + r01() * 1.6;
-  const V = A.mu = {h, p: [...(p || bodyMid(h))], t0: G.t, end: G.t + min(s, MULL.most[k] * 1.25 - sum), sum, vis, n: 0, hits: 3 + floor(r01() * r01() * 9), act: '', old: ['', '']};
+  const V = A.mu = {h, p: [...(p || bodyMid(h))], t0: G.t, end: G.t + min(s, max(1, MULL.most[k] - sum)), sum, vis, n: 0, hits: 3 + floor(r01() * r01() * 9), act: '', old: ['', ''], deep: .12 + 1.3 * r01() ** 1.4};   // (deep: how much gets through to it, this time)
   /* how hard the last blow was: after one like that there is little left to do */
   V.hard = /head|half|neck|stomp|smash/.test(h.how || h.lastHow || '') ? .35 : 1;
   A.mode = 'over'; A.mt = 0; A.pt = null; A.lj = null; A.smT = 0; A.blood = 0; m.ate = 0; A.mul = 0; A.muc = G.t + .4 + r01() * .5;
@@ -113,10 +113,12 @@ function mullCall(m, A, H, V) {
     if (o === V.h || isLeft(o)) continue; const K = A.know.get(o.id), d = dist(o.pos, m.pos), loud = o.loudT > G.t - .6;
     if (!(K && K.q > 0 && G.t - K.t < .5) && !(loud && d < 90)) continue;
     const v = hypot(o.vel[0], o.vel[2]), see = K && K.q == 2, aims = gunHot(o) && o.aim && d < 34 && looksAt(o, m.pos, .97);
-    let s = (see ? .25 : .06) + .7 * smooth(26, 5, d) + (v > 3.5 ? .3 : 0) + (lightOf(o) && d < 45 ? .2 : 0) + (loud ? .35 * smooth(90, 15, d) : 0) + (aims ? .5 : 0); if (o.state != 'ok') s *= .6;
+    let s = (see ? .25 : .06) + .7 * smooth(26, 5, d) + (v > 3.5 ? .3 : 0) + (lightOf(o) && d < 45 ? .2 : 0) + (aims ? .5 : 0); if (o.state != 'ok') s *= .6;
+    /* each scream, shout or shot: heard once, and it goes or it does not */
+    const L = V.ld || (V.ld = {}); if (loud) { const nw = !(L[o.id] > G.t - 1.2); L[o.id] = G.t; if (nw && r01() < .75 * smooth(100, 12, d) * MULL.call[k] ** .4 * T.call * V.deep) { if (s + 1 > bs) { bs = s + 1; best = o } continue } }
     /* right behind it, or in its way: it does not think about it */
     if (d < 4.5) s = 40; else if (d < 8) s *= 3;
-    if (r01() < s * MULL.call[k] * T.call * .25) { if (s > bs) { bs = s; best = o } }
+    if (r01() < s * MULL.call[k] * T.call * (d < 4.5 ? 1 : V.deep) * .25) { if (s > bs) { bs = s; best = o } }
     else if (!(A.mul > G.t) && r01() < s * .5) { A.mul = G.t + 4 + r01() * 6; V.at = [...(loud ? o.pos : K.p)] }
   }
   return best;
@@ -168,7 +170,7 @@ function mullDo(m, A, I, V, H, face, dt) {
     if (h.state != 'dead' && n != 'paw') { I.grab = 1; return false }
     const s = r01();
     if (n == 'paw') m.anim = {n: 'paw', t: 0, len: 1.2, vid: h.id, arm: s < .5 ? 0 : 1, k: V.sty < .4 ? 1 : 2};
-    else if (n == 'lift') { m.anim = {n: 'hang', t: 0, len: 3 + r01() * 2.6, vid: h.id, k: s < .4 ? 1 : s < .75 ? 0 : 2}; emit('snd', {n: 'growl', p: m.pos, id: m.id, v: .8}) }
+    else if (n == 'lift') { m.anim = {n: 'hang', t: 0, len: (s < .75 ? 3 : 3.7) + r01() * 2.6, vid: h.id, k: s < .4 ? 1 : s < .75 ? 0 : 2}; emit('snd', {n: 'growl', p: m.pos, id: m.id, v: .8}) }
     else {
       const P = h.rig.w, f = dirOf(m.yaw), q = add(m.pos, [f[0] * .9 - f[2] * .5, .3, f[2] * .9 + f[0] * .5]); let b = null, bd = 9;
       for (const [i, j] of [[2, 'anL'], [3, 'anR'], [0, 'wrL'], [1, 'wrR']]) if (h.limb[i]) { const e = dist2(P[j], q) + (i < 2 ? .35 : 0); if (e < bd) { bd = e; b = j } }
@@ -211,7 +213,7 @@ function mullDo(m, A, I, V, H, face, dt) {
 }
 /* pulling a body along behind it */
 function mullHaul(m, A, I, V) {
-  const t = m.anim.t; if (t < .9) return;
+  const t = m.anim.t; if (t < 1.1) return;
   A.wy = V.ang; A.wp = -.15; const p = [m.pos[0] + sin(V.ang) * 8, m.pos[1], m.pos[2] + cos(V.ang) * 8];
   go(m, I, p, 0, .5); if (A.nogo > G.t - .1 || worldAvoid(p[0], p[2])) { V.ang += 1.2; A.nogo = -9 }
 }
@@ -279,7 +281,7 @@ function mullGrips() {
     const a = m.mon && m.anim, W = a && (MULL_AN[a.n] || a.n == 'paw') && m.state == 'ok' ? m.rig.w : null; if (!W || !W.haR) continue;
     const v = G.ents.find(x => x.id === a.vid), R = v && v.rig && v.rig.rag; if (!v || !R || v.state != 'dead' || v.kept || R.lost || dist2(bodyMid(v), m.pos) > 4.5) continue;
     if (a.n == 'paw') { if (G.host && !a.hit && a.t > .46) { a.hit = 1; mullPaw(m, v) } continue }
-    const drop = a.n == 'hang' && a.t > a.len - (a.k == 2 ? .82 : .5);
+    const drop = a.n == 'hang' && a.t > a.len - (a.k == 2 ? .78 : .5);
     if (a.t < .45 || drop || a.t > a.len - .1) { if (drop && a.k == 2 && v.anH) { const f = dirOf(m.yaw), s = [f[0] * 1.2, -5.5, f[2] * 1.2]; v.anH = 0; v.an = null; mullLoose(v); R.anS = R.anT = R.anP = null; for (const q in R.p) for (let i = 0; i < 3; i++) R.o[q][i] = R.p[q][i] - s[i] / v.rig.k / 90; R.fly = 1; if (G.host) { emit('snd', {n: 'thud', p: v.pos, v: 1}); emit('stomp', {id: -1, p: add(m.pos, mul(f, 1.3)), f: .8}) } } continue }
     v.an = a.n == 'hang' ? {che: mix3(W.haL, W.haR, .5)} : {[a.pt]: madd(W.haR, dirOf(m.yaw), .04)};
     if (a.n == 'drag' && !(v.rig.w[a.pt])) continue;
@@ -307,7 +309,7 @@ function mullBody(a, at) {
   if (a.n == 'paw') { const w = smooth(0, .4, at) * smooth(L, L - .45, at); return [.34 * w, -.16 * w, (a.arm ? -1 : 1) * -.18 * w] }
   if (a.n == 'drag') { const w = mullEnv(a, at), s = smooth(.8, .45, at); return [(.2 + .45 * s) * w, -(.1 + .2 * s) * w, .22 * w * (1 - s)] }
   /* down for them, up with them, and down again (hard, or not) */
-  const dn = smooth(0, .42, at) * smooth(1.5, .55, at), en = smooth(L - .85, L - .42, at) * smooth(L, L - .22, at) * (a.k == 2 ? 1 : .25), up = smooth(.6, 1.6, at) * (1 - smooth(L - .85, L - .42, at)), sh = a.k == 1 ? sin(at * 17) * smooth(1.6, 1.9, at) * smooth(L - .8, L - 1.1, at) * (.55 + .45 * sin(at * 2.6)) : 0;
+  const dn = smooth(0, .42, at) * smooth(1.5, .55, at), en = smooth(L - .85, L - .34, at) * smooth(L, L - .22, at) * (a.k == 2 ? 1 : .25), up = smooth(.6, 1.6, at) * (1 - smooth(L - .85, L - .42, at)), sh = a.k == 1 ? sin(at * 17) * smooth(1.6, 1.9, at) * smooth(L - .8, L - 1.1, at) * (.55 + .45 * sin(at * 2.6)) : 0;
   return [.7 * dn + (a.k == 2 ? .75 : .5) * en - (a.k == 2 ? .25 : .06) * up + .05 * sh, -.34 * dn - .28 * en, .2 * sh];
 }
 /* a hand: where it goes and which way the fingers point; null when this one is free */
@@ -321,11 +323,11 @@ Rig.prototype.mullHand = function (a, at, i, sh, t, CR, fw, lf, gy) {
   }
   if (a.n == 'drag') {
     if (!i) return null; const w = mullEnv(a, at), g = add(add(sh, mul(lf, sg * .3)), mul(fw, -.42)); g[1] = gy(g[0], g[2]) + .4;
-    return [mix3(t, mix3(P || g, g, smooth(.45, 1.35, at)), w), [-sg * .2, -.9, -.4]];
+    return [mix3(t, mix3(P || g, g, smooth(.45, 1.5, at)), w), [-sg * .2, -.9, -.4]];
   }
   const lo = P ? add(P, mul(lf, sg * .17)) : CR([sg * .2, -.95, 1.05]), S = a.k == 1 ? sin(at * 17) * smooth(1.6, 1.9, at) * smooth(L - .8, L - 1.1, at) * (.55 + .45 * sin(at * 2.6)) : .02 * sin(at * 2.3);
-  const hi = CR([sg * .19 + S * .1, (a.k == 2 ? .42 : .04) + abs(S) * .06, .98 + S * .12]), en = CR([sg * (a.k == 2 ? .2 : .42), a.k == 2 ? -.86 : -.25, 1.1]);
+  const hi = CR([sg * .19 + S * .07, (a.k == 2 ? .42 : .04) + abs(S) * .04, .98 + S * .07]), en = CR([sg * (a.k == 2 ? .2 : .42), a.k == 2 ? -.68 : -.25, 1.1]);
   /* it comes up no faster than a body does; let go, the hands open, or go down with it */
-  return [mix3(t, mix3(mix3(lo, hi, smooth(.5, a.k == 2 ? 2 : 1.75, at)), en, a.k == 2 ? smooth(L - .85, L - .45, at) : smooth(L - .56, L - .3, at)), mullEnv(a, at)), [-sg * .5, -.2, .8]];
+  return [mix3(t, mix3(mix3(lo, hi, smooth(.5, a.k == 2 ? 2.4 : 1.8, at)), en, a.k == 2 ? smooth(L - .85, L - .24, at) : smooth(L - .56, L - .3, at)), mullEnv(a, at)), [-sg * .5, -.2, .8]];
 };
 const mullWho = id => G.ents && id != null ? G.ents.find(x => x.id === id) : null;
