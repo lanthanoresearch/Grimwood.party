@@ -384,7 +384,7 @@ try {
     log('--- part 9: in a night: the host leaves, a connection drops, someone is removed');
     await freeAll(A, B, C, D);
     const code = await hostAndJoin(A, [B, C, D]);
-    await A.E(`SET.late=true;SET.mode='hunt';svL();$('bGo').click()`);
+    await A.E(`SET.fill=false;SET.late=true;SET.mode='hunt';svL();$('bGo').click()`);
     for (const P of [A, B, C, D]) await P.until(`G.phase=='play'`, P.name + ' night');
     await sleep(3000);
     const who = async (P, n) => JSON.parse(await P.E(`JSON.stringify((L=>L.map(e=>({id:e.id,s:e.state,how:e.how||'',away:!!e.away,left:!!e.left,ai:!!e.ai})))(G.ents.filter(e=>e.name==${JSON.stringify(n)})))`));
