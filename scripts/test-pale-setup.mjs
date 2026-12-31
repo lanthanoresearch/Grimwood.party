@@ -38,7 +38,8 @@ await tap('sMon', 0); ok(!await E(`$('castRow').getBoundingClientRect().height`)
 /* saved and loaded */
 await tap('sMon', 2); await kind('p', 0); await kind('r', 1);
 ok(await E(`(()=>{const s=JSON.parse(JSON.stringify(presetOf())),k=()=>mcKinds(SET).join('');SET.mk='b';presetLoad({n:'x',s});const a=k();delete s.mk;delete s.cast;presetLoad({n:'y',s});const b=k();s.mk='o';presetLoad({n:'z',s});return a+' '+b+' '+k()})()`) == 'pr bb bp', 'a saved setup keeps the kinds; one from before has the Beast, or one of each');
-/* it fits: no tile wider than its place, no name cut off */
+/* it fits: no tile wider than its place, no name cut off, with all the kinds */
+await tap('sMon', 3); await kind('p', 1); await kind('s', 2);
 for (const [w, h, tx] of [[390, 780, 0], [320, 568, 0], [360, 740, 2], [844, 390, 0], [667, 375, 2], [820, 1180, 0], [1280, 720, 0]]) {
   await p.setViewportSize({width: w, height: h}); await E(`document.documentElement.classList.remove('tx1','tx2');${tx ? `document.documentElement.classList.add('tx${tx}');` : ''}$('castRow').scrollIntoView({block:'center'});0`); await p.waitForTimeout(120);
   const bad = await J(`(()=>{const R=$('mcSet').getBoundingClientRect(),o=[];if(R.right>innerWidth+1||R.left<-1)o.push('row '+R.left+' '+R.right);for(const b of $('mcSet').querySelectorAll('button')){const r=b.getBoundingClientRect(),n=b.querySelector('.mcn');if(!r.width)continue;if(r.right>innerWidth+1||n.scrollWidth>n.clientWidth+1||b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2)o.push([n.textContent,r.width|0,b.scrollWidth,b.clientWidth,b.scrollHeight,b.clientHeight]);if(r.height<40)o.push(n.textContent+' low '+r.height)}return o})()`);

@@ -414,7 +414,7 @@ function lobbyUI() {
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al); placeCode();
-  $('whoL').textContent = al ? 'You play as' : setMon(c) > 1 ? 'Who plays them' : 'Who plays it';
+  $('whoL').textContent = al ? 'You play as' : setMon(c) > 1 ? 'Who plays them' : 'Who plays it'; $('wakeRow').querySelector('span').firstChild.data = setMon(c) > 1 ? 'They wake' : 'It wakes';
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   /* no monster: nothing about it is asked. A mode that needs one (the hunt) says so on the button, which stays in its place */
   const nm = setMon(c), need = !!modeOf(c).one, m0 = $('sMon').querySelector('[data-v="0"]');

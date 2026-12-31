@@ -9,6 +9,7 @@
 .mcb:hover:not(:disabled){background:rgba(236,229,214,.08);border-color:var(--line)}
 .mcb:disabled{opacity:1;border-color:transparent;padding-left:0}.mcb:disabled .mcv{display:none}
 .mcn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mckind .mcn{white-space:normal;line-height:1.12}
 .mci{flex:none;display:grid;place-items:center;width:30px;height:34px;color:var(--ink)}.mci .ti{width:27px;height:27px}
 .mci .ti,.mcv{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mci .f{fill:currentColor}.mci .e{stroke:var(--em)}.mci .ef{fill:var(--em);stroke:none}
 .mcv{flex:none;width:16px;height:16px;stroke:var(--dim);stroke-width:2}
