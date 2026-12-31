@@ -88,7 +88,7 @@ A page with the bare kind already says that it knows it (`mk` 3): the bare kind 
 ## Balance (nights of AIs, 6 people, 240 s, `qa-shrike-ai.mjs`)
 | night | dead on average | |
 |---|---|---|
-| Normal, seeds 1 to 3 | Shrike 1.0, Beast 1.3, Skinwalker 3.3 | about 4 falls, half of them hit, 1 or 2 snatches |
+| Normal, seeds 1 to 3 | Shrike 1.7, Beast 1.3, Skinwalker 3.3 | about 6 falls, most of them hit, 2 snatches |
 | Hard, seeds 4 to 6 | Shrike 2.0 (before it kept off guns 3.7), Beast 2.3 | about 4 falls, a third of them hit, 2 or 3 snatches |
 | Normal, everybody with a revolver from the start (`guns=1`) | Shrike 0.7, shot down once a night; the Beast was killed after 163 s in the one night measured | |
 
