@@ -342,6 +342,7 @@ function nsFrame(dt, I) {
     if (e.state == 'dead') e.deadT = (e.deadT || 0) + dt;
     e.st += dt; e.moveVis = damp(e.moveVis || 0, hypot(e.vel[0], e.vel[2]) > .35 ? 1 : 0, 5, dt);
   }
+  trailStep(dt);   // (92b)
 }
 /* drawn exactly on the path between snapshots; when the path itself jumps (new snapshots after a stall replace a
    guess, the render time caught up after a stall) the jump is hidden and glided away: quickly when it is small,

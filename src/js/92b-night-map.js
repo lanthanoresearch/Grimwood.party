@@ -2,11 +2,11 @@
    The stretch of woods a night was played in, as a map drawn in black ink on old paper (36c-ink-map: hills, woods, water,
    roads, houses where they really are), and over it the way each person went. The results open on it
    (92e-end-screen puts the marks on it).
-   The host records the paths (trailStep, a point every few seconds) and packs them into the night's result
+   Every page records the paths (trailStep, a point every few seconds); the host packs its own into the night's result
    (trailPack), so everyone who sees the results gets the same map. The land is not sent: it is drawn again from the
    night's seed (whoever shows the results has that world loaded). */
 
-/* ---- recording (host) ---- */
+/* ---- recording (every page: whoever takes the night over as its host has the ways as well, 72 nsFrame) ---- */
 const TRAIL_DT = 3;
 function trailStep(dt) {
   if (G.phase != 'play' || G.winner) return;
@@ -38,6 +38,8 @@ function trailPack(e, ok) {
    how many points one gets, fewer the more of them there are, so that a night of many lives is no bigger to send */
 const LIFE_MAX = 20, LIFE_PTS = 60;
 const lifePack = h => { const q = trailPack(h, false); return {p0: q.p0, dp: q.dp, tr: lifeThin(q.tr, LIFE_PTS)} };
+/* somebody comes back in a new body (old: the dead one) */
+const lifeKeep = (old, e) => { e.lvs = [...(old.lvs || []), lifePack(old)].slice(-LIFE_MAX) };
 function lifeThin(t, n) {
   const m = t.length / 2; if (m <= n) return t; const o = [];
   for (let i = 0; i < n; i++) { const k = round(i * (m - 1) / (n - 1)) * 2; o.push(t[k], t[k + 1]) } return o;
