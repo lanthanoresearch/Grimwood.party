@@ -11,7 +11,8 @@ function drawSkinwalker(P, K, e, main, d) {
   try {
     if (K.sfr !== F) { K.sfr = F; if (K.LU) setU(F, K.LU); if (K.heat) setU(F, K.heat); setU(F, {uVP: K.vp, uHairT: T(HAIRT, 11), uTime: performance.now() / 1000}) }
     for (const l of [3, 5, 9]) gl.vertexAttrib4f(l, 0, 0, 0, 0); gl.vertexAttrib4f(4, 0, 0, 1, 1);
-    if (main) setU(F, {uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uSee: seeU(e), uRw: wxBody(e), uFine: Q === QUAL.low ? 0 : 1, uTint: [1, .82, 1.18][(e.skin || 0) % 3]});
+    const tn = [1, .82, 1.18][(e.skin || 0) % 3];
+    if (main) setU(F, {uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uSee: seeU(e), uRw: wxBody(e), uFine: Q === QUAL.low ? 0 : 1, uTint: tn * lerp(1, .87, smooth(.55, .92, f))/* (by the time the person's own mesh comes, as dark as that) */});
     const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 }, bones = B => CHNB >= BN ? B : B.subarray(0, CHNB * 16);
     if (f < 1 || !C) {
       setU(F, {uB: bones(r.B), uCard: 0, uFm: 1, uMan: 0, uEye: SKIN_EYE0, uSink: .030 * smooth(SKIN_OWN[0], SKIN_OWN[1], f), uTwist: f > 0 ? r.curl || 0 : 0, uTwP: (r.twp || 0) % 5711});
@@ -26,7 +27,7 @@ function drawSkinwalker(P, K, e, main, d) {
     }
     if (C && f > SKIN_OWN[0]) {
       const W = r.w, own = hide && W && W.hea && dist(K.cam, W.hea) < .5, N = SKN.manF, near = main && N && (d < (Q === QUAL.low ? 7 : 12) || own);
-      setU(F, {uB: bones(C), uCard: 0, uFm: smooth(SKIN_OWN[0], SKIN_OWN[1], f), uMan: 1, uSink: 0, uTwist: 0});
+      setU(F, {uB: bones(C), uCard: 0, uFm: smooth(SKIN_OWN[0], SKIN_OWN[1], f), uMan: 1, uSink: 0, uTwist: 0, ...(main ? {uTint: tn} : {})});
       if (near) { part(N.body); for (const m of N.hand) part(m); if (!own) part(N.head) } else if (!own) part(SKN.man);
     }
   } finally { gl.useProgram(P.p); if (main) for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0) }

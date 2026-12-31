@@ -31,6 +31,9 @@ function skinManParts() {
   const cord = (a, b, r0, r1, k, o = {}, F = M) => { const m = mix3(a, b, .5), q = (r0 + r1) / 2; F(a, m, r0, q, 3, 0, k, o); F(m, b, q, r1, 4, 0, k, o) };
   cord([0, 1.475, -.012], [0, 1.60, .030], .043, .036, .04, {}, P);
   cord([.030, 1.445, .008], [.042, 1.605, .040], .0105, .0085, .016, {tg: 1}); cord([.011, 1.440, .016], [.018, 1.580, .066], .0085, .007, .014, {tg: 1}); cord([.030, 1.455, -.038], [.036, 1.61, -.002], .012, .009, .018, {tg: 1});
+  /* (their feet reach well down into the chest: the head draws the neck up and out, and its cut ends must never show) */
+  P([0, 1.475, -.012], [0, 1.395, -.014], .043, .040, 3, 0, .03);
+  for (const [q, e, r] of [[[.030, 1.445, .008], [.022, 1.385, -.006], .0105], [[.011, 1.440, .016], [.008, 1.380, -.004], .0085], [[.030, 1.455, -.038], [.024, 1.395, -.030], .012]]) M(q, e, r, r, 3, 0, .014, {tg: 1});
   /* ---- the arms ---- */
   M(add(J.shL, [-.008, -.004, 0]), at('shL', 'elL', .35), .040, .033, 5, 0, .05); M(at('shL', 'elL', .30), J.elL, .034, .025, 5, 0, .04);
   M(J.elL, J.elL, .032, .032, 6, 0, .02); M(add(J.elL, [.004, -.004, -.02]), add(J.elL, [.004, -.004, -.02]), .017, .017, 6, 0, .018);
@@ -115,7 +118,7 @@ async function skinInto(va, u8, nv, st, sink = 0, root = null) {
       M.fill(0); const t = [0, 0, 0], a = [0, 0, 0]; let hw = 0, nw = 0, tw = 0, sum = 0;
       for (let k = 0; k < 4; k++) { const w = u8[c + 20 + k] / 255, r = w && R[u8[c + 24 + k]]; if (!r) continue; sum += w; const b = u8[c + 24 + k]; if (b < 3 || b == SKB.flL || b == SKB.flR) tw += w; if (b == 3 || b == SKB.n2 || b == SKB.dew) nw += w; if (b == 7 || b == 10 || b >= SKB.fL && b < SKB.flL) hw += w; for (let j = 0; j < 9; j++) M[j] += r.T[j] * w; const h = add(m3v(r.T, p0), r.t), ax = sub(r.b, r.a), u = clamp(dot(sub(h, r.a), ax) / dot(ax, ax)); for (let j = 0; j < 3; j++) { t[j] += r.t[j] * w; a[j] += (r.a[j] + ax[j] * u) * w } }
       if (sum && abs(sum - 1) > .004) { for (let j = 0; j < 9; j++) M[j] /= sum; for (let j = 0; j < 3; j++) { t[j] /= sum; a[j] /= sum } }
-      const hand = hw > .5 ? SKNG.hand[a[0] > 0 ? 0 : 1] : null, D = hand ? (x, y, z) => sdAll(hand, x, y, z) : SKNG.G, h = add(m3v(M, p0), t), v = sub(h, a), r = len(v), d = r > 1e-5 ? mul(v, 1 / r) : [0, 0, 1], at = s => D(a[0] + d[0] * s, a[1] + d[1] * s, a[2] + d[2] * s), sp = hand ? .004 : .011, far = nw > .5 ? .055/* (a neck ends under the skull, it does not lie round it) */ : tw > .5 ? .19/* (nor does a trunk reach into the arms) */ : .34;
+      const hand = hw > .5 ? SKNG.hand[a[0] > 0 ? 0 : 1] : null, D = hand ? (x, y, z) => sdAll(hand, x, y, z) : SKNG.G, h = add(m3v(M, p0), t), v = sub(h, a), r = len(v), d = r > 1e-5 ? mul(v, 1 / r) : [0, 0, 1], at = s => D(a[0] + d[0] * s, a[1] + d[1] * s, a[2] + d[2] * s), sp = hand ? .004 : .011, far = nw > .5 ? .055/* (a neck ends under the skull, it does not lie round it) */ : tw > .5 ? a[1] < 1.0 ? .13/* (nor down over the thighs: it stood off them like a skirt) */ : .19/* (nor does a trunk reach into the arms) */ : .34;
       let lo = 0, hi = sp; while (hi < far && at(hi) < 0) { lo = hi; hi += sp } for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; at(m) < 0 ? lo = m : hi = m }
       const S = max(0, lo - (sink || (hand ? .0012 : .0065) * clamp(1.15 - r / (1.7 * max(lo, .01))))), g = madd(a, d, S), e = hand ? .002 : .008, x = madd(a, d, lo);
       const N = norm([D(x[0] + e, x[1], x[2]) - D(x[0] - e, x[1], x[2]), D(x[0], x[1] + e, x[2]) - D(x[0], x[1] - e, x[2]), D(x[0], x[1], x[2] + e) - D(x[0], x[1], x[2] - e)]);
