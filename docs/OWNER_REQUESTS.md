@@ -947,6 +947,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > The way it should work is you can't privately chat with anybody. Public games, you can voice chat and public chat in games with anybody. That's just the way the public chat works. And phone chats, like the voice, needs to be reliable and accessible for any device.
 
+**360.**
+
+> And because the game doesn't really tell you when someone's dead, the monster shouldn't just immediately leave someone when they are dead. So sometimes it can, sometimes it can't. It might leave them early, it might just spend way too much time on them. It should just be realistic and, like, not enticing, but, like, it should be an experience that you get hooked on. So, like, I don't know the word I'm looking for, pretty much engaging.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
