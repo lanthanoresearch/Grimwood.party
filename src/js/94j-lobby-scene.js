@@ -83,7 +83,7 @@ function lobFree(P, n) {
 /* the ring stands in a glade: no tree so near that its branches hang before the lens, nothing lying about where people stand
    and walk, and the plants there go down as the ring opens (30-render, 34, 85, 54d mfPlant) */
 const LOB_GLADE = 21;
-const lobGlade = (x, z, r = LOB_GLADE) => LOB_SC.on && LOB_SC.at && (x - LOB_SC.at[0]) ** 2 + (z - LOB_SC.at[2]) ** 2 < r * r;
+const lobGlade = (x, z, r = LOB_GLADE) => LOB_SC.on && G.phase == 'menu' && LOB_SC.at && (x - LOB_SC.at[0]) ** 2 + (z - LOB_SC.at[2]) ** 2 < r * r;
 const lobPlant = o => lobGlade(o[1], o[3], 9) ? smooth(-.1, .7, hypot(o[1] - LOB_SC.at[0], o[3] - LOB_SC.at[2]) - (LOB_SC.R || 0) * 1.06 - (o[0] == 3 || o[0] == 4 ? .9 : .35)) : 1;
 const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp post, which is not drawn while they stand here: 30-render)
 

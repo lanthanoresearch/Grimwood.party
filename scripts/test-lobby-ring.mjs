@@ -46,6 +46,7 @@ if (on('ring')) {
   const g_ = J(`__people(1,4);const a=lobPoseList('none').filter(i=>POSES[i].pair).length;__people(2,4);return {a,b:lobPoseList('none').filter(i=>POSES[i].pair).length}`); ok(!g_.a && g_.b == 2, 'who is alone is offered no pose for two', g_);
   const l = J(`S.calm=true;__people(12,4,null,Array(12).fill(0));lobSceneClear();lobSceneSync();__step(2);const LC=[];for(let i=0;i<12;i++)LC.push({p:[0,1,0],c:[19,9,3],r:29,i,tor:1});lobLights(LC);const fire=LC.find(l=>l.i==771);return {keep:LC.filter(l=>l.keep).length,t:LC[0].c[0]/fire.c[0],fire:!fire.f,glade:lobGlade(LOB_SC.at[0]+8,LOB_SC.at[2]),in0:lobPlant([0,LOB_SC.at[0]+1,0,LOB_SC.at[2]]),out:lobPlant([0,LOB_SC.at[0]+8,0,LOB_SC.at[2]])}`);
   ok(l.keep == 4 && l.t < .8 && l.fire && l.glade && l.in0 == 0 && l.out == 1, 'twelve torches do not outshine the fire nor push out the lights on the faces; nothing grows where people stand', l);
+  const n = J(`lobSceneSync();const p=G.phase,a=[LOB_SC.at[0]+8,LOB_SC.at[2]],m=!!lobGlade(...a);G.phase='play';const g=!!lobGlade(...a);G.phase=p;return {m,g}`); ok(n.m && !n.g, 'in a night the trees by the fire stand, whatever is left of the lobby', n);
   const o = J(`lobSceneClear();return {g:!!lobGlade(0,0),p:MFB.L.length||mfPlant([0,LOB_SC.at[0],0,LOB_SC.at[2],1])}`); ok(!o.g && o.p, 'when the lobby closes the woods are as they were', o);
 }
 
