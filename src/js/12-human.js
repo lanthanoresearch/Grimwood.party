@@ -162,6 +162,7 @@ async function buildCharacters(tick) {
   await tick('Waking something else', .85);
   await beastBuild();   // 19a-gorilla.js
   { const had = paleP; await had; MS.pale = 0; paleP = null; if (had) await paleBuild() }   // 19-monster.js: the Pale One, when something shows it
+  { const had = shrP; await had; MS.shr = 0; shrP = null; if (had) await shrikeBuild() }   // 19t: the Shrike, the same
   { const had = skinP; await had; MS.skin = 0; skinP = null; if (had || MS.skinW) await skinBuild() }   // 19w: the Skinwalker, the same
 }
 

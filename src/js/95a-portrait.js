@@ -105,7 +105,7 @@ function portPerson(ap) {
     else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); menuEquip(e, e.ap.st, true) }   // (dressed, with what they start with in hand and on the belt, as on the main menu)
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
-  e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = 0; e.pitch = -.04;
+  e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = 0; e.look = isShrike(e) ? .8 : 0;/* (a beak is seen from the side) */ e.pitch = -.04;
   /* a few steps of the rig at rest, so the stance, the hands and the face settle (the first step places everything); then
      they hold still: every side of them is a side of one figure, and turning them costs the drawing only */
   if (!e.settled) for (let i = 0; i < 24; i++) { if (e.ap) e.fat = e.ap.b; e.rig.update(e, 1 / 30, () => 0) }
@@ -162,6 +162,8 @@ function portDraw(ap, o = {}) {
     k = max(m.h * (full ? 1.1 : 1), fit); ty = full ? .49 * m.h : fr.y * m.h;
     /* (the Skinwalker's head hangs low and far out before it: its picture is of that) */
     if (isSkin(e) && !full) { const h = e.rig.w.hea; ty = h[1] - .02 * k; hz = h[2] + 1.7; hs = h[0] * .8 }
+    /* (the Shrike's is small, on a neck like a bird's: nearer) */
+    if (isShrike(e) && !full) { const h = e.rig.w.hea; k = 1.12 * m.h; ty = h[1] - .07 * k; hz = h[2]; hs = h[0] + e.rig.w.Rh[6] * .24 }
   }
   /* the camera, in front of the person (who faces +z), looking a little down; yaw: how far they are turned in the picture (0: to the camera) */
   const hy = fr.h * 1.2, hx = hy * asp;
