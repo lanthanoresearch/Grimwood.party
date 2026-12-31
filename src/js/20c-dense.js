@@ -124,8 +124,8 @@ function densePlaces(map, lv, v = 1) {
   /* (a second round for those with no way yet: by then the others' ways are nearer) */
   const led = new Set(), last = v > 1 ? S.length : 0, all = v > 1 ? [...S, ...S] : S;
   for (let n = 0; n < all.length; n++) {
-    const r = all[n]; if (!r.xs || led.has(r) || r.t == 'wreck' && R() < .5 && led.add(r)) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
-    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (v > 1 ? 18 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0) || v > 1 && (way(a, p, -.45) || way(a, p, .7)) || null; if (P) break }
+    const r = all[n], again = v > 1 && n >= last; if (!r.xs || led.has(r) || r.t == 'wreck' && R() < .5 && led.add(r)) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
+    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (again ? 14 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0) || again && (way(a, p, -.45) || way(a, p, .7)) || null; if (P) break }
     if (P) led.add(r);
     if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P && n >= last) pAdd([a, [a[0] + .1, a[1]]], 0);
   }
