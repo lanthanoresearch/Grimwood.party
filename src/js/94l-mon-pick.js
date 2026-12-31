@@ -7,7 +7,7 @@ const mcSolo = () => !!(LB.host && LB.solo), mcCan = () => !!LB.host && !LB.pub 
 const mcNow = () => mcPlan(LB.host ? SET : LB.cfg || {}, mcSolo());
 const mcBar = () => (LB.host ? SET.bar : (LB.cfg || {}).bar) || [];
 /* who is named for it, if they are here (the older pages' "me" is whoever hosts) */
-const mcWho = s => s.w == 'm' ? LB.players.find(p => LB.host ? p.id == Net.id : p === LB.players[0]) : s.w == 'p' ? LB.players.find(p => s.id ? p.id == s.id : (p.pid || p.id) == s.p) : null;
+const mcWho = s => s.w == 'm' ? LB.players.find(p => LB.host ? p.id == Net.id : p === LB.players[0]) : s.w == 'p' ? LB.players.find(p => LB.host ? (p.pid || p.id) == s.p : p.id == s.id) : null;
 /* somebody is to be drawn: by choice, or because the one who was named has gone */
 const mcOpen = s => s.w == 'r' || s.w != 'a' && !mcWho(s), mcChance = () => mcNow().some(mcOpen);
 const mcMayAI = () => mcNow().some(s => s.w == 'a' || mcOpen(s));
