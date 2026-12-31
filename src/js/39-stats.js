@@ -134,7 +134,7 @@ function heroStats(ap,kit=[]){
  const staK=c.reduce((m,x)=>m*x.sta,1),massK=c.reduce((s,x)=>s+(x.mass||0),0),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={},B=bodyMul(ap);
  /* strong people are slowed less by what they carry, weak ones more */
- const strK=B.strength*(1+f('str')*FEAT_K.str),moreK=massK-(ks.includes('you')?0:c.reduce((m,x)=>max(m,x.mass||0),0))/* (on the character screen they hold something already) */,load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1)*max(.6,1-moreK*LOADK/strK);
+ const strK=B.strength*(1+f('str')*FEAT_K.str),moreK=massK-(ks.includes('you')?0:c.reduce((m,x)=>max(m,x.mass||0),0))/* (on the character screen they hold something already) */,load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1)*max(.6,1-moreK*LOADK/strK/max(1,strK));
  /* K: what the kit and the clothes make of the number with feats and body */
  const mk=(d,base,withFeat,K)=>{const withBody=withFeat*(B[d.k]??1),total=K(withBody);return{...d,base,feat:withFeat-base,body:withBody-withFeat,kit:total-withBody,total}};
  /* clothes and shoes (39b-gear wearOf) */

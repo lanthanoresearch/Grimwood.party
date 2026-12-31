@@ -1,6 +1,6 @@
 # Moving and crouching by yourself in the public game (owner message 279)
 
-Branch fix/pub, on top of the release 724a093. Stopped half way on 2026-12-25; not ready to go out.
+Branch fix/pub, begun on the release 724a093, merged into w352/bugs on 2026-12-31. What follows was written before that.
 
 ## Already published (in the first update)
 - Two players in one person: a page still building its woods did not hear of somebody else who came in; when it hosted

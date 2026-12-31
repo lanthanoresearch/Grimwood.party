@@ -27,11 +27,12 @@ for (const [what, how, i] of die) {
 
 /* ---- the weight ---- */
 const sp = o => J(`(()=>{const h=${o.who || 'D9'};Object.assign(h,{tool:null,lt:null,back:null,wt:null,nvg:null,helm:null,hip:[],pk:{}},${o.k});const v=heroStatsOf(h).speed.total;return v})()`);
-E(`globalThis.D9=mkHunter({id:901,name:'W',ap:cleanAp({}),pos:[0,0,0],yaw:0});globalThis.DS=mkHunter({id:902,name:'S',ap:{...cleanAp({}),str:5},pos:[0,0,0],yaw:0});0`);
+E(`globalThis.D9=mkHunter({id:901,name:'W',ap:cleanAp({}),pos:[0,0,0],yaw:0});globalThis.DS=mkHunter({id:902,name:'S',ap:{...cleanAp({}),str:5,b:.6},pos:[0,0,0],yaw:0});0`);
 const T = `lt:{k:'torch',fuel:9,lit:1}`, F = `{tool:{k:'axe'},back:{k:'shotgun',ammo:2},hip:[{k:'revolver',ammo:6},{k:'flash'},{k:'decoy'}],nvg:{k:'nvg'},helm:{k:'helm'},pk:{med:2,fkit:3}}`;
 const t0 = sp({k: `{${T}}`}), full = sp({k: F}), sT = sp({who: 'DS', k: `{${T}}`}), sF = sp({who: 'DS', k: F});
 ok(1 - full / t0 > .21 && 1 - full / t0 < .29, `with everything about a quarter slower (${((1 - full / t0) * 100).toFixed(0)} %, ${t0.toFixed(2)} to ${full.toFixed(2)} m/s)`);
-ok(sF / sT > full / t0 + .01, `less for the strong (${((1 - sF / sT) * 100).toFixed(0)} %)`);
+ok(sF / sT > full / t0 + .045, `less for the strong (${((1 - sF / sT) * 100).toFixed(0)} %)`);
+{ const v = sp({k: `{tool:{k:'axe'},back:{k:'shotgun',ammo:2}}`}), p = 1 - v / t0; ok(p > .09 && p < .15, `an axe and a shotgun: ${(p * 100).toFixed(0)} %`) }
 { let last = t0; const steps = [["a first-aid kit", `{${T},pk:{med:1}}`], ['and a fire kit', `{${T},pk:{med:1,fkit:3}}`], ['and two flares', `{${T},pk:{med:1,fkit:3,hf:2}}`], ['and a knife', `{${T},pk:{med:1,fkit:3,hf:2},hip:[{k:'knife'}]}`], ['and a shotgun', `{${T},pk:{med:1,fkit:3,hf:2},hip:[{k:'knife'}],back:{k:'shotgun'}}`]];
   for (const [n, k] of steps) { const v = sp({k}); ok(v < last - .001, `${n}: slower (${v.toFixed(2)})`, [last, v]); last = v } }
 
