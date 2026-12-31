@@ -125,7 +125,7 @@ function treeHits(F, P, t) {
 function treeHit(F, e, D, d, s, trunk, c) {
   const by = G.ents.find(q => q.id == F.by && q !== e), n = [d[1] * s, -d[0] * s]; emit('snd', {n: 'thud', p: e.pos, v: 1});
   if (e.mon) { if (!trunk) return; hurtMon(e, clamp(D * .9, 18, 240), by && !by.mon ? by : null, 'throw'); if (!alive(e)) return; if (e.state == 'ok' || e.state == 'tree') { e.anim = null; e.charge = 0; e.fallK = [n[0] * 2, -.3, n[1] * 2]; setState(e, 'down'); e.deadDir = 1; e.downT = 2 + min(1.2, D / 120); emit('snd', {n: 'mdown', p: e.pos, id: e.id}) } treeClear(F, e, n, c); return }
-  D *= .85 + random() * .3; if (by && !by.mon) { if (ffOn()) { friendly(by, e); e.killer = by.id } else e.killer = null; if (D >= e.life) wrongDone(by, e, e.life, true) } else e.killer = null; e.lastMon = by && by.mon ? by.id : e.lastMon;
+  D *= .85 + random() * .3; if (by && !by.mon) { if (ffOn()) { friendly(by, e); e.killer = by.id } else e.killer = null; if (D >= e.life) wrongDone(by, e, e.life, true) } else e.killer = null; e.lastMon = by && by.mon ? by.id : null;
   cancelAct(e); e.fl = 1; e.hurtT = G.t; e.lastHow = 'tree'; e.life -= D; e.fallK = [n[0] * 1.2 + d[0] * .5, -.6, n[1] * 1.2 + d[1] * .5]; if (trunk && D > 14) emit('blood', {p: e.pos, r: min(.6, D / 160)});
   if (e.life <= 0) { emit('snd', {n: 'crunch', p: e.pos, v: 1}); killH(e, 'tree'); return } const K = e.fallK; e.dz = max(e.dz || 0, min(1.4, D / 40)); if (e.state == 'ok') { fall(e, 'hit'); e.fallK = K } emit('snd', {n: D > 25 ? 'scream' : 'hurt', p: e.pos, id: e.id, v: .9}); if (trunk && D > 28 && random() < .6) breakLimb(e, floor(random() * 4)); if (trunk) treeClear(F, e, n, c);
 }
@@ -151,7 +151,7 @@ function treeLies(F, quiet) {
   /* straight pieces, each as thick as the trunk is there; the thin top is only twigs */
   while (i < L.length - 1 && L[i][1] > .062) { let j = i + 1; while (j < L.length - 1 && L[j][1] > L[i][1] * .74 && dist(L[i][0], L[j][0]) < 6) j++; const a = L[i][0], b = L[j][0], l = hypot(b[0] - a[0], b[2] - a[2]); if (l > .3) F.logs.push({x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, l, r: L[i][1], yaw: atan2(b[0] - a[0], b[2] - a[2]), a: [...a], b: [...b], fe: 1, cw: crown && i >= L.length * .4 ? .8 : 0}); i = j }
   /* and the stump is something to step up on */
-  { const r = F.R * 1.05, y = F.B[1] - r, [x, , z] = F.B; natSolid({x, z, l: r, r, yaw: 0, a: [x, y, z - r * .5], b: [x, y, z + r * .5], fe: 1}, 1) }
+  { const r = F.R * 1.05, y = F.B[1] - r, [x, , z] = F.B; natSolid({x, z, l: r, r, yaw: 0, a: [x, y, z - r * .5], b: [x, y, z + r * .5], fe: 1, sb: 1}, 1) }
   for (const l of F.logs) { natSolid(l, 1); bakeDirty(l.x, l.z) } bakeDirty(t.x, t.z); WIL.gone = -1;
   if (!quiet) treeLandFx(F, L); if (!G.host || quiet) return;
   const E = L[L.length - 1][0]; noiseMade([t.x, t.y + 1, t.z], 170, 'steps', {g: 'treef' + F.key, by: F.by}); if (WIL.s) WIL.q.push({p: mix3(F.B, E, .5), r: 110});
