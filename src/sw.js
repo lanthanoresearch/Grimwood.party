@@ -3,13 +3,27 @@
 const VERSION = '__VERSION__', CACHE = 'grimwood-' + VERSION;
 // the recordings (under six megabytes) stay from one version of the game to the next: their address ends in their own checksum
 const SOUND = 'grimwood-sound', isSound = u => u.pathname.startsWith('/assets/audio/') && u.search;
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/badge-96.png', 'favicon.ico'];
+// so do the other files of the game (models, pictures): kept with the checksum of what is in them (HASH, from scripts/build.mjs), so
+// a new version fetches only what did change, and the pictures of the menus are there at once and never behind the big files
+const KEPT = 'grimwood-kept', HASH = {/*__HASH__*/};
+const keptKey = u => { const h = HASH[u.pathname.slice(1)]; return h ? u.origin + u.pathname + (u.search ? u.search + '&' : '?') + 'h=' + h : '' };
+// kept only when it is what HASH says: an old copy the browser still had, or a file of the next version, would stay for good. It takes
+// the place of the one before
+const keepIt = async (k, url, r) => {
+  const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!sum.startsWith(HASH[url.pathname.slice(1)])) return;
+  for (const q of await k.keys()) if (new URL(q.url).pathname === url.pathname) await k.delete(q);
+  await k.put(keptKey(url), r);
+};
+// what this version has no use for goes
+const keptTidy = async () => { const k = await caches.open(KEPT); for (const q of await k.keys()) { const u = new URL(q.url); if (HASH[u.pathname.slice(1)] !== u.searchParams.get('h')) await k.delete(q); } };
+const CORE = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/badge-96.png', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE && k !== SOUND).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE && k !== SOUND && k !== KEPT).map(k => caches.delete(k)))).then(keptTidy).catch(() => {}).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -19,7 +33,7 @@ self.addEventListener('fetch', e => {
   const page = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
   if (page) {
     e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put('index.html', c)); } return r; })
-      .catch(() => caches.match('index.html').then(r => r || caches.match('./'))));
+      .catch(() => caches.match('index.html')));
     return;
   }
   if (isSound(url)) {
@@ -30,10 +44,30 @@ self.addEventListener('fetch', e => {
     }))));
     return;
   }
+  const kept = keptKey(url);
+  if (kept) {
+    e.respondWith(caches.open(KEPT).then(k => k.match(kept).then(hit => hit || fetch(req, {cache: 'no-cache'}).then(r => {
+      if (r.status === 200) e.waitUntil(keepIt(k, url, r.clone()).catch(() => {}));
+      return r;
+    }))));
+    return;
+  }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req, {cache: 'no-cache'}).then(r => {
     if (r.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.webmanifest'))) { const c = r.clone(); caches.open(CACHE).then(k => k.put(req, c)); }
     return r;
   })));
+});
+
+/* what the page had fetched before there was a service worker (its first visit): taken over from the browser's own cache, never
+   from the network, so the second visit starts from the device and playing without a connection works (99-boot) */
+self.addEventListener('message', e => {
+  if (!e.data || e.data.gw !== 'keep' || !Array.isArray(e.data.L)) return;
+  e.waitUntil(caches.open(KEPT).then(async k => {
+    for (const u of e.data.L.slice(0, 80)) try {
+      const url = new URL(u), key = url.origin === location.origin && keptKey(url); if (!key || await k.match(key)) continue;
+      const r = await fetch(u, {cache: 'only-if-cached', mode: 'same-origin'}); if (r.status === 200) await keepIt(k, url, r);
+    } catch (x) {}
+  }));
 });
 
 /* ---------- notifications from friends (Web Push; server/social.js sends them) ----------
