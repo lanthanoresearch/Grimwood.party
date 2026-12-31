@@ -31,9 +31,9 @@ function flyDive(m, dt) {
   const w = wingOf(m), F = MTYPES[3].fly, H = w.at != null ? G.ents.find(x => x.id == w.at) : null, sp = len(m.vel);
   if (H) H.tmp = max(H.tmp || 0, G.t + .3);
   /* at them, a little ahead of who walks; the last part of the way it can no longer turn: who runs flat out just then gets away */
-  let T = H && H.state != 'held' ? add(H.pos, mul([H.vel[0], 0, H.vel[2]], min(1, dist(H.pos, m.pos) / F.dive) * .4)) : m.dvP; if (!T) T = m.dvP = m.dvD ? madd(m.pos, m.dvD, 40) : add(m.pos, [0, -40, 0]);
+  let T = H && H.state != 'held' ? add(H.pos, mul([H.vel[0], 0, H.vel[2]], min(1, dist(H.pos, m.pos) / F.dive) * .3)) : m.dvP; if (!T) T = m.dvP = m.dvD ? madd(m.pos, m.dvD, 40) : add(m.pos, [0, -40, 0]);
   const d = norm(sub(T, m.pos)), left = dist(T, m.pos) / max(12, sp), D = m.dvD || (m.dvD = d);
-  if (left > .45) { const a = acos(clamp(dot(D, d), -1, 1)), k = a < .001 ? 1 : min(1, 3.4 * dt / a); m.dvD = norm(mix3(D, d, k)) }
+  if (left > .6) { const a = acos(clamp(dot(D, d), -1, 1)), k = a < .001 ? 1 : min(1, 3.4 * dt / a); m.dvD = norm(mix3(D, d, k)) }
   m.yaw = dampA(m.yaw, atan2(m.dvD[0], m.dvD[2]), 8, dt); m.dvF += dt; const v = min(F.dive, 6 + 34 * m.dvF); m.vel = mul(m.dvD, v); const q0 = [...m.pos];
   const r = flyGo(m, dt, 1), stuck = dot(sub(m.pos, q0), m.dvD) < v * dt * .5, near = H && alive(H) && dist2(H.pos, m.pos) < F.hit && m.pos[1] - H.pos[1] < .9;
   if (r.floor || near) { const h = m.dvY - (near ? H.pos[1] : m.pos[1]); m.vel = mul(m.vel, .12); if (near) m.pos[1] = max(surf(m.pos[0], m.pos[2], H.pos[1] + .6), min(m.pos[1], H.pos[1] + .5));

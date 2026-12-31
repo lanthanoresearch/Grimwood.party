@@ -1,8 +1,8 @@
 /* ===== Playing the Shrike (53g-shrike-fly, docs/work/shrike.md): its view, its controls and the few words it is told ===== */
 IC.wings = '<path d="M12 9.600C10 6.900 6.600 5.100 2 5.200c1.300 1.500 1.700 3 1.500 4.800 1.500-.2 2.500.3 3 1.500 1.400-.4 2.600 0 3.300 1.200L12 19l2.200-6.300c.7-1.200 1.900-1.600 3.300-1.200.5-1.200 1.500-1.700 3-1.500-.2-1.800.2-3.300 1.500-4.800-4.600-.1-8 1.700-10 4.400z"/>';
 /* up and down: what Jump and Crouch are in the air, on their buttons too */
-IC.flyup = '<path d="M5.500 12.500L12 6l6.500 6.500M12 6.500V19"/><path d="M8 3h8"/>';
-IC.flydn = '<path d="M5.500 11.500L12 18l6.500-6.500M12 17.500V5"/><path d="M8 21h8"/>';
+IC.flyup = '<path d="M5.500 11.500L12 5l6.500 6.500M5.500 18.500L12 12l6.500 6.500"/>';
+IC.flydn = '<path d="M5.500 5.500L12 12l6.500-6.500M5.500 12.500L12 19l6.500-6.500"/>';
 const flying = e => !!e && isShrike(e) && e.state != 'dead' && !!wingOf(e).air, flyMine = () => { const m = G.me; return !!m && isShrike(m) && monSightOn() };
 /* the camera hangs on it a little softer in the air: it never jolts where it stops, and it stays out of the leaves it is in */
 { const f = camFor; camFor = (e, dt) => {
@@ -31,6 +31,7 @@ function shrikeSay(me) {
 /* the touch buttons: Jump is the way up while it flies, and the way down is beside it */
 function flyBtns(on) {
   const s = on ? 1 : 0; if (TB.jump._fly === s && (!TB.crouch || TB.crouch._fly === s)) return; TB.jump._fly = s; if (TB.crouch) TB.crouch._fly = s;
+  if (TB.act) TB.act.style.display = on ? 'none' : '';   // (nothing to pick up in the air)
   TB.jump.innerHTML = svg(on ? 'flyup' : TIC.jump); TB.jump.setAttribute('aria-label', on ? 'Up' : TNM.jump);
   if (TB.crouch) { TB.crouch.innerHTML = svg('flydn'); TB.crouch.setAttribute('aria-label', 'Down'); TB.crouch.style.display = on ? '' : 'none'; if (!on) IN.d.crouch = 0 }
 }

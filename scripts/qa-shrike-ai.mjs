@@ -1,13 +1,13 @@
 // The AI Shrike among AI people (53h-shrike-ai, docs/work/shrike.md): whole nights in Node, everybody an AI. For each night: how long it
 // was in the air, sitting, on foot; its falls and how many landed on somebody; snatches; how often it was shot down; how long it ever stayed
 // in one place in the air; how the dead died. With mk= another monster on the same nights, for how strong each is against the others.
-// Usage: node scripts/qa-shrike-ai.mjs [secs=300] [seeds=1,2,3] [ppl=6] [hard=1] [mk=f] [say=0]
+// Usage: node scripts/qa-shrike-ai.mjs [secs=300] [seeds=1,2,3] [ppl=6] [hard=1] [mk=f] [say=0] [guns=1 everybody starts with a revolver]
 import {nodeNight} from './lib-node-sim.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const secs = +arg('secs', 300), seeds = arg('seeds', '1,2,3').split(',').map(Number), ppl = +arg('ppl', 6), say = +arg('say', 0), mk = arg('mk', 'f'), S = [];
 for (const seed of seeds) {
   const N = nodeNight({role: 'h', seed, pre: `SET.mk='${mk}';SET.max=${ppl + 1};SET.mon=1;SET.len=20;SET.wake=0;SET.mode='night';SET.opt.hard=${+arg('hard', 1)}`});
-  const r = JSON.parse(N.E(`(()=>{paused=false;G.howNext=0;G.me.ai=mkHumAI(G.me.id);const m=monsters()[0],H=hunters(),L=[],R={air:0,sit:0,foot:0,dive:0,land:0,snatch:0,shot:0,stay:0,cover:0};let tot=0,was={},c=null,cT=0;const t0=G.t,al=new Set(H.filter(alive).map(h=>h.id));
+  const r = JSON.parse(N.E(`(()=>{paused=false;G.howNext=0;G.me.ai=mkHumAI(G.me.id);const m=monsters()[0],H=hunters(),L=[],R={air:0,sit:0,foot:0,dive:0,land:0,snatch:0,shot:0,stay:0,cover:0};let tot=0,was={},c=null,cT=0;${+arg('guns',0)?`for(const h of H){h.tool={id:G.nid++,k:'revolver',ammo:6};refreshHold(h)}`:''}const t0=G.t,al=new Set(H.filter(alive).map(h=>h.id));
     while(G.t-t0<${secs}&&!G.winner&&alive(m)){T0+=1/20;logic(1/20);tot++;const w=wingOf(m),T=round(G.t-t0);if(w.air)R.air++;else if(w.perch)R.sit++;else R.foot++;
       if(w.dive&&!was.dive){R.dive++;L.push(T+' falls from '+w.from+' on '+w.at)}if(was.dive&&!w.dive){if(!w.stun&&!w.air)R.land++;L.push(T+(w.stun?' missed':w.air?' caught in a tree':' hit'))}if(m.state=='hold'&&was.st!='hold'){R.snatch++;L.push(T+' takes hold'+(w.air?' in the air':''))}if(w.hit&&!was.hit){R.shot++;L.push(T+' shot down')}
       const wk=m.ai.sk&&m.ai.sk.k;if(${say}>1&&wk!=was.k)L.push(T+' '+wk);was={dive:w.dive,st:m.state,hit:w.hit,k:wk};

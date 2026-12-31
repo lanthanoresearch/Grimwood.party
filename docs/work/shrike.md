@@ -11,8 +11,8 @@ half; until then it is drawn as the Pale One. `soon: 1` in its row of MTYPES kee
   metre, turns on the spot. No tiring, no wait. One function moves it on the host's page and its own (`flyMove`).
 - **What stops it**: ground, walls, roofs, silos, wires; under a roof it cannot go or take off (`flyRoofed`, `coverOver`); living crowns are solid (`crownPush`), also big enough to sit on. The world's edge as for
   everybody. Not from water, not with its hands full of something big. Roofs and silos bear it: it sits there, nothing caves in.
-- **The fall** (46f): Attack in the air when nobody is within reach of its claws: it falls on who is nearest to the middle of the view and has nothing over them, else to where it looks. 3 m hurts (34), 18 m
-  and more is death. The last .45 s it can no longer turn: who runs flat out then gets away, and it lies helpless 1.6 s. Jumping down from a tree or a leap counts the same way: that is all it has without its power.
+- **The fall** (46f): Attack in the air when nobody is within reach of its claws: it falls on who is nearest to the middle of the view and has nothing over them, else to where it looks. 3 m hurts (34), 20 m
+  and more is death. The last .6 s it can no longer turn: who runs flat out then gets away, and it lies helpless 1.6 s. Jumping down from a tree or a leap counts the same way: that is all it has without its power.
 - **Snatch**: Grab in the air swoops up to 7.5 m and takes somebody off the ground: at most 8 m up, 7 s, slow. Attack, Grab, Drop or Throw lets go; the fall does the rest (`dropped`). They fight free as from any grab.
 - **Struck down**: one blow of 50, or enough pain in a short time, and it drops like a stone and lies 1.7 s.
 - **Its mind** (53h): circles, sits on tree tops and listens, goes for who stands in the open and alone, from as high as `SKA.high`; waits outside a roof or trees, then somebody else, or on foot; goes off when hurt.
@@ -41,7 +41,7 @@ What every kind has already is used as it is: speed and climb `m.vel` (climb is 
 On the wire: `wg` in its snapshot (packEnt), nothing on foot, one number in the air, `[number, from, at]` in a fall: 2 to 12 characters, only when it changes. A new field goes into this table first.
 Only one of `dive`, `stun`, `hit`, `perch` at a time. Everything is 0 when it dies, swims or climbs.
 
-Its numbers: `MTYPES[3]`, and `fly` in it (metres, seconds): run 10.7, walk 5.5, up 5.5, down 7, drift .5, off .7, land .5, high 45, dive 30, crush [3, 18], miss 1.6, hurt [34, 88], hit 1.25, struck 50, carry (run 5.2, up 3, high 8, t 7).
+Its numbers: `MTYPES[3]`, and `fly` in it (metres, seconds): run 10.7, walk 5.5, up 5.5, down 7, drift .5, off .7, land .5, high 45, dive 30, crush [3, 20], miss 1.6, hurt [34, 88], hit 1.1, struck 50, carry (run 5.2, up 3, high 8, t 7).
 
 **Blows**: `MFIGHT` (46e) has a column for it in 46f. Times and numbers there are the rules' (start: `claw` from .24, len .7, chain .42; the third in a row is the peck). The body says which movement shows
 a blow: it adds its movements to `FMOV` in its own file and then sets `MFIGHT.claw[3].mv` and so on, so nobody asks for a movement that is not there. `m.anim.n` keeps the names there are (claw, grab, lift, slam, stomp, ...):
@@ -86,6 +86,15 @@ prediction; 81, 80b, 86, 86c, 90, 90b for controls and words; 92c kept nights; 9
 
 **When it is good**: take `soon: 1` out of 39b; words in 81-binds; NEWS; test-pale-setup (its lists of names and `EACH`), test-pub-role, test-skin and test-pale (random: a quarter each) then know four. Until
 then nothing of it shows to players. A page with the bare kind already says that it knows it (`mk` 3), so do not put this in a release long before the rest: an open page would play the stand-in.
+
+## Balance (nights of AIs, 6 people, 240 s, `qa-shrike-ai.mjs`)
+| night | dead on average | |
+|---|---|---|
+| Normal, seeds 1 to 3 | Shrike 1.0, Beast 1.3, Skinwalker 3.3 | about 4 falls, half of them hit, 1 or 2 snatches |
+| Hard, seeds 4 to 6 | Shrike 3.7 (before people aimed worse at it and it kept off guns), Beast 2.3 | |
+| Normal, everybody with a revolver from the start (`guns=1`) | Shrike 0.7, shot down once a night; the Beast was killed after 163 s in the one night measured | |
+
+Three nights each: a direction, no more. The first tries killed twice as many as the Beast: what brought it down was that it falls from `SKA.high` and not from wherever it is, that who runs gets away, and longer rests.
 
 ## Tests
 `node scripts/test-shrike.mjs [part=cast,state,fly,cover,fall,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
