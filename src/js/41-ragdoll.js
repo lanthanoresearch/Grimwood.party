@@ -333,6 +333,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
      and travels to the hand at a limited speed, so a grab or a pin drags the body through the air and down
      instead of teleporting it there */
   let ANS = null;
+  /* (off the ground: whoever had lain there falls anew when they are let go. They counted as lying still, and stopped in the air where
+     the hands had opened) */
+  if (AN && e.state == 'held') r.hit = r.calm = 0;
   if (AN) {
     /* the gap between the body and the hand closes at a limited speed; the hand's own motion is followed at once */
     const S0 = r.anS || (r.anS = {}), vmax = (e.state == 'pinned' ? 3.2 : 2.6) / k * dt;
@@ -344,7 +347,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const t = AN[q], T0_ = r.anT || (r.anT = {});
       /* the hold moving to another hand (or another spot) in one frame is a jump of the target, not of the body:
          it goes into the gap that closes over time */
-      if (S0[q] && T0_[q] && dist(T0_[q], t) > (e.anF ? .7 : .2)/* (swung down hard: 46f) */ / k) S0[q] = add(S0[q], sub(T0_[q], t));
+      if (S0[q] && T0_[q] && dist(T0_[q], t) > (e.an && swung(e) || .2)/* (swung down hard: 46f) */ / k) S0[q] = add(S0[q], sub(T0_[q], t));
       T0_[q] = t;
       const o0 = S0[q] || (S0[q] = sub(p[q], t));
       const d = mul(o0, 1 - exp(-(firm ? 9 : 6) * dt)), l = len(d);
@@ -542,7 +545,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
     /* someone lying knocked down and not yet pushing up stays still where they lie: no slow turning or limb drift */
-    if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > 0) {
+    if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > .2) {
       const mx = .07 * h / k;
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }

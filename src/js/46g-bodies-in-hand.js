@@ -36,7 +36,7 @@ function bodyRelease(m, v, how) {
 }
 /* the throw: to the dot, as with the living (the same speed: a body weighs what a person does) */
 function bodyFling(m, v) {
-  const P = v.rig && v.rig.w, o = P && P.che ? [...P.che] : add(m.pos, [0, 2, 0]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b), d = m.at ? throwDir(o, m.at, s, 3, 0).d : aimDir(m), up = clamp(d[1], -.1, .55), h0 = norm([d[0], 0, d[2]]), c = [m.pos[0], o[1], m.pos[2]], hit = rayTree(c, madd(c, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
+  const P = v.rig && v.rig.w, o = P && P.che ? [...P.che] : add(m.pos, [0, 2, 0]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b), d = m.at ? throwDir(o, m.at, s, 3, 0).d : aimDir(m), up = clamp(d[1], MC.throwLow, .55), h0 = norm([d[0], 0, d[2]]), c = [m.pos[0], o[1], m.pos[2]], hit = rayTree(c, madd(c, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
   const h = m.at ? norm([m.at[0] - o[0], 0, m.at[2] - o[2]]) : norm([m.pos[0] + h0[0] * D - o[0], 0, m.pos[2] + h0[2] * D - o[2]]);
   v.flyV = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h; v.flyA = G.t; v.muF = G.t + 7;
   emit('fling', {id: v.id, v: v.flyV}); emit('snd', {n: 'whoosh', p: o, v: 1});
@@ -58,6 +58,13 @@ function bodyFly(m, h, dt) {
 function bodyLoose(v, V) {
   const R = v.rig && v.rig.rag; if (!R || v.kept || R.lost) return; v.an = null; v.anH = 0; v.frozen = 0; v.stir = G.t + 6; R.anS = R.anT = R.anP = null; R.sleep = R.calm = R.still = R.lain = 0; R.hit = 0; R.at = 0; R.lg = null; R.dT = min(R.dT || 0, .3); R.fly = 1; v.looT = T0;
   const k = v.rig.k || 1; for (const n in R.p) for (let i = 0; i < 3; i++) R.o[n][i] = R.p[n][i] - V[i] / k / 90;
+}
+/* thrown or driven down, it goes where the host's goes (not the host's page): every page lets it fly from its own hands, and a branch
+   brushed on one of them put it metres off; it then slid all that way as it came to rest */
+function bodyKeepUp(e, R, dt) {
+  if (G.host || e.state != 'dead' || e.anH || R.sleep || R.lost || T0 - (e.looT ?? -9) > 4) return;
+  const k = e.rig.k || 1, d = [e.pos[0] - (R.p.pel[0] + R.p.che[0]) * k / 2, e.pos[2] - (R.p.pel[2] + R.p.che[2]) * k / 2], l = hypot(d[0], d[1]); if (l < .05 || l > 8) return;
+  const f = min(l * (1 - exp(-5 * dt)), 5 * dt) / l / k; for (const q in R.p) for (const P of [R.p, R.o, R.pp]) if (P && P[q]) { P[q][0] += d[0] * f; P[q][2] += d[1] * f }
 }
 /* (from 50d mullGrips) those in hands: they hang there. N: whoever hangs */
 function bodyGrips(N) {
@@ -90,6 +97,6 @@ function bodyFetch(m, A, I) {
 function bodyAI(m, A, I, v, dt) {
   const B = A.bod, o = B && G.ents.find(x => x.id === B.o); A.hp = null; A.bodT = (m.ht || 0) < .1 ? 0 : (A.bodT || 0) + dt;
   if (!B || !o || !alive(o) || o.state != 'ok' || dist(o.pos, m.pos) > 16 || A.bodT > 2.2) { I.g = 1; A.bod = null; return }
-  const [a, b] = lookAt(m, madd(o.pos, o.vel, .35), 1.1); A.wy = a; A.wp = clamp(b + .12, -.2, .5); if (A.bodT > .45 && abs(wrapA(a - m.look)) < .1 && abs(wrapA(a - m.yaw)) < .8) { I.thr = 1; A.bod = null }
+  const q = madd(o.pos, o.vel, .35), [a] = lookAt(m, q, 1.1); A.wy = a; A.wp = wayLob(m, v, q); if (A.bodT > .45 && abs(wrapA(a - m.look)) < .1 && abs(wrapA(a - m.yaw)) < .8) { I.thr = 1; A.bod = null }
   else if (abs(wrapA(a - m.yaw)) > .5) { I.mx = sin(a) * .3; I.mz = cos(a) * .3 }
 }

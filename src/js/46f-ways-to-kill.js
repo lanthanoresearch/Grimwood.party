@@ -141,8 +141,14 @@ function wayMove(e) {
   return e.mon && a && a.n == 'slam' && a.dash && (e.state == 'hold' || e.state == 'ok') ? {k: 'dashed', t: a.t || 0, arm: 1, v: e.vic} : null;
 }
 /* (46e fightGrip, 85 grips) by the chest; by the neck; laid across; on the ground; a half in each hand */
+/* swung hard in its hands (over the knee, down into the ground, off through the air): they go with its hands and not after them. How far
+   its hands may go in a frame for that */
+function swung(e) {
+  const m = e.by != null && G.ents.find(x => x.id === e.by), a = m && m.anim; if (!a || m.vic !== e.id) return 0; const E = endOf(m);
+  return E ? E.mv == 'knee' && a.t > 1.1 && a.t < 1.75 ? .7 : 0 : m.state == 'hold' && (a.n == 'slam' && a.t > .3 || a.n == 'mthrow' && a.t > .2) ? 2 : 0;
+}
 function endGrip(m, v, F, W) {
-  const E = endOf(m), a = m.anim, on = F && !F.end; if (a && a.gs) v.gs = a.gs; v.anF = !!E && E.mv == 'knee' && a.t > 1.1 && a.t < 1.75; if (!E) { if (!(a && a.dash && on && W.hug)) return false; v.an = {che: [...W.hug]}; return true }
+  const E = endOf(m), a = m.anim, on = F && !F.end; if (a && a.gs) v.gs = a.gs; if (!E) { if (!(a && a.dash && on && W.hug)) return false; v.an = {che: [...W.hug]}; return true }
   const c = on && W.hug ? [...W.hug] : mix3(W.haL, W.haR, .5), s = on ? F.sa : -1, lf = dirOf(m.yaw + PI / 2), HA = s > 0 ? W.haL : W.haR, HB = s > 0 ? W.haR : W.haL;
   if (E.lie) {
     const g = [m.kp[0], surf(m.kp[0], m.kp[2], m.kp[1] + .4) + .16, m.kp[2]], q = on ? lerp(F.c0.part || 0, F.c1.part || 0, F.u) : 0; v.an = {che: g};
@@ -274,6 +280,8 @@ function wayPick(m, L) {
   M.tried = [Q[i][0], H[0]]; return Q[i][0];
 }
 const END_HOW = w => ENDS[w] ? ENDS[w].how : w == 'bite' ? 'head' : w == 'half' ? 'half' : w == 'throat' ? 'neck' : w;
+/* how steep an AI throws who it holds, to come down on somebody standing at p (from over its head: near by, that is downwards) */
+const wayLob = (m, v, p) => Math.asin(clamp(throwDir(add(m.pos, [0, 2.7, 0]), add(p, [0, 1.1, 0]), MC.throwV * (1 - .08 * bodyOf(v.ap).b), 3, 0).d[1], MC.throwLow, .55));
 /* somebody in its hands: what it does with them, from where they are. Whether it ends them there: 50c LEFT.bite */
 function wayHold(m, A, v) {
   const k = hardOf(m), end = v.wsp > G.t - 20/* (a blow would have ended them: waySpare) */ || r01() < LEFT.bite[k], O = hunters().filter(o => alive(o) && o !== v && !isLeft(o) && dist(o.pos, m.pos) < 24), L = [], P = {t0: G.t}, E = waysOf(m)[v.gs || 'f'], home = structAt(m.pos[0], m.pos[2]);
@@ -300,7 +308,7 @@ function wayHeld(m, A, I, dt) {
     if (d < 3 && dashAt(m)) { if (abs(wrapA(a - m.yaw)) < .35) I.atk = 1; else { I.mx = sin(a) * .4; I.mz = cos(a) * .4 } } else { I.mx = sin(a); I.mz = cos(a); I.run = d > 4 ? 1 : 0 } return
   }
   if (P.w == 'thrownTree') { const a = to(P.p); if (turn(a, .02)) I.thr = 1; else { I.mx = sin(a) * .3; I.mz = cos(a) * .3 } if (t > 2.5) slam(); return }
-  if (P.w == 'bowled') { const o = G.ents.find(x => x.id == P.id); if (!o || !alive(o) || t > 2.5 || dist(o.pos, m.pos) > 17) { slam(); return } const [a, b] = lookAt(m, madd(o.pos, o.vel, .3), 1); if (turn(a, clamp(b + .15, -.2, .5))) I.thr = 1; else { I.mx = sin(a) * .3; I.mz = cos(a) * .3 } return }
+  if (P.w == 'bowled') { const o = G.ents.find(x => x.id == P.id); if (!o || !alive(o) || t > 2.5 || dist(o.pos, m.pos) > 17) { slam(); return } const q = madd(o.pos, o.vel, .3), [a] = lookAt(m, q, 1); if (turn(a, wayLob(m, v, q))) I.thr = 1; else { I.mx = sin(a) * .3; I.mz = cos(a) * .3 } return }
   if (P.w == 'over') { const d = dist2(P.p, m.pos); if (t > 6) { slam(); return } if (d > 1.2 && t < 4.5) { const a = to(P.p); turn(a); I.mx = sin(a); I.mz = cos(a); I.run = 1; return } if (turn(P.a, .12)) I.thr = 1; return }
   if (P.w == 'taken') {
     /* off into the dark with them, away from everybody; then */

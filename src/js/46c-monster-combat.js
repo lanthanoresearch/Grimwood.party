@@ -25,7 +25,7 @@ const MC = {
   bargeV: 5.6, bargeD: [20, 30],
   stompR: 3.4, stompD: 56, stompAt: .42, /* it steps in to stomp someone lying up to this far in front */
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
-  slamD: 42, throwV: 13, throwD: 16,
+  slamD: 42, throwV: 13, throwLow: -.6, throwD: 16,
   scarf: SCARF_SAVE,                /* the chance a scarf saves someone from the teeth at the head or neck (scarfSave; 39b-gear, shown in the Protection stat) */
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
   /* life refills all the way, but only after half a minute with no new wound, and slowly (a whole life in 4 minutes,
@@ -422,9 +422,9 @@ function monSeize(m, H) {
 /* someone a creature has lifted and is holding (state 'hold', not a kill): after the first half second of the lift
    their chest is held where its hands are, firmly (41-ragdoll ragStep); the rest of the body hangs and kicks */
 function heldFirm(e, t) {
-  if (e.anF && e.an) return true;/* (swung: 46f endGrip) */
-  if (e.state != 'held' || e.by == null || !(t > .45)) return false;
-  const m = G.ents.find(x => x.id === e.by); return !!m && (m.state == 'hold' || !!endOf(m) && !endOf(m).lie);
+  if (e.an && swung(e)) return true;
+  if (e.state != 'held' && !e.anH || e.by == null || !(t > .45)) return false;
+  const m = G.ents.find(x => x.id === e.by); return !!m && (m.state == 'hold' && (e.state == 'held' || m.st > .7)/* (a body: once it is up off the ground, 46g) */ || !!endOf(m) && !endOf(m).lie);
 }
 /* where its hands hold someone: between them (the rig's real hands), else in front of its chest */
 function holdPoint(m) {
@@ -462,7 +462,7 @@ function holdPlace(m, v) {
 function monHoldStep(m, I, dt) {
   const v = G.ents.find(x => x.id == m.vic);
   /* (somebody who dies in its hands stays in them: 46g) */
-  const dead = v && v.state == 'dead'; if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v, 'drop'); return }
+  const dead = v && v.state == 'dead'; if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null/* (back to life somewhere else, 55 respawnH: they are not the ones in its hands) */ : v, 'drop'); return }
   if (dead) { v.by = m.id; bodyLimp(m, v) }
   m.ht = (m.ht || 0) + dt;
   const a = m.anim, free = !a || a.n == 'lift';
@@ -506,7 +506,7 @@ function monRelease(m, v, how) {
   setState(v, 'down'); v.deadDir = 1; v.ground = false; v.st = 0;
   if (how == 'throw') {
     /* a player's throw: onto the dot, as far as it can throw a body */
-    const d = m.at ? throwDir(add(v.pos, [0, 1, 0]), m.at, MC.throwV * (1 - .08 * bodyOf(v.ap).b), 3, 0).d : aimDir(m), up = clamp(d[1], -.1, .55);
+    const d = m.at ? throwDir(add(v.pos, [0, 1, 0]), m.at, MC.throwV * (1 - .08 * bodyOf(v.ap).b), 3, 0).d : aimDir(m), up = clamp(d[1], MC.throwLow, .55);
     /* from the hands to the spot it looks at (the first trunk or wall there), not beside it by as much as the hands are off its middle */
     const o = [m.pos[0], v.pos[1] + 1, m.pos[2]], h0 = norm([d[0], 0, d[2]]), hit = rayTree(o, madd(o, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
     const h = m.at ? norm([m.at[0] - v.pos[0], 0, m.at[2] - v.pos[2]]) : norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
@@ -576,7 +576,7 @@ function thrownImpact(m, h, dt) {
 function trample(m) {
   m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */ if (m.topY != null) leapLands(m);/* 46f */
   const R = m.rig, W = R && R.w; if (!R || !R.ft || !W || !W.baL) return;
-  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
+  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'slam'/* (who it has just driven down lies under its own feet: once is enough) */ || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
   const was = m.ftWas || (m.ftWas = [0, 0, 0, 0]);
   const v = hypot(m.vel[0], m.vel[2]), run = smooth(2, 7, v);
   const leap = G.t - (m.landT ?? -9) < .3 ? clamp((m.landV || 0) / 9) : 0;

@@ -129,7 +129,7 @@ function aimPoint(e) {
     /* someone in its hands: Aim throws them (46c monRelease) */
     if (e.state == 'hold') {
       if (!throwAiming(e)) return {p: U.p, who: null, far: 1};
-      const o = holdPoint(e), q = throwDir(add(o, [0, -.25, 0]), U.p, MC.throwV, 3, 0), up = clamp(q.d[1], -.1, .55), h = norm([U.p[0] - o[0], 0, U.p[2] - o[2]]), s = MC.throwV;
+      const o = holdPoint(e), q = throwDir(add(o, [0, -.25, 0]), U.p, MC.throwV, 3, 0), up = clamp(q.d[1], MC.throwLow, .55), h = norm([U.p[0] - o[0], 0, U.p[2] - o[2]]), s = MC.throwV;
       return thrown(o, h, [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)], .3, false, 0, [1, 0, 0], 0, q.ok);
     }
     /* claws or a club: the person it would lock on to, else what is in the middle of the screen */
