@@ -2,7 +2,7 @@
 // the land from above. Usage: node scripts/shots-density.mjs [out] [land=1] [level=2] [night] [what=start,walk,yard,above] [quality=med]
 import {boot} from './lib-gp.mjs';
 const [, , out = '.shots-density', m = 1, lv = 2, night = '', what = 'start,walk,yard,above', quality = 'med'] = process.argv, W = what.split(','), n = night == 'night' ? 'n' : 'd';
-const g = await boot({out, w: +(process.env.PX || 720), h: Math.round(+(process.env.PX || 720) / 1.7), day: n == 'd', quality, seed: +(process.env.SEED || 11), pre: `SET.max=2;SET.mon=1;SET.fill=false;SET.opt={...SET.opt,map:${m},...Object.fromEntries(['nb','nw','na','nm','ng','nl'].map(k=>[k,${lv}]))}`}), {E} = g, T = `${m}-${lv}${n}`;
+const g = await boot({out, w: +(process.env.PX || 720), h: +process.env.H || Math.round(+(process.env.PX || 720) / 1.7), day: n == 'd', quality, seed: +(process.env.SEED || 11), pre: `SET.max=2;SET.mon=1;SET.fill=false;SET.opt={...SET.opt,map:${m},...Object.fromEntries(['nb','nw','na','nm','ng','nl'].map(k=>[k,${lv}]))}`}), {E} = g, T = `${m}-${lv}${n}`;
 await E(`{const m=G.ents.find(e=>e.mon);m.ai=null;m.pos=[900,terrainH(900,0),0];G.me.stun=0;
  document.querySelectorAll('#hud,.hud').forEach(q=>q.style.visibility='hidden');window.__at=(x,z,yaw,o={})=>{const e=G.me,y=surf(x,z,500);if(!o.air){const X=x-sin(yaw)*2,Z=z-cos(yaw)*2;e.pos=[X,terrainH(X,Z),Z];e.look=yaw/* (the eye two metres in front of the person) */}else e.pos=[o.me[0],terrainH(...o.me),o.me[1]];const D=[sin(yaw)*cos(o.p||0),sin(o.p||0),cos(yaw)*cos(o.p||0)];CAMV.force=[[x,(o.air?terrainH(x,z)+o.air:terrainH(x,z)+1.7),z],D,o.f||1.05]}}0`);
 console.log(T, await E(`JSON.stringify([G.setup.seed,G.setup.opt.dens,REGL.filter(r=>r.S).length,REGL.filter(r=>HOUSE[r.t]).length,ITEMS.length])`));

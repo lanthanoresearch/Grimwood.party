@@ -291,9 +291,11 @@ const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * 
 function buildProps(R, land, sites) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
   const taken = [];          /* circles already used by something */
-  const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null && !(XS.on && xsPath(x, z, r)/* 20c */) &&
-    taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => s === own || hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
-    !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r);
+  /* (the cheap questions first: with places everywhere, 20c, this is asked thousands of times) */
+  const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && !(XS.on && xsPath(x, z, r)) &&
+    taken.every(t => { const R = t[2] + r, a = t[0] - x, b = t[1] - z; return a > R || a < -R || b > R || b < -R || hypot(a, b) > R }) &&
+    sites.every(s => { const R = (s.R || 8) + r + 4, a = s.x - x, b = s.z - z; return a > R || a < -R || b > R || b < -R || s === own || hypot(a, b) > R }) &&
+    !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r) && waterAt(x, z) == null;
   const slope = (x, z) => abs(hPre(x + 2, z) - hPre(x - 2, z)) + abs(hPre(x, z + 2) - hPre(x, z - 2));
   const put = (k, x, z, yaw, o) => { const p = addProp(k, x, z, yaw, o); taken.push([x, z, PT[k].r]); return p };
   const along = (P, d) => {   /* point and heading at distance d along a polyline */

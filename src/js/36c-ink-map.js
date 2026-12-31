@@ -200,7 +200,7 @@ function* inkGen(c, V, u = 1) {
   for (const r of REGL) if (r.S && inn(r.x, r.z, 0)) inkPlace(c, X(r.x), Y(r.z), r, k, u);
 }
 /* beside a house or a camp? (no trees over it) */
-const regAt = (x, z, m) => { const i = round(x / REG), j = round(z / REG); for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) { const r = reg(a, b); if (r && r.S && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) return r } return null };
+const regAt = (x, z, m) => { if (XS.on) return sitesAt(x, z).find(r => !r.gn && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) || null;/* (places everywhere: 20c) */ const i = round(x / REG), j = round(z / REG); for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) { const r = reg(a, b); if (r && r.S && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) return r } return null };
 /* the landmarks worth a sign, of everything that stands about: its half sizes in metres, 0 for a round one */
 const INK_MARK = {silo: [2.6, 0], tractor: [.9, 1.5], pickup: [1, 2.3], wagon: [1, 2], car: [1, 2.2], carFlip: [1, 2.2], outhouse: [.8, .8], stand: [1, 1], tower: [2.5, 2.5], well: [1, 0], fence: [1.7, 0], fenceB: [1.7, 0]};
 function inkThing(c, x, y, yaw, k, u, kind) {

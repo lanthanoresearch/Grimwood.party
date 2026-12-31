@@ -152,6 +152,6 @@ function mapLoot(lv, L, put) {
   for (const t in MAP_LOOT) for (const P of L[t] || []) {
     if (hsh(P.n, 2, 173) >= MAP_LOOT[t] * x) continue;
     /* where nothing lies yet; up on something rather than on the floor */
-    for (const s of P.S.filter(s => s[3] < 9).map((s, j) => [hsh(P.n, j, 174) - (s[2] > .3 ? .6 : 0), s]).sort((a, b) => a[0] - b[0]).map(a => a[1])) { const q = lootSet(P, s, 'map', 0, P.n * 89 + 7); if (!q || ITEMS.some(i => hypot(i.p[0] - q.p[0], i.p[2] - q.p[2]) < .34 && abs(i.p[1] - q.p[1]) < .3)) continue; put('map', q, 0); break }
+    for (const s of P.S.filter(s => s[3] < 9).map((s, j) => [hsh(P.n, j, 174) - (s[2] > .3 ? .6 : 0), s]).sort((a, b) => a[0] - b[0]).map(a => a[1])) { const q = lootSet(P, s, 'map', 0, P.n * 89 + 7); if (!q || ITEMS.some(i => abs(i.p[0] - q.p[0]) < .34 && abs(i.p[2] - q.p[2]) < .34 && hypot(i.p[0] - q.p[0], i.p[2] - q.p[2]) < .34 && abs(i.p[1] - q.p[1]) < .3)) continue; put('map', q, 0); break }
   }
 }

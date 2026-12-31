@@ -94,7 +94,7 @@ function fallHurt(e, v, body) {
     const i = 2 + (random() < .5 ? 0 : 1); if (okL(e, i)) breakLimb(e, i);
   }
   /* flat out from high up: the arm put out to stop it, or the leg under it (43b: bones, not blood) */
-  if (body && h > 3.8 && e.life > 9 && random() < clamp((h - 3.8) / 4, 0, .8)) { const i = floor(random() * 4); if (okL(e, i)) breakLimb(e, i) }
+  if (body && h > 3.8 && e.life > 14 && random() < clamp((h - 3.8) / 4, 0, .8)) { const i = floor(random() * 4); if (okL(e, i)) breakLimb(e, i) }
   if (e.life <= 0) emit('snd', {n: 'crunch', p: e.pos});
   if (e.state == 'ok' && e.life > 0) {
     fall(e, 'trip');

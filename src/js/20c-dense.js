@@ -119,7 +119,7 @@ function densePlaces(map, lv) {
 }
 /* what stands in the middle of a yard, and what stands about by itself in the woods (22-props buildProps, after the farms) */
 function denseProps(R, sites, put, free, slope) {
-  const lv = XS.lv, near = (x, z, r) => hypot(x, z) > 20 && waterAt(x, z) == null && sites.every(s => hypot(s.x - x, s.z - z) > (DENS_T[s.t] ? DENS_T[s.t].f : 8) + r) && free(x, z, r, sites.find(s => hypot(s.x - x, s.z - z) < s.R + r + 5));
+  const lv = XS.lv, near = (x, z, r) => hypot(x, z) > 20 && sites.every(s => { const R = (DENS_T[s.t] ? DENS_T[s.t].f : 8) + r; return abs(s.x - x) > R || hypot(s.x - x, s.z - z) > R }) && free(x, z, r, sites.find(s => hypot(s.x - x, s.z - z) < s.R + r + 5));
   for (const g of XS.green) {
     const at = (k, u, w, yaw, ex) => { const x = g.x + u, z = g.z + w; if (near(x, z, PT[k].r)) return put(k, x, z, yaw, ex) }, a = R() * TAU, s = (d, b = 0) => [sin(a + b) * d, cos(a + b) * d];
     if (g.t == 'camp') { const p = at('picnic', 0, 0, a); if (!p) at('bench', 0, 0, a); continue }
