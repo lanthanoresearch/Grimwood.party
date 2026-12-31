@@ -67,7 +67,7 @@ used to know, and turned away that instant, which told everybody. Now it is gone
 Brutal), and stays 14 / 10 / 6 / 2 s in the middle of 60 deaths with nobody else near, 50 / 35 / 25 / 8 s or more in one of ten, and never over 95 / 80 / 50 / 28 s for one body, coming back included. It strikes,
 stamps, lifts and shakes, drags, pushes, sniffs, stands and listens, goes round, looks up, walks off and comes back, in no order and never one thing twice running.
 Nothing that chooses for it asks `alive()`: somebody living who lies still gets the same. People near by, light, shots and screams call it off by chance (within
-4.5 m at once), a blow or a shot always. A death far off or long after its blow means nothing to it. `MULL_KIND` gives each kind of monster its own temper by a row of
+4.5 m at once), a blow or a shot always. Somebody it let go of who bleeds to death near it means nothing to it, and when the one it stands over dies it does not notice. `MULL_KIND` gives each kind of monster its own temper by a row of
 numbers (m.mtype). `node scripts/test-over-dead.mjs` (parts) checks it, `node scripts/measure-over.mjs` plays whole nights, `node scripts/shots-over-dead.mjs` makes the pictures.
 **Lives** (55e-lives.js) are one in every mode, Hunt too, unless Advanced options says otherwise; the public game has no end of them.
 **Hunt** (`WARY` in 50c-left.js): the AI monster does not walk into guns that point at it or into several armed people together. It circles, keeps to cover and

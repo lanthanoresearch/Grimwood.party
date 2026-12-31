@@ -244,7 +244,7 @@ function mullStep(m, A, I, H, face, set, dt, sc, press) {
   if (!V.gone && alive(h)) {
     if (h.state == 'held') return true;
     const up = h.state == 'ok' && !h.prone, loud = h.loudT > V.t0 + .15 && h.loudT > G.t - .9;
-    if ((up || loud || !mullStillNow(h)) && r01() < dt * MULL.see[k] * (up ? 3 : loud ? 2 : 1) * (abs(wrapA(atan2(h.pos[0] - m.pos[0], h.pos[2] - m.pos[2]) - I.yaw)) < 1 ? 1 : .35)) { mullAlive(m, A, h, set); return false }
+    if ((up || loud || !mullStillNow(h, max(G.t - .8, V.t0 + .15))) && r01() < dt * MULL.see[k] * (up ? 3 : loud ? 2 : 1) * (abs(wrapA(atan2(h.pos[0] - m.pos[0], h.pos[2] - m.pos[2]) - I.yaw)) < 1 ? 1 : .35)) { mullAlive(m, A, h, set); return false }
   } else if (V.gone && G.ents.includes(h) && alive(h)) { const K = A.know.get(h.id); if (K && K.q == 2 && G.t - K.t < .3 && r01() < dt * MULL.see[k]) { mullAlive(m, A, h, set); return false } }
   const o = mullCall(m, A, H, V);
   if (o) { mullDrop(m, A); A.tg = o.id; A.sel = G.t + 7; A.rest = 0; if (r01() < .35) emit('snd', {n: 'growl', p: m.pos, id: m.id}); set('strike', {pl: G.t}); return false }
@@ -299,17 +299,32 @@ function mullGrips() {
     /* (a push is the same push, dead or not) */
     if (a.n == 'paw') { if (G.host && v && !a.hit && a.t > .46 && (v.state == 'dead' ? bodyThere(v) : lowBody(v)) && dist2(bodyMid(v), m.pos) < 3) { a.hit = 1; mullPaw(m, v) } continue }
     if (!v || !R || v.state != 'dead' || v.kept || R.lost || dist2(bodyMid(v), m.pos) > 4.5) continue;
-    const drop = a.n == 'hang' && a.t > a.len - (a.k == 2 ? .78 : .5);
-    if (a.t < .45 || drop || a.t > a.len - .1) { if (drop && a.k == 2 && v.anH) { const f = dirOf(m.yaw), s = [f[0] * 1.2, -5.5, f[2] * 1.2]; v.anH = 0; v.an = null; mullLoose(v); R.anS = R.anT = R.anP = null; for (const q in R.p) for (let i = 0; i < 3; i++) R.o[q][i] = R.p[q][i] - s[i] / v.rig.k / 90; R.fly = 1; if (G.host) { emit('snd', {n: 'thud', p: v.pos, v: 1}); emit('stomp', {id: -1, p: add(m.pos, mul(f, 1.3)), f: .8}) } } continue }
+    /* (let go before the hands go back to where they belong: they would fling it) */
+    const drop = a.n == 'hang' && a.t > a.len - (a.k == 2 ? .82 : .5);
+    /* driven into the ground: all of them goes down with its hands */
+    if (drop && a.k == 2 && v.anH && a.t < a.len - .36) {
+      const c = mix3(W.haL, W.haR, .5), dt = T0 - (v.anT ?? T0), u = v.anC, k = v.rig.k || 1; if (v.an) { v.an = null; mullLoose(v); R.anS = R.anT = R.anP = null; R.fly = 1 } v.anT = T0; v.anC = c; N.add(v);
+      if (u && dt > .001) for (let i = 0; i < 3; i++) { const s = clamp((c[i] - u[i]) / dt + (c[i] - v.rig.w.che[i]) * 7, -8, i == 1 ? .5 : 3) / k / 90; for (const q in R.p) R.o[q][i] = R.p[q][i] - s }
+      if (G.host && !a.dn && a.t > a.len - .5) { a.dn = 1; emit('snd', {n: 'thud', p: v.pos, v: 1}); emit('stomp', {id: -1, p: madd(m.pos, dirOf(m.yaw), 1.3), f: .8}) }
+      continue;
+    }
+    if (a.t < .45 || drop || a.t > a.len - .36) continue;
     v.an = a.n == 'hang' ? {che: mix3(W.haL, W.haR, .5)} : {[a.pt]: madd(W.haR, dirOf(m.yaw), .04)};
     if (a.n == 'drag' && !(v.rig.w[a.pt])) continue;
-    v.anH = 1; v.frozen = 0; v.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit, .2); R.dT = min(R.dT || 0, .7); N.add(v);
+    if (a.n == 'hang' && a.t > 1) mullHangs(v, R);
+    v.anC = null; v.anH = 1; v.frozen = 0; v.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit, .2); R.dT = min(R.dT || 0, .7); N.add(v);
   }
   for (const h of G.ents) {
     if (h.mon) continue; if (h.anH && !N.has(h)) { h.anH = 0; h.an = null; mullLoose(h) }
     /* where they are is where the body is */
     if (G.host && h.state == 'dead' && (h.anH || h.muF > G.t)) { if (h.anH) h.muF = G.t + 3; const p = h.rig.w.pel; if (p && !rimOver(p)) { h.pos[0] = p[0]; h.pos[2] = p[2]; if (h.anH) h.pos[1] = surf(p[0], p[2], h.pos[1] + .6) } }
   }
+}
+/* dead weight: it swings a little and the legs hang; however it is shaken they never go over the top */
+const MULL_LEGS = {pel: .3, knL: .55, knR: .55, anL: .85, anR: .85};
+function mullHangs(v, R) {
+  const dt = clamp(T0 - (v.anT ?? T0), 0, .1), c = R.p.che, d = [0, 1, 2].map(i => c[i] - R.o.che[i]), f = 1 - exp(-2.6 * dt); v.anT = T0;
+  for (const q in R.p) if (q != 'che') { const p = R.p[q], o = R.o[q]; for (let i = 0; i < 3; i++) o[i] += (p[i] - o[i] - d[i]) * f; const u = MULL_LEGS[q] && p[1] - c[1] + MULL_LEGS[q]; if (u > 0) o[1] += min(1, u) * 26 * dt / 90 }
 }
 function mullLoose(h) { const R = h.rig && h.rig.rag; if (!R || h.state != 'dead') return; h.frozen = 0; h.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit || 0, .25); R.dT = min(R.dT || 0, .8) }
 { const f = grips; grips = () => { f(); mullGrips() } }
@@ -346,6 +361,8 @@ Rig.prototype.mullHand = function (a, at, i, sh, t, CR, fw, lf, gy) {
   const lo = P ? add(P, mul(lf, sg * .17)) : CR([sg * .2, -.95, 1.05]), S = a.k == 1 ? sin(at * 17) * smooth(1.6, 1.9, at) * smooth(L - .8, L - 1.1, at) * (.55 + .45 * sin(at * 2.6)) : .02 * sin(at * 2.3);
   const hi = CR([sg * .19 + S * .07, (a.k == 2 ? .42 : .04) + abs(S) * .04, .98 + S * .07]), en = CR([sg * (a.k == 2 ? .2 : .42), a.k == 2 ? -.68 : -.25, 1.1]);
   /* it comes up no faster than a body does; let go, the hands open, or go down with it */
-  return [mix3(t, mix3(mix3(lo, hi, smooth(.5, a.k == 2 ? 2.4 : 1.8, at)), en, a.k == 2 ? smooth(L - .85, L - .24, at) : smooth(L - .56, L - .3, at)), mullEnv(a, at)), [-sg * .5, -.2, .8]];
+  const g = mix3(mix3(lo, hi, smooth(.5, a.k == 2 ? 2.4 : 1.8, at)), en, a.k == 2 ? smooth(L - .85, L - .4, at) : smooth(L - .56, L - .3, at));
+  g[1] = max(g[1], gy(g[0], g[2]) + .14);   // (never into the ground)
+  return [mix3(t, g, mullEnv(a, at)), [-sg * .5, -.2, .8]];
 };
 const mullWho = id => G.ents && id != null ? G.ents.find(x => x.id === id) : null;

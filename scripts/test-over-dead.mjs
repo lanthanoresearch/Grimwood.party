@@ -3,7 +3,7 @@
 // the end; it goes on at the dead and walks off from the living; whoever moves or cries out has it back; the others can call it
 // off; hit, it turns on whoever did it; nobody left, and the night ends as before. In Node, no browser.
 //   node scripts/test-over-dead.mjs part=stay hard=0..3 [n=24] [log]    many deaths, one difficulty: about a minute each
-//   node scripts/test-over-dead.mjs part=still|wits|end|line|places|tells   the rest, each on its own
+//   node scripts/test-over-dead.mjs part=still|wits|end|line|places|tells|hands   the rest, each on its own
 import {nodeNight, nodeSim} from './lib-node-sim.mjs';
 const arg = (k, d) => { const a = process.argv.find(a => a.startsWith(k + '=')); return a ? a.slice(k.length + 1) : d }, LOG = process.argv.includes('log');
 const PART = arg('part', 'stay'), HARD = +arg('hard', 1), SEED = +arg('seed', 11), NAME = ['Easy', 'Normal', 'Hard', 'Brutal'];
@@ -56,7 +56,7 @@ if (PART == 'still') {
   /* it stands over somebody alive it takes for dead, and would for a while yet: how soon it is at them again */
   const back = still => N.J(`(()=>{const R=[];for(let i=0;i<12;i++){let t1=null;scene({t:${still ? 300 : 500}+i*9,life:92,dmg:1,max:9,after:99,each:(m,h,t)=>{const A=m.ai;h.life=90;h.wound=[0,0,0,0];h.state='crawl';if(t<.1){h.lft={go:0,t:G.t+99};A.mode='over';mullStart(m,A,h,0,0)}if(A.mu){A.mu.end=G.t+30;A.mu.hits=0;if(A.mu.act=='hit')A.mu.act=''}else if(t1==null&&t>.3)t1=+t.toFixed(1);if(${still ? 1 : 0}){h.loudT=-99;h.vel=[0,0,0];h.stT=99;h.scrAt=0;if(h.ai){h.ai.husN=h.ai.hus=G.t+9}}else if(t>1){h.vel[0]=.9;h.pos[0]+=.045;if(random()<.02)h.loudT=G.t}}});R.push(t1)}return R})()`);
   const s1 = back(true), s2 = back(false), nn = L => L.filter(t => t != null).length; console.log(`     over somebody alive for 9 s: lying still it knew after ${s1.map(t => t ?? 'no').join(' ')} s; crawling and crying ${s2.map(t => t ?? 'no').join(' ')} s`);
-  ok(nn(s2) >= 8 && nn(s1) < nn(s2) / 2, 'whoever moves and cries out has it back sooner'); ok(c.fooled / 8 <= a.fooled / 10, 'on Brutal it is not fooled oftener');
+  const soon = L => L.filter(t => t != null && t < 2.5).length; ok(nn(s2) >= 8 && nn(s1) < nn(s2) - 2 && soon(s1) < soon(s2) / 2, 'whoever moves and cries out has it back sooner'); ok(c.fooled / 8 <= a.fooled / 10, 'on Brutal it is not fooled oftener');
   /* the living and the dead are the same to it: how long it stays and what it does do not say which. (No fault of chance: many starts, no steps) */
   const len = J => N.J(`(()=>{const L=[];for(let i=0;i<4000;i++){G.setup.opt.hard=1;const m=M(),h=V();h.state='${J}';h.how=h.lastHow='claw';m.hitT=-99;G.t=300;m.ai.mum=[];mullStart(m,m.ai,h,0,0);L.push(m.ai.mu.end-G.t)}L.sort((a,b)=>a-b);m=0;return [L[400],L[2000],L[3600]]})()`.replace('m=0;', ''));
   const d1 = len('dead'), d2 = len('down'); ok(d1.every((v, i) => Math.abs(v - d2[i]) < v * .2 + .3), `it means to stay just as long over the living: ${d1.map(v => v.toFixed(1)).join(' / ')} and ${d2.map(v => v.toFixed(1)).join(' / ')} s`);
@@ -95,6 +95,17 @@ if (PART == 'places') {
   const ONLY = arg('only', ''); for (const k in P) { if (ONLY && k != ONLY) continue; const R = N.J(`${JSON.stringify(P[k])}.flatMap((q,j)=>[0,1].map(u=>{B0=[q[0],0,q[1]];let fast=0,swim=0,over=0,pb=null,far=0,fall=0;const r=scene({kill:1,t:260+j*31+u*7,hard:1,max:60,after:16,each:(m,h,t)=>{if(m.ai.mu&&t<9&&m.ai.mu.end<G.t+3)m.ai.mu.end=G.t+9;const c=bodyMid(h);if(pb&&t>2.5)fast=max(fast,dist(c,pb)/.05);pb=[...c];if(m.wsw)swim+=.05;if(rimOver(m.pos))over+=.05;if(!m.ai.mu)far=max(far,dist2(c,m.pos));if(c.some(v=>v!==v)||m.pos.some(v=>v!==v))fall=1}});return [r.stay,+fast.toFixed(1),+swim.toFixed(1),+over.toFixed(1),+far.toFixed(0),r.moved,fall,r.L.map(a=>a[1]).join('+')]}))`);
     console.log(`     ${k}, ${P[k].length} places: ` + R.map(r => r.slice(0, 6).join('/')).join('  ') + ' (stayed s / body at most m a s / swam s / over the edge s / then how far off m / body moved m)'); if (LOG) R.forEach(r => console.log('        ', r[7]));
     ok(R.length && R.every(r => !r[6] && !r[3]), k + ': never over the edge'); ok(R.every(r => r[1] < 9), k + ': the body is not flung about'); ok(R.every(r => r[4] > 7), k + ': and it gets away from there'); }
+}
+if (PART == 'hands') {
+  /* a body in its hands, taken hold of from all sides, lying on its face or its back: it hangs, is driven down with the hands, is pulled along; its legs never go over the top, and nothing flings it when it is let go */
+  const N = night(2);
+  for (const [n, k, len] of [['shake', 1, 4], ['slam', 2, 4.2], ['drag', 0, 4]]) { const an = n == 'drag' ? n : 'hang';
+    const R = N.J(`[0,1,2,3,4,5,6,7].map(q=>{scene({max:.1,t:300+q*37,life:100,dmg:.1});const m=M(),h=V(),st=()=>{T0+=1/30;G.winner=null;logic(1/30)};m.ai=null;m.anim=null;h.state='ok';h.fallK=null;h.vel=[sin(h.yaw)*(q%2?2:-2),0,cos(h.yaw)*(q%2?2:-2)];killH(h,'claw',q%2?1:-1);for(let i=0;i<110;i++)st();
+      const c=bodyMid(h),a=q*TAU/8;put(m,c[0]+sin(a)*1.35,c[2]+cos(a)*1.35);for(let i=0;i<20;i++){m.yaw=m.look=atan2(c[0]-m.pos[0],c[2]-m.pos[2]);st()}
+      let b='anL',bd=9;for(const j of ['anL','anR']){const e=dist2(h.rig.w[j],m.pos);if(e<bd){bd=e;b=j}}m.anim={n:'${an}',t:0,len:${len},k:${k},vid:h.id,pt:b};
+      let up=-9,gap=0,sp=0,pp=null;for(let i=0;i<${Math.round((len + 1) * 30)};i++){st();const W=h.rig.w,H=m.rig.w,A=m.anim;if(i>60)up=max(up,min(W.anL[1],W.anR[1])-W.che[1]);if(h.anH&&A&&A.t>1&&A.t<A.len-.5)gap=max(gap,dist('${an}'=='drag'?H.haR:mix3(H.haL,H.haR,.5),W['${an}'=='drag'?b:'che']));if(pp&&i>32&&!h.anH)sp=max(sp,dist(pp,W.pel)*30);pp=[...W.pel]}return [+up.toFixed(1),+gap.toFixed(2),+sp.toFixed(1)]})`);
+    console.log(`     ${n}: (both feet over the chest by at most m / hands to body m / fastest once let go m a s) ` + R.map(r => r.join('/')).join('  '));
+    ok(R.every(r => r[0] < .45), n + ': never feet up'); ok(R.every(r => r[1] < (n == 'shake' ? .4 : .75)), n + ': in its hands'); ok(R.every(r => r[2] < 7.5), n + ': let go, it only falls'); }
 }
 if (PART == 'tells') {
   const N = night(3);

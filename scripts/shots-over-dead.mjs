@@ -26,7 +26,7 @@ for (const n of ONLY) {
     continue;
   }
   /* once they lie: it walks up and does this one thing; its hands and what they hold must keep together */
-  await g.E(`(()=>{const m=__M,v=__V,y=(x,z)=>[x,terrainH(x,z),z];window.__OWN={y:Math.PI};for(let i=0;i<150;i++){T0+=1/30;logic(1/30)}const c=bodyMid(v);m.pos=y(c[0]+.3,c[2]+1.35);m.vel=[0,0,0];for(let i=0;i<25;i++){__OWN.y=m.look=m.yaw=Math.atan2(c[0]-m.pos[0],c[2]-m.pos[2]);T0+=1/30;logic(1/30)}m.anim={vid:v.id,...${ACT[n]}};return 0})()`);
+  await g.E(`(()=>{const m=__M,v=__V,y=(x,z)=>[x,terrainH(x,z),z];window.__OWN={y:Math.PI};for(let i=0;i<150;i++){T0+=1/30;logic(1/30)}const c=bodyMid(v);m.pos=y(c[0]+.3,c[2]+1.35);m.vel=[0,0,0];for(let i=0;i<25;i++){__OWN.y=m.look=m.yaw=Math.atan2(c[0]-m.pos[0],c[2]-m.pos[2]);T0+=1/30;logic(1/30)}m.anim={vid:v.id,...${ACT[n]}};if(m.anim.pt){let bd=9;for(const j of ['anL','anR','wrL','wrR']){const e=dist2(v.rig.w[j],add(m.pos,dirOf(m.yaw)));if(e<bd){bd=e;m.anim.pt=j}}}return 0})()`);
   const L = +(ACT[n].match(/len:([\d.]+)/)[1]), D = +arg('step', L / 11); let gap = 0, jump = 0, low = 9;
   for (let t = 0, i = 0; t < L + 1.6; t += D, i++) {
     const r = await g.E(`(()=>{const m=__M,v=__V,o={g:0,j:0,l:9};for(let i=0;i<${Math.round(D * 30)};i++){const w0=v.rig.w,q=w0.pel?[...w0.pel]:null;${n == 'drag' ? `__OWN=m.anim&&m.anim.t>1.1?{y:.3,z:1,p:-.1}:{y:__OWN.y,z:0};` : ''}T0+=1/30;logic(1/30);const W=v.rig.w,H=m.rig.w,a=m.anim;if(q)o.j=max(o.j,dist(q,W.pel));for(const k of ['pel','che','hea','knL','knR','anL','anR','haL','haR']){const p=W[k];if(p)o.l=min(o.l,p[1]-terrainH(p[0],p[2]))}
