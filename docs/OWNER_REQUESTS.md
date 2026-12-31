@@ -913,6 +913,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > This app is saying friday evening is the point the usage will max out
 
+**352.**
+
+> Looks and sounds amazing. The only thing I'll add is you don't need to be able to adjust the height of everything you carry. The touch and flashlight will do. And the map needs to be readable and clear in normal weather. It should look natural in your hands. And during rain, it should have noticeable wet spots, but still remain mostly readable, but get worse the more you have it out in the rain. And the wind should tug at the corners and stuff.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
