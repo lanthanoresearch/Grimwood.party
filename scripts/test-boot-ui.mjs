@@ -101,7 +101,8 @@ if (part == 'card') {
       await ask(2, 'Cy'); await run(900); await down(0); await run(900); await upk(0); ok((await ans()).at(-1).yes == 1, dev + ': held: Boot');
     }
     /* the pause */
-    await ask(3, 'Bo'); await E(`G.me.out=0;show('pause');paused=true;pauseCode();bfUI();0`); await sleep(420); ok(await up() && await E(`BF.el.dataset.at=='pause'`), dev + ': in the pause'); await pic('pause');
+    await ask(3, 'Bo'); await fr(1); await E(`G.me.state='ok';G.me.life=100;bfUI();0`); ok(await E(`!$('toast').hidden&&$('toast').textContent=='Pause to boot or forgive Bo.'&&BF.el.hidden`), dev + ': alive again before the answer: told that it waits in the pause'); await E(`G.me.state='dead';G.me.life=0;0`);
+    await E(`G.me.out=0;show('pause');paused=true;pauseCode();bfUI();0`); await sleep(420); ok(await up() && await E(`BF.el.dataset.at=='pause'`), dev + ': in the pause'); await pic('pause');
     ok(await E(`navTop().list.includes(BF.el.querySelector('.bfy'))&&navTop().list.includes(BF.el.querySelector('.bfn'))`), dev + ': the focus can reach it there'); ok(await E(CLEAR('pause', '.pnav button,.pmain button')), dev + ': over nothing of the pause', await E(CLEAR('pause', '.pnav button,.pmain button', 1)));
     if (dev == 'pad') { await E(`navMode('pad');navTop().list[0].focus();0`); let on = 0; for (let i = 0; i < 24 && !on; i++) { await g.pad(['Down', 'Right', 'Up', 'Left'][i % 9 < 5 ? 0 : i % 3 + 1]); on = await E(`BF.el.contains(document.activeElement)`) } ok(on, dev + ': and does, with the d-pad'); await E(`BF.el.querySelector('.bfn').focus();0`); await g.pad('A'); ok((await ans()).at(-1).n == 3, dev + ': A answers') }
     else { t ? await p.locator('#bfc .bfn').tap() : await p.locator('#bfc .bfn').click(); ok((await ans()).at(-1).n == 3, dev + ': answered there') }
@@ -126,7 +127,7 @@ if (part == 'net' || part == 'pub') {
     const {Ada: A, Bram: B, Cleo: C} = P; for (const g of [A, B, C]) await until(g, `Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'online');
     if (part == 'pub') {
       const M = `G.ents.forEach(e=>{if(e.mon){e.ai=null;e.pos=[e.pos[0]+300,e.pos[1],e.pos[2]]}});0`;
-      await A.E(`PRL.pw='h';pubFind();0`); await until(A, `G.phase=='play'&&LB.pub&&LB.host`, 'Ada opens the public game'); await A.E(M);
+      await A.E(`PRL.pw='h';pubFind();0`); await until(A, `G.phase=='play'&&LB.pub&&LB.host`, 'Ada opens the public game'); if (await A.E('pubLeft()<150')) await until(A, `G.phase=='play'&&LB.host&&pubLeft()>150`, 'it was nearly over: the next one', 240000); await A.E(M);
       for (const g of [B, C]) { await g.E(`PRL.pw='h';pubFind();0`); await until(g, `G.phase=='play'&&!!G.me&&!G.me.mon&&LB.code=='${await J(A, 'LB.code')}'`, 'and somebody else comes in') }
       const code = await J(A, 'LB.code'), id = n => J(A, `G.ents.find(e=>e.name=='${n}'&&!e.mon&&e.own).id`), ia = await id('Ada'), ib = await id('Bram'), ic = await id('Cleo'), kill = (v, k) => A.E(`${M.slice(0, -1)};shotPerson(G.ents.find(e=>e.id==${v}),'torso',500,G.ents.find(e=>e.id==${k}));0`);
       await sleep(1200); ok(await J(A, 'LB.host'), '(Ada still hosts)');
@@ -149,7 +150,7 @@ if (part == 'net' || part == 'pub') {
     const id = n => J(A, `G.ents.find(e=>e.name=='${n}').id`), ib = await id('Bram'), ic = await id('Cleo'), ia = await J(A, 'G.me.id'), host = async () => { for (const g of [A, B, C]) if (await g.E('!!LB.host')) return g; return A }, kill = async (v, k) => (await host()).E(`shotPerson(G.ents.find(e=>e.id==${v}),'torso',500,G.ents.find(e=>e.id==${k}));0`);
     /* (a page that stalls hands the hosting on: the kills happen wherever the night runs) the host made it: nobody is asked about them; and Cleo is */
     await kill(ib, ia); await sleep(1500); ok(await B.E(`!BF.q.length`), 'killed by the one who made the game: nothing is asked');
-    await (await host()).E(`{const e=G.ents.find(e=>e.id==${ib});e.state='ok';e.life=100;e.killer=null}0`); await sleep(300); await kill(ib, ic); await until(B, `BF.q.length==1&&BF.el&&!BF.el.hidden`, 'killed by Cleo: Bram is asked while he watches'); ok(await C.E('!BF.q.length') && await A.E('!BF.q.length'), 'and nobody else hears of it'); if (out) await B.shot('net-ask', out);
+    await (await host()).E(`{const e=G.ents.find(e=>e.id==${ib});e.state='ok';e.life=100;e.killer=null}0`); await sleep(300); await kill(ib, ic); await until(B, `BF.q.length==1&&BF.el&&!BF.el.hidden`, 'killed by Cleo: Bram is asked while he watches'); ok(await C.E('!BF.q.length') && await A.E('!BF.q.length'), 'and nobody else hears of it'); ok(await B.E(`!__toasts.some(t=>/Pause to boot/.test(t))`), 'and he is not told to pause for it: it is there'); if (out) await B.shot('net-ask', out);
     await sleep(500); await B.p.locator('#bfc .bfy').click(); await until(C, `G.phase=='menu'&&__toasts.some(t=>/^You killed Bram and are out of this game/.test(t))`, 'Boot: Cleo is out, and reads why'); await until(A, `__toasts.some(t=>/Cleo left/.test(t))||G.ents.find(e=>e.id==${ic}).left`, 'the others see that she left');
     if (out) await C.shot('net-booted', out); await C.E(`joinCode('${code}');0`); await until(C, `/are out of it/.test($('jn').textContent)`, 'and she does not get back in'); ok(await A.E(`G.phase=='play'&&!$('lobby').offsetParent`), 'the night goes on');
     const errs = [A, B, C].flatMap(g => g.errs).filter(e => !/WebSocket|ERR_|favicon/.test(e)); ok(!errs.length, 'no page errors', errs); await b.close();

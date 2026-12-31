@@ -35,7 +35,7 @@ function bfKilled(h, how) {
 /* ---------- whoever died: the question ---------- */
 Net.on.boot = m => {
   if (m.from != 'server' || m.code != LB.code && m.code != Net.room) return;
-  if (m.op == 'ask') { if (!BF.q.some(q => q.n === m.n)) BF.q.push({n: m.n, name: cleanName(m.name) || 'Someone', code: m.code, mid: ''}) }
+  if (m.op == 'ask') { if (!BF.q.some(q => q.n === m.n)) BF.q.push({n: m.n, name: cleanName(m.name) || 'Someone', code: m.code, mid: '', t: performance.now()}) }
   else if (m.op == 'drop') BF.q = BF.q.filter(q => q.n !== m.n);
   else if (m.op == 'done') toast((cleanName(m.name) || 'They') + ' is out of this game.', 4);
   bfUI();
@@ -68,8 +68,10 @@ function bfUI() {
   BF.q = BF.q.filter(q => (q.code == LB.code || q.code == Net.room) && !(q.mid && mid && q.mid != mid)); for (const q of BF.q) if (!q.mid && mid) q.mid = mid;
   const q = BF.q[0], w = q ? bfWhere() : '', b = BF.el;
   if (b.hidden == !!w) { b.hidden = !w; BF.at = performance.now(); BF.hold = null }
-  /* alive again before it was answered (a mode with lives): it waits in the pause */
-  if (q && !q.told && G.phase == 'play' && G.me && alive(G.me) && !G.winner) { q.told = 1; toast('Pause to boot or forgive ' + q.name + '.', 5) }
+  /* alive again before it was answered (a mode with lives): it waits in the pause. (Not in the moment after the shot: the
+     question can be here before this page hears that you are dead) */
+  if (q && G.me && !alive(G.me)) q.dead = 1;
+  if (q && !q.told && G.phase == 'play' && G.me && alive(G.me) && !G.winner && (q.dead || performance.now() - q.t > 5000)) { q.told = 1; toast('Pause to boot or forgive ' + q.name + '.', 5) }
   if (!w) return;
   /* part of the page in the pause (over the game's code) and on the results (first in the list): over nothing there. By
      itself, over the lower edge, only while watching */
