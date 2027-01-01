@@ -4,7 +4,7 @@
 import {boot} from './lib-gp.mjs';
 import {execFileSync} from 'node:child_process';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const [w, h] = arg('size', '480x270').split('x').map(Number), mk = arg('mk', 'b'), CS = arg('cases', 'dawn,time,people,monster').split(','), T = arg('t', '1,3.5,6,8.5,11').split(',').map(Number), tag = arg('tag', ''), V = arg('v', ''), ty = 'bpsr'.indexOf(mk);
+const [w, h] = arg('size', '480x270').split('x').map(Number), mk = arg('mk', 'b'), CS = arg('cases', 'dawn,time,people,monster').split(','), T = arg('t', '1,3.5,6,8.5,11').split(',').map(Number), tag = arg('tag', ''), V = arg('v', ''), ty = 'bpsf'.indexOf(mk);
 process.env.QA_NOAUDIO = '1';
 const g = await boot({out: arg('out', '.shots-endings'), role: 'h', w, h, day: false, quality: arg('q', 'low'), seed: +arg('seed', 3), dpr: +arg('dpr', 1),
   pre: `SET.opt={...SET.opt,sea:${arg('sea', 0)},map:${arg('map', 1)}${arg('wx', '') ? ',wx:' + arg('wx', '') : ''}};SET.max=${arg('ppl', 5)};SET.mon=${arg('mon', 1)};SET.mk='${mk}'`});
@@ -22,6 +22,8 @@ await E(`window.__mk=(won,car)=>{const C=${+arg('k', 0)};let P=null;for(let i=C;
   if(car)H.forEach((e,i)=>{if(i<4){e.out=500+i;G.md.out[e.id]=e.out;e.pos[1]=-400}});
   for(let i=0;i<110;i++){T0+=1/30;for(const e of G.ents){if(e.state=='dead')e.deadT+=1/30;e.rig.update(e,1/30,surf)}for(const e of G.ents)if(e.state=='dead'&&!e.out&&e.rig.w.pel){const c=e.rig.w.pel;e.pos=[c[0],surf(c[0],c[2],c[1]+.4),c[2]]}}
   G.winner=won;G.R=result(won);startRise();return RISE.film?RISE.film.length:0};0`);
+/* (the bodies of some kinds are made a while after the page is there: seen once first) */
+await E(`__mk('dawn',0);tick(1/30);0`); await new Promise(r => setTimeout(r, mk == 's' ? 15000 : 2500)); await E(`tick(1/30);0`);
 for (const c of CS) {
   const car = c == 'car', won = car ? 'esc' : c; if (c == 'set') await E(`0`);
   const t0 = Date.now(), n = await E(`__mk('${won}',${car ? 1 : 0})`); const L = []; let last = 0;
