@@ -1461,3 +1461,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **473.** (Jan 1, 12:50 PM Central; asked where it lags and what else went wrong)
 
 > Phone, gameplay. And it wasnt letting me pick stuff up.
+
+**474.** (Jan 1, 1:30 PM Central; while the fixes were being tested)
+
+> Add a spawn option for players to be grouped (like now), spread or super spread out.
