@@ -50,3 +50,15 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - `92a-endings.js`: the table `FINALES` (how it ended -> scene). Every scene looks for a side where the camera stands free the whole way and gives up if there is none; then the plain sunrise
   (`lightSet`, `lightCam` in 92-cutscenes) is shown, which works anywhere (bodies in deep water, people in houses, at the rim).
 - Tests: `scripts/test-heli.mjs`, `scripts/test-endings.mjs` (Node, under a minute each).
+
+## The Shrike and the helicopter (54k-heli-air, owner message 404)
+- Nothing a monster does changes the helicopter. Its blades kill a Shrike, its hull is solid (at speed a crash), its rope winds round a
+  wing: out of hand for 1.4 s (wing bit `tan`), falling meanwhile.
+- Its wind (`heliGust`) takes up to 80 % (`HAIR.hold`) of a Shrike's will under and just over the blades and throws it down and about; a fall on
+  somebody through it breaks up. That is the safeguard against players: no rule that forbids anything, only air.
+- Somebody on the rope who is struck by its body at more than 2.6 m/s (1.4 with one arm) is knocked off and falls with what is left of
+  the blow; a jerk on the rope goes along it. Who is going in at the door is out of reach.
+- Any monster on the ground can tear down who hangs within its reach (2.8 m over its feet; before this it reached at any height).
+  Struck off, nobody is straight back on the rope.
+- An AI keeps the blades' radius and 15 m away, and strikes at nobody in that ring from the air.
+- Test: `scripts/test-heli-shrike.mjs part=air,rope,reach,ai`.

@@ -8,12 +8,13 @@
      perch  0, or what it sits on: 1 a tree top, 2 a roof, 3 a post
      ld     1 while it comes down by itself to land
      fl     1 while its player beats its wings (the ability button)
+     tan    1 while it is out of hand in the air: a wing in the helicopter's rope, or its wind (54k)
      t      seconds since any of these changed
      b, n, hard   its beat: b 0 to 1 through one beat (the wings start down at 0, are lowest at .5), n how many so far, hard how hard it
             works, 0 (gliding, folded) to 1. A beat's sound and the push on its body belong to n going up
    How fast it goes and climbs is m.vel, where it looks m.look and m.pitch, whom it carries m.vic while m.state is 'hold', as for
    every kind. */
-const wing0 = () => ({air: 0, k: 0, dive: 0, from: 0, at: null, stun: 0, left: 0, hit: 0, perch: 0, ld: 0, fl: 0, t: 9, b: 0, n: 0, hard: 0});
+const wing0 = () => ({air: 0, k: 0, dive: 0, from: 0, at: null, stun: 0, left: 0, hit: 0, perch: 0, ld: 0, fl: 0, tan: 0, t: 9, b: 0, n: 0, hard: 0});
 const wingOf = m => m.wing || (m.wing = wing0());
 /* change any of them: shrikeSet(m, {air: 1}) */
 function shrikeSet(m, o) { const w = wingOf(m); for (const k in o) if (w[k] !== o[k]) { w[k] = o[k]; if (k != 'left' && k != 'fl') w.t = 0 } return w }
@@ -71,6 +72,7 @@ function flyMove(m, I, dt, o = {}) {
   const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
   /* (how high it is: over the land, also where that has just ended under it) */
   const fl = j > -1 ? max(flyFloor(m.pos), hFeat(m.pos[0], m.pos[2], 1)) : flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? F.high; want = [...want];
+  if (o.wd) want = add(mul(want, 1 - o.wk), o.wd);   // (a wind it cannot fly against: 54k)
   if (!o.v) {
     if (want[1] > 0) want[1] *= clamp((high - h) / 3); else if (h > high + .5) want[1] = -min(F.up, h - high);
     /* close over the ground it keeps its feet off it, uphill too; coming down it comes down softly */
@@ -122,7 +124,7 @@ function flyCrash(m, v, v0) {
 }
 const flyBang = r => { const [a, b] = MTYPES[3].fly.crash; return r.bang > a ? r.bang : r.leaf > b ? r.leaf : 0 };
 /* its body goes where it looks, on the spot or on its way */
-const flyTurn = (m, dt) => { m.yaw = dampA(m.yaw, m.look, 9, dt) };
+function flyTurn(m, dt) { m.yaw = dampA(m.yaw, m.look, 9, dt) }
 
 /* ---------- up and down ---------- */
 /* why it cannot take off here, in a word or two; '' when it can, ' ' when there is nothing to say */
@@ -232,12 +234,12 @@ function perchStep(m, I, dt) {
 { const f = nsCanPredict; nsCanPredict = e => { if (!f(e)) return false; if (!isShrike(e)) return true; const w = wingOf(e); return !(w.dive || w.stun || w.hit || w.perch && w.perch != 2 || w.air && e.anim && !e.anim.hit && e.anim.tg != null) } }
 
 /* ---------- over the network ----------
-   wg: one small number (1 air, 2 dive, 4 stunned, 8 struck, 16 and 32 what it sits on, 64 landing, 128 beating its wings), or while it falls on somebody [that, from, at];
+   wg: one small number (1 air, 2 dive, 4 stunned, 8 struck, 16 and 32 what it sits on, 64 landing, 128 beating its wings, 256 out of hand), or while it falls on somebody [that, from, at];
    nothing at all while it is on foot. Sent only when it changes; the clocks run on every page by themselves */
-const wingBits = w => (w.air ? 1 : 0) | (w.dive ? 2 : 0) | (w.stun ? 4 : 0) | (w.hit ? 8 : 0) | (w.perch & 3) << 4 | (w.ld ? 64 : 0) | (w.fl ? 128 : 0);
+const wingBits = w => (w.air ? 1 : 0) | (w.dive ? 2 : 0) | (w.stun ? 4 : 0) | (w.hit ? 8 : 0) | (w.perch & 3) << 4 | (w.ld ? 64 : 0) | (w.fl ? 128 : 0) | (w.tan ? 256 : 0);
 { const f = packEnt; packEnt = e => { const o = f(e); if (isShrike(e)) { const w = wingOf(e), b = wingBits(w); if (b) o.wg = w.dive ? [b, round(w.from), w.at ?? -1] : b } return o } }
 { const f = unpack; unpack = (o, full) => { f(o, full); const e = G.ents.find(x => x.id == o.i); if (!isShrike(e)) return;
   const g = o.wg, A = Array.isArray(g), b = (A ? g[0] : g) | 0;
-  const w = shrikeSet(e, {air: b & 1, dive: b >> 1 & 1, stun: b >> 2 & 1, hit: b >> 3 & 1, perch: b >> 4 & 3, ld: b >> 6 & 1, fl: b >> 7 & 1, from: A ? +g[1] || 0 : 0, at: A && g[2] >= 0 ? g[2] : null}); e.dvF = null; if (full) { w.k = w.air; w.t = 9 } } }
+  const w = shrikeSet(e, {air: b & 1, dive: b >> 1 & 1, stun: b >> 2 & 1, hit: b >> 3 & 1, perch: b >> 4 & 3, ld: b >> 6 & 1, fl: b >> 7 & 1, tan: b >> 8 & 1, from: A ? +g[1] || 0 : 0, at: A && g[2] >= 0 ? g[2] : null}); e.dvF = null; if (full) { w.k = w.air; w.t = 9 } } }
 /* on every page but the host's, between two words from it */
 { const f = nsFrame; nsFrame = (dt, I) => { f(dt, I); if (!G.host) for (const e of G.ents) if (isShrike(e)) wingStep(e, dt) } }

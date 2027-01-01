@@ -11,7 +11,8 @@ const NEWS = [
     'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',
     'Settings has a camera distance, one for people and one for monsters.',
     'A random monster can leave out the ones you do not want. Look under Random when you set up a game.',
-    'Escape has one place with flares, and the helicopter searches the woods longer between its visits.'
+    'Escape has one place with flares. The helicopter takes four people at once, flies off, and is back about a minute later.',
+    'A Shrike cannot hurt the helicopter: its wind throws it about, the rope tangles it and the blades kill it. Anybody on the rope can still be knocked off or pulled down.'
   ]},
   {id: '2026-12-31v', date: '2026-12-31', title: 'The helicopter, falling trees, and Realistic mode', items: [
     'Escape has a search helicopter. It flies over the woods with its light and has to see you: wait by the flares, in the open, with a light. It lowers a rope and comes back for the rest.',

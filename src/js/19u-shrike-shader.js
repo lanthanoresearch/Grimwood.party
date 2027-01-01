@@ -1,6 +1,7 @@
 /* ===== The Shrike: its surface and its wings' (docs/work/shrike-body.md) =====
-   The body uses the Skinwalker's vertex shader (19x skinVS: the same vertices) with a surface of its own: thin slate-dark skin
-   over bone and cord, veins, bare horn at beak, crest and claws, scales on fingers and feet, white eyes. The wings are one
+   The body uses the Skinwalker's vertex shader (19x skinVS: the same vertices) with a surface of its own: black wet skin drawn
+   tight over bone and cord, scarred, gone in places down to raw flesh; the head mostly bare skull; horn at beak and claws with old
+   blood on it, scales on fingers and feet, a cold point of light in each eye pit. The wings are one
    changing mesh in the world (19v) with a small program: skin thin enough that a light behind it comes through red, with the
    veins and the finger bones dark in it, worn through in places, torn along the edge. */
 const shrFS = () => `in vec3 vP,vN,vR,vX,vY,vA;in vec4 vG,vU,vK;in float vAO,vHd;out vec4 o;
@@ -30,34 +31,46 @@ void main(){vec3 p=vR;
  o=vec4(1);
 #else
  vec3 Ng=normalize(vN),V=normalize(uCam-vP),A,em=vec3(0),d=vec3(0);float ao=mix(.22,1.,vAO),R=.6,sp=.045,tr=0.;
- if(uCard>.5){A=mix(vec3(.012,.013,.017),vec3(.040,.040,.046),fract(rid*7.3+vU.w))*(.45+.8*str)*mix(.6,1.1,vU.y);Ng=normalize(Ng+V*.45);
+ if(uCard>.5){A=mix(vec3(.0035,.0035,.004),vec3(.015,.014,.0145),fract(rid*7.3+vU.w))*(.45+.8*str)*mix(.6,1.1,vU.y);Ng=normalize(Ng+V*.45);
   o=vec4(lit(vP,Ng,Ng,A*(1.-.3*uRw),.6,ao*mix(.6,1.,vU.y),.2,.03),hA);return;}
  if(!gl_FrontFacing)Ng=-Ng;vec3 N=Ng,nr=normalize(vec3(dot(Ng,vX),dot(Ng,vY),dot(Ng,cross(vX,vY))));
  float px=length(fwidth(p))*.7,cord=smoothstep(.35,.8,vG.x),bon=smoothstep(.0,1.,vG.y),cav=smoothstep(.25,.75,vG.z),gum=smoothstep(.3,.7,vK.x)*(1.-cav),eye=smoothstep(.45,.6,vK.y),ker=smoothstep(.4,.6,vK.z),q=fb(p*13.+5.),f=fb(p*4.5+11.);
  vec3 hp=p-vec3(0.,${SHRJ.hea[1].toFixed(4)},${SHRJ.hea[2].toFixed(4)});float bk=vHd*smoothstep(.115,.150,hp.z);/* how far out along the beak */
  float scl=smoothstep(.62,.50,p.y);scl*=1.-smoothstep(.30,.36,abs(p.x))*smoothstep(.52,.60,p.y);/* fingers and feet */
  if(ker>.5){/* beak, teeth, claws: horn. Nearly black at the root, the colour of old bone where it is worn, cracked along it */
-  bool tooth=vHd>.5&&bk<.5&&false;float g=fb(vHd>.5?p*vec3(120.,120.,26.):p*vec3(130.,30.,130.)),wn=vHd>.5?smoothstep(.10,.29,hp.z+.10*(q-.5)):smoothstep(.45,.75,g);
-  A=mix(vec3(.020,.018,.018),vec3(.150,.122,.083),wn*(.55+.45*smoothstep(.3,.65,g)));A*=.55+.75*g;
-  float ck=smoothstep(.80,1.,1.-abs(v3(vHd>.5?vec3(p.x*230.,p.y*230.,p.z*17.):vec3(p.x*190.,p.y*20.,p.z*190.))*2.-1.));A*=1.-.35*ck*uFine;if(vHd>.5)A=mix(A,vec3(.060,.010,.007)*(.6+g),smoothstep(.52,.70,fb(p*30.+2.))*smoothstep(-.002,-.030,hp.y)*.75);/* old blood along the edge it tears with */
-  d=nz3(vHd>.5?p*vec3(190.,190.,40.):p*vec3(210.,46.,210.))*.45;d*=uFine;R=.40;sp=.06;ao=mix(ao,1.,.25);}
- else if(eye>.5){/* white, with nothing in them, and light of their own */float fa=max(dot(N,V),0.);A=vec3(.12);em=vec3(.80,.90,1.)*(.10+1.7*pow(fa,5.));R=.25;sp=.1;ao=1.;}
+  bool tooth=vG.y>.5;float g=fb(vHd>.5?p*vec3(120.,120.,26.):p*vec3(130.,30.,130.)),wn=vHd>.5?smoothstep(.43,.20,hp.z+.12*(q-.5)):smoothstep(.45,.75,g);
+  A=mix(vec3(.020,.017,.016),vHd>.5?vec3(.215,.180,.125):vec3(.150,.122,.083),wn*(.50+.50*smoothstep(.3,.65,g)));A*=.62+.55*g;
+  float ck=smoothstep(.80,1.,1.-abs(v3(vHd>.5?vec3(p.x*230.,p.y*230.,p.z*17.):vec3(p.x*190.,p.y*20.,p.z*190.))*2.-1.));A*=1.-.16*ck*uFine;R=.38;sp=.06;
+  if(tooth){A=mix(vec3(.085,.040,.022),vec3(.330,.270,.170),smoothstep(.30,.62,fb(p*vec3(60.,22.,60.)+4.)))*(.7+.5*g);R=.22;sp=.09;}
+  /* old blood, dried black and thick at the hook, along the edge it tears with and at the roots of the teeth; on the claws from their points up */
+  {float w=vHd>.5?max(smoothstep(.34,.45,hp.z),smoothstep(-.012,-.050,hp.y)*.9)+.55*(fb(p*vec3(34.,13.,34.)+2.)-.5)*2.:.35+1.5*(fb(p*23.+2.)-.5),b=smoothstep(.40,.70,w)*(tooth?.55:.88);A=mix(A,mix(vec3(.0085,.0042,.0036),vec3(.030,.0058,.0044),smoothstep(.50,.80,fb(p*55.+9.))),b);R=mix(R,.30,b);}
+  d=nz3(vHd>.5?p*vec3(190.,190.,40.):p*vec3(210.,46.,210.))*(tooth?.15:.55);d*=uFine;ao=mix(ao,1.,.15);}
+ else if(eye>.5){/* a wet black ball, and in the middle of it, wherever one stands, a point of cold light */float fa=max(dot(N,V),0.);A=vec3(.0015,.0018,.0022);em=vec3(.60,.84,1.)*(.0015+.012*pow(fa,9.)+3.0*pow(fa,110.));R=.30;sp=.025;ao=.5;}
  else{
   vec2 kf=vec2(smoothstep(.0050,.0016,px),smoothstep(.0014,.0005,px))*uFine;float h;d=hN(p,nr,kf,max(px,.0012),h);
-  /* slate and dead violet, black in the folds, paler where bone pushes from under it */
-  A=mix(vec3(.019,.0195,.022),vec3(.056,.055,.057),smoothstep(.30,.70,f));A=mix(A,vec3(.046,.033,.034),smoothstep(.50,.72,q)*.65);A*=.60+.62*q;A*=mix(1.,.38,smoothstep(-.0010,-.0042,h));A*=mix(.45,1.,smoothstep(.2,.85,vAO));
-  /* veins under it, on whatever is thin */
-  {float w=fb(p*9.+40.),v=1.-abs(v3(vec3(p.x*21.,p.y*7.,p.z*21.)+w*3.)*2.-1.);v=smoothstep(.90,.985,v)*smoothstep(.40,.60,v3(p*5.+8.));A=mix(A,vec3(.050,.018,.026),v*.55*(1.-bon));d-=nr*0.;}
-  if(cord>.01){float s=v3(vec3(p.x*90.,p.y*12.,p.z*90.)+q*2.);A=mix(A,mix(vec3(.030,.022,.024),vec3(.088,.062,.060),smoothstep(.35,.8,s)),cord*.6);d+=nz3(vec3(p.x*105.,p.y*15.,p.z*105.))*.55*cord*uFine;R=mix(R,.52,cord);}
-  if(bon>.01){/* bone: the skin over it stretched pale, and worn through to it here and there */float bn=bon;bon*=smoothstep(.10,.62,bn+.55*(fb(p*26.)-.5));float wr=smoothstep(.58,.74,fb(p*15.+21.)+.16*vHd*smoothstep(.02,.07,hp.y));vec3 B=mix(vec3(.150,.128,.092),vec3(.074,.056,.040),smoothstep(.35,.70,fb(p*24.+3.)))*(.75+.4*v3(p*170.));A=mix(A,mix(vec3(.064,.059,.057)*(.6+.7*q),B,wr),bon*.8);d*=1.-.45*bon;R=mix(R,.50,bon);}
-  if(scl>.01){/* scales, ringed round the fingers and toes */vec3 c=vor(vec2(atan(nr.x,nr.z)*3.2,p.y*62.+p.z*34.),vec2(997.));float e=mix(.62,smoothstep(.02,.16,c.y-c.x),smoothstep(.006,.0018,px));A=mix(A,mix(vec3(.016,.016,.019),vec3(.058,.055,.053)*(.5+.8*c.z),e),scl*(1.-bon*.5)*.9);d+=nr*0.+(e-.5)*.0*nr;R=mix(R,.48,scl*e);ao*=mix(1.,.6+.4*e,scl);}
-  if(cav>.01){A=mix(A,vec3(.010,.006,.007),cav);ao*=mix(1.,.30,cav);R=mix(R,.9,cav);}
-  if(gum>.01){/* the inside of its mouth: raw and wet */A=mix(A,vec3(.046,.0085,.0085)*(.45+v3(p*80.)),gum);R=mix(R,.28,gum);sp=mix(sp,.10,gum);ao*=mix(1.,.6,gum);tr=.2*gum;}
-  /* the horn of the beak runs out into the skin */if(vHd>.5){float t=smoothstep(.105,.165,hp.z+.05*(fb(p*24.)-.5));A=mix(A,mix(vec3(.020,.018,.018),vec3(.120,.098,.068),fb(p*vec3(120.,120.,26.)))*(.6+.7*q),t*.9);R=mix(R,.42,t);}
-  /* the soft hollow round the eyes, black */if(vHd>.5){float r=length(vec3(abs(hp.x),hp.yz)-vec3(${SHR_EYE.map(v => v.toFixed(4)).join()}));A*=mix(.25,1.,smoothstep(.013,.040,r+.012*(q-.5)));}
+  /* black and wet, dead grey where the blood has sunk out of it, paler where bone pushes from under it */
+  float wt=v3(p*11.+17.);A=mix(vec3(.0036,.0034,.0038),vec3(.0125,.0112,.0115),smoothstep(.32,.72,f));A=mix(A,vec3(.027,.0225,.0205),smoothstep(.55,.76,q)*.55);/* (a torch close by makes three times as much of this: any lighter and it is a thing of wood and leather) */A*=.55+.75*q;A*=mix(1.,.30,smoothstep(-.0010,-.0042,h));A*=mix(.30,1.,smoothstep(.15,.85,vAO));R=mix(.66,.42,smoothstep(.35,.65,wt));sp=mix(.012,.034,smoothstep(.35,.65,wt));
+  /* veins standing up under it, black. (Here and below: what would not be seen is not worked out. Noise is what a slow graphics card spends its time on) */
+  if(bon<.95){float w=fb(p*9.+40.),v=1.-abs(v3(vec3(p.x*21.,p.y*7.,p.z*21.)+w*3.)*2.-1.);v=smoothstep(.86,.985,v)*smoothstep(.38,.58,v3(p*5.+8.));A=mix(A,vec3(.0030,.0018,.0026),v*.6*(1.-bon));}
+  /* where the skin has gone: raw flesh, in strings along the limb */
+  float raw=0.;if(vHd<.99&&scl<.99)raw=.85*smoothstep(.635,.685,fb(p*vec3(8.5,5.,8.5)+31.)+.030*v3(p*60.))*(1.-vHd)*(1.-scl);if(raw>.005){vec3 F=mix(vec3(.0040,.0012,.0011),vec3(.0165,.0036,.0028),smoothstep(.30,.75,v3(vec3(p.x*120.,p.y*17.,p.z*120.)+q*3.)));A=mix(A,F,raw*(1.-.5*bon));R=mix(R,.28,raw);sp=mix(sp,.055,raw);}
+  /* scars: long pale seams, healed badly */
+  if(vHd<.99){float s1=abs(v3(vec3(p.x*5.+p.y*8.,p.y*2.6-p.x*3.,p.z*5.)+q*.5)-.5),s2=abs(v3(vec3(p.y*9.-p.x*4.,p.z*6.+p.y*2.,p.x*4.)+27.+q*.5)-.5),s=max(smoothstep(.020,.006,s1)*smoothstep(.50,.66,v3(p*3.3+2.)),smoothstep(.018,.006,s2)*smoothstep(.52,.68,v3(p*3.1+9.)));A=mix(A,vec3(.062,.046,.040)*(.5+.8*v3(p*130.)),s*.6*(1.-raw)*(1.-vHd));}
+  if(cord>.01){float s=v3(vec3(p.x*90.,p.y*12.,p.z*90.)+q*2.);A=mix(A,mix(vec3(.0045,.0021,.0020),vec3(.0175,.0070,.0056),smoothstep(.35,.8,s)),cord*.72);d+=nz3(vec3(p.x*105.,p.y*15.,p.z*105.))*.55*cord*uFine;R=mix(R,.34,cord);}
+  if(bon>.01){/* bone: the skin over it stretched thin and pale, and worn through to it here and there. The skull is bare but for some black rags of skin behind */
+   float bn=bon;bon*=smoothstep(.10,.62,bn+.55*(fb(p*26.)-.5));float wr=0.;if(vHd<.99)wr=.72*smoothstep(.55,.68,fb(p*15.+21.));if(vHd>.01)wr=mix(wr,smoothstep(.40,.50,fb(p*21.+5.)+.46*smoothstep(-.060,.060,hp.z)-.10),vHd);
+   vec3 B=vec3(0);if(wr>.01&&bon>.01){B=mix(vec3(.185,.155,.108),vec3(.048,.033,.022),smoothstep(.36,.66,.5*fb(p*24.+3.)+.5*fb(p*vec3(60.,60.,22.)+8.)))*(.70+.45*v3(p*170.));B*=mix(.16,1.,smoothstep(.25,.95,vAO));B*=mix(.62,1.,vHd);{/* the seams of the skull, and cracks */float s=abs(v3(p*vec3(38.,38.,24.)+q*3.)-.5);B*=mix(.30,1.,smoothstep(.004,.020,s+.02*(1.-vHd)));B*=.72+.40*smoothstep(.30,.60,v3(p*95.));}B=mix(B,vec3(.030,.0070,.0052),smoothstep(.54,.68,fb(p*vec3(15.,9.,15.)+13.))*.65);}
+   A=mix(A,mix(mix(vec3(.022,.018,.0165),vec3(.042,.035,.032),vHd)*(.45+.75*q),B,wr),bon*.9);d*=1.-.35*bon;R=mix(R,mix(.46,.56,wr),bon);sp=mix(sp,mix(.018,.040,wr),bon);raw*=1.-bon;}
+  /* in between its ribs, where the flesh has gone: dark and wet all the way in */
+  if(vHd<.99){float y=p.y-1.28,rc=mix(.110,.142,clamp(y/.27,0.,1.))-length(vec2(p.x*.91,p.z+.08)),k=smoothstep(.006,.022,rc)*step(0.,y)*step(y,.30)*(1.-vHd)*(1.-bon);if(k>.005){A=mix(A,vec3(.0085,.0018,.0016)*(.4+1.2*v3(p*40.)),k);R=mix(R,.22,k);ao*=mix(1.,.45,k);}}
+  if(scl>.01){/* scales, ringed round the fingers and toes */vec3 c=vor(vec2(atan(nr.x,nr.z)*3.2,p.y*62.+p.z*34.),vec2(997.));float e=mix(.62,smoothstep(.02,.16,c.y-c.x),smoothstep(.006,.0018,px));A=mix(A,mix(vec3(.004,.004,.0045),vec3(.021,.019,.0175)*(.35+.9*c.z),e),scl*(1.-bon*.5)*.9);d+=nr*0.+(e-.5)*.0*nr;R=mix(R,.48,scl*e);ao*=mix(1.,.6+.4*e,scl);}
+  if(cav>.01){A=mix(A,vec3(.0050,.0026,.0026),cav);ao*=mix(1.,.20,cav);R=mix(R,.9,cav);}
+  if(gum>.01){/* the inside of its mouth: raw and wet */A=mix(A,vec3(.040,.0060,.0060)*(.35+v3(p*80.))*mix(.25,1.,smoothstep(.02,.16,hp.z)),gum);R=mix(R,.28,gum);sp=mix(sp,.10,gum);ao*=mix(1.,.6,gum);tr=.2*gum;}
+  /* the horn of the beak runs out into the skin */if(vHd>.5){float t=hp.z<.075?0.:smoothstep(.105,.165,hp.z+.05*(fb(p*24.)-.5));if(t>.005)A=mix(A,mix(vec3(.020,.018,.018),vec3(.195,.162,.112),fb(p*vec3(120.,120.,26.)))*(.6+.7*q),t*.9);R=mix(R,.42,t);}
+  /* the soft hollow round the eyes, black */if(vHd>.5){float r=length(vec3(abs(hp.x),hp.yz)-vec3(${SHR_EYE.map(v => v.toFixed(4)).join()}));A*=mix(.06,1.,smoothstep(.026,.050,r+.014*(q-.5)));}
  }
- A*=uTint;
- float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);A=mix(A,vec3(.036,.0032,.0024)*(.6+.8*v3(p*30.)),bl*.92*(1.-eye));R=mix(R,.40,bl);sp=mix(sp,.05,bl);
+ A*=uTint*mix(.72,1.,max(vHd,max(ker,bon)));
+ if(uBlood>=.01){float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22);A=mix(A,vec3(.036,.0032,.0024)*(.6+.8*v3(p*30.)),bl*.92*(1.-eye));R=mix(R,.40,bl);sp=mix(sp,.05,bl);}
  {vec3 w=toW(d);w-=Ng*dot(w,Ng);float l=length(w);w*=min(1.,1.0/max(l,1e-4));N=normalize(Ng+w*.95);}
  if(uRw>.004){float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.));A*=1.-.32*k*(1.-eye);R=mix(R,min(R,.36),k);sp=mix(sp,max(sp,.09),k);}
  if(uRw<-.004){float k=smoothstep(.62,.86,N.y*.62+fb(p*7.+3.)*.5+(-uRw-.5)*.42)*smoothstep(0.,.25,-uRw)*(1.-eye);A=mix(A,vec3(.24,.26,.29),k);R=mix(R,.8,k);}
@@ -73,8 +86,8 @@ const shrWingVS = `layout(location=0)in vec3 wP;layout(location=1)in vec4 wN;lay
 void main(){vP=wP;vN=wN.xyz;vQ=wQ;vM=wM;gl_Position=uVP*vec4(wP,1.);}`;
 const SHR_WORN = `
 /* where the skin is gone: below 0. Ragged along the edge, slit from it up between the fingers, worn through in a few places */
-float worn(vec2 q,vec4 m){if(m.y>.25)return 1.;float e=m.x*.30,n=v3(vec3(q*8.,3.)),a=e-.052*n*n-.016*v3(vec3(q*37.,1.));float s=abs(v3(vec3(q.x*11.,q.y*1.3,7.))-.5)+.030-.080*smoothstep(.17*v3(vec3(q.x*3.,2.,9.))+.05,.0,e);a=min(a,s*.35);
- float h=fb(vec3(q*5.5,21.))+.35*m.z*m.z*m.z;a=min(a,(h-.225)*.25);h=fb(vec3(q*17.,4.))+.2*m.z;return min(a,(h-.150)*.12);}`;
+float worn(vec2 q,vec4 m){if(m.y>.25)return 1.;float e=m.x*.30,n=v3(vec3(q*8.,3.)),a=e-.085*n*n-.020*v3(vec3(q*37.,1.));float s=abs(v3(vec3(q.x*11.,q.y*1.3,7.))-.5)+.030-.100*smoothstep(.34*v3(vec3(q.x*4.,2.,9.))+.05,.0,e);a=min(a,s*.35);
+ float h=fb(vec3(q*5.5,21.))+.35*m.z*m.z*m.z;a=min(a,(h-.285)*.25);h=fb(vec3(q*17.,4.))+.2*m.z;return min(a,(h-.150)*.12);}`;
 const shrWingFS = () => `in vec3 vP,vN;in vec2 vQ;in vec4 vM;out vec4 o;uniform float uBlood,uRw,uTint,uFine;uniform vec4 uSee[3];
 #define EDGE_K 2.
 ${LIT}${SKIN_NOISE}${SHR_WORN}
@@ -90,8 +103,8 @@ void main(){float w=worn(vQ,vM),aw=1.;
  o=vec4(1);
 #else
  vec2 q=vQ;vec3 V=normalize(uCam-vP),N=normalize(vN),A;if(dot(N,V)<0.)N=-N;float ao=mix(.3,1.,vM.w),R,sp,thin=0.,px=length(fwidth(q)),fin=vM.y;vec3 Ng=N;
- if(fin>.75){A=mix(vec3(.030,.027,.027),vec3(.17,.15,.11),v3(vec3(q*90.,3.)));R=.42;sp=.06;}
- else if(fin>.25){float g=v3(vec3(q.x*300.,q.y*24.,3.)),j=v3(vec3(q*vec2(20.,60.),1.));A=mix(vec3(.034,.034,.040),vec3(.105,.098,.096),g*.6+.4*j);R=.5;sp=.05;N=normalize(N+(g-.5)*.25*uFine);
+ if(fin>.75){A=mix(vec3(.022,.017,.015),vec3(.14,.115,.080),v3(vec3(q*90.,3.)));R=.42;sp=.06;}
+ else if(fin>.25){float g=v3(vec3(q.x*300.,q.y*24.,3.)),j=v3(vec3(q*vec2(20.,60.),1.));A=mix(vec3(.009,.0065,.006),mix(vec3(.030,.021,.018),vec3(.170,.140,.096),smoothstep(.42,.58,fb(vec3(q*vec2(9.,5.),33.)))),g*.55+.45*j);/* (bare bone in places, the rest dried cord) */R=.5;sp=.05;N=normalize(N+(g-.5)*.25*uFine);
   /* thinner than a dot of the screen it would be a row of bright specks: there it is as dark as the skin */{float k=smoothstep(.005,.014,px);A=mix(A,vec3(.030,.025,.027),k);sp*=1.-k;R=mix(R,.8,k);ao*=1.-.4*k;}}
  else{
   float f=fb(vec3(q*3.2,5.)),g=fb(vec3(q*14.,8.)),k1=smoothstep(.012,.003,px);
@@ -100,16 +113,16 @@ void main(){float w=worn(vQ,vM),aw=1.;
 #ifndef LOWQ
   {float v0=1.-abs(v3(vec3(u*46.+3.,6.))*2.-1.);v=max(v,smoothstep(.88,.99,v0)*.35*k1*uFine);}
 #endif
-  A=mix(vec3(.020,.016,.018),vec3(.052,.038,.039),smoothstep(.3,.7,f))*(.65+.6*g);A=mix(A,vec3(.030,.010,.014),v*.65);float ed=smoothstep(.020,.0,w);A*=1.-.55*ed;R=.50;sp=.05;
+  A=mix(vec3(.0016,.0013,.0014),vec3(.0062,.0043,.0040),smoothstep(.3,.7,f))*(.60+.7*g);A=mix(A,vec3(.0155,.0048,.0044),v*.45);{float r=smoothstep(.57,.64,fb(vec3(q*4.3,51.)));A=mix(A,vec3(.0125,.0066,.0054)*(.4+g),r*.6);}float ed=smoothstep(.020,.0,w);A*=1.-.55*ed;R=mix(.74,.50,g);sp=.011;
   /* fine folds between the fingers */if(k1>0.){float e=.004;vec3 a=normalize(dFdx(vP)),b=normalize(cross(N,a));float h0=v3(vec3(q.x*60.,q.y*13.,2.)),h1=v3(vec3((q.x+e)*60.,q.y*13.,2.));N=normalize(N+a*(h0-h1)*1.1*k1+b*(g-.5)*.12);}
   thin=(1.-.80*v)*(.45+.75*smoothstep(.35,.7,f))*(1.-.45*vM.z*vM.z*vM.z)*(1.-.35*ed);}
- A*=uTint;float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(vec3(q*6.,3.)))*step(.01,uBlood);A=mix(A,vec3(.036,.0032,.0024),bl*.9);thin*=1.-.7*bl;
+ A*=uTint*.75;float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(vec3(q*6.,3.)))*step(.01,uBlood);A=mix(A,vec3(.036,.0032,.0024),bl*.9);thin*=1.-.7*bl;
  if(uRw>.004){A*=1.-.25*uRw;R=mix(R,.30,uRw);sp=mix(sp,.10,uRw);}if(uRw<-.004){float k=smoothstep(.55,.9,vN.y*.5+fb(vec3(q*7.,3.))*.6)*smoothstep(0.,.25,-uRw);A=mix(A,vec3(.24,.26,.29),k);thin*=1.-.8*k;}
  vec3 C=lit(vP,N,Ng,A,R,ao,0.,sp);
  /* what comes through from behind it: red and orange, darker where it is thick. (lKn has been set by lit) */
- if(thin>0.){vec3 T=vec3(.30,.078,.044)*thin*smoothstep(.45,1.,vM.w),S=vec3(0);float b=-dot(Ng,uSunD);if(b>0.)S+=uSunC*shSun(vP,-Ng)*(wxMoon(vP)+7.*uWf.z)*b*(.35+.65*pow(max(dot(-V,uSunD),0.),3.));
+ if(thin>0.){vec3 T=vec3(.205,.046,.027)*thin*smoothstep(.45,1.,vM.w),S=vec3(0);float b=-dot(Ng,uSunD);if(b>0.)S+=uSunC*shSun(vP,-Ng)*(wxMoon(vP)+7.*uWf.z)*b*(.16+.60*pow(max(dot(-V,uSunD),0.),3.));
   for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;L*=inversesqrt(d2);float nb=-dot(Ng,L);if(nb<=0.)continue;float at=lAt(i,d2,r);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz),w=uLD[i].w;at*=smoothstep(w,w+.05,c)*(.45+.55*smoothstep(w+.04,1.,c));}S+=uLC[i]*at*sqrt(nb);}
-  S/=1.+.30*max(S.r,max(S.g,S.b));/* (a torch right behind it does not wash the veins out) */C+=T*S*.42;C+=T*vec3(.5,.7,1.)*(N.y<0.?uAmU:uAmD)*.22;}
+  S/=1.+.30*max(S.r,max(S.g,S.b));/* (a torch right behind it does not wash the veins out) */C+=T*S*.27;C+=T*vec3(.5,.7,1.)*(N.y<0.?uAmU:uAmD)*.06;}
  float ri=pow(1.-abs(dot(Ng,V)),3.);C+=vec3(.42,.46,.55)*uAmU*ri*.12*ao;
  o=vec4(C,aw);
 #endif

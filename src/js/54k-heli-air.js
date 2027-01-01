@@ -1,0 +1,103 @@
+/* ===== The Shrike and the helicopter (owner message 404; docs/work/rescue.md) =====
+   Nothing hurts the helicopter; it is a big solid thing that hurts who flies into it:
+   - its wind: under the blades it blows straight down and out along the ground, above them it sucks in. Wings there obey only in
+     part (heliGust), and nobody falls on anybody through it: the fall is broken up, it tumbles;
+   - its blades, and the small ones at the tail, kill;
+   - its hull is solid: brushed it is pushed off, hit at speed it is a crash like any other;
+   - its rope winds round a wing: out of hand for a moment (wing bit tan), and it falls meanwhile;
+   - somebody on the rope who is struck by its body is knocked off when the blow is harder than their grip, and falls with what
+     is left of its speed. A jerk on the rope goes along it, weaker further off. Who is at the door is out of reach.
+   An AI keeps well away from all of it. The wind is the same on its own player's page (flyMove); what it meets is the host's. */
+const HAIR = {
+  body: .75, wing: .45,           // half its body, and what its wings add when they are open
+  hold: .8,                       // how much of its will the wind takes at the worst: very hard, not impossible (message 405)
+  wash: 15, out: 11, suck: 7, rough: 6,   // metres a second: down under the blades, out along the ground, in from above, how unsteady
+  tan: 1.4, grip: 2.6, jerk: 6.5,         // seconds out of hand on the rope; how hard a blow (m/s) two hands hold out against; the same for a jerk on the rope
+  keep: 15,                       // how far off the blades an AI stays
+};
+/* its sizes in its own frame: the blades (centre, radius), the small ones, boxes of the hull [half width, bottom, top, front, back] */
+const heliDims = () => HC.dims || (HC.dims = {hub: HC.hub || [0, 2.06, 0], R: HC.rotor || 5.3, tail: HC.tail || [-.32, 1.12, -6.62], r: HC.tailR || .92, box: [HC.hull || [1.1, -1.72, 1.6, 2.9, -2.5], HC.boom || [.25, .3, 1.0, -2.5, -6.4]]});
+const heliBack = (H, p) => { const d = sub(p, H.p); return [0, 1, 2].map(i => { const a = m3v(H.R, [i == 0, i == 1, i == 2].map(Number)); return dot(d, a) / dot(a, a) }) };
+/* the wind at p: {v, k: how much of its will that takes, 0 to 1}, or null */
+function heliGust(p, H) {
+  const D = heliDims(), c = heliW(H, D.hub), x = p[0] - c[0], z = p[2] - c[2], y = p[1] - c[1], r = hypot(x, z), R = D.R; if (r > R * 3.4 || y > R * 2.2 || y < -90) return null;
+  const ux = x / (r || 1), uz = z / (r || 1); let v, s;
+  if (y < 0) {
+    const w = R * (1.05 - y * .012), h = p[1] - flyMid - terrainH(p[0], p[2]), g = clamp(1 - h / 9); s = smooth(w * 1.35, w * .8, r) * (1 - .5 * clamp(-y / 55));
+    const o = smooth(R * 3.3, R, r) * smooth(0, R * .5, r) * g * (1 - .4 * clamp(-y / 55)); v = [ux * HAIR.out * o, -HAIR.wash * s * (1 - .8 * g), uz * HAIR.out * o]; s = max(s, o * .7);
+  } else { s = smooth(2, .75, hypot(r, y) / R); v = [-ux * HAIR.suck * .6 * s, -HAIR.suck * s, -uz * HAIR.suck * .6 * s] }
+  if (s < .02) return null; const t = G.t, n = HAIR.rough * s;
+  return {v: [v[0] + n * sin(t * 7.3 + p[2] * .6), v[1] + n * .7 * sin(t * 9.1 + p[0] * .5), v[2] + n * sin(t * 6.1 + 2 + p[0] * .6)], k: clamp(s * HAIR.hold)};
+}
+/* in the air: the wind carries it, and with a wing in the rope it only falls */
+{ const f = flyMove; flyMove = (m, I, dt, o = {}) => {
+  const w = wingOf(m), H = heliAt(G.t), g = H && dist2(H.p, m.pos) < 60 ? heliGust(add(m.pos, [0, flyMid, 0]), H) : null;
+  if (w.tan) { const q = exp(-.5 * dt), G_ = g ? mul(g.v, 1.2 * dt) : [0, 0, 0]; m.vel = [m.vel[0] * q + G_[0], max(-15, m.vel[1] - 15 * dt + G_[1]), m.vel[2] * q + G_[2]]; return f(m, {...I, fd: null, fl: 0, q: 0, jumpHeld: 0, crouch: 0}, dt, {...o, v: [...m.vel]}) }
+  if (g && g.k > .2 && m === G.me && !m.hwS) { m.hwS = 1; say('The helicopter\'s wind throws you about. Its blades kill.', 4) }
+  return f(m, I, dt, g ? {...o, wd: g.v, wk: g.k} : o) } }
+{ const f = flyTurn; flyTurn = (m, dt) => { if (wingOf(m).tan) m.yaw = wrapA(m.yaw + 5 * dt); else f(m, dt) } }
+/* (a dive that the wind breaks up) */
+function heliTangle(m, T) { const w = wingOf(m); if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == m.vic), 'free'); m.anim = null; m.qAtk = 0; m.cd = max(m.cd, T); m.tanT = G.t + T; m.tanC = G.t + T + .7; shrikeSet(m, {tan: 1, dive: 0, at: null, ld: 0, fl: 0}) }
+{ const f = flyDive; flyDive = (m, dt) => {
+  const w = wingOf(m), H = heliAt(G.t), g = H && dist2(H.p, m.pos) < 60 ? heliGust(add(m.pos, [0, flyMid, 0]), H) : null, t = w.at != null && G.ents.find(x => x.id == w.at);
+  if (t && heliUp(t)) { shrikeSet(m, {at: null}); m.dvP = m.dvP || [t.pos[0], terrainH(t.pos[0], t.pos[2]), t.pos[2]] }   // (who hangs there is struck by its body, not pressed into a ground that is not there)
+  if (g && g.k > .3 && m.pos[1] - flyFloor(m.pos) > 2.5) { heliTangle(m, .9); return } f(m, dt) } }
+{ const f = diveAim; diveAim = m => { const h = f(m); return h && heliUp(h) ? null : h } }
+
+/* ---------- what it meets (host) ---------- */
+/* nearest distance between the ways a0-a1 and b0-b1, and where along the second */
+function segSeg(a0, a1, b0, b1) { let b = 1e9, at = 0; const n = clamp(ceil(dist(a0, a1) / .25), 1, 40), d = sub(b1, b0), l = dot(d, d) || 1e-9; for (let i = 0; i <= n; i++) { const p = mix3(a0, a1, i / n), t = clamp(dot(sub(p, b0), d) / l), q = dist(p, madd(b0, d, t)); if (q < b) { b = q; at = t } } return [b, at] }
+/* somebody on the rope meets v (m/s, a vector): over their grip they come off it, and go the way they were struck */
+function heliKnock(e, m, v, most) {
+  const arms = [0, 1].filter(i => okL(e, i)).length, s = len(v); if (s < most * (arms > 1 ? 1 : .55)) return false;
+  heliLose(e); e.lastMon = m.id; e.drBy = m.id; e.drT = G.t + 4; fall(e, 'hit'); e.ground = false; e.vel = mul(v, .55); e.fallK = mul(v, .4); e.hurtT = G.t; e.fl = 1; emit('snd', {n: 'scream', p: e.pos, id: e.id, v: 1}); return true;
+}
+function heliChop(m, H, hub) {
+  if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == m.vic), 'free');
+  const p = add(m.pos, [0, flyMid, 0]), r = norm(sub(p, hub)), u = norm(m3v(H.R, [0, 1, 0])), t = cross(u, r);
+  for (const n of ['rip', 'crunch', 'crackb']) emit('snd', {n, p, v: 1}); emit('blood', {p, r: 1.6}); hurtMon(m, 1e6, null, 'blades', 1.5);
+  m.ground = false; m.vel = add(add(mul(t, 11), mul(r, 5)), H.v); m.fallK = [...m.vel]; m.fallY = m.pos[1];
+}
+function heliMeet(m, p0, dt) {
+  const H = heliAt(G.t), h = G.md && G.md.hl; if (!H || dist(H.p, m.pos) > 60 && h.k != 'hover' || dist2(H.p, m.pos) > 60) return;
+  const D = heliDims(), H0 = heliAt(G.t - dt) || H, a = add(p0, [0, flyMid, 0]), b = add(m.pos, [0, flyMid, 0]), q0 = heliBack(H0, a), q1 = heliBack(H, b), n = clamp(ceil(dist(q0, q1) / .25), 1, 60), R = HAIR.body, w = wingOf(m), hub = heliW(H, D.hub);
+  for (let i = 0; i <= n; i++) {
+    const q = mix3(q0, q1, i / n);
+    if (abs(q[1] - D.hub[1]) < R * .8 && hypot(q[0] - D.hub[0], q[2] - D.hub[2]) < D.R + R * .6 || abs(q[0] - D.tail[0]) < R * .8 && hypot(q[1] - D.tail[1], q[2] - D.tail[2]) < D.r + R * .6) { m.pos = sub(heliW(H, q), [0, flyMid, 0]); heliChop(m, H, hub); return }
+    for (const [hw, lo, hi, fr, bk] of D.box) {
+      const c = [0, (lo + hi) / 2, (fr + bk) / 2], k = [hw + R, (hi - lo) / 2 + R, (fr - bk) / 2 + R], d = q.map((v, j) => k[j] - abs(v - c[j])); if (d.some(v => v <= 0)) continue;
+      const j = d.indexOf(min(...d)), s = Math.sign(q[j] - c[j]) || 1, N = norm(m3v(H.R, [0, 1, 2].map(v => v == j ? s : 0))), rel = sub(m.vel, H.v), vn = dot(rel, N), o = [...q]; o[j] = c[j] + s * (k[j] + .02); m.pos = sub(heliW(H, o), [0, flyMid, 0]);
+      if (vn < 0) { const v0 = [...m.vel]; m.vel = madd(m.vel, N, -vn * 1.25); if (-vn > MTYPES[3].fly.crash[0]) { const v = [...m.vel]; flyCrash(m, -vn, v0); m.vel = mul(v, .6); m.wv = [m.vel[0], m.vel[2]] } else if (-vn > 2 && w.air && !w.tan) heliTangle(m, .7) } return;
+    }
+  }
+  const Q = heliRope(G.t, h, H); if (!Q || Q.q < .05 || !(w.air || w.hit)) return; const sp = len(m.vel), wide = R + HAIR.wing * w.k; let hit = 0;
+  for (const x of [...h.up]) {
+    const e = G.ents.find(e => e.id === x[0]), r = e && !(m.hkN && m.hkN[e.id] > G.t) && heliRise(x, G.t); if (!r || r.in > 0 || r.g < .5 || e.state != 'ok' || m.state == 'hold' && m.vic == e.id) continue;
+    if (segSeg(a, b, add(r.p, [0, .5, 0]), add(r.p, [0, 1.6, 0]))[0] > wide + .25) continue; (m.hkN ||= {})[e.id] = G.t + .6; hit = 1; if (heliKnock(e, m, m.vel, HAIR.grip)) m.vel = mul(m.vel, .6);
+  }
+  if (w.tan || m.tanC > G.t || !w.air || m.state == 'hold' && hit) return; const [d, at] = segSeg(a, b, Q.top, Q.foot); if (d > wide) return;
+  const pt = mix3(Q.top, Q.foot, at); emit('snd', {n: 'crackb', p: pt, v: .5}); emit('snd', {n: 'growl', p: m.pos, id: m.id, v: 1});
+  for (const x of [...h.up]) { const e = G.ents.find(e => e.id === x[0]), r = e && heliRise(x, G.t); if (r && !(r.in > 0) && r.g >= .5 && e.state == 'ok') heliKnock(e, m, mul(m.vel, exp(-dist(r.p, pt) / 5)), HAIR.jerk) }
+  m.vel = mul(m.vel, .3); heliTangle(m, HAIR.tan);
+}
+{ const f = monsterStep; monsterStep = (m, I, dt) => {
+  if (!isShrike(m)) return f(m, I, dt); const w = wingOf(m), p0 = [...m.pos], was = alive(m);
+  if (w.tan && (!w.air || G.t > (m.tanT || 0) || !was)) shrikeSet(m, {tan: 0});
+  f(m, I, dt); if (!was || !alive(m) || !(w.air || w.hit)) return; heliMeet(m, p0, dt);
+  /* (out of hand all the way down) */
+  if (w.tan && w.air && m.pos[1] - flyFloor(m.pos) < .25) { const v = [...m.vel]; flyCrash(m, max(7, len(v)), v) }
+} }
+
+/* ---------- an AI keeps away from it ---------- */
+{ const f = monAI; monAI = (m, A, I, dt) => {
+  const r = f(m, A, I, dt); if (!isShrike(m) || !alive(m)) return r; const H = heliAt(G.t); if (!H) return r;
+  const R = heliDims().R + HAIR.keep, on = I.on != null && G.ents.find(x => x.id == I.on); if ((I.atk || I.grab) && (on ? dist2(on.pos, H.p) < R || heliUp(on) : dist2(m.pos, H.p) < R)) I.atk = I.grab = 0;
+  if (!wingOf(m).air) return r;
+  /* where it and the helicopter will be nearest to each other within the next seconds */
+  const d = sub(m.pos, H.p), v = sub(m.vel, H.v), t = clamp(-(d[0] * v[0] + d[2] * v[2]) / (v[0] * v[0] + v[2] * v[2] + .1), 0, 2.5), q = [d[0] + v[0] * t, d[2] + v[2] * t], l = hypot(...q); if (l > R || d[1] + v[1] * t > 45) return r;
+  const s = hypot(d[0], d[2]) || 1, a = s < R ? [d[0] / s, d[2] / s] : l > .5 ? [q[0] / l, q[1] / l] : [d[2] / s, -d[0] / s], g = A.idx % 2 ? 1 : -1, x = a[0] + a[1] * .5 * g, z = a[1] - a[0] * .5 * g, n = hypot(x, z);
+  I.mx = x / n; I.mz = z / n; I.run = 1; I.jumpHeld = 0; I.crouch = m.pos[1] - flyFloor(m.pos) > 9 && d[1] > -12 ? 1 : 0; return r } }
+
+/* ---------- it leaves with those aboard: who is still here near it is told that it comes back ---------- */
+{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me; if (!h || h.k != 'fly' || !h.ab.length || heliFrame.t === h.t || G.phase != 'play') return; heliFrame.t = h.t;
+  if (me && !me.mon && !me.out && alive(me) && hypot(h.a[0] - me.pos[0], h.a[1] - me.pos[2]) < 150) say('The helicopter will be back in about a minute.', 5) } }

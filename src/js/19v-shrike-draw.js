@@ -41,7 +41,7 @@ function shrWingFill(m, r) {
     for (let n = 0; n < 3; n++) {
       const o = v, LA = SHR_FIN[n].l * MK, LB = SHR_FIN[n + 1].l * MK;
       for (let i = 0; i <= SHR_NU; i++) {
-        const u = i / SHR_NU, bow = 4 * u * (1 - u), cut = .20 * bow + .035 * sin(u * 17 + n * 2 + w), end = 1 - max(0, cut) * min(1, bow * 2);
+        const u = i / SHR_NU, bow = 4 * u * (1 - u), cut = .36 * pow(bow, .8) + .040 * sin(u * 17 + n * 2 + w), end = 1 - max(0, cut) * min(1, bow * 2);
         for (let j = 0; j <= SHR_NV; j++) {
           const t = j / SHR_NV * end, a = fin(n, t), b = fin(n + 1, t), ch = dist(a, b), wd = SHR_WID[n], x = t * SHR_NV, j0 = min(SHR_NV - 1, floor(x)), w0 = lerp(wd[j0], wd[j0 + 1], x - j0), sl = sqrt(max(0, w0 * w0 - ch * ch));
           let p = mix3(a, b, u); const pl = min(.085, sl / 8) * sin(u * PI * 4) , bel = (.045 + .60 * ld) * w0 * .5 * sin(PI * u) * smooth(0, .35, ch / max(w0, .01)) * (.35 + .65 * air) + air * .010 * sin(c * 27 + u * 8 + n * 2 + t * 5) * t * t;
@@ -56,7 +56,7 @@ function shrWingFill(m, r) {
       const arm = [mix3(body[0], sh, .5), mix3(sh, el, .5), el, mix3(el, wr, .5), wr, FI[3][1], FI[3][2], FI[3][3]], o = v, mid = along(arm, .62), n0 = cross(sub(mid, body[0]), sub(body[3], body[0])); let nf = len(n0) > 1e-4 ? norm(n0) : N; if (dot(nf, N) < 0 && air > .3 || w == 0 && air <= .3 && 0) nf = mul(nf, -1); r.wpn = r.wpn || [null, null]; { const q = r.wpn[w]; if (q && dot(q, nf) < 0) nf = mul(nf, -1); r.wpn[w] = nf }
       const down = [0, -1, 0];
       for (let i = 0; i <= SHR_PU; i++) {
-        const u = i / SHR_PU, bow = 4 * u * (1 - u), end = 1 - (.13 * bow + .03 * max(0, sin(u * 15 + w))) * min(1, bow * 2);
+        const u = i / SHR_PU, bow = 4 * u * (1 - u), end = 1 - (.24 * bow + .05 * max(0, sin(u * 15 + w))) * min(1, bow * 2);
         for (let j = 0; j <= SHR_PV; j++) {
           const t = j / SHR_PV * end, a = along(arm, t), b = along(body, t), ch = dist(a, b), w0 = MK * (.10 + 1.02 * sin(min(1, t * 1.02) * PI * .55)), sl = sqrt(max(0, w0 * w0 - ch * ch)); let p = mix3(a, b, u);
           const sag = min(.42, sl * .36) * sin(PI * u) * (1 - .75 * air), pl = min(.055, sl / 11) * sin(u * PI * 5 + t * 3) * min(1, bow * 1.6), bel = air * (.05 + .55 * ld) * w0 * .45 * sin(PI * u) + air * .012 * sin(c * 24 + u * 7 + t * 6) * t * t;
@@ -73,11 +73,11 @@ function shrWingFill(m, r) {
       for (let i = 0; i <= 5; i++) for (let j = 0; j <= 5; j++) { const u = i / 5, bow = 4 * u * (1 - u), t = j / 5 * (1 - .16 * bow - .03 * sin(u * 13 + w)), a = along(tl, t), b = along(th, t), sl = max(0, .30 * MK * t - dist(a, b)); put(madd(madd(mix3(a, b, u), [0, -1, 0], .3 * sl * bow), nb, .035 * MK * t * sin(u * PI * 3) * bow), 15 + 3 * w + u * .3, t * .55, (1 - t) * .55, 0, 1 - bow, .55) }
       faces(o3, 5, 5, nb);
     }
-    /* ---- the fingers themselves: a bone with a knuckle at each joint, a short claw at its end ---- */
+    /* ---- the fingers themselves: a bone with a knuckle at each joint, and past the edge of the skin a claw like a scythe ---- */
     for (let n = 0; n < 4; n++) {
-      const T = [0, .025, .30, SHR_PH[0], .56, SHR_PH[0] + SHR_PH[1], .88, .965, 1.0], o = v, rr = [.018, .0165, .0105, .0145, .0085, .0118, .0062, .0072, .0008];
+      const T = [0, .025, .30, SHR_PH[0], .56, SHR_PH[0] + SHR_PH[1], .88, .965, 1.0], o = v, rr = [.018, .0165, .0105, .0145, .0085, .0118, .0066, .0088, .0008];
       for (let k = 0; k < 9; k++) {
-        const p = k == 8 ? add(fin(n, 1), add(mul(norm(sub(FI[n][3], FI[n][2])), .055), mul(N, -.018))) : fin(n, T[k]), d = norm(sub(fin(n, min(1, T[k] + .05)), fin(n, max(0, T[k] - .05)))), sd = norm(cross(N, d)), nn = cross(d, sd), R = rr[k] * MK * (1 - .10 * n);
+        const p = k == 8 ? add(fin(n, 1), add(mul(norm(sub(FI[n][3], FI[n][2])), .20 - .02 * n), mul(N, -.075))) : fin(n, T[k]), d = norm(sub(fin(n, min(1, T[k] + .05)), fin(n, max(0, T[k] - .05)))), sd = norm(cross(N, d)), nn = cross(d, sd), R = rr[k] * MK * (1 - .10 * n);
         for (let q = 0; q < SHR_RS; q++) { const a = q / SHR_RS * TAU, dr = add(mul(sd, cos(a)), mul(nn, sin(a))); nrm(v, dr); put(madd(p, dr, R), q * .02, T[k] * SHR_FIN[n].l * MK, 1, k > 6 ? 1 : .5, 1, 1) }
       }
     }
