@@ -1170,3 +1170,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **407.** (Dec 31, about 10:45 PM Central; 84 % of the period's usage was gone at 10:30)
 
 > Try to get everything out tonight
+
+**408.** (Dec 31, about 10:50 PM Central, after the list for update 4: only the shotgun on the back; end animations; pots, beds and animals)
+
+> We don't need pots and stuff. And the stuff one your back is fine. Just change the animations to be better

@@ -13,8 +13,7 @@ Owner messages 399 to 402. Parts:
 | One flare zone in Escape (403); the Shrike against the helicopter, people knocked off or pulled from the rope (404), `54k-heli-air.js` | in `backup/w399-fly` | built, its tests pass (test-heli, test-heli-shrike, test-heli-online) |
 | The helicopter's real size, climbing aboard, its closing scene (404) | `backup/w404-heli` | being built; then fit `heliDims` in 54k to its `HC.hull`, `HC.mast`, `HC.tail`; take `docs/work/pics-404` out |
 
-Update 4, being built beside it from `backup/w399-fly`: the other closing scenes (`backup/w403-endings`), loadouts that come on by
-themselves and what goes on back and belt (`backup/w355-loadouts`), pots, beds and animals (`backup/w226-things`).
+The other closing scenes are on `backup/w403-endings` (owner message 408: of update 4 only these; pots, beds, animals and the back stay as they are).
 
 Then: merge the last two into `backup/w399-fly`, add both to the news `2027-01-01`, look at the pictures, the whole
 release gate on fresh machines, release when nobody is playing.
