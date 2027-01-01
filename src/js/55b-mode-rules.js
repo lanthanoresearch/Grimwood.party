@@ -6,7 +6,7 @@
    - 'flares' Escape: how far away the way out is (setup.flares). No length, so the far ones can always be walked to.
    A night from before this (no setup.last, setup.goals or setup.flares) plays by its old rules, so a page can come into a night a
    host with the older game started. */
-const LASTS = [1, 2, 3], GOALS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+const LASTS = [1, 2, 3], GOALS = [1, 2, 3, 4, 5, 6, 7, 8];
 /* Escape: what it is called, how many metres from the middle, where people start (nearest, farthest), and where the words
    at the start say they are. Normal is how it always was, down to the spot. The woods end at 1150 m */
 const FLARES = {1: ['Near', 200, 270, 'not far off in the woods'], 2: ['Normal', 400, 560, 'far out in the woods'], 3: ['Far', 680, 800, 'very far out in the woods'], 4: ['Very far', 920, 1040, 'out by the edge of the woods']};
@@ -14,7 +14,7 @@ const FLARES = {1: ['Near', 200, 270, 'not far off in the woods'], 2: ['Normal',
 const setLen = s => modeOf(s).own == 'len' ? +s.len > 0 && LENS.includes(+s.len) ? +s.len : 20 : 0;
 const setLast = s => LASTS.includes(+(s && s.last)) ? +s.last : 1;
 const setFlares = s => FLARES[+(s && s.flares)] ? +s.flares : 2;
-const setGoals = s => { const v = Math.round(+(s && s.goals)); return v > 0 ? clamp(v, GOALS[0], GOALS[GOALS.length - 1]) : 4 };   // (a setup kept from when it was 1 to 8: into the range it is now)
+const setGoals = s => { const v = Math.round(+(s && s.goals)); return v > 0 ? clamp(v, GOALS[0], GOALS[GOALS.length - 1]) : 4 };   // (a setup kept from when it was up to 10: into the range it is now, owner message 412)
 /* the mode's own choice in a few words: '20 min', 'last 2 win', '4 objectives' ('' when it has none) */
 const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 ? 'last one wins' : 'last ' + setLast(s) + ' win', goals: () => setGoals(s) + (setGoals(s) == 1 ? ' objective' : ' objectives'), flares: () => ['', 'flares near', '', 'flares far', 'flares very far'][setFlares(s)]/* (nothing to say when it is the usual) */}[modeOf(s).own] || (() => ''))();
 

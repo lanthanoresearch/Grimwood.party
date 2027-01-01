@@ -71,3 +71,9 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - A monster within `HC.guard` metres of the flares and nobody there: a short look only, then four or five legs over the woods with up to three stops (`h.cp`). Camping is allowed and costs the monster nothing.
 - With somebody aboard it does not wait about (only for who is within 26 m and coming), and makes at most one more stop, `HC.apart` metres from the last.
 - `node scripts/test-heli-woods.mjs`: in the open with a light about half are found within five minutes, in the dark hardly any.
+
+## The drop-offs of Objectives (owner message 412)
+- `G.md.hl.dp` 1: the same helicopter, another job. It goes round the five flares of `pcAir()` (55f) one after the other, never over the woods, looks for people who have pieces on them, and lets a box
+  down within seconds. Measured: 10 to 56 s from getting there to the box on the ground, about 5 s later it goes up again. `hl.bx` is how many are in it.
+- Pieces: `G.md.dl[i]`. `setup.pcs` 2. A host from before (pcs 1) plays on by the older rule.
+- `node scripts/test-pieces.mjs`, pictures `node scripts/shots-pieces.mjs out vp=dt only=drop,box,boxwin`.

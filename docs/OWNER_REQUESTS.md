@@ -1187,3 +1187,17 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > It shouldnt camp an area after rescuing a person or 2, and flares should be the only reliable way to get rescued.
 > And the monsters on the ground can camp the flares. Its realistic and right. But that doesn't trap everyone. If its being camped, the helicopter can go search the woods or soemthing. The only deterant is the wind and the flying monster.
+
+**412.** (Jan 1, about 12:25 AM Central, while update 3 was in its last tests)
+
+> Make sure objectives, you have to retrieve the peices and return them to any of 5 drop off points around the map. The drop off points should be like red flares and quickly a helicopter lowers a thing for you to put it in. Then pulls it up and flies off to check the other flare areas. In this mode it doesn't check woods, it wants peices so it only knows to check the drop points. And keep it 1 to 8 objectives. Its still 2 steps at a minimum.
+> You can collect 1 peice and drop it off, or multiple and drop them all off at once. But if someone dies, the peices are there and theres no flare to tell you where to retrieve it.
+
+**413.** (Jan 1, about 12:35 AM Central; answer to "the new Objectives comes after update 3")
+
+> Nah, just roll them out as one update. Spend some more time and check everything while this builds. And make everything good. Your at 86%
+
+**414.** (Jan 1, about 12:50 AM Central; "update X", last priority, off and on)
+
+> After all this. Work on hyperrealism. This should be update x. It can be worked on off and on, and you can pause it for any updates and stuff. It takes last priority.
+> Perfect lighting, great graphics. Perfect modles and animations. Go find whatever you need. Whatever prompts get the best realistic results.

@@ -11,6 +11,7 @@ const NEWS = [
     'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',
     'The Shrike looks far more frightening: a bare hooked skull with rows of teeth, a starved black body and torn wings.',
     'Every monster played by the computer hunts in its own way: the Beast lies in wait behind trunks, the Pale One circles, the Skinwalker comes as a person, the Shrike looks where it flies. They also search inside houses.',
+    'Objectives: find the pieces under the blue smoke, then bring them to any of five places with red flares. A helicopter goes round them and lets down a box for your pieces, one or many at once. 1 to 8 pieces. Whoever dies drops theirs, and nothing shows where.',
     'New closing scenes: each monster leaves its last victim in its own way, and people gather round a dead monster or meet the morning together.',
     'Settings has a camera distance, one for people and one for monsters.',
     'A random monster can leave out the ones you do not want. Look under Random when you set up a game.',

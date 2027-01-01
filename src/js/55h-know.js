@@ -34,7 +34,7 @@ function knowOf(h) {
 }
 const knowsTask = (h, x) => knowOf(h).T.has(kpK(x.p)), knowsPlace = (h, r) => knowOf(h).P.has(r);
 /* is there something to be done that this one has no idea where it is, and nothing they are on their way to? */
-const knowSeeks = h => { const K = knowOf(h), T = kpOpen(), un = T.some((x, i) => !G.md.d[i] && !K.T.has(kpK(x.p))); return un && !modeOnCrew(h) };
+const knowSeeks = h => { const K = knowOf(h), T = kpOpen(), un = T.some((x, i) => !G.md.d[i] && !x.dp && !K.T.has(kpK(x.p))) || !!pcAir() && pcLoad(h).length > 0 && !pcAir().T.some(x => K.T.has(kpK(x.p))); return un && !modeOnCrew(h) };
 const mapCarried = h => mapHeld(h) ? h.tool : (h.hip || []).find(t => t && t.k == 'map') || null;
 function placeSeen(K, r) { const q = K.P.get(r), lit = r.t == 'camp' && campLit(r); if (!q) K.P.set(r, {v: -1, lit}); else if (lit) q.lit = true }
 /* an idea of where task x is, off by so many metres at most */
@@ -74,6 +74,7 @@ function taskSg(x) {
 /* can somebody with their eyes at o make out task x, d metres off? 2: the place itself, 1: its smoke in the sky, 0: no. sky: look up as well */
 function seeTask(x, o, d, sky) {
   const fl = x.k == 'reach', see = wxSee();
+  if (x.k == 'piece' && pcAir()) return d < 24 * see && eyeLine(o, add(x.p, [0, .2, 0]), .6) ? 2 : 0;   /* (what somebody dropped: a small case on the ground, nothing over it) */
   if (d < (fl ? 260 : 150) * see) {
     const pc = x.k == 'piece', Ln = fl || pc ? null : lanternAt(x), p = fl || pc ? add(x.p, [0, .9, 0]) : Ln.in ? add(taskSg(x), [0, 1.6, 0]) : Ln.L;
     if (eyeLine(o, p, 1.2)) return 2;
@@ -163,7 +164,7 @@ function knowTalk(H) {
 function tellWay(h, to, p, q) { emit('team', {id: h.id, to: to || 0, k: 'told', n: floor(r01() * 4), w: wayTo(h.pos, p), q: q ? 1 : undefined}) }
 /* AI person a tells player p where the job is, as far as they know: once for each. ask: they were asked, and answer in any case */
 function askedOf(a, p, ask) {
-  const K = knowOf(a), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && K.T.has(kpK(x.p))), q = i < 0 ? null : K.T.get(kpK(T[i].p)), S = K.tp || (K.tp = {});
+  const K = knowOf(a), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && !x.dp && K.T.has(kpK(x.p))), q = i < 0 ? null : K.T.get(kpK(T[i].p)), S = K.tp || (K.tp = {});
   if (!q) { if (ask && T.length) emit('team', {id: a.id, to: p.id, k: 'none', n: floor(r01() * 4), q: 1}); return ask && T.length > 0 }
   const key = p.id + '|' + kpK(T[i].p); if (!ask && S[key]) return false; S[key] = 1; tellWay(a, p.id, q.p, ask); if (a.ai && !ask) a.ai.gz = {p: [q.p[0], q.p[1], q.p[2]], t: 1.8}; return true;
 }
