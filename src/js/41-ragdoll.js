@@ -660,7 +660,7 @@ Rig.prototype.ragWrite = function (e) {
     r.tn = 1 }
   this.set(0, Rp, J.pel, p.pel); this.set(1, e.torn ? Rc : Rs, J.spi, p.spi); this.set(2, Rc, J.che, p.che); this.set(3, Rn, J.nec, p.nec); this.set(4, Rh, J.hea, p.hea);
   const JP = J.jaw || [0, J.hea[1] - .025, J.hea[2]], jaw = this.mon ? .28 : .42 * this.mouth(e, this.clk || 0);
-  this.set(17, m3m(Rh, rotYXZ(0, jaw, 0)), JP, add(p.hea, m3v(Rh, sub(JP, J.hea))));
+  this.set(17, m3m(Rh, rotYXZ(0, this.mon && !this.pale && !this.skin && !this.wings ? jaw - BJAW : jaw, 0)), JP, add(p.hea, m3v(Rh, sub(JP, J.hea))));
   const up = [Rp[6], Rp[7], Rp[8]], cf = [Rc[6], Rc[7], Rc[8]];
   for (const [q, S] of [[0, 'L'], [3, 'R']]) {
     this.limb(5 + q, p['sh' + S], p['el' + S], cf); this.limb(6 + q, p['el' + S], p['wr' + S], cf); this.limb(7 + q, p['wr' + S], p['ha' + S], cf);
