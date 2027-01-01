@@ -55,7 +55,19 @@ function flyClear(a, b, rad = .5) {
 /* under a roof (inside a building's four walls and below its boards) */
 function flyRoofed(p) { const r = structAt(p[0], p[2]), B = r && HOUSE[r.t]; if (!B) return false; const [u, w] = toLoc(r, p[0], p[2]); return abs(u) < B.w && abs(w) < B.l && !roofOpen(r, u, w) && p[1] < r.h + roofLine(B, u) - .2 }
 /* what is under its feet there: the ground or a roof, or the top of the water */
-const flyFloor = p => { const s = surf(p[0], p[2], p[1] + .4), L = terrainH(p[0], p[2]) < s - .3 ? null : waterAt(p[0], p[2]); return L != null && L > s ? L : s };
+const flyFloor0 = p => { const s = surf(p[0], p[2], p[1] + .4), L = terrainH(p[0], p[2]) < s - .3 ? null : waterAt(p[0], p[2]); return L != null && L > s ? L : s };
+/* ---------- out past the end of the world (owner message 445) ----------
+   Its player can fly on over the drop, far out into the open. Nothing holds them at the edge; the air only gets heavy when they are a
+   kilometre out. In Hunt it is not far: there the others come for the monster, and it must not be able to wait out there for
+   the morning. An AI one stays over the land. Out there it is as high as it is over the last of the land it left, and it can go below that as well. */
+const FLYO = {far: 1000, hunt: 90, soft: 60, low: 60};
+const flyFar = () => modeId() == 'hunt' ? FLYO.hunt : FLYO.far;
+/* how far past the lip (0: the last of the ground), and how high the land is there, the nearest to p */
+const flyOut = p => { const e = rimDist(p[0], p[2]); return e > -14 ? rimJ(p[0], p[2], e) : e };
+function flyLip(p, j) { const d = hypot(p[0], p[2]), k = (d - max(0, j) - 6) / d; return terrainH(p[0] * k, p[2] * k) }
+const flyFloor = p => { const j = flyOut(p); return j > 1.5 ? flyLip(p, j) - FLYO.low : flyFloor0(p) };
+/* carried out there by one that flies, or flying: they have not fallen */
+const flyHolds = e => isShrike(e) ? !!wingOf(e).air : e.by != null && (e.state == 'held' || e.state == 'pinned') && G.ents.some(m => m.id == e.by && isShrike(m) && wingOf(m).air);
 const deepAt = p => { const L = waterAt(p[0], p[2]); return L != null && L - surf(p[0], p[2], p[1] + .4) > 1.1 };
 
 /* ---------- going through the air ----------
@@ -71,9 +83,9 @@ function flyMove(m, I, dt, o = {}) {
   const sp = (o.run ?? (I.run ? flyFast(m, I) : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
   m.flT = I.fd && (I.q || I.fl) ? .6 : max(0, (m.flT || 0) - dt); w.fl = m.flT > 0 ? 1 : 0;
   let want = o.v || soft && flyAsk(m, I, o, sl) || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];
-  const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
-  /* (how high it is: over the land, also where that has just ended under it) */
-  const fl = j > -1 ? max(flyFloor(m.pos), hFeat(m.pos[0], m.pos[2], 1)) : flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? F.high; want = [...want];
+  const j = flyOut(m.pos), far = w.far = I.fd || m.human ? 1 : 0;
+  /* (how high it is: over the land, also where that has just ended under it, and far out over the land it left) */
+  const fl = j > -1 ? max(flyFloor0(m.pos), lerp(hFeat(m.pos[0], m.pos[2], 1), flyLip(m.pos, j), smooth(0, 12, j))) : flyFloor0(m.pos), hl = m.pos[1] - fl, h = hl + (far ? FLYO.low * smooth(3, 16, j) : 0), high = (o.high ?? F.high) + h - hl; want = [...want];
   /* a wind it cannot fly against (54k): no faster through it than wings can beat there, and what speed it came in with goes too, the sooner the worse it blows */
   if (o.wd) { const l = len(want), k = 1 - o.wk; want = add(mul(want, k * min(1, lerp(l, 11, clamp(o.wk * 2)) / (l || 1))), o.wd) }
   if (!o.v) {
@@ -81,9 +93,11 @@ function flyMove(m, I, dt, o = {}) {
     /* close over the ground it keeps its feet off it, uphill too; coming down it comes down softly */
     if (!down && h < .9) want[1] = max(want[1], min(F.up + 1, (.9 - h) * 6)); else if (down && !fast) want[1] = max(want[1], -1.6 - h * 2.2);   // (at full speed nobody brakes for its player: message 402)
   }
+  if (far && j > 1.5) want[1] = max(want[1], -max(0, h - 1) * 1.6, h < 0 ? min(F.up, -h * 2) : -99);   // (how deep it goes out there: no ground to land on)
   if (soft && off) want[1] = max(want[1], 4 * (1 - w.k));   // (taking off: up first)
-  /* the end of the world is as far as it goes */
-  if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
+  /* the end of the world is as far as an AI one goes; for its player the air gets heavy far out */
+  if (far) { const over = j - flyFar() + FLYO.soft; if (over > 0) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = F.run * (1 - over / FLYO.soft) * .6; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } } }
+  else if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
   const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.low / F.drift; const gu = (o.wk || 0) * 7, a = 1 - exp(-(gu + (soft ? v1 > .3 ? 2.9 : 2.7 : v1 < v0 || v0 > 3 ? kh : 9)) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
@@ -109,12 +123,13 @@ function flyGo(m, dt, down) {
     }
     /* (coming down right over an eave: it is too wide to go by and has nothing to stand on, so it slips off outwards) */
     if (down && !stuck && g[1] == p[1] && q[1] < p[1] && dist2(g, p) < 1e-3) { const o = flySlip(p, free); if (o) { const k = min(1, 2.6 * d / o[2]); g = [p[0] + o[0] * k, p[1], p[2] + o[1] * k] } }
-    const c = C(g); collide(c, rad); if (collide.n && !collide.thin) { r.hit = 1; const k = collide.n, vn = m.vel[0] * k[0] + m.vel[2] * k[1]; if (vn < 0) { r.bang = max(r.bang, -vn); m.vel[0] -= k[0] * vn; m.vel[2] -= k[1] * vn } }
+    const c = C(g); collide.far = 1; collide(c, rad); collide.far = 0; if (collide.n && !collide.thin) { r.hit = 1; const k = collide.n, vn = m.vel[0] * k[0] + m.vel[2] * k[1]; if (vn < 0) { r.bang = max(r.bang, -vn); m.vel[0] -= k[0] * vn; m.vel[2] -= k[1] * vn } }
     const N = crownPush(c, .7); if (N) { const vn = dot(m.vel, N); if (vn < 0) { if (N[1] < .75) r.leaf = max(r.leaf, -vn); m.vel = madd(m.vel, N, -vn) } r.crown = 1; if (N[1] > .75) r.top = 1 }
     m.pos[0] = c[0]; m.pos[1] = c[1] - flyMid; m.pos[2] = c[2];
     /* (falling on somebody or carried on by its speed, neither: 21-layout rimJ, 0 where the land ends) */
-    { const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e; if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
-    const s = flyFloor(m.pos); if (m.pos[1] <= s + .04) { m.pos[1] = s; r.floor = 1; if (m.vel[1] < 0) { r.v = -m.vel[1]; m.vel[1] = 0 } if (down) break }
+    if (wingOf(m).far) { const a = m.pos[0], b = m.pos[2]; rimClear(m.pos, .9); if (a != m.pos[0] || b != m.pos[2]) r.hit = 1 }   // (below the land it keeps off the face of the rock: 21c)
+    else { const j = flyOut(m.pos); if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
+    const s = flyOut(m.pos) > 1.5 ? -1e9 : flyFloor0(m.pos); if (m.pos[1] <= s + .04) { m.pos[1] = s; r.floor = 1; if (m.vel[1] < 0) { r.v = -m.vel[1]; m.vel[1] = 0 } if (down) break }
   }
   m.ground = false; return r;
 }

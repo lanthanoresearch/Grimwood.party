@@ -1,0 +1,8 @@
+// Pictures from out past the end of the world as the flying monster's player sees it. Usage: node scripts/shots-far-fly.mjs [out=dir] [seed=5] [q=low]   (after node scripts/build.mjs)
+import {boot} from './lib-gp.mjs';
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
+const g = await boot({out: arg('out', '.shots-far-fly'), role: 'm', w: 800, h: 450, day: false, quality: arg('q', 'low'), seed: +arg('seed', 5), pre: "SET.mk='f';SET.max=4;SET.mon=1;SET.wake=0;SET.opt={...SET.opt,dark:0,wx:1};S.fp=0"}), E = g.E;
+await E(`globalThis.__m=G.me;for(const e of G.ents)if(e!==__m)e.ai=null;coach.on=0;$('tip').hidden=true;for(let a=.4;a<6.28;a+=.1){const s=sin(a),c=cos(a),r=rimR(s*WORLD_R,c*WORLD_R),x=s*(r-30),z=c*(r-30);if(waterAt(x,z)==null&&!structAt(x,z)){globalThis.__d=[s,c,a,r];break}}0`);
+const at = (out, up) => E(`{const r=__d[3]+(${out}),p=[__d[0]*(__d[3]-30),0,__d[1]*(__d[3]-30)];__m.pos=[__d[0]*r,terrainH(p[0],p[2])+(${up}),__d[1]*r];__m.vel=[0,0,0];__m.ground=false;__m.wing=null;shrikeSet(__m,{air:1});wingOf(__m).k=1;}0`), look = (y, p) => E(`IN.yaw=__d[2]+(${y});IN.pitch=${p};0`);
+for (const [n, out, up, y, p] of [['1-over-the-edge', 20, 14, 0, -.15], ['2-out-100-back', 100, 14, Math.PI, -.1], ['3-out-400-back', 400, 20, Math.PI, -.08], ['4-out-900-back', 900, 25, Math.PI, -.05], ['5-below-60', 60, -25, Math.PI, .1], ['6-out-400-down', 400, 20, 0, -.6]]) { await at(out, up); await look(y, p); await g.tick(25); await g.shot(n); console.log(n, await E(`[rimDist(__m.pos[0],__m.pos[2]).toFixed(0),__m.pos[1].toFixed(0),__m.state,wingOf(__m).air].join()`)) }
+console.log('errors', g.errs.length); await g.close?.(); process.exit(0);

@@ -1330,3 +1330,15 @@ Then, here:
 **443.** (Jan 1, about 4:24 AM Central)
 
 > Update everything you can. And work on whats left
+
+**444.** (Jan 1, about 5:00 AM Central)
+
+> It's looking amazing. I do want you to make wells actually deep holes or whatever, and when the monster destroys it, there's a pit in the ground. And I want you to make it where you can, like, cling onto the edge. Like, that needs to be a thing players can do. And just, like, hold onto the edge and climb back out if they don't fall all the way in. And then make sure that, like, roaring as the monster will sometimes, if people are around or whatever, or there's just a few people left, it'll make them scream in fear or whatever and give you a hint as to where they are. And then there was something else, but I'll let you know what it was when I remember.
+
+**445.** (Jan 1, about 5:30 AM Central)
+
+> Make sure the monster can fly out into empty space beyond the map for very far distances, and it doesn't immediately like stop them. They should be able to fly for quite a ways.
+
+**446.** (Jan 1, about 5:30 AM Central)
+
+> And make sure that the dead player circles fade away with time. Like, it takes quite a while, but it kind of fades with their body heat.
