@@ -1465,3 +1465,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **474.** (Jan 1, 1:30 PM Central; while the fixes were being tested)
 
 > Add a spawn option for players to be grouped (like now), spread or super spread out.
+
+**475.** (Jan 1, about 1:50 PM CT)
+> Make sur etheres at least a way to find legendary guns. Its never been found once

@@ -1,6 +1,7 @@
 /* ===== The legendary gun (docs/work/gear-rules.md, owner message 134) =====
    A heavy automatic gun with a belt of a hundred rounds in a drum on its side. Most nights there is none in the woods;
-   when there is one, it lies in one of the old crates, a long way from where everybody starts (gunCrates, gunInCrate).
+   when there is one, it lies in one of the old crates, a good way from where everybody starts (gunCrates, gunInCrate), and somebody
+   has circled roughly where on the paper maps (39q rareMarks).
    Every round is worse than a revolver's, so whoever holds it owns the woods until the belt is empty (owner message 244),
    and the creature knows it (mgDread). No other ammunition fits.
    It climbs and wanders while it fires, turns slowly, needs both hands and is heard all over the woods.
@@ -17,8 +18,9 @@ const MG = {
   raise: .3,         // how long the hands need before the first round
   climb: .0085, wander: .0092, // how far the view goes with each round, radians
   spread: .011, hot: .034,     // how far rounds stray: the first, and this much more in a long burst
-  chance: 1 / 12,    // of a night with one, when the host leaves it at Rare (MG_ODDS)
+  chance: 1 / 3,     // (1 / 12 until owner message 475: nobody had ever found one) // of a night with one, when the host leaves it at Rare (MG_ODDS)
   far: 230,          // it is never nearer to the start than this
+  near: 420,         // and the crates are not further out than this (they lay 900 m away, by the edge of the map: owner message 475)
 };
 GUNS.lmg = {cap: 100, cd: MG.rate, one: 'round', many: 'rounds', auto: 1};
 GUN_R.lmg = 90; MON_GUN.lmg = MG.hit; TWO.lmg = 1; NAMES.lmg = 'Gatling gun';
@@ -128,11 +130,13 @@ let GCRATES = [];
    a fire that went out years ago */
 function gunCrates(R, spot, sites, free, slope) {
   GCRATES = [];
+  /* (a night with an older mark, 20c: where they always were, for the pages from before) */
+  const near = XS.v >= 4 ? MG.near : 1e5, out = s => max(near, hypot(s.x, s.z));
   const add_ = (x, z) => { const p = addProp('gcrate', x, z, R() * TAU); GCRATES.push(p) };
-  const S = sites.filter(s => s.t != 'lamp' && hypot(s.x, s.z) > MG.far + 20).sort((a, b) => hsh(a.i, a.j, 88) - hsh(b.i, b.j, 88));
+  const S = sites.filter(s => s.t != 'lamp' && hypot(s.x, s.z) > MG.far + 20).sort((a, b) => out(a) - out(b) || hsh(a.i, a.j, 88) - hsh(b.i, b.j, 88));
   for (const s of S) { let ok = 0; for (let k = 0; k < 14 && !ok; k++) { const a = R() * TAU, d = (s.R || 8) + 6 + R() * 5, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (hypot(x, z) > MG.far && free(x, z, 1.2) && slope(x, z) < (k < 9 ? .5 : 1.1)) { add_(x, z); ok = 1 } } if (ok) break }
   for (let k = 0; k < 2; k++) {
-    let s = null; for (let i = 0; i < 24 && !s; i++) { const q = spot(MG.far + 20, max(MG.far + 60, WORLD_R - 150), 4, 20); if (q && slope(q[0], q[1]) < (i < 18 ? .5 : 1)) s = q }
+    let s = null; for (let i = 0; i < 24 && !s; i++) { const q = spot(MG.far + 20, min(near, max(MG.far + 60, WORLD_R - 150)), 4, 20); if (q && slope(q[0], q[1]) < (i < 18 ? .5 : 1)) s = q }
     if (!s) continue; add_(s[0], s[1]);
     const a = R() * TAU, x = s[0] + sin(a) * 2.9, z = s[1] + cos(a) * 2.9; if (free(x, z, .2) || slope(x, z) < 1.2) addProp('fireCold', x, z, a);
   }
@@ -142,7 +146,7 @@ function gunCrates(R, spot, sites, free, slope) {
 const crateY = p => { let y = -1e9; for (const x of [-.3, 0, .3]) for (const z of [-.66, -.33, 0, .33, .66]) { const q = pW(p, x, z); y = max(y, terrainH(q[0], q[1])) } return y - .012 };
 /* how often it is there: the host's choice (opt.leg) in the order it is shown, with the share of nights. 1 is as it always
    was and what a game has unless its host says otherwise; 0, 1 and 2 are what pages from before know (legNow) */
-const MG_ODDS = [[0, 0, 'Off'], [3, 1 / 36, 'Very rare'], [1, MG.chance, 'Rare'], [4, 1 / 2, 'Often'], [2, 1, 'Always']];
+const MG_ODDS = [[0, 0, 'Off'], [3, 1 / 10, 'Very rare'], [1, MG.chance, 'Rare'], [4, 2 / 3, 'Often'], [2, 1, 'Always']];
 const mgOdds = o => (MG_ODDS.find(x => x[0] == (o.leg ?? 1)) || MG_ODDS[2])[1];
 /* is this a night with the gun? By the world's own number, so everybody's page says the same. Never by luck in a game
    without guns or without ammunition out there; a host who picked Often or Always has it all the same */

@@ -54,19 +54,20 @@ const mapShows = e => mapOn(e) ? nightPlaces(e) : [];
 function mapMark(c, k, x, y, u) {
   const pen = (P, w) => inkPen(c, P, w * u, 0, 0, x + P[0]), ring = (r, w) => { const P = []; for (let i = 0; i <= 18; i++) { const a = -2 + i / 18 * (TAU + .35), q = r * u * (1 + .03 * sin(a * 3 + x)); P.push(x + cos(a) * q, y + sin(a) * q) } inkPen(c, inkCurve(P, 3), w * u, 4 * u, 6 * u, 3) }, at = L => L.map((v, i) => (i & 1 ? y : x) + v * u);
   if (k == 'task') ring(8.6, 1.7);
+  else if (k == 'rare') { const q = RARE_R * c.canvas.width / MAP_V.w / u; ring(q, 1.3); ring(q * .94, 1) }   // (as wide on the land as it says: 39q)
   else if (k == 'drop') { for (const P of [[-7.5, -7.5, 7.5, -7.2], [7.5, -7.5, 7.2, 7.5], [7.5, 7.5, -7.5, 7.2], [-7.5, 7.5, -7.2, -7.5]]) pen(at(P), 1.9); pen(at([-4, -4, 4, 4]), 1.5); pen(at([4, -4, -4, 4]), 1.5) }
   else if (k == 'out') { ring(8.6, 1.7); pen(at([-5, 0, 5.4, 0]), 1.9); pen(at([1, -4.2, 5.6, 0, 1, 4.2]), 1.9) }
   else if (k == 'start') { pen(at([-3, 7, -3, -7.5]), 1.7); c.moveTo(...at([-3, -7.5])); c.lineTo(...at([6.5, -4.2])); c.lineTo(...at([-3, -1])); c.closePath() }
   else if (k == 'fire') { const P = inkCurve(at([0, 4, -3.4, 2, -3, -1.4, -.6, -3.4, -.4, -7, 2.6, -3.6, 3.6, -.2, 3, 2.6, 0, 4]), 4); pen(P, 1.3); pen(at([-4.4, 5.6, 4.4, 5]), 1.4) }
 }
-const MAP_R = {task: 9.5, out: 9.5, drop: 9.5, start: 8.5, fire: 7}, MAP_H = {task: 9, out: 9, drop: 9, start: 8.4, fire: 7.6};
+const MAP_R = {rare: 9.5, task: 9.5, out: 9.5, drop: 9.5, start: 8.5, fire: 7}, MAP_H = {rare: 8.4, task: 9, out: 9, drop: 9, start: 8.4, fire: 7.6};
 function mapPlaces(c, V, u, L, keep = []) {
   const n = c.canvas.width, s = n / V.w, B = keep.map(b => [...b]), e_ = 12 * u, over = (b, q) => b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3], hit = b => b[0] < e_ || b[1] < e_ || b[0] + b[2] > n - e_ || b[1] + b[3] > n - e_ || B.some(q => over(b, q));
   /* where there are fires everywhere (A lot of places, 20c) the little flame says it: smaller, and the word is not written fifty times */
   const lots = L.filter(q => q.k == 'fire').length > 24, uF = q => lots && q.k == 'fire' ? .7 * u : u;
   /* tasks first: theirs is the place and the word that must be there */
-  const o = ['task', 'out', 'drop', 'start', 'fire'], M = L.map(q => ({q, x: (q.p[0] - V.x0) * s, y: (q.p[2] - V.z0) * s, r: MAP_R[q.k] * uF(q)})).filter(m => isFinite(m.x + m.y)).sort((a, b) => o.indexOf(a.q.k) - o.indexOf(b.q.k)), out = [];
-  for (const m of M) { const b = [m.x - m.r, m.y - m.r, 2 * m.r, 2 * m.r]; if (m.q.k == 'fire' && hit(b)) continue; B.push(b); out.push(m) }
+  const o = ['task', 'out', 'drop', 'start', 'rare', 'fire'], M = L.map(q => ({q, x: (q.p[0] - V.x0) * s, y: (q.p[2] - V.z0) * s, r: q.k == 'rare' ? RARE_R * s : MAP_R[q.k] * uF(q)})).filter(m => isFinite(m.x + m.y)).sort((a, b) => o.indexOf(a.q.k) - o.indexOf(b.q.k)), out = [];
+  for (const m of M) { const b = [m.x - m.r, m.y - m.r, 2 * m.r, 2 * m.r]; if (m.q.k == 'fire' && hit(b)) continue; if (m.q.k != 'rare') B.push(b); out.push(m) }   // (a wide ring is no sign: words may stand in it)
   /* the words: right beside their sign where there is room, else further off with a line to it. No word on another, none on a sign, and no
      line through a word. Who has the least room round them chooses first, what is
      done last. If nothing is free, the line may go over a sign */

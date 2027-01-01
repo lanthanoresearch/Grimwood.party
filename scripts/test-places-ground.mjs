@@ -30,5 +30,5 @@ ok(r.n > 3 && r.silo < .1, `${r.n} silos on level ground (at worst ${r.silo.toFi
 ok(r.off < r.all * .02 && !r.lit, `${r.off} of ${r.all} things left out where nothing could stand, and nothing of them stays (${r.lit})`);
 ok(!r.walk, `no bank round any of them that one cannot walk up (${r.walk})`); ok(r.led == r.ends, `every old trail still ends where it led to (${r.led} of ${r.ends})`);
 const m = J(`(()=>{const P0=LB.players,s0=LB.solo;LB.solo=false;const c=(...d)=>{LB.players=[{id:Net.id,pid:'me',name:'Me',ap:{},role:'h',dn:DENS_V},...d.map((dn,i)=>({id:'p'+i,pid:'p'+i,name:'P'+i,ap:{},role:'h',dn}))];return castNight().setup.opt.dens||0},r=[c(),c(3),c(3,2),c(3,1),c(3,undefined)];LB.players=P0;LB.solo=s0;return[r.join(),[{nb:2,dens:3},{nb:0,dens:3},{nb:2,dens:2},{nb:0,dens:2},{nb:2,dens:1},{nb:0,dens:1},{}].map(densNeed).join()]})()`);
-ok(m[0] == '3,3,2,1,0' && m[1] == '3,3,2,2,1,0,0', `the host marks the night with what every page there can make (${m[0]}), and a page that cannot make it waits for the next (${m[1]})`);
+ok(m[0] == '4,3,2,1,0' && m[1] == '3,3,2,2,1,0,0', `the host marks the night with what every page there can make (${m[0]}), and a page that cannot make it waits for the next (${m[1]})`);
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

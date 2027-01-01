@@ -92,11 +92,13 @@ function mapTex() {
 }
 function mapUpload() {
   const t = MAPT.tex || (MAPT.tex = gl.createTexture()), n = MAPT.cv.width; let T = MAPT.top; if (!T || T.width != n) { T = MAPT.top = document.createElement('canvas'); T.width = T.height = n }
-  const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, nightPlaces(G.me));
+  const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, mapList());
   gl.activeTexture(gl.TEXTURE0 + 14); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, T);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); MAPT.wc = MAPT.for; MAPT.mk = mapMarks(); MAPT.n++;
 }
-const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',' + round(q.p[2]) + (q.done ? 'x' : '')).join();
+/* tonight's places, and what somebody pencilled in (39q) */
+const mapList = () => [...nightPlaces(G.me), ...rareMarks()];
+const mapMarks = () => mapList().map(q => q.k + q.w + round(q.p[0]) + ',' + round(q.p[2]) + (q.done ? 'x' : '')).join();
 /* by hand on the sheet: tonight's places, and in the corner what the night is about. Bigger than the land's own signs, so that it can be
    read off a sheet no wider than a phone */
 function mapJot(c, L) {

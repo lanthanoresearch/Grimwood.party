@@ -31,6 +31,17 @@ function rareLay(all) {
     }
   }
 }
+/* what somebody before them pencilled on the paper maps (owner message 475: there has to be a way to find it): a wide ring round where the
+   crate with the big gun or the suit stands. Only roughly: the crate is somewhere in the ring, not in its middle. By the world's own
+   number, so every sheet has the same; it stays when the thing is long gone, whoever drew it does not know */
+const RARE_R = 65;
+function rareMarks() {
+  const o = G.setup && G.setup.opt; if (!o || !GCRATES.length) return [];
+  const n = mgLuck(o) ? floor(hsh(SEED & 4095, 5, 78) * GCRATES.length) : -1, M = [], mark = (c, w, k) => { const a = hsh(SEED & 4095, k, 956) * TAU, d = (.25 + .55 * hsh(SEED & 4095, k, 957)) * RARE_R; M.push({k: 'rare', w, p: [c.x + cos(a) * d, 0, c.z + sin(a) * d], done: 0}) };
+  if (n >= 0) mark(GCRATES[n], 'BIG GUN?', 1);
+  if (rarePick(o, n >= 0, GCRATES.length).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
+  return M;
+}
 /* ---------- the suit: putting it on and off ---------- */
 /* worth taking up: they have none, or this one is in clearly better shape */
 const armWants = (e, it) => arms(e) > 0 && e.state == 'ok' && armSum(it.a || ARM_FULL) > 0 && (!e.amr || armSum(it.a || ARM_FULL) > armSum(e.amr.a) + 60);

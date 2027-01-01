@@ -14,6 +14,7 @@ const NEWS = [
     'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
     'They are on the map, and no tree grows out of a cliff any more.',
     'Where people start: together as before, spread out, or super spread out. It is in Advanced options.',
+    'The Gatling gun can really be found now: it is out there one night in three, much closer than before, and somebody has circled roughly where on the paper map. Body armour is circled too.',
     'Left-handed? There is a setting for it: everything you hold is in your other hand.'
   ]},
   {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
