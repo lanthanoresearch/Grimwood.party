@@ -1,12 +1,12 @@
-/* ===== The Pale One's own sight: sound made visible (39b-monsters, docs/work/monsters.md; owner messages 113, 168, 342, 345, 363, 378) =====
+/* ===== The Pale One's own sight: sound made visible (39b-monsters, docs/work/monsters.md; owner messages 113, 168, 342, 345, 363, 378, 432, 440) =====
    With it off the Pale One sees the night as the Beast does without its heat. With it on there is no light and no dark, only
    white: soft, like fog or blank paper. Every noise there is sends a wave out into it, and what the wave washes over is drawn there
    as if in charcoal (ground, trunks, rocks, houses), the near darker than the far. Whoever moves keeps a little of the wood round them
    drawn as they go, itself too, the louder the wider; so do fires and running water. All of it sinks back into the white slowly
    and evenly, the louder it was the later (87b-echo-ink): nothing goes out at once.
-   Whoever moves or makes themselves heard stands in it as a dark ember-red figure, the only thing with a colour, as strong
-   as they stir (stirOf, 53e-stir). Whoever keeps still and quiet is not there at all: no figure, no gap, no shadow. So are
-   the dead, and things lying about. It clicks with its tongue as often as its player likes, never by itself (53b paleClicks): each
+   Whoever makes themselves heard stands in it as an outline, drawn in the same charcoal (owner message 440: no red), as strong
+   as they are loud (stirOf, 53e-stir); and for about a second so does whoever a click at will meets, still, quiet or dead (pinged, 53e). Nobody else
+   is there at all: no figure, no gap, no shadow; nor are things lying about. It clicks with its tongue as often as its player likes, never by itself (53b paleClicks): each
    click in a row shows more, from further off, and for longer. With the sight off the white comes up for those clicks and goes again
    (ECHO.pk). A noise off to the side darkens that edge of the screen.
 
@@ -163,13 +163,13 @@ function echoBodies(S, R, VP) {
   if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
   /* (leaves and branches between the camera and its own back hide nobody: without ink there is nothing to see that they are in the way) */
   const [W, H] = R.ebw, cam = S.cam, me = G.me, thru = clamp(dist(cam, add(me.pos, [0, 2, 0])) * .85, .6, 5); maskOpen(R.ebf, W, H);
-  const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoFig(e, echoAmt(echoStir(e), dist(e.pos, me.pos))); gl.useProgram(P.p); setU(P, HU);
+  const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => max(echoFig(e, echoAmt(echoStir(e), dist(e.pos, me.pos))), .95 * pinged(me, e, null, 1)); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {
     if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
     HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
     if (e.echoL && e.echoL.length && dist(e.pos, cam) < 60) maskProps(e.echoL, () => a, HU);
   }
-  fenced('wild echo', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, HU, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110, (q, d) => echoFig(q, echoAmt(echoWild(q), d))) });
+  fenced('wild echo', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, HU, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110, (q, d) => max(echoFig(q, echoAmt(echoWild(q), d)), .95 * pinged(me, q, [q.o.x, terrainH(q.o.x, q.o.z), q.o.z], 1))) });
   maskShut();
 }
 /* what the composite pass is told: nothing at all for anybody else (uEcho 0) */
@@ -248,23 +248,25 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
   vec3 pap=uEw*vec3(.985,1.,1.012)*(.93+.12*fg);
   vec3 col=mix(pap,vec3(.045,.060,.090),t);
   float cf=(1.-exp(-cold*.85))*uEin,wf=(1.-exp(-warm*1.15))*uEin;
-  col=mix(col,vec3(.17,.22,.30),cf*.62*(.4+.6*pv));col=mix(col,vec3(.50,.17,.08),wf*.62*(.35+.65*pv));
-  col=mix(col,vec3(.52,.16,.07),(1.-exp(-blot*.9))*.55);
+  col=mix(col,vec3(.17,.22,.30),cf*.62*(.4+.6*pv));col=mix(col,vec3(.07,.09,.13),wf*.60*(.35+.65*pv));
+  col=mix(col,vec3(.08,.10,.15),(1.-exp(-blot*.9))*.50);
   /* off the screen: that edge darkens */
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.),sd=sq/max(length(sq),.001);
-  float es=0.;for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];es+=pow(max(dot(sd,a.xy),0.),12.)*a.z;}col=mix(col,vec3(.42,.13,.06),.42*(1.-exp(-es*1.1))*smoothstep(.55,1.,ed));/* (many at once: no darker than one loud one) */
-  /* who moves: ember where the body faces, near black at its edges, trembling a little as sound does */
-  if(uEbK>.5){vec2 e=1.2/vec2(textureSize(uEb,0));vec2 tr=(texture(uNo,v*vec2(3.1,2.3)+uTime*vec2(.9,.7)).rg-.5)*uPx*5.;vec2 u=v+tr;
-   vec2 b=(2.*texture(uEb,u).rg+texture(uEb,u+e).rg+texture(uEb,u-e).rg+texture(uEb,u+vec2(e.x,-e.y)).rg+texture(uEb,u+vec2(-e.x,e.y)).rg)/6.;float bk=smoothstep(.04,.62,b.x)*max(b.x,.0)/max(b.x,.62);bk=max(bk,b.x);
-   float ha=0.;for(int i=0;i<8;i++){float an=float(i)*.7854+.3;vec2 o=vec2(cos(an),sin(an))*uPx*(uPx.y>.0016?1.:2.);ha+=.6*texture(uEb,u+o*5.).r+.4*texture(uEb,u+o*13.).r;}
-   col=mix(col,vec3(.50,.20,.12),ha*.125*.42*(1.-bk));
-   float f=b.y/max(b.x,.01);col=mix(col,mix(vec3(.045,.014,.020),vec3(.60,.135,.045),f*f*f*.9),bk);}
+  float es=0.;for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];es+=pow(max(dot(sd,a.xy),0.),12.)*a.z;}col=mix(col,vec3(.10,.12,.17),.42*(1.-exp(-es*1.1))*smoothstep(.55,1.,ed));/* (many at once: no darker than one loud one) */
+  /* who is heard, or met by a click: an outline in charcoal, the paper clean inside it, trembling a little as sound does. b.x how strong, b.y how much it faces the eye:
+     a line where the figure ends, and a finer one where an arm or a leg turns away from the eye */
+  if(uEbK>.5){vec2 e=1.2/vec2(textureSize(uEb,0));vec2 tr=(texture(uNo,v*vec2(3.1,2.3)+uTime*vec2(.9,.7)).rg-.5)*uPx*4.;vec2 u=v+tr;
+   vec2 b=(2.*texture(uEb,u).rg+texture(uEb,u+e).rg+texture(uEb,u-e).rg+texture(uEb,u+vec2(e.x,-e.y)).rg+texture(uEb,u+vec2(-e.x,e.y)).rg)/6.;
+   float lo=9.,hi=0.;vec2 lw=uPx*(uPx.y>.0016?1.3:2.4);for(int i=0;i<8;i++){float an=float(i)*.7854+.3,q=texture(uEb,u+vec2(cos(an),sin(an))*lw).r;lo=min(lo,q);hi=max(hi,q);}
+   float s=max(hi,b.x),bk=smoothstep(.03,.5,s),ln2=smoothstep(.25,.75,(hi-lo)/max(hi,.02)),in_=smoothstep(.3,.8,b.x/max(hi,.02));
+   float f=b.y/max(b.x,.01),rm=in_*smoothstep(.60,.22,f);
+   col=mix(col,pap*.93,in_*bk*.85);col=mix(col,vec3(.040,.052,.078),max(ln2,rm*.72)*bk);}
   /* (a glint can be brighter than the picture can hold: infinity times nothing is not nothing) */c=mix(min(c,vec3(60.)),echoTone(col)/max(uEk,1e-4),uEcho);}
 #endif
 `;
 }
 /* the same sounds for its AI (53b-pale-sense) and as rings on the map of whoever plays it (53d-noise) */
-{ const f = fxHook; fxHook = e => { const k = ECHO.ev; ECHO.ev = e.type == 'snd' || e.type == 'shot' || e.type == 'smash'; try { f(e) } finally { ECHO.ev = k } if (G.ents && G.phase != 'menu') fenced('echo', () => { stirEar(e); echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }
+{ const f = fxHook; fxHook = e => { const k = ECHO.ev; ECHO.ev = e.type == 'snd' || e.type == 'shot' || e.type == 'smash'; try { f(e) } finally { ECHO.ev = k } if (G.ents && G.phase != 'menu') fenced('echo', () => { stirEar(e); palePing(e); echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }
 { const f = waterEv; waterEv = (t, x, y, z, s) => { f(t, x, y, z, s); if (!echoOn() || !/^(splash|plunge|wade|swim)$/.test(t)) return;
   const own = hypot(x - G.me.pos[0], z - G.me.pos[2]) < 2.2, R = /^(sp|pl)/.test(t) ? 14 + 22 * clamp(s ?? 1) : 8;   // (its own wading is a ring, as its own steps are)
   if (own) echoAdd([x, y, z], min(12, R * .6), .3, 2, 'wade'); else echoAdd([x, y, z], R, t == 'splash' ? .8 : .5, 3) } }
