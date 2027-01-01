@@ -33,7 +33,8 @@ function bodyFalls(e, dt) {
   const { R, k, lo } = B, q = wQ(B.x, B.z), g = under(B.x, B.z, B.y), wet = q && q.L - g > .2, u = R.p.pel, uo = R.o.pel;
   e.tbY = max(e.tbY, lo);
   /* down: the hips near what is under them, in the water, or hung up on something */
-  const hung = R.still > .3, down = B.y - g < (e.mon ? .5 : .42) * k || wet && B.y < q.L + .04 || R.t > 5;
+  /* (the creature is so long in its limbs that it can come to rest propped on them, its hips a metre up: that is down too) */
+  const hung = R.still > .3, down = B.y - g < (e.mon ? .5 : .42) * k || wet && B.y < q.L + .04 || e.mon && lo - g < .2 && R.still > .1 || R.t > 5;
   if (!down) {
     e.tb = e.tbY - max(g, wet ? q.L : -1e9) > .5 ? 1 : 0;
     e.pos = [B.x, lo, B.z]; e.vel = [0, 1, 2].map(i => (u[i] - uo[i]) * 90 * k); e.vel[1] = min(e.vel[1], 0);

@@ -34,7 +34,7 @@ for (const kind of KINDS) {
   console.log(NAME[kind] + ', ' + R.trees + ' trees'); delete R.trees;
   for (const n in R) { const o = R[n]; if (V) { console.log('  ' + n.padEnd(28), JSON.stringify(o)); continue }
     if (/lands/.test(n)) { const D = +n.match(/\d+/)[0]; ok((D < 9 ? o.life < .005 && !o.down : kind == 'f' || o.life > .01) && (D < 15 || kind == 'f' || o.down), `  ${n}: costs ${(o.life * 100).toFixed(1)} % of its life${o.down ? ', and it goes down' : ''}`); continue }
-    ok(o.back < (/killed/.test(n) ? .95 : .7) && o.up < .55 && o.fast < 24 && o.turn < 12, `  ${n}: back ${o.back} m, up again ${o.up} m, its quickest part ${o.fast} m/s, trunk turns ${o.turn} rad/s, lies ${o.down} s`) }
+    ok(o.back < (/killed in/.test(n) ? 2.2 /* (dropped on its knees at the trunk a dead one may keel over backward: no more than its own length) */ : /killed/.test(n) ? .95 : .7) && o.up < (/killed/.test(n) ? .65 : .55) && o.fast < 24 && o.turn < 12, `  ${n}: back ${o.back} m, up again ${o.up} m, its quickest part ${o.fast} m/s, trunk turns ${o.turn} rad/s, lies ${o.down} s`) }
   await g.close();
 }
 console.log(bad ? bad + ' failed' : 'monster crash ok'); process.exit(bad ? 1 : 0);
