@@ -31,7 +31,7 @@ function bodyRelease(m, v, how) {
   else if (how == 'slam') {
     const g = add(m.pos, [f[0] * 1.7, 0, f[2] * 1.7]); g[1] = surf(g[0], g[2], m.pos[1] + .5); const fx = mfOf(m, 'slam').fx ?? 1, P = v.rig && v.rig.w;
     emit('fling', {id: v.id, v: [f[0] * 1.5, -7, f[2] * 1.5]}); emit('smash', {p: g, r: 1.6 * fx, n: .7 * fx, id: m.id}); m.hs = .09; m.ate = G.t; bodyStruck(m, v, MC.slamD * .7, [0, -1, 0], P && P.che ? [...P.che] : g, 1, .6);
-    for (const o of hunters()) if (alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
+    for (const o of hunters()) if (alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6 && monCanTouch(m, o)) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
   } else { m.anim = null; emit('snd', {n: 'rustle', p: bodyMid(v), v: .6}) }
 }
 /* the throw: to the dot, as with the living (the same speed: a body weighs what a person does) */
@@ -47,7 +47,7 @@ function bodyFly(m, h, dt) {
   const v = sub(c, o), sp = len(v) / dt; if (sp > 40) return;
   for (const p of hunters()) {
     if (p === h || !alive(p) || p.state != 'ok' || (p.bowl || 0) > G.t || sp < 3.5) continue; const x = W.pel || c;
-    if (min(hypot(p.pos[0] - c[0], p.pos[2] - c[2]), hypot(p.pos[0] - x[0], p.pos[2] - x[2])) < .75 && c[1] - p.pos[1] > -.3 && c[1] - p.pos[1] < 2.2) { p.bowl = G.t + 2; monHitH(m, p, 14, norm([v[0], 0, v[2]]), 1.1, 'bowled', add(p.pos, [0, 1, 0])); emit('snd', {n: 'thud', p: p.pos, v: 1}) }
+    if (min(hypot(p.pos[0] - c[0], p.pos[2] - c[2]), hypot(p.pos[0] - x[0], p.pos[2] - x[2])) < .75 && c[1] - p.pos[1] > -.3 && c[1] - p.pos[1] < 2.2 && !wallCut(c, add(p.pos, [0, 1, 0]))) { p.bowl = G.t + 2; monHitH(m, p, 14, norm([v[0], 0, v[2]]), 1.1, 'bowled', add(p.pos, [0, 1, 0])); emit('snd', {n: 'thud', p: p.pos, v: 1}) }
   }
   if (sp < 5 || G.t - (h.flyA || 0) < .06) return; const q = madd(c, v, .5), w = collide([...q], .3); if (!collide.n || collide.thin) return;
   h.flyT = 0; h.flyP = null; emit('snd', {n: 'thud', p: c, v: 1}); emit('snd', {n: 'knock', p: c, v: .8}); bodyStruck(m, h, clamp((sp - 4) * 3, 4, 34), norm(v), madd(c, v, .3), .6, .4);
