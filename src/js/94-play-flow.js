@@ -263,7 +263,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, px: MX_PAGE, rv: 1, ...roleSay()});
+  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, rv: 1, ...roleSay()});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -273,7 +273,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, px: MX_PAGE, rv: 1, ...roleSay()});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, rv: 1, ...roleSay()});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -380,7 +380,7 @@ function lobbySumUI(c, o, max, who, al) {
     ['How dark', val('sDark', o.dark ?? 1)],
     ['Buildings and gear', [val('sAll', amtAll(amtUp({...o}))), amtSum(o)].filter(Boolean).join(' \u00b7 ')],
     ['Bots', val('sComp', o.comp ?? 1)],
-    n ? ['Monster level', monHid() ? 'Secret' : mxEach(c) ? mcPlan(c).map((s, i, L) => mcNth(i, L.length) + ': ' + mxLine(s).toLowerCase()).join('. ') : mxLine(mcPlan(c)[0])] : null,
+    n ? ['Monster strength', monHid() ? 'Secret' : mxEach(c) ? mcPlan(c).map((s, i, L) => mcNth(i, L.length) + ': ' + mxLine(s).toLowerCase()).join('. ') : mxLine(mcPlan(c)[0])] : null,
     n ? ['Monster power', monHid() ? 'Secret' : pw || 'No power'] : null,
     ['People start with', val('sKit', startShown(c))],
     ['Guns start full', fullGuns(c) ? 'Yes' : 'No'],
@@ -645,7 +645,7 @@ function castNight() {
   const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June', 'Hale', 'Petra']).filter(n => !P.some(p => nOK(p.name) == n));
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: outAp(forSeason(aiAp()))});
   const KD = D.map(d => d.t);
-  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, mtype: KD[i] || undefined, mx: LB.pub ? undefined : mxFor(D[i].x, p, p && p.id == Net.id), own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : kindName(i, KD), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
+  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, mtype: KD[i] || undefined, mx: LB.pub ? undefined : mxClean(D[i].x), own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : kindName(i, KD), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), pcs: 2/* they are brought to the flares (55f),  all at once (55f-pieces) */, flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: {...seaPick(SET.opt, seaOf(SET.opt)), lives: LB.pub ? 0 : setLives(SET)}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo, sec: secOn() ? 1 : undefined};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)

@@ -1292,3 +1292,25 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **436.** (Jan 1, about 2 AM Central)
 
 > make sure when you jump or whatever, it's in alignment with how you're walking and which direction you're walking, and you're not jumping toward the center of your screen or the dot or whatever. The dot is where your attack is, but you should be able to run and jump, and it should feel natural and stuff like that.
+
+**437.** (Jan 1, about 4 AM Central)
+
+> Have i messed stuff up by accidentally talking to a test machine
+
+**438.** (Jan 1, 4:03 AM Central, written to a test machine by accident)
+
+> Jumps should go thr way your are walking. Just no need to have settings for how far or powerful jumps are.
+> I thought I saw a ui settings page for changing how fast monsters are and how powerful jumps are.
+
+Then, here:
+
+> I don't wnat the settings for
+> Eyes and ears
+> Speed
+> And how hard it hits.
+>
+> Life and brutally are enought.
+
+**439.** (Jan 1, about 4:15 AM Central)
+
+> So the original settings like whats live now?

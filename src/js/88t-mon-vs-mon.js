@@ -14,7 +14,7 @@ const mvmSee = (m, o) => !wallCut(add(m.pos, [0, 1.7, 0]), add(o.pos, [0, o.stat
 /* dmg as a person would take it; kn as in 46c monHitH */
 function mvmHit(m, o, dmg, dir, kn, how) {
   const hurt = ffMon() && !mvmPulls(m), P = o.rig && o.rig.w, at = P && P.che ? [...P.che] : add(o.pos, [0, 1.8, 0]);
-  if (hurt) { hurtMon(o, dmg * mtOf(m).hit * monBlow(m) * MVM.k, m, how, bloodOf(how)); m.hs = max(m.hs || 0, .06) }
+  if (hurt) { hurtMon(o, dmg * mtOf(m).hit * MVM.k, m, how, bloodOf(how)); m.hs = max(m.hs || 0, .06) }
   emit('snd', {n: 'thud', p: at, v: min(1, .5 + dmg / 50)}); if (!alive(o)) return;
   o.vel = add(o.vel, mul([dir[0], 0, dir[2]], (hurt ? 1.5 : 1) * (1 + 2.6 * kn))); if (o.state != 'ok') return; o.stag = max(o.stag || 0, min(.8, (.2 + .3 * kn) * mtOf(o).stag));
   /* off its feet: only something with real weight behind it, and not again and again */

@@ -21,7 +21,7 @@ function paleEar(e) {
 function paleHeard(m, h) {
   for (let i = PALE_EAR.length - 1; i >= 0; i--) {
     const s = PALE_EAR[i]; if (G.t - s.t > .9) return null;
-    if ((s.id === h.id || s.id == null && dist(s.p, h.pos) < 3.5) && dist(s.p, m.pos) < s.r * monSen(m) * wxEar(s.p)) return s;
+    if ((s.id === h.id || s.id == null && dist(s.p, h.pos) < 3.5) && dist(s.p, m.pos) < s.r * wxEar(s.p)) return s;
   }
   return null;
 }
@@ -29,7 +29,7 @@ function paleHeard(m, h) {
 const PALE_R = 24;   // how far off it makes out somebody running, metres; whoever creeps only from a few
 function paleSee(v, h) {
   if (h.state == 'dead') return 0;
-  const d = dist(v.pos, h.pos), far = PALE_R * monSen(v); if (d < 1.25) return 1.2; if (d > far * 1.5) return 0;
+  const d = dist(v.pos, h.pos), far = PALE_R; if (d < 1.25) return 1.2; if (d > far * 1.5) return 0;
   const R = far * stirOf(h) * (h.mon ? 1 : clamp(heroStatsOf(h).noise.total / 100, .5, 1.5)), s = d < R ? 1.1 * (1 - .7 * d / R) : 0;
   return s > .08 && !wallCut(add(v.pos, [0, 2, 0]), add(h.pos, [0, h.prone || h.state == 'crawl' || h.state == 'down' ? .3 : 1, 0])) ? s : 0;
 }

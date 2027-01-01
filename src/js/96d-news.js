@@ -7,7 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2027-01-01c', date: '2027-01-01', title: 'Monster settings, and real sounds', items: [
-    'Monster settings are in order. One level for all monsters: Weak, Normal, Tough or Ridiculous. Flip the switch to give each monster its own, and open Details to set every part of it.',
+    'Monster settings are in order. Two choices: how much life they have, and how brutal the AI is. Set them for all monsters at once, or flip the switch and set each one by itself. Speed, senses and how hard they hit are no longer settings.',
     'Random monsters can be picked from just the ones you choose, two or more.',
     'Monsters no longer bounce and tumble off things they run into. They stagger, or fall where they are.',
     'A normal jump ends on a monster\'s feet, also a bit further down. Only a really high fall hurts it.',

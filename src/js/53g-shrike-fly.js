@@ -67,7 +67,7 @@ const deepAt = p => { const L = waterAt(p[0], p[2]); return L != null && L - sur
 /* full speed: what its player asks for; an AI one only flies as fast as that over the tops of the trees */
 const flyFast = (m, I) => { const F = MTYPES[3].fly; return I.fd || m.human ? F.run : lerp(F.low, F.run, smooth(13, 24, m.pos[1] - terrainH(m.pos[0], m.pos[2]))) };
 function flyMove(m, I, dt, o = {}) {
-  const F = MTYPES[3].fly, w = wingOf(m), sl = monRun(m) * (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
+  const F = MTYPES[3].fly, w = wingOf(m), sl = (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
   const sp = (o.run ?? (I.run ? flyFast(m, I) : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
   m.flT = I.fd && (I.q || I.fl) ? .6 : max(0, (m.flT || 0) - dt); w.fl = m.flT > 0 ? 1 : 0;
   let want = o.v || soft && flyAsk(m, I, o, sl) || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];

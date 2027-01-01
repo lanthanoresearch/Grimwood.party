@@ -29,7 +29,7 @@ function partSay(id, c, o, max, who, al) {
   if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], seaOf(o) ? 'winter' : 'summer', v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
   if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
   if (nm && monHid()) return [up(monTxt(nm)), 'kept secret', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'];
-  return nm ? [up(mcAllB(mcKinds(c)) ? monTxt(nm) : mkTxt(c)), mcWhoSay(), mxEach(c) ? 'each its own level' : mxAny(c) ? mxLine(mcPlan(c)[0]).toLowerCase() : '', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
+  return nm ? [up(mcAllB(mcKinds(c)) ? monTxt(nm) : mkTxt(c)), mcWhoSay(), mxEach(c) ? 'each its own strength' : mxAny(c) ? mxLine(mcPlan(c)[0]).toLowerCase() : '', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
 }
 function partsUI(c, o, max, who, al) {
   for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, max, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }
