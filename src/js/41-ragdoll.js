@@ -177,8 +177,8 @@ Rig.prototype.ragStart = function (e) {
   /* the trunk bends but does not fold, twist round or concertina */
   c('spi', 'shL', .6); c('spi', 'shR', .6); c('pel', 'che', .5, .9, 1.04); c('pel', 'nec', .5, .82, 1.03); c('shL', 'hiR', .35, .88, 1.08); c('shR', 'hiL', .35, .88, 1.08);
   c('shL', 'hiL', .35, .8, 1.06); c('shR', 'hiR', .35, .8, 1.06); c('che', 'top', .6, .8, 1.02); c('shL', 'top', .4, .78, 1.1); c('shR', 'top', .4, .78, 1.1); c('spi', 'hea', .3, .8, 1.02);
-  /* a neck bends some sixty degrees and no more: the head of a dead body came to lie folded flat on its chest or its back */
-  { const a = rest('che', 'nec'), b = rest('nec', 'hea'), t = b + rest('hea', 'top'), f = v => sqrt(a * a + v * v + 1.04 * a * v); c('che', 'hea', 1, min(1, f(b) / rest('che', 'hea')), 9); c('che', 'top', 1, min(1, f(t) / rest('che', 'top')), 9) }
+  /* a person's neck bends some seventy degrees and no more: the head of a dead body came to lie folded flat on its chest or its back */
+  if (!M) { const a = rest('che', 'nec'), b = rest('nec', 'hea'), t = b + rest('hea', 'top'), f = v => sqrt(a * a + v * v + 2 * .34 * a * v); c('che', 'hea', .5, min(1, f(b) / rest('che', 'hea')), 9); c('che', 'top', .5, min(1, f(t) / rest('che', 'top')), 9) }
   /* limbs can fold, not invert or hyper-extend past straight */
   c('hiL', 'anL', 1, .42, 1); c('hiR', 'anR', 1, .42, 1); c('shL', 'wrL', 1, .3, 1); c('shR', 'wrR', 1, .3, 1); c('knL', 'knR', .5, .4, 9); c('anL', 'anR', .4, .3, 9); c('elL', 'che', .3, .55, 9); c('elR', 'che', .3, .55, 9);
   this.ragPoses = ragPosesOf(J, M);
@@ -427,7 +427,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
      weight. On open ground it settles as it is: kept loose there, one in two was still toppling two seconds later */
   const high = max(p.hea[1] - gnd.hea - r.rad.hea, p.che[1] - gnd.che - r.rad.che, p.pel[1] - gnd.pel - r.rad.pel) * k;
   /* the Skinwalker's arms are so long and heavy that it came to rest on its hands and knees, as if it were about to get up: they slide out from under it */
-  const flop = dead && M && !AN && !WT && isSkin(e) ? smooth(.25, .8, r.dT) * smooth(6, 4.5, r.dT) * smooth(.12, .3, high) * smooth(0, .3, r.hit) : 0;
+  const flop = !dead || AN || WT ? 0 : M ? isSkin(e) ? smooth(.25, .8, r.dT) * smooth(6, 4.5, r.dT) * smooth(.12, .3, high) * smooth(0, .3, r.hit) : 0
+    /* (and a person who came down on both hands stayed up on their straight arms, head raised, as if doing press-ups) */
+    : e.torn || PU.length ? 0 : smooth(.4, .9, r.dT) * smooth(4.2, 3.4, r.dT) * smooth(.22, .36, high) * smooth(.1, .4, r.hit);
   const prop = max(flop, slack && (r.steep || WT || PU.length) ? smooth(.07, .2, high) : 0);
   /* air drag, and a body that has hit the ground loses its motion fast: once a dead body is down it comes
      to rest within a second or so instead of rocking on its springs */
@@ -450,7 +452,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
      where the solver would keep a limb trembling: from then on it is as still as the ground */
   r.lain = high < .2 ? (r.lain || 0) + dt : 0;   // how long the trunk has been lying: then the limbs come to rest too
   /* a body high above the ground must not be frozen in the air by the settling damp: let it come down first */
-  const ebb = ((r.lay || r.open && !AN) && !WT && !PU.length ? max(smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT), r.lay || M || r.steep ? 0 : smooth(1.2, 1.8, r.dT) * smooth(.15, .5, r.lain)) * smooth(.8, 1.5, r.hit) : 0) * (dead ? 1 - smooth(.7, 1.0, high) : 1), P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
+  /* folded shut yet, chest on the thighs: it gets the time a body against something steep has to come open */
+  const shut = r.open && !e.torn && !M && r.open.slice(0, 2).some(([a, b, L]) => dist(p[a], p[b]) < L * .8), long = r.steep || shut;
+  const ebb = ((r.lay || r.open && !AN) && !WT && !PU.length ? max(smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT), r.lay || M || long ? 0 : smooth(1.2, 1.8, r.dT) * smooth(.15, .5, r.lain)) * smooth(.8, 1.5, r.hit) : 0) * (dead ? (1 - smooth(.7, 1.0, high)) * (M ? 1 : 1 - min(1, flop * 2)) : 1), P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate (keeping where each joint was, so the drawn body moves evenly between substeps) */
@@ -501,11 +505,11 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (LY) {
       /* someone who left or froze opens out on the way down, without waiting for a ground hit (a body sinking off a seat
          or log may never register one before it lies still); a body that fell to a blow still opens once it is down */
-      const sunk = !!r.lay, u = sunk ? smooth(.15, 1.0, r.dT) : smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit), v = smooth(M ? 3 : r.steep ? 2.9 : 2.5, M || r.steep ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
+      const sunk = !!r.lay, u = sunk ? smooth(.15, 1.0, r.dT) : smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit), v = smooth(M ? 3 : long ? 2.9 : 2.5, M || long ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
       const v2 = sunk ? smooth(3.35, 2.55, r.dT) : v, uu = sunk ? max(u, .3 * smooth(.3, 1.2, r.dT)) : u;
       if (u * v2 > 0) for (const [a, b, L] of LY) {
         const A = p[a], B = p[b], d = sub(B, A), l = len(d) || 1e-4, g = L * .92 * uu - l; if (g <= 0) continue;
-        const s = min(g * (sunk ? .15 : .16), r.steep || r.lay ? M ? .021 : .019 : .008) * v2 / l / (w[a] + w[b]);
+        const s = min(g * (sunk ? .15 : .16), r.steep || r.lay ? M ? .021 : .019 : .008 + .011 * smooth(.85, .6, l / L)/* (the more the tighter it is folded) */) * v2 / l / (w[a] + w[b]);
         for (let i = 0; i < 3; i++) { const q = d[i] * s; A[i] -= q * w[a]; o[a][i] -= q * w[a] * .9; B[i] += q * w[b]; o[b][i] += q * w[b] * .9 }
       }
     }
@@ -556,7 +560,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (hits > 2) { r.hit += h; r.fly = 0 }
     /* off the roof or the log it had come down on: it falls again, slack, and counts as lying only where it lands (the stillness of
        a body that lies held it in the air there) */
-    r.up = hits || WT || AN ? 0 : (r.up || 0) + h; if (dead && r.up > .1 && r.hit > 0) { r.hit = r.lain = r.calm = 0; r.limp = 1; r.dT = min(r.dT, 1) }
+    r.up = hits || WT || AN ? 0 : (r.up || 0) + h; if (dead && r.up > .25 && r.hit > 0) { r.hit = r.lain = r.calm = 0; r.limp = 1; r.dT = min(r.dT, 1) }
     r.still = mv < .002 ? r.still + h : 0;
   }
   if (ebb) RAGK.forEach((q, j) => { for (let i = 0; i < 3; i++) { const d = (P0[j][i] - p[q][i]) * ebb; p[q][i] += d; o[q][i] += d; r.pp[q][i] = lerp(r.pp[q][i], P0[j][i], ebb) } });
