@@ -1,6 +1,6 @@
 /* ===== The helicopter: what it looks like (54h says where it is) =====
-   A small rescue helicopter of our own making: a rounded hull with a glass nose, an open door with a dim light inside, the
-   engine under its cowling, a tail with a fin, skids, a hoist over the door. White with a red belly, dirty from work.
+   A rescue helicopter of our own making, in real metres (HC in 54h: 14 m of hull and tail, a cabin people stoop in): a rounded hull with a glass nose, an open door with a dim light inside, the
+   engine under its cowling, a tail with a fin, skids with a step along them, a bench for four, a hoist on an arm over the door. White with a red belly, dirty from work.
    It has a small shader program of its own, lit like everything else (LIT, 30-render); what is glass, paint or a stripe is
    painted by the place on the hull, so no picture is loaded. The rotors are blurred discs and the searchlight's beam is a soft
    strip, both drawn over the finished picture, one draw each: cheap on a phone. HV.S is what is drawn this frame: the night's (heliShow)
@@ -8,6 +8,8 @@
 const HV = {S: null, P: null, PB: null, va: null, n: 0, bva: null, tex: null, aim: null, spin: 0, t: 0, fail: 0};
 
 /* ---------- the model ---------- */
+/* how far out the side of the cabin is at height y (along the door it is the same all the way) */
+const heliSide = y => 1.30 * max(0, 1 - abs((y + .01) / 1.07) ** 4.2) ** (1 / 4.2);
 function heliModel() {
   const v = [], ix = []; let n = 0;
   const vt = (p, q, m) => { v.push(p[0], p[1], p[2], q[0], q[1], q[2], m); return n++ };
@@ -25,32 +27,41 @@ function heliModel() {
   const plate = (a, b, c0, c1, t, side, m) => { const s = mul(side, t / 2), A = add(a, s), B = add(b, s), C = sub(a, s), D = sub(b, s), k0 = [0, 0, -c0], k1 = [0, 0, -c1]; quad(A, B, add(B, k1), add(A, k0), m, side); quad(C, D, add(D, k1), add(C, k0), m, mul(side, -1)); quad(B, D, add(D, k1), add(B, k1), m, norm(sub(b, a))); quad(A, C, D, B, m, [0, 0, 1]); quad(add(A, k0), add(C, k0), add(D, k1), add(B, k1), m, [0, 0, -1]) };
   const box = (c, h, m, inn) => { for (const [a, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const q = [0, 0, 0]; q[a] = s; const u = (a + 1) % 3, w = (a + 2) % 3, P = (i, j) => { const p = [...c]; p[a] += s * h[a]; p[u] += i * h[u]; p[w] += j * h[w]; return p }; if (inn && a == 0 && s > 0) continue; quad(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), m, inn ? mul(q, -1) : q) } };
   /* the hull: nose, cabin, and the boom it runs out into. The door: a hole on the +x side */
-  const door = p => p[0] > .5 && p[2] < .98 && p[2] > -.72 && p[1] < .74 && p[1] > -.8;
-  loft([[2.95, .03, -.30, -.36, 2], [2.86, .34, -.06, -.62, 2.1], [2.55, .62, .20, -.80, 2.3], [2.1, .83, .52, -.90, 2.5], [1.55, .97, .86, -.95, 2.8], [.95, 1.03, 1.02, -.97, 3.2], [.2, 1.05, 1.08, -.97, 3.4], [-.6, 1.04, 1.08, -.95, 3.3], [-1.25, 1.0, 1.06, -.93, 3.1], [-1.85, .84, 1.0, -.72, 2.7], [-2.5, .48, .94, -.05, 2.3], [-3.3, .27, .86, .30, 2], [-4.6, .20, .79, .39, 2], [-6.0, .15, .75, .46, 2], [-6.55, .11, .73, .50, 2]], 48, 5, 0, door);
-  /* inside: a box open to the door, a bench along the back wall */
-  box([.18, -.03, .13], [.80, .80, .86], 2, 1); box([-.34, -.62, .13], [.24, .2, .8], 7); box([-.55, -.1, .13], [.05, .36, .8], 7);
-  /* the door's frame and sill, the door itself slid back along the hull */
-  tube([[1.0, -.80, -.74], [1.035, -.80, 1.0]], .035, 1); tube([[1.0, .76, 1.3], [1.045, .76, .2], [.93, .78, -1.8]], .03, 1);
-  { const P = (y, z) => [1.10 - .05 * max(0, y) - .02 * y * y - (z < -1.25 ? (-1.25 - z) * .24 : 0), y, z], Z = [-.78, -1.02, -1.26, -1.5, -1.74], Y = [-.74, -.35, .05, .4, .72]; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const a = P(Y[j], Z[i]), b = P(Y[j], Z[i + 1]), c = P(Y[j + 1], Z[i + 1]), d = P(Y[j + 1], Z[i]); quad(a, b, c, d, 6, norm([1, .08, -.1])) } }
+  const C = HC.cab, [D0, D1, DT] = C.door, cab = [1.30, 1.06, -1.08, 4.2], door = p => p[0] > .5 && p[2] < D1 && p[2] > D0 && p[1] < DT && p[1] > C.floor - .02;
+  loft([[4.27, .04, -.40, -.48, 2], [4.14, .44, -.08, -.74, 2.1], [3.72, .80, .24, -.92, 2.3], [3.05, 1.05, .62, -1.01, 2.6], [2.25, 1.22, .93, -1.06, 3.2], [1.70, ...cab], [D1, ...cab], [.3, ...cab], [D0, ...cab], [-1.9, ...cab], [-2.95, 1.25, 1.05, -.99, 3.6], [-3.9, .84, 1.0, -.47, 2.7], [-4.9, .46, .94, .10, 2.3], [-6.6, .31, .87, .31, 2], [-8.5, .22, .82, .44, 2], [-9.35, .16, .80, .50, 2]], 48, 5, 0, door);
+  /* inside: the lining round the cabin from the floor up over the roof, its two ends, the floor; a bench along the far side with its back of webbing */
+  { const Z0 = -1.34, Z1 = 1.46, F = C.floor, R = C.roof, L = [[1.10, F], [-1.07, F], [-1.19, -.55], [-1.22, .3], [-1.10, R - .06], [-.95, R], [1.02, R], [1.20, DT + .01]], wall = (a, b, z0, z1, m) => quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1], m, norm([b[1] - a[1], a[0] - b[0], 0]));
+    for (let i = 0; i < 7; i++) wall(L[i], L[i + 1], Z0, Z1, i ? 2 : 8); for (const [a, b] of [[Z0, D0], [D1, Z1]]) { const M = [[1.20, DT + .01], [1.22, .2], [1.19, -.55], [1.10, F]]; for (let i = 0; i < 3; i++) wall(M[i], M[i + 1], a, b, 2) }
+    for (const [z, s] of [[Z0, 1], [Z1, -1]]) { const M = [...L, [1.22, .2], [1.19, -.55]], k = vt([0, 0, z], [0, 0, s], 2); for (const q of M) vt([q[0], q[1], z], [0, 0, s], 2); for (let i = 0; i < M.length; i++) ix.push(k, k + 1 + i, k + 1 + (i + 1) % M.length) }
+    /* the sill: between the floor and the skin */quad([1.10, F, D0], [heliSide(F) + .01, F, D0], [heliSide(F) + .01, F, D1], [1.10, F, D1], 1, [0, 1, 0]); }
+  box([-.66, C.seat - .03, -.02], [.20, .03, 1.22], 7); box([-1.13, C.seat + .36, -.02], [.015, .27, 1.22], 7);
+  for (const z of [-1.18, -.62, -.02, .58, 1.14]) { tube([[-.50, C.floor, z], [-.50, C.seat - .05, z]], .014, 3, 6); tube([[-.50, C.seat - .05, z], [-1.16, C.seat - .05, z]], .014, 3, 6) } tube([[-.475, C.seat - .03, -1.24], [-.475, C.seat - .03, 1.20]], .018, 3, 6);
+  /* the door's frame, its rail along the hull, the bar to hold on to beside it, the rail under the roof inside; the door itself slid back */
+  const post = z => [C.floor - .01, -.6, -.2, .2, .5, DT].map(y => [heliSide(y) + .005, y, z]); for (const z of [D0, D1]) tube(post(z), .026, 1); tube([[heliSide(C.floor) + .005, C.floor - .012, D0 - .02], [heliSide(C.floor) + .005, C.floor - .012, D1 + .02]], .026, 1); tube([[heliSide(DT) + .01, DT + .015, D1 + .03], [heliSide(DT) + .01, DT + .015, D0], [heliSide(DT) - .02, DT + .03, -2.9]], .026, 1);
+  tube([[1.29, -.34, 1.245], [1.345, -.30, 1.245], [1.345, .38, 1.245], [1.29, .42, 1.245]], .014, 3, 7); tube([[.80, C.roof, 1.2], [.80, .60, 1.15], [.80, .60, -1.05], [.80, C.roof, -1.1]], .013, 3, 7);
+  { const P = (y, z) => [heliSide(y) + .05 - .10 * max(0, -2.3 - z), y, z], N = y => norm([1, .5 * Math.sign(y) * abs(y) ** 3, 0]), Z = [D0 - .05, -1.3, -1.8, -2.3, -2.78], Y = [C.floor + .01, -.75, -.5, -.2, .2, .48, DT - .02]; for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { const a = P(Y[j], Z[i]), b = P(Y[j], Z[i + 1]), c = P(Y[j + 1], Z[i + 1]), d = P(Y[j + 1], Z[i]), k = n; vt(a, N(Y[j]), 6); vt(b, N(Y[j]), 6); vt(c, N(Y[j + 1]), 6); vt(d, N(Y[j + 1]), 6); ix.push(k, k + 1, k + 2, k, k + 2, k + 3) }
+    for (let j = 0; j < 6; j++) { const a = P(Y[j], Z[0]), b = P(Y[j + 1], Z[0]); quad(a, b, [b[0] - .045, b[1], b[2]], [a[0] - .045, a[1], a[2]], 1, [0, 0, 1]) } }
   /* engine: cowling, intakes, exhausts, mast and hub */
-  loft([[1.25, .06, 1.06, .98, 2], [1.0, .34, 1.26, .9, 2.2], [.45, .50, 1.50, .9, 2.6], [-.5, .54, 1.56, .9, 2.8], [-1.4, .46, 1.44, .9, 2.4], [-2.1, .26, 1.18, .88, 2.1], [-2.6, .05, .98, .9, 2]], 28, 4, 5);
-  for (const s of [-1, 1]) { tube([[s * .42, 1.28, .86], [s * .44, 1.27, .55]], [.15, .17], 1, 12); tube([[s * .34, 1.30, -1.35], [s * .50, 1.33, -1.75], [s * .60, 1.35, -2.0]], [.12, .125, .13], 1, 12) }
-  tube([[0, 1.45, 0], [0, 1.72, 0], [0, 2.04, 0]], [.20, .09, .08], 1, 12); tube([[0, 1.90, 0], [0, 1.98, 0], [0, 2.10, 0], [0, 2.14, 0]], [.05, .25, .22, .05], 1, 14);
-  for (let k = 0; k < 4; k++) { const a = k * TAU / 4; tube([[cos(a) * .12, 2.02, sin(a) * .12], [cos(a) * .62, 2.05, sin(a) * .62]], [.07, .045], 1, 6) }
+  loft([[1.85, .07, 1.06, .96, 2], [1.45, .46, 1.30, .88, 2.2], [.65, .66, 1.58, .88, 2.6], [-.7, .70, 1.64, .88, 2.8], [-2.0, .60, 1.52, .88, 2.4], [-3.0, .35, 1.22, .86, 2.1], [-3.7, .06, 1.0, .88, 2]], 28, 4, 5);
+  for (const s of [-1, 1]) { tube([[s * .55, 1.34, 1.24], [s * .58, 1.33, .80]], [.17, .19], 1, 12); tube([[s * .46, 1.38, -1.95], [s * .68, 1.42, -2.5], [s * .82, 1.45, -2.85]], [.135, .14, .145], 1, 12) }
+  tube([[0, 1.5, 0], [0, 1.85, 0], [0, HC.mast - .04, 0]], [.24, .11, .095], 1, 12); tube([[0, 2.16, 0], [0, 2.24, 0], [0, 2.38, 0], [0, 2.43, 0]], [.06, .30, .26, .06], 1, 14);
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4; tube([[cos(a) * .15, 2.30, sin(a) * .15], [cos(a) * .90, HC.mast - .01, sin(a) * .90]], [.08, .055], 1, 6) }
   /* tail: fin, a keel under it, the level plane with its ends, the tail rotor's gearbox */
-  plate([0, .62, -5.75], [0, 1.95, -6.55], 1.0, .55, .09, [1, 0, 0], 0); plate([0, .55, -6.0], [0, -.12, -6.5], .7, .35, .07, [1, 0, 0], 0);
-  plate([-1.15, .66, -4.75], [1.15, .66, -4.75], .52, .52, .06, [0, 1, 0], 0); for (const s of [-1, 1]) plate([s * 1.15, .34, -4.7], [s * 1.15, 1.04, -4.86], .66, .5, .04, [1, 0, 0], 5);
-  tube([[.02, 1.12, -6.62], [-.30, 1.12, -6.62]], [.11, .07], 1, 10);
-  /* skids */
-  for (const s of [-1, 1]) { tube([[s * 1.10, -1.45, 2.05], [s * 1.12, -1.66, 1.78], [s * 1.12, -1.72, 1.4], [s * 1.12, -1.72, -1.5], [s * 1.12, -1.70, -1.75]], [.03, .042, .045, .045, .03], 3, 8); for (const z of [1.05, -.95]) tube([[s * .5, -.93, z], [s * .86, -1.1, z], [s * 1.12, -1.70, z]], .04, 3, 8); tube([[s * 1.15, -1.36, .75], [s * 1.15, -1.36, -.6]], .03, 3, 6); for (const z of [.7, -.55]) tube([[s * 1.15, -1.36, z], [s * 1.0, -1.40, z]], .02, 3, 5) }
-  /* the hoist over the door, wipers, a pitot, the wire cutter, aerials, the searchlight under the nose */
-  box([.92, 1.10, .15], [.16, .13, .2], 1); tube([[.85, 1.14, .15], [1.25, 1.16, .15], [1.46, 1.06, .15]], [.06, .055, .045], 1, 8); tube([[1.42, 1.08, .15], [1.42, .92, .15]], [.07, .05], 1, 10);
-  tube([[.5, -.42, 2.62], [.5, -.44, 3.05]], .014, 1, 5); tube([[0, .56, 2.1], [0, .86, 2.32]], [.03, .012], 1, 5); tube([[0, 1.0, -3.2], [0, 1.42, -3.5]], .012, 1, 4); tube([[.1, -.9, -.9], [.1, -1.15, -1.15]], .014, 1, 4);
-  tube([[0, -.98, 1.75], [0, -1.12, 1.78]], [.05, .05], 1, 8); tube([[0, -1.13, 1.60], [0, -1.14, 1.74], [0, -1.17, 1.98]], [.09, .16, .19], 1, 14); { const c = [0, -1.17, 1.97], k = vt(c, [0, 0, 1], 4); for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; vt([cos(a) * .17, c[1] + sin(a) * .17, c[2]], [0, 0, 1], 4); if (i) ix.push(k, k + i, k + i + 1) } }
+  plate([0, .68, -8.2], [0, 2.45, -9.33], 1.4, .75, .11, [1, 0, 0], 0); plate([0, .60, -8.55], [0, -.24, -9.2], .95, .48, .09, [1, 0, 0], 0);
+  plate([-1.6, .74, -6.75], [1.6, .74, -6.75], .72, .72, .08, [0, 1, 0], 0); for (const s of [-1, 1]) plate([s * 1.6, .32, -6.68], [s * 1.6, 1.22, -6.9], .90, .68, .05, [1, 0, 0], 5);
+  tube([[.05, 1.55, -9.45], [-.28, 1.55, -9.45]], [.14, .08], 1, 10);
+  /* skids, and the step along them on both sides, for feet */
+  for (const s of [-1, 1]) {
+    tube([[s * 1.31, -1.46, 2.86], [s * 1.33, -1.68, 2.52], [s * 1.33, -1.77, 2.05], [s * 1.33, -1.77, -2.1], [s * 1.33, -1.75, -2.4]], [.032, .046, .05, .05, .034], 3, 8); for (const z of [1.50, -1.35]) tube([[s * .6, -1.02, z], [s * 1.0, -1.20, z], [s * 1.33, -1.75, z]], .048, 3, 8);
+    const [x, y] = C.step; box([s * x, y - .014, .28], [.105, .014, 1.06], 3); for (const z of [1.28, .28, -.72]) { tube([[s * 1.33, -1.74, z], [s * (x - .02), y - .03, z]], .016, 3, 6); tube([[s * .95, -1.07, z], [s * (x - .09), y - .02, z]], .016, 3, 6) } }
+  /* the hoist on its arm over the door, a stay under it; wipers, a pitot, the wire cutter, aerials, the searchlight under the nose */
+  { const [x, y, z] = HC.hook; box([1.04, 1.06, z], [.13, .09, .16], 1); tube([[.98, 1.15, z], [1.25, 1.22, z], [x, y + .20, z]], [.055, .05, .042], 1, 8); tube([[1.235, .80, z], [1.60, 1.19, z]], .018, 3, 6); box([1.52, 1.31, z], [.17, .09, .11], 1); tube([[x, y + .24, z], [x, y + .08, z]], [.055, .05], 1, 10); tube([[x, y + .08, z], [x, y - .03, z]], .016, 3, 6) }
+  for (const s of [-1, 1]) tube([[s * .12, .02, 3.98], [s * .42, .22, 3.72]], .009, 1, 4); tube([[.62, -.52, 3.80], [.62, -.54, 4.35]], .016, 1, 5); tube([[0, .62, 3.05], [0, .98, 3.35]], [.034, .014], 1, 5); tube([[0, 1.0, -4.6], [0, 1.46, -5.0]], .012, 1, 4); tube([[.12, -1.0, -1.3], [.12, -1.32, -1.6]], .014, 1, 4);
+  tube([[0, -1.04, 2.45], [0, -1.22, 2.50]], [.05, .05], 1, 8); tube([[0, -1.25, 2.28], [0, -1.26, 2.46], [0, -1.29, 2.74]], [.10, .18, .215], 1, 14); { const c = [0, -1.29, 2.73], k = vt(c, [0, 0, 1], 4); for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; vt([cos(a) * .195, c[1] + sin(a) * .195, c[2]], [0, 0, 1], 4); if (i) ix.push(k, k + i, k + i + 1) } }
   return {v: new Float32Array(v), ix: new Uint16Array(ix), n: ix.length};
 }
 /* where its lamps are: [place, colour, kind] 0 steady, 1 flashing red, 2 white double flash */
-const HLAMP = [[[1.10, -.05, 1.35], [6, .35, .2], 0], [[-1.10, -.05, 1.35], [.3, 5, 1.2], 0], [[0, 1.0, -7.0], [4, 4, 3.6], 0], [[0, 1.62, -1.1], [16, .9, .5], 1], [[0, -1.02, -.4], [16, .9, .5], 1], [[0, 2.02, -6.95], [26, 26, 28], 2]];
+const HLAMP = [[[1.27, -.10, 1.95], [6, .35, .2], 0], [[-1.27, -.10, 1.95], [.3, 5, 1.2], 0], [[0, 1.05, -10.0], [4, 4, 3.6], 0], [[0, 1.70, -1.3], [16, .9, .5], 1], [[0, -1.13, -.6], [16, .9, .5], 1], [[0, 2.52, -9.75], [26, 26, 28], 2]];
 
 /* ---------- the programs ---------- */
 const HELI_VS = `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aM;uniform mat4 uVP;uniform vec3 uRx,uRy,uRz,uO;out vec3 vP,vN,vO,vQ;flat out float vM;
@@ -62,24 +73,28 @@ float rb(vec2 p,vec2 c,vec2 h,float r){vec2 q=abs(p-c)-h+r;return length(max(q,0
 void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec3 p=vO;float R=.42,sp=1.1,gl=0.,ao=1.;vec3 A=vec3(.5),E=vec3(0);
  float n=texture(uNo,p.zy*.37+p.x*.11).r*.6+texture(uNo,p.zy*1.9).g*.4,px=length(fwidth(p.zy))+.002;
  if(vM<.5||vM>4.5&&vM<6.5){/* paint: white above, red below, a dark line between, along a slope that rises to the tail */
-  float y=p.y-(-.30+.16*max(0.,-p.z-.6)-.02*p.z);A=mix(vec3(.46,.035,.022),vec3(.62,.61,.58),smoothstep(-px,px,y));A=mix(A,vec3(.05,.05,.055),smoothstep(px,-px,abs(y-.05)-.035));
+  float y=p.y-(-.32+.129*max(0.,-p.z-1.)-.015*p.z);A=mix(vec3(.46,.035,.022),vec3(.62,.61,.58),smoothstep(-px,px,y));A=mix(A,vec3(.05,.05,.055),smoothstep(px,-px,abs(y-.06)-.042));
   if(vM>4.5&&vM<5.5)A=vec3(.46,.035,.022);
-  /* glass: the nose, the pilots' doors, a window in the slid door and behind */
-  float g=9.;if(vM<.5){float x=abs(p.x);g=max(max(1.18-p.z,-(p.y+.18-(p.z-1.9)*.25)),p.y-.93+max(0.,1.5-p.z)*.3);g=max(g,.035-x);/* the post in the middle */
-   if(vQ.x*vQ.x>.25)g=min(g,rb(p.zy,vec2(1.36,.22),vec2(.0,.0),.0)+.0);float post=abs(p.z-1.62-(p.y-.2)*.25)-.05;if(x>.62)g=max(g,-post);
-   if(p.x<0.)g=min(g,rb(p.zy,vec2(.12,.28),vec2(.62,.32),.12));g=min(g,rb(p.zy,vec2(-1.22,.34),vec2(.24,.24),.1)+step(.5,-abs(vQ.x)+.6)*9.);}
-  if(vM>5.5)g=rb(p.zy,vec2(-1.26,.26),vec2(.32,.27),.1);
+  /* glass: the nose, the pilots' doors, the windows of the cabin on the far side, one in the slid door and one behind */
+  float g=9.;if(vM<.5){float x=abs(p.x);g=max(max(1.74-p.z,-(p.y+.19-(p.z-2.75)*.22)),p.y-.84+max(0.,2.2-p.z)*.35);g=max(g,.032-x);/* the post in the middle */
+   g=max(g,.03-abs(p.y-.62-(p.z-2.6)*.1)-step(x,.5));float post=abs(p.z-2.42-(p.y-.2)*.30)-.045;if(x>.72)g=max(g,-post);
+   if(p.x<0.)g=min(g,min(rb(p.zy,vec2(.86,.22),vec2(.42,.33),.11),rb(p.zy,vec2(-.14,.22),vec2(.42,.33),.11)));g=min(g,rb(p.zy,vec2(-2.28,.28),vec2(.30,.27),.1)+step(.5,-abs(vQ.x)+.6)*9.);}
+  if(vM>5.5)g=rb(p.zy,vec2(-1.72,.18),vec2(.66,.30),.11);
   gl=smoothstep(px,-px,g);float seal=smoothstep(px,-px,abs(g)-.022);
-  /* seams, rivets, dirt running back from the engine, the word on the boom */
-  float s=1.;if(vM<.5){s=min(min(abs(p.z+.85),abs(p.z+2.45)),abs(p.z+4.5));s=min(s,abs(p.z-1.12)+step(.95,p.y));}A*=mix(.45,1.,smoothstep(0.,.012+px,s));
-  A*=.72+.4*n;A=mix(A,vec3(.035,.033,.03),clamp(smoothstep(-.6,-3.,p.z)*smoothstep(.4,1.1,p.y)*(.3+n)*.8+smoothstep(-.55,-1.,p.y)*n*.6,0.,.75));
-  if(vM<.5&&p.z<-2.55&&p.z>-4.45&&abs(vQ.x)>.6){vec2 u=vec2((p.z+4.42)/1.85,(p.y-.36-(p.z+3.5)*-.015)/.42);if(p.x>0.)u.x=1.-u.x;if(u.y>0.&&u.y<1.)A=mix(A,vec3(.40,.03,.02),texture(uLet,vec2(u.x,1.-u.y)).r*.9);}
+  /* seams with their rivets, dirt running back from the engine, the word on the boom */
+  float s=1.;if(vM<.5){s=min(min(abs(p.z+.96),abs(p.z+3.05)),min(abs(p.z+4.95),abs(p.z+7.1)));s=min(s,abs(p.z-1.52)+step(1.0,p.y));vec2 rv=vec2((fract(p.y*(1.+abs(vQ.y)*0.)/.075)-.5)*.075,s-.035);A*=1.-.4*smoothstep(.007,.004,length(rv))*smoothstep(.012,.003,px);}A*=mix(.45,1.,smoothstep(0.,.010+px,s));
+  A*=.72+.4*n;A=mix(A,vec3(.035,.033,.03),clamp(smoothstep(-.9,-4.3,p.z)*smoothstep(.4,1.1,p.y)*(.3+n)*.8+smoothstep(-.62,-1.1,p.y)*n*.6,0.,.75));
+  if(vM<.5&&p.z<-5.1&&p.z>-8.&&abs(vQ.x)>.6){vec2 u=vec2((p.z+7.95)/2.8,(p.y-.545+(p.z+5.2)*.026)/.40+.5);if(p.x>0.)u.x=1.-u.x;if(u.y>0.&&u.y<1.&&u.x>0.&&u.x<1.)A=mix(A,vec3(.40,.03,.02),texture(uLet,vec2(u.x,1.-u.y)).r*.9);}
   A=mix(A,vec3(.02),seal);R=mix(R,.6,n*.5);
  }else if(vM<1.5||vM>2.5&&vM<3.5){A=vec3(.075,.075,.08)*(.7+.6*n);R=.45;sp=1.8;if(vM>2.5)A*=1.5;}
- else if(vM<2.5||vM>6.5){/* inside: grey quilted lining, an orange bench, a dim lamp on the ceiling */A=vM>6.5?vec3(.42,.10,.02):vec3(.16,.165,.16)*(.8+.3*step(.5,fract(p.z*4.))*step(.5,fract(p.y*4.)));R=.85;sp=.2;vec3 L=vec3(.3,.72,.1)-p;E=A*vec3(1.,.72,.42)*uIn*max(dot(normalize(L),normalize(vQ)),.12)/(.35+dot(L,L));}
+ else if(vM<2.5||vM>6.5){/* inside: grey quilted lining with its seams, a ribbed floor, an orange bench with its webbing, a dim lamp on the ceiling */
+  if(vM>7.5)A=vec3(.085,.088,.09)*(.75+.5*smoothstep(.35,.5,abs(fract(p.x*14.)-.5))*smoothstep(.05,.01,px));
+  else if(vM>6.5){float w=min(abs(fract(p.z*5.)-.5),p.y>-.4?abs(fract(p.y*5.)-.5):1.);A=vec3(.42,.10,.02)*mix(.45,1.,smoothstep(.02,.06+px*5.,w));}
+  else{vec2 q=abs(fract(vec2(p.z*2.8,(abs(vQ.y)>.7?p.x:p.y)*2.8))-.5);A=vec3(.17,.175,.17)*mix(.55,1.,smoothstep(.5,.44-px*2.,max(q.x,q.y)));if(p.x<-1.1){float w=min(rb(p.zy,vec2(.86,.22),vec2(.40,.31),.11),rb(p.zy,vec2(-.14,.22),vec2(.40,.31),.11));A=mix(A,vec3(.012,.014,.018),smoothstep(px,-px,w));E=uAmU*.5*smoothstep(px,-px,w);}}
+  A*=.8+.3*n;R=.85;sp=.2;vec3 L=vec3(.1,.74,.2)-p;E+=A*vec3(1.,.72,.42)*uIn*1.5*max(dot(normalize(L),normalize(vQ)),.12)/(.45+dot(L,L));}
  else{A=vec3(.3);E=vec3(9.,8.6,7.4)*uLamp;R=.2;}
  if(!gl_FrontFacing&&vM>.5)N=dot(N,V)<0.?-N:N;
- vec3 c;if(gl>.01){/* dark glass that shows the sky, a little light from the instruments through it */vec3 G=vec3(.012,.014,.017);vec3 r=reflect(-V,N);float f=.05+.95*pow(1.-max(dot(N,V),0.),5.);vec3 gc=lit(vP,N,N,G,.12,1.,0.,3.)+mix(uAmD*.4,uAmU*1.6,smoothstep(-.1,.5,r.y))*(.07+f)+vec3(.02,.05,.03)*uIn*smoothstep(1.2,2.4,p.z)*smoothstep(.1,-.2,p.y);c=mix(lit(vP,N,N,A,R,ao,0.,sp),gc,gl);}
+ vec3 c;if(gl>.01){/* dark glass that shows the sky, a little light from the instruments through it */vec3 G=vec3(.012,.014,.017);vec3 r=reflect(-V,N);float f=.05+.95*pow(1.-max(dot(N,V),0.),5.);vec3 gc=lit(vP,N,N,G,.12,1.,0.,3.)+mix(uAmD*.4,uAmU*1.6,smoothstep(-.1,.5,r.y))*(.07+f)+vec3(.02,.05,.03)*uIn*smoothstep(1.8,3.4,p.z)*smoothstep(.1,-.2,p.y);c=mix(lit(vP,N,N,A,R,ao,0.,sp),gc,gl);}
  else c=lit(vP,N,N,A,R,ao,0.,sp);
  /* the ground it lights up shines back at its belly */o=vec4(c+E+A*(uAmU*.8+vec3(.011,.0105,.0095)*uLamp*(.65-.35*N.y)),1.);}`;
 /* the blurred rotors and the beam. uK: 0 a rotor's disc, 1 the beam, 2 the rope */
@@ -113,7 +128,7 @@ function heliInit() {
 const heliSeen = (S, far) => { const V = HV.S; return V && dist(V.H.p, S.cam) < far ? V : null };
 /* the hull, with everything solid (30-render, main pass) */
 function heliDraw(LU, S, cam, fr) {
-  const V = heliSeen(S, 1500); if (!V || !inFr(fr, ...V.H.p, 8) || !heliInit()) return; const H = V.H, P = HV.P;
+  const V = heliSeen(S, 1500); if (!V || !inFr(fr, ...V.H.p, 11.5) || !heliInit()) return; const H = V.H, P = HV.P;
   gl.useProgram(P.p); setU(P, {...LU, uKp: 0, uRx: H.R.slice(0, 3), uRy: H.R.slice(3, 6), uRz: H.R.slice(6, 9), uO: H.p, uLet: T(HV.tex, 9), uIn: V.dim ?? 1, uLamp: V.beam ? 1 : .05}); gl.bindVertexArray(HV.va); gl.drawElements(gl.TRIANGLES, HV.n, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null); ST.dc++;
 }
 /* what one sees through: the rotors, the beam, and the rope (30-render, over the finished scene before the mist) */
@@ -122,8 +137,8 @@ function heliBlur(S, R, VP) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f); gl.viewport(0, 0, R.w, R.h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
   gl.useProgram(P.p); gl.bindVertexArray(HV.bva); const draw = u => { setU(P, {uVP: VP, uTime: S.time, uNo: T(TNoise, 2), uC: [0, 0, 0], uX: S.cam, uY: [0, 1, 0], uB: [0, 0, 0], ...u}); gl.drawArrays(gl.TRIANGLES, 0, HV.bn); ST.dc++ }, sky = env.amU.map((v, i) => v * .10 + (env.fogC || [0, 0, 0])[i] * .3 + .0012);
   if (V.rope) { const Q = V.rope, l = dist(Q.top, Q.foot); if (l > .3) { gl.depthMask(true); draw({uK: 2, uA: Q.top, uB: Q.foot, uC: Q.bow || [0, 0, 0], uW: [max(.016, d * .0009), max(.016, dist(Q.foot, S.cam) * .0009), 0, 0], uCol: [...env.amU.map((v, i) => v * [.6, .5, .36][i] + .006 + (V.beam ? .10 : 0) * [1, .9, .7][i]), 1]}); gl.depthMask(false) } }
-  draw({uK: 0, uA: heliW(H, [0, 2.06, 0]), uX: mul(ax([1, 0, 0]), 5.3), uY: mul(ax([0, 0, 1]), 5.3), uW: [1, 4, frac(HV.spin * 1.9), 0], uCol: [...sky, .95]});
-  draw({uK: 0, uA: heliW(H, [-.32, 1.12, -6.62]), uX: mul(ax([0, 1, 0]), .92), uY: mul(ax([0, 0, 1]), .92), uW: [0, 2, frac(HV.spin * 5.3), 0], uCol: [...sky, .9]});
+  draw({uK: 0, uA: heliW(H, [0, HC.mast, 0]), uX: mul(ax([1, 0, 0]), HC.rotor), uY: mul(ax([0, 0, 1]), HC.rotor), uW: [1, 4, frac(HV.spin * 1.9), 0], uCol: [...sky, .95]});
+  draw({uK: 0, uA: heliW(H, HC.tail.slice(0, 3)), uX: mul(ax([0, 1, 0]), HC.tail[3]), uY: mul(ax([0, 0, 1]), HC.tail[3]), uW: [0, 2, frac(HV.spin * 5.3), 0], uCol: [...sky, .9]});
   if (V.beam) { const B = V.beam, l = dist(B.p, B.to), e = wxAt(), k = (V.bk ?? 1) * (.55 + 1.1 * max(e.f, e.r * .7)); gl.blendFunc(gl.ONE, gl.ONE); draw({uK: 1, uA: B.p, uB: B.to, uW: [.15, l * .115, 0, 0], uCol: [1.0 * k, .97 * k, .86 * k, .05 * (V.day ?? 1)]}) }
   gl.bindVertexArray(null); gl.depthMask(true); gl.disable(gl.BLEND);
 }
@@ -146,9 +161,9 @@ function heliShow(dt) {
   const h = G.md && G.md.hl, H = G.phase == 'play' ? heliAt(G.t) : null; if (!H) { HV.aim = null; return HV.S = null }
   const w = heliAim(H, h, G.t); HV.aim = !HV.aim || dist(HV.aim, w) > 90 ? w : mix3(w, HV.aim, exp(-2.4 * dt));
   const Q = heliRope(G.t, h, H); if (Q && Q.q > .02) { const s = sin(G.t * .7) * .18, l = HV.slack = damp(HV.slack ?? 1, h.up.length ? 0 : 1, 3, dt); Q.bow = [s * l, 0, .2 * l * cos(G.t * .57)] }
-  return HV.S = {H, rope: Q && Q.q > .02 ? Q : null, beam: heliBeam(H, HV.aim)};
+  return HV.S = {H, loud: 1.2, rope: Q && Q.q > .02 ? Q : null, beam: heliBeam(H, HV.aim), cab: h.ab.length || h.up.length ? 1 : 0};
 }
-const heliBeam = (H, to) => { const p = heliW(H, [0, -1.17, 1.8]), d = norm(sub(to, p)); return {p: madd(p, d, .3), to: madd(to, d, 1.5), d} };
+const heliBeam = (H, to) => { const p = heliW(H, [0, -1.29, 2.55]), d = norm(sub(to, p)); return {p: madd(p, d, .3), to: madd(to, d, 1.5), d} };
 /* called with the other lights of the frame (55 modeLights; the films at the end: 92a) */
 function heliLights(cam, LC, parts, dt) {
   const V = heliShow(dt); HV.spin += dt; if (!V) return; const H = V.H, d = dist(H.p, cam), t = T0; if (d > 1600) return;
@@ -160,22 +175,24 @@ function heliLights(cam, LC, parts, dt) {
     const f = smooth(.72, .995, dot(norm(sub(cam, B.p)), B.d)); parts.push({p: B.p, s: .35 + d * .008 * (1 + 2 * f), t: 0, c: [(1.6 + 16 * f) * day, (1.55 + 15.5 * f) * day, (1.4 + 13.5 * f) * day, 1]});
     if (d > 60) { const g = clamp((d - 60) / 100) * .5 * day; parts.push({p: add(B.to, [0, 1, 0]), s: 7, t: 0, c: [.20 * g, .19 * g, .16 * g, 1]}) }
   }
+  /* the lamp under the cabin's roof, on whoever sits there */
+  if (V.cab && d < 60) LC.push({p: heliW(H, [.1, .66, .2]), c: [1.5 * V.cab, 1.08 * V.cab, .66 * V.cab], r: 5, keep: d < 30 ? 1 : 0, i: 78});
   for (const [o, c, k] of HLAMP) {
     const b = k == 1 ? pow(max(0, sin(t * 4.4 + (o[1] > 0 ? 0 : 1.6))), 6) : k == 2 ? (frac(t * .8) < .045 || frac(t * .8 - .13) < .045 ? 1 : 0) : 1; if (b < .02) continue;
     const p = heliW(H, o); parts.push({p, s: (k ? .30 : .13) + d * (k ? .0048 : .0026), t: 0, c: [c[0] * b * day, c[1] * b * day, c[2] * b * day, 1]});
     if (k == 1 && d < 60) LC.push({p, c: [26 * b, 2.2 * b, 1.2 * b], r: 26, i: 77});
   }
   /* the wind from its rotor: dust and leaves blown out along the ground, low mist torn round */
-  const g = terrainH(H.p[0], H.p[2]), lo = H.p[1] - g, w = clamp(1.35 - lo / 62) * (H.hov ?? 0), near = hypot(H.p[0] - cam[0], H.p[2] - cam[2]); HV.wind = w * clamp(1.4 - near / 75);
-  if (w > .05 && near < 70) for (let n = 0; n < 3; n++) if (random() < dt * 26 * w) {
-    const a = random() * TAU, r = 2.5 + random() * 7, x = H.p[0] + cos(a) * r, z = H.p[2] + sin(a) * r, v = (5 + random() * 5) * w, y = terrainH(x, z), wet = wxAt().r > .15 || SEA.n;
+  const g = terrainH(H.p[0], H.p[2]), lo = H.p[1] - g, w = clamp(1.42 - lo / 72) * (H.hov ?? 0), near = hypot(H.p[0] - cam[0], H.p[2] - cam[2]); HV.wind = w * clamp(1.45 - near / 85);
+  if (w > .05 && near < 80) for (let n = 0; n < 3; n++) if (random() < dt * 26 * w) {
+    const a = random() * TAU, r = 3 + random() * 9.5, x = H.p[0] + cos(a) * r, z = H.p[2] + sin(a) * r, v = (5 + random() * 5) * w, y = terrainH(x, z), wet = wxAt().r > .15 || SEA.n;
     if (n && !wet) part({p: [x, y + .1 + random() * .4, z], v: [cos(a + .5) * v, .7 + random() * 1.6, sin(a + .5) * v], g: 1.6, life: 1.1 + random(), s: .022 + random() * .02, t: 4, c: [.05, .036, .018, .9]});
     else part({p: [x, y + .3, z], v: [cos(a + .4) * v * .8, .5, sin(a + .4) * v * .8], life: 1.7, s: .6, gr: 1.5, t: 3, c: [env.fogC[0] * 1.5 + .004, env.fogC[1] * 1.5 + .004, env.fogC[2] * 1.5 + .004, .16 * w]});
   }
 }
 /* how its wind takes the smoke of the flares at p: {w how much, x, z which way: out from under it, away from the rope}, or null */
 function heliBlow(p) {
-  const V = HV.S, H = V && V.H; if (!H || H.p[1] < p[1]) return null; const d = hypot(H.p[0] - p[0], H.p[2] - p[2]), w = (H.hov ?? 0) * smooth(26, 9, d); if (w < .01) return null;
+  const V = HV.S, H = V && V.H; if (!H || H.p[1] < p[1]) return null; const d = hypot(H.p[0] - p[0], H.p[2] - p[2]), w = (H.hov ?? 0) * smooth(31, 11, d); if (w < .01) return null;
   const s = G.md && G.md.hl && !HV.film && heliPlace(G.md.hl.i), a = s ? [p[0] - s.f[0], p[2] - s.f[2]] : [p[0] - H.p[0], p[2] - H.p[2]], l = hypot(...a) || 1; return {w, x: a[0] / l, z: a[1] / l};
 }
 /* the trees and the grass move under it, the rain is driven aside: the wind near the camera, for the shaders (after 31c set the night's) */
