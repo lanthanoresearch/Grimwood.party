@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="7bb8f84bb723">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="1b0449e0bd56">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -13080,7 +13080,7 @@ function chunk(cx,cz){const k=cx*4096+cz;let c=chunks.get(k);if(c){c.use=chunkCl
  for(const p of c.props){c.ymin=min(c.ymin,p.y);c.ymax=max(c.ymax,p.y+PT[p.k].r*2.5)}
  const r=rng((hsh(cx,cz,30)*4e9)>>>0);const ox=cx*CH,oz=cz*CH;const[rg]=regionAt(ox+32,oz+32);
  /* where loose things may lie: not on trails, water, props, buildings or over the rim */
- const ok=(x,z,m)=>{if(rimDist(x,z)>-4-m||FLD.on&&fieldAt(x,z).k||lootAt(x,z,m*1.4+.35,1)/* never on top of something to find (39c-loot) */)return 0;if(hypot(x,z)<14||x<0&&x>-30&&abs(z)<9)return 0;if(maskAt(x,z,0)>.2||maskAt(x,z,2)>.2||waterAt(x,z)!=null||spNear(x,z,m)||natNear(x,z,m))return 0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].r+m+.5)return 0;if(XS.on)return!siteOpen(x,z,m);const[g]=regionAt(x,z);return!(g.S&&hypot(x-g.x,z-g.z)<g.R+3+m)};
+ const ok=(x,z,m)=>{if(rimDist(x,z)>-4-m||FLD.on&&fieldAt(x,z).k||lootAt(x,z,m*1.4+.35,1)/* never on top of something to find (39c-loot) */)return 0;if(hypot(x,z)<14||x<0&&x>-30&&abs(z)<9)return 0;if(maskAt(x,z,0)>.2||maskAt(x,z,2)>.2||waterAt(x,z)!=null||spNear(x,z,m)||natNear(x,z,m))return 0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].r+m+.5)return 0;if(holeNear(x,z,m+.5))return 0;if(XS.on)return!siteOpen(x,z,m);const[g]=regionAt(x,z);return!(g.S&&hypot(x-g.x,z-g.z)<g.R+3+m)};
  /* (dens 2: one that is left out, for a house or a thing that lies there, changes nothing about the others: 20g) */const sm=XS.v>2;
  const nr=floor((RT[rg.t].rk||1)*(4+r()*6));for(let i=0;i<nr;i++){const x=ox+r()*CH,z=oz+r()*CH,big=r();const s=big<.14?1.5+r()*1.7:big<.45?.7+r()*.8:.22+r()*.45;const k=[s*(.8+.5*r()),s*(.6+.4*r()),s*(.8+.5*r())],yw=r()*TAU,v=floor(r()*3),y0=sm?r():0;if(!ok(x,z,s))continue;c.rocks.push({x,z,y:terrainH(x,z)-k[1]*(.12+.25*(sm?y0:r())),k,yaw:yw,v,c:cos(yw),s:sin(yw)})}
  /* outcrops and the rubble under cliffs: big boulders in clusters */
@@ -13109,7 +13109,7 @@ const toLoc=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw),X=x-r.x,Z=z-r.z;return[X*c
 const logGap=(l,x,z,u)=>u>terrainH(x,z)+.1;
 /* highest walkable surface; y = feet height (roofs and tops only count when you are above them) */
 /* (surf.lie: for somebody lying there, the height of the ground they are on; what stands higher than they can crawl over is beside them, never under them: 42d lieOver) */
-function surf(x,z,y){let h=terrainH(x,z),kind='earth';const h0=h;solids(x,z,4,c=>{for(const r of c.rocks){const dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>max(r.k[0],r.k[2])**2)continue;const u=(dx*r.c-dz*r.s)/r.k[0],w=(dx*r.s+dz*r.c)/r.k[2],q=u*u+w*w;if(r.st){if(q<1.1){const t=r.y+r.k[1]*.93;if(t>h&&!lieOver(t,h0)){h=t;kind='wood'}}continue}if(q<.93){const t=r.y+r.k[1]*.93*sqrt(1-q/.93*.96);if(t>h&&!lieOver(t,h0)){h=t;kind='rock'}}}
+function surf(x,z,y){let h=terrainH(x,z),kind='earth';/* down a well or a pit: its bottom (22h; surf.nh: for the creatures, too big for it; 2: for their feet, which go in to the knee) */if(surf.nh!=1){const b=holeFloor(x,z,y,h);if(b!=null)h=surf.nh?max(b,h-.7):b}const h0=h;solids(x,z,4,c=>{for(const r of c.rocks){const dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>max(r.k[0],r.k[2])**2)continue;const u=(dx*r.c-dz*r.s)/r.k[0],w=(dx*r.s+dz*r.c)/r.k[2],q=u*u+w*w;if(r.st){if(q<1.1){const t=r.y+r.k[1]*.93;if(t>h&&!lieOver(t,h0)){h=t;kind='wood'}}continue}if(q<.93){const t=r.y+r.k[1]*.93*sqrt(1-q/.93*.96);if(t>h&&!lieOver(t,h0)){h=t;kind='rock'}}}
   for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dz=l.b[2]-l.a[2],t=((x-l.a[0])*dx+(z-l.a[2])*dz)/(l.l*l.l);if(t<0||t>1)continue;const d=hypot(x-l.a[0]-dx*t,z-l.a[2]-dz*t),R=l.r*(1-.25*t);if(d<R){const m=lerp(l.a[1],l.b[1],t),q=m+sqrt(R*R-d*d);if(l.fe&&m-R>y+1.9)continue;/* (a felled tree that hangs in another, high over them: 88t) *//* (a body lying under a log is not on it: surf.und, 41-ragdoll logsOver) */if(surf.und!=null&&m>y+surf.und&&logGap(l,x,z,m-R)||lieOver(q,h0))continue;if(q>h){h=q;kind='wood'}}}});
  const s=structAt(x,z);if(s){const[u,w]=toLoc(s,x,z);if(s.t=='wreck'){const c=carStand(u,w,carThing&&y<s.h+1.55,carG(s)),t=s.h+c;if(c!=null&&!(lowOf()<1&&y<s.h+.6)&&t>h&&!lieOver(t,h)){h=t;kind='metal'}}
   const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08-roofSag(s,u,w);if(y>t-.7&&t>h&&!roofOpen(s,u,w)){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}}else if(H_.fl&&abs(u)<H_.w+.06&&abs(w)<H_.l+.06&&s.h+H_.fl>h){h=s.h+H_.fl;kind='wood'}for(const[t,x,z,X,Z,top,un]of boxR(s))if(t==s.t&&top<1.3&&!(un&&(lowOf()<1?y<s.h+top-.12:y+lowOf()<s.h+un))&&abs(u-x)<X+.02&&abs(w-z)<Z+.02&&y>s.h+top-.32&&s.h+top>h&&!lieOver(s.h+top,h)){h=s.h+top;kind='wood'}}
@@ -13135,7 +13135,7 @@ const clearOf=(p,r,k)=>{const l0=collide.low;collide.low=r*k;const w=collide([p[
 function collide(p,rad){collide.n=null;if(rad<.5&&rad>.2)sapsNear(p[0],p[2],o=>{const dx=p[0]-o[1],dz=p[2]-o[3],d=hypot(dx,dz),R=.05+o[4]*.2+rad*.6;if(d<R&&d>1e-4&&p[1]<o[2]+2){p[0]=o[1]+dx/d*R;p[2]=o[3]+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=1}});treesNear(p[0],p[2],t=>{if(p[1]>t.y+t.H*.6)return;const dx=p[0]-t.x,dz=p[2]-t.z,d=hypot(dx,dz),R=t.r*1.05+rad;if(d<R&&d>1e-4){p[0]=t.x+dx/d*R;p[2]=t.z+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=t.r<.13}});
  const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of segR(s)){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),th=s.t=='cabin'?.15:s.t=='house'?.10:.06,R=th+(t>0&&t<1||abs(a+X*t)>HOUSE[s.t].w-.01&&abs(b+Z*t)>HOUSE[s.t].l-.01?rad:/* the edge of a doorway or a hole: shoulders turn, and only the body itself has to clear it (a door more than a metre wide let you through in its middle third) */rad>.35?rad*.78:min(rad,.2));if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
   if(s.t=='lamp'){const D=hypot(u,w),R=rad+.12;if(D<R&&D>1e-4){u*=R/D;w*=R/D;ch=1}}/* solid boxes: you stop at their sides unless you are already up on them */for(const[t,x,z,X,Z,top,un]of boxR(s))if(t==s.t&&p[1]<s.h+top-.3&&!(carThing&&t=='wreck')&&!(un&&p[1]+lowOf()<s.h+un+(lowOf()<1?.04:0))){const a=u-x,b=w-z,r=min(rad,.45),px=X+r-abs(a),pz=Z+r-abs(b);if(px>0&&pz>0){if(px<pz)u+=(a<0?-1:1)*px;else w+=(b<0?-1:1)*pz;ch=1}}if(ch){const q=toW(s,u,w),x=q[0]-p[0],z=q[1]-p[2],d=hypot(x,z);if(d>1e-4){collide.n=[x/d,z/d];collide.thin=0}p[0]=q[0];p[2]=q[1]}}
- propCollide(p,rad,collide);
+ propCollide(p,rad,collide);holeCollide(p,rad);/* (22h) */
  /* past the rim there is only the drop; this bound is far out over the chasm */const D_=hypot(p[0],p[2]),M_=WORLD_R+90;if(D_>M_){p[0]*=M_/D_;p[2]*=M_/D_}return p}
 function rayTree(a,b,rad=0){/* is the line blocked by a trunk / wall / hill */const D=dist(a,b),n=ceil(D/2.6);let hit=null,ht=1;for(let i=0;i<=n;i++){const t=i/n,p=mix3(a,b,t);if(terrainH(p[0],p[2])>p[1]+.1)return{t,hill:1};if(i&&i<n&&propHit(p,0))return{t,prop:1};treesNear(p[0],p[2],q=>{const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1,u=clamp(((q.x-a[0])*dx+(q.z-a[2])*dz)/L2);if(hypot(a[0]+dx*u-q.x,a[2]+dz*u-q.z)<q.r+rad&&u<ht&&u>.02&&u<.98){ht=u;hit={t:u,tree:q}}});if(hit)return hit}return treeHides(a,b)?{t:.5,log:1}:null}
 /* camera sweep: how far can a small ball travel from a to b before it touches anything solid? (sweep.thru: logs do not count) */
@@ -13165,7 +13165,7 @@ function terrainMesh(c,n){const w=n+3,st=CH/n,W=w+2,ox=c.cx*CH,oz=c.cz*CH,H=new 
 const tiles=new Map(),TL=16;
 function tile(tx,tz){const k=tx*8192+tz;let t=tiles.get(k);if(t){t.use=chunkClock;return t}const r=rng((hsh(tx,tz,60)*4e9)>>>0),o=[];const n=15,c=TL/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx*TL+(i+r())*c,z=tz*TL+(j+r())*c,a=r(),b=r(),yw=r()*TAU,d=n2(x/13+7,z/13),e=n2(x/22,z/22+30);let ty=-1,s=1;const[g]=a<.9?regionAt(x,z):[reg(0,0)];const st=structAt(x,z);if(st){const[u,w]=toLoc(st,x,z),sk=HOUSE[kindWas(st)];if(sk&&abs(u)<sk.w+.4&&abs(w)<sk.l+.4||kindWas(st)=='house'&&abs(u)<4.9&&w>-6.3&&w<8.4||st.t=='wreck'&&abs(u)<1.1&&abs(w)<2.4||st.t=='camp'&&hypot(u-1,w)<3)continue}
   const open=RT[g.t].clr>30&&!FLD.on,fg=FLD.on?fieldGrow(x,z,a,b):undefined;if(fg===0)continue;if(fg){ty=fg[0];s=fg[1]}else if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(XS.v>2&&g.t=='scrub'&&a>.075&&a<.62&&e>-.35){/* (between the clearings of open country it is grass too, only lower and with gaps: 20g) */ty=1;s=.6+b*.9}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=1}else if(a>.945){ty=4;s=.045+b*b*.17}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
-  if(ty<0||lootAt(x,z,ty==1?.3:ty==5||ty==8?.8:.5))continue;/* (nothing grows over what lies there to be found) */const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-32,-13,re)){if(b>.34)continue;ty=4;s=.04+b*.7}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;if((ty==3||ty==4)&&GONE.has(rkey({x,z})))continue;/* somebody took it (23b) */const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);/* nothing grows out of a rock face */if(hypot(nx,nz)>1.25)continue;const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?-.016:.02)-(ty==3?0:min(.2,.34*max(0,hypot(nx,nz)-.25)*s))/* on a steep side its foot is in the ground, not over it */,z,s,q,b])}
+  if(ty<0||lootAt(x,z,ty==1?.3:ty==5||ty==8?.8:.5))continue;/* (nothing grows over what lies there to be found) */const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-32,-13,re)){if(b>.34)continue;ty=4;s=.04+b*.7}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl||holeNear(x,z,ty==1||ty==0?.3:1.2))continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;if((ty==3||ty==4)&&GONE.has(rkey({x,z})))continue;/* somebody took it (23b) */const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);/* nothing grows out of a rock face */if(hypot(nx,nz)>1.25)continue;const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?-.016:.02)-(ty==3?0:min(.2,.34*max(0,hypot(nx,nz)-.25)*s))/* on a steep side its foot is in the ground, not over it */,z,s,q,b])}
  if(FLD.on)fieldTile(tx,tz,o);t={o,use:chunkClock};tiles.set(k,t);return t}
 
 /* ===== Farmland: real fields (docs/work/mode-rules.md: "farmland mostly fields and barns") =====
@@ -15193,9 +15193,9 @@ function towerMesh() {
 function wellMesh() {
   const m = new Mesh(), S = L.STONE;
   const ring = (r, y0, y1) => m.tube([[0, y0, 0], [0, y1, 0]], [r, r], 24, S, { ur: 4, vs: .5 });
-  ring(.92, -.3, .78); ring(.66, .78, -.2);              /* outer and inner walls */
+  ring(.92, -.3, .78); ring(.66, .78, -.3);              /* outer and inner walls */
   { const b = m.n; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU; m.vt([cos(a) * .66, .78, sin(a) * .66], [0, 1, 0], cos(a) * .3, sin(a) * .3, 1, 0, S); m.vt([cos(a) * .92, .78, sin(a) * .92], [0, 1, 0], cos(a) * .45, sin(a) * .45, 1, 0, S) } for (let i = 0; i < 24; i++) { const k = b + i * 2; m.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } }
-  m.tube([[0, .3, 0], [0, .32, 0]], [.66, .66], 24, 22, { ur: 1, cap: 22 });  /* black water far below */
+  /* (the shaft below, 14 metres of it, is 22h's) */
   for (const s of [-1, 1]) pole(m, [s * .86, 0, 0], [s * .84, 2.1, 0], .07, L.DEAD, 70 + s);
   pole(m, [-.95, 1.72, 0], [.95, 1.72, 0], .05, L.DEAD, 72);
   for (const s of [-1, 1]) board(m, [0, 2.45, 0], [0, 1.85, s * .85], 2.1, .03, L.PLANK, [0, 1, 0]);
@@ -15493,6 +15493,7 @@ function propCollide(p, rad, n) {
       } else {
         if (p[1] > Y + q.top) continue;
         const a = u - q.c[0], b = w - q.c[1], D = hypot(a, b), R_ = q.r + rad;
+        if (P.k == 'well' && D < .72) continue;   /* (in the shaft: 22h) */
         if (D < R_ && D > 1e-4) { u = q.c[0] + a / D * R_; w = q.c[1] + b / D * R_; ch = 1 }
       }
     }
@@ -15526,6 +15527,7 @@ function propSurf(x, z, y, h) {
 /* (feet: where the feet of whoever asks are; a top that can be walked on and stepped up onto from there is no obstacle:
    the AI took the end of a footbridge for a wall and walked round in circles beside it) */
 function propHit(p, rad, feet, thru) {
+  if (feet != null && !thru) { const H = holeNear(p[0], p[2], rad + .25); if (H && H.open && abs(feet - H.y) < 1.5) return true }   /* (whoever walks goes round a pit: 22h) */
   for (const P of propsAt(p[0], p[2])) {
     if (sweep.car && VEH[P.k]) continue;
     if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */
@@ -16786,6 +16788,93 @@ function standAll(S) {
   }
   if (out.size) { PLIGHTS = PLIGHTS.filter(p => !out.has(p)); GCRATES = GCRATES.filter(p => !out.has(p)) }
 }
+/* ===== Wells are deep holes, and a pit stays where one is broken (owner message 444) =====
+   The land itself (terrainH) knows nothing of them: it goes on over them as it lies round about, for whatever only wants to know how the land
+   runs (trees, sight, the map). Whoever stands, falls or lies asks surf, and that has the hole in it: the bottom is WELL.deep metres
+   down, and nobody gets up from there. In the picture the ground is left out over a hole (30-render, PITS) and a shaft hangs in it.
+   A well that stands has its wall round it; somebody thrown over that wall goes down. Broken (PROPS.broke, 88g: the same on every page and for
+   whoever joins late) it is a ragged pit twice as wide, with no wall. The creatures are too big to fall in: they get over it, or stop at its edge. */
+const WELL = {deep: 14, r: .62, pit: 1.28, low: .82, draw: 70};
+let HOLES = [], HOLEG = new Map(), holesOf = null, holesN = -1, holesC = new Set();
+function holesNow() {
+  const B = typeof PROPS.broke == 'object' && PROPS.broke, n = B ? B.size : 0; if (holesOf === PROPS && holesN === n && HOLES.len === PROPS.length) return HOLES;
+  if (holesOf !== PROPS) for (const H of HOLES) if (H.m) meshFree(H.m);
+  const was = holesOf === PROPS ? HOLES : []; holesOf = PROPS; holesN = n; HOLES = []; HOLEG = new Map(); holesC = new Set();
+  for (const P of PROPS) if (P.k == 'well' && !P.off) {
+    const o = was.find(h => h.P === P), open = !!(B && B.has(P.id)), y = terrainH(P.x, P.z), H = o && o.open == open ? o : {P, x: P.x, z: P.z, y, top: y, b: y - WELL.deep, open, r: open ? WELL.pit : WELL.r, m: null}; HOLES.push(H);
+    for (let i = floor((P.x - 3) / 8); i <= floor((P.x + 3) / 8); i++) for (let j = floor((P.z - 3) / 8); j <= floor((P.z + 3) / 8); j++) { const k = i * 65536 + j, a = HOLEG.get(k); if (a) a.push(H); else HOLEG.set(k, [H]) }
+    for (const a of [-2, 2]) for (const b of [-2, 2]) holesC.add(floor((P.x + a) / CH) * 4096 + floor((P.z + b) / CH));
+  }
+  HOLES.len = PROPS.length; return HOLES;
+}
+/* the hole within m metres of whose edge (x, z) lies */
+function holeNear(x, z, m = 0) { if (PROPS.length) holesNow(); const L = HOLEG.get(floor(x / 8) * 65536 + floor(z / 8)); if (L) for (const H of L) if (hypot(x - H.x, z - H.z) < H.r + m) return H; return null }
+/* how wide it is at the height y: a pit gets narrower on the way down */
+const holeR = (H, y) => H.open ? lerp(WELL.pit, WELL.low, smooth(.3, 5, H.y - y)) : WELL.r;
+/* what is under (x, z) for something at the height y, the land there being h: the bottom, over the hole and for whatever is down in it beside the shaft; else null */
+function holeFloor(x, z, y, h) {
+  if (!HOLEG.size && !PROPS.length) return null; const H = holeNear(x, z, 1.3); if (!H) return null; const d = hypot(x - H.x, z - H.z);
+  return d < H.r || y < h - 1.1 && y > H.b - 3 ? H.b : null;
+}
+/* how deep under the edge something at p is in a hole (0: not in one) */
+function holeDn(p) { const H = holeNear(p[0], p[2], .3); return H && p[1] < H.y - .1 ? H.y - p[1] : 0 }
+/* below the edge it stays in the shaft (r: how wide it is itself): true when it is in one */
+function holeKeep(p, r) {
+  const H = holeNear(p[0], p[2], 1.3); if (!H || p[1] > H.y - .12 || p[1] < H.b - 3) return false; const x = p[0] - H.x, z = p[2] - H.z, d = hypot(x, z); if (d > H.r && p[1] > terrainH(p[0], p[2]) - .15) return false;   // (beside it, on ground that lies lower)
+  const m = max(.06, holeR(H, p[1]) - r);
+  if (d > m) { p[0] = H.x + x / d * m; p[2] = H.z + z / d * m } return true;
+}
+/* somebody is out of everybody's reach: over the edge of the world (21c) or down a hole */
+const farDown = (p, m) => rimOver(p, m) || (holeDn(p) > 2.3 ? holeDn(p) : 0);
+
+/* part of collide (20-world): in the shaft its wall; a creature is pushed back from a pit's edge, softly, and passes over it in a leap */
+function holeCollide(p, rad) {
+  /* (who plays a creature may put a foot in as they like: owner message 448; lying across it, it still slides off) */
+  if (rad >= .6 && G.ents && G.ents.some(e => e.pos === p && !e.ai && e.state == 'ok')) return false;
+  if (rad < .6) return holeKeep(p, min(rad, .3)); const H = holeNear(p[0], p[2], .25); if (!H || !H.open || p[1] > H.y + .9 || p[1] < H.y - 2) return false;
+  const x = p[0] - H.x, z = p[2] - H.z, d = hypot(x, z) || .01, q = min(.03, H.r + .25 - d); p[0] += x / d * q; p[2] += z / d * q; return false;
+}
+
+/* ---------- what it looks like ---------- */
+/* the shaft, from its edge down into the dark. A pit's edge is torn earth that lies as the land there lies; further down what is left of the
+   round stone wall sticks out of it */
+function holeMesh(H) {
+  const m = new Mesh(), N = 26, P = H.P, pit = H.open, h = (a, n) => hsh(round(a * 4) + P.id * 7, n, 411) - .5, rows = [], dk = y => clamp(exp(-max(0, y - .1) * .42), .015, 1);
+  /* one ring: r wide, y(x, z) high; flat: the picture lies on it from above, else round the wall */
+  const ring = (r, rag, n, y, ao, l, flat, v) => rows.push(Object.assign([...Array(N + 1)].map((_, i) => { const a = i / N * TAU, q = r + rag * h(i % N, n), x = cos(a) * q, z = sin(a) * q; return [x, y(x, z, i % N), z, ao * (pit ? 1 + .5 * h(i % N, n + 40) : 1), l, flat ? x / 1.5 : a * r / .9, flat ? z / 1.5 : v] }), {flat}));
+  const land = (x, z) => terrainH(H.x + x, H.z + z) - P.y, off = H.y - P.y;
+  if (pit) {
+    for (const [r, up, ao, l] of [[2.0, -.12, .7, L.LITTER], [1.66, .03, .62, L.LITTER], [1.66, .03, .62, L.GRAVEL], [1.38, .07, .5, L.GRAVEL], [1.26, -.03, .42, L.GRAVEL]]) ring(r, .22, r * 10 | 0, (x, z, i) => land(x, z) + up + (up > 0 ? .09 * h(i, 3 + r * 9 | 0) : 0), ao, l, 1);
+    for (const y of [.03, .3, .75, 1.3]) ring(holeR(H, H.y - y) - .01, .2, 20 + y * 10 | 0, (x, z, i) => land(x, z) - y - .12 * h(i, 60 + y * 9 | 0), .5 * dk(y), L.DIRT, 0, y * .6);
+    ring(1.0, .16, 34, () => off - 1.75, .22, L.DIRT, 0, 1.05);
+    for (const [r, y] of [[.98, 1.62], [.84, 1.66], [.82, 3], [.82, 5], [.82, 8], [.82, WELL.deep]]) ring(r, .03, 36, (x, z, i) => off - y - (y < 2 ? .34 * h(i >> 1, 70) : 0), .8 * dk(y), L.STONE, 0, y * .5);
+  } else for (const y of [-.1, .8, 1.7, 3, 5, 8, WELL.deep]) ring(WELL.r + .05, .012, y * 10 | 0, () => off - y, dk(y), L.STONE, 0, y * .5);
+  rows.forEach((R, j) => R.forEach((v, i) => { const u = rows[max(0, j - 1)][i], d = rows[min(rows.length - 1, j + 1)][i], l = R[i ? i - 1 : N - 1], r = R[i < N ? i + 1 : 1], t = [r[0] - l[0], r[1] - l[1], r[2] - l[2]], s = [d[0] - u[0], d[1] - u[1], d[2] - u[2]]; let n = norm(cross(s, t)); if (R.flat ? n[1] < 0 : n[0] * v[0] + n[2] * v[2] > 0) n = mul(n, -1); m.vt([v[0], v[1], v[2]], n, v[5], v[6], v[3], 0, v[4]) }));
+  for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; m.i.push(a, b, a + 1, a + 1, b, b + 1) }
+  /* the water at the bottom, black */
+  const c = m.vt([0, H.b - P.y + .05, 0], [0, 1, 0], .5, .5, .02, 0, 22); for (let i = 0; i <= N; i++) { const a = i / N * TAU; m.vt([cos(a), H.b - P.y + .05, sin(a)], [0, 1, 0], .5, .5, .02, 0, 22) } for (let i = 0; i < N; i++) m.i.push(c, c + 1 + i, c + 2 + i);
+  /* stones of its wall, half in the earth of the edge */
+  if (pit) for (let i = 0; i < 13; i++) {
+    const a = (i + .9 * h(i, 50)) / 13 * TAU, r = 1.5 + .34 * (h(i, 51) + .5), s = .07 + .10 * (h(i, 52) + .5), x = cos(a) * r, z = sin(a) * r, y = land(x, z) + s * .3, yw = h(i, 53) * 6, U = norm([cos(yw), h(i, 54) * .5, sin(yw)]), B = norm(cross([0, 1, 0], U)), C_ = norm(cross(U, B));
+    const V = [...Array(8)].map((_, c) => { const q = n => 1 + .5 * h(i * 8 + c, 80 + n); return add(mul(U, (c & 1 ? 1 : -1) * s * 1.3 * q(0)), add(mul(B, (c & 2 ? 1 : -1) * s * q(1)), mul(C_, (c & 4 ? 1 : -1) * s * .72 * q(2)))) });
+    for (const F of [[0, 2, 6, 4], [1, 5, 7, 3], [0, 4, 5, 1], [2, 3, 7, 6], [4, 6, 7, 5], [0, 1, 3, 2]]) {
+      let n = norm(cross(sub(V[F[1]], V[F[0]]), sub(V[F[2]], V[F[0]]))); if (dot(n, add(V[F[0]], V[F[2]])) < 0) n = mul(n, -1); const e = m.n, D = norm(cross(n, [.3, .9, .2])), G_ = cross(n, D);
+      for (const c of F) m.vt(add([x, y, z], V[c]), norm(madd(n, V[c], 1.5)), dot(V[c], D) * 1.4 + i * .3, dot(V[c], G_) * 1.4, .8, 0, L.ROCK); m.i.push(e, e + 1, e + 2, e, e + 2, e + 3);
+    }
+  }
+  return m.build();
+}
+/* into the frame's batches (34-world-render) */
+function holeBatch(list, cam, fr) { for (const H of holesNow()) if (hypot(H.x - cam[0], H.z - cam[2]) < WELL.draw && inFr(fr, H.x, H.y - 1, H.z, 4)) { H.m = H.m || holeMesh(H); list(H.m, () => push(H.P.x, H.P.y, H.P.z, 1, [0, 0, 0, 1], 1, 1, 1, .4), {}) } }
+/* where the ground is left out: the four nearest, [x, z, radius, 0] each (30-render uPit) */
+const HOLEU = new Float32Array(16);
+function holeU(cam) { const L = holesNow().map(H => [hypot(H.x - cam[0], H.z - cam[2]), H]).sort((a, b) => a[0] - b[0]); HOLEU.fill(0); for (let i = 0; i < 4 && i < L.length; i++) { const [d, H] = L[i]; if (d < WELL.draw + 4) { HOLEU[i * 4] = H.x; HOLEU[i * 4 + 1] = H.z; HOLEU[i * 4 + 2] = H.open ? WELL.pit : .78 } } return HOLEU }
+const holeChunk = c => holesC.has(c.cx * 4096 + c.cz);
+/* somebody falling or lying down there: seen from over the edge, looking down after them */
+function holeCam(e, dt) {
+  const H = holeNear(e.pos[0], e.pos[2], .5), C = CAMV, top = H.open ? H.y : H.P.y + .8, y = IN.yaw, g = [H.x - sin(y) * (H.r + .35), top + 1.75, H.z - cos(y) * (H.r + .35)], a = [H.x, max(e.pos[1] + .3, H.y - 9), H.z];
+  const o = C.hcId === e.id && T0 - (C.hcT ?? -9) < .3 && C.hcP ? C.hcP.map((v, i) => damp(v, g[i], 5, dt)) : C.pos && dist(C.pos, g) < 7 ? [...C.pos] : g; C.hcP = o; C.hcId = e.id; C.hcT = T0; C.y = null; C.bp = null; C.dst = 0; return [o, norm(sub(a, o))];
+}
 /* ===== Low branches: real, visible branches a person can reach, grab and break off =====
    Each tree may carry a few low branches (dead lower limbs on pines, low limbs on bare trees).
    They are drawn as their own instances, so breaking one simply stops drawing it.
@@ -17188,7 +17277,13 @@ const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;un
 #ifndef DEPTH
 ${FLD_GLSL}
 #endif
+#ifdef PITS
+uniform vec4 uPit[4];
+#endif
 void main(){
+#ifdef PITS
+ for(int i=0;i<4;i++)if(distance(vP.xz,uPit[i].xy)<uPit[i].z)discard;/* a well or a pit: 22h */
+#endif
 #ifndef DEPTH
  vec3 G=normalize(vN);vec2 p=vP.xz;vec3 a=texture(uNo,p*.0137).rgb,b=texture(uNo,p*.061).rgb;float D=distance(vP,uCam);
  float wm=smoothstep(.47,.60,a.r*.65+b.g*.4),wd=smoothstep(.50,.64,a.g*.6+b.r*.42),wr=smoothstep(.80,.66,G.y+(b.b-.5)*.25);float op=0.;for(int i=0;i<12;i++){float d=distance(p,uPth[i].xy);op=max(op,smoothstep(uPth[i].z+8.,uPth[i].z-6.,d+(b.r-.5)*14.)*uPth[i].w);}wm=max(wm,op*.9);
@@ -17362,7 +17457,7 @@ const CAMN=.03,CAMF=2600;
 function initGL(c){canvas=c;gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__T});if(!gl)return false;const a=gl.getExtension('EXT_color_buffer_float'),b=gl.getExtension('EXT_color_buffer_half_float');hdrOK=!!(a||b);gl.getExtension('OES_texture_float_linear');ANI=gl.getExtension('EXT_texture_filter_anisotropic');emptyVAO=gl.createVertexArray();return hdrOK}
 async function buildAssets(tick){
  gearFetch();await bakeTextures(Q.tex,tick);await tick('Compiling light and fog',0);
- const A=WIN.A=Q.ms?'A2C':'';PR={st:prog(SVS,SFS,A),stD:prog(SVS,SFS,'DEPTH'),stB:prog(SVS,SFS,'BAKE'),te:prog(TVS,TFS),teD:prog(TVS,TFS,'DEPTH'),im:prog(IVS,IFS,A),sky:prog(FSV,SKF),cm:prog(FSV,CMF),pa:prog(PVS,PFS),fn:prog(FSV,FNF),bd:prog(FSV,BDF)};
+ const A=WIN.A=Q.ms?'A2C':'';PR={st:prog(SVS,SFS,A),stD:prog(SVS,SFS,'DEPTH'),stB:prog(SVS,SFS,'BAKE'),te:prog(TVS,TFS),tp:prog(TVS,TFS,'PITS'),teD:prog(TVS,TFS,'DEPTH'),im:prog(IVS,IFS,A),sky:prog(FSV,SKF),cm:prog(FSV,CMF),pa:prog(PVS,PFS),fn:prog(FSV,FNF),bd:prog(FSV,BDF)};
  await tick('Growing trees',.3);
  const O=TREES;/*,w:3.3,a0:-.05,st:.8,stub:20},{H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.62,stub:8}];
  */
@@ -17458,7 +17553,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  if(!S.white)fenced('wild animals',()=>wilDraw(WILM_.P,VP,LU,(x,y,z,r)=>inFr(fr,x,y,z,r),cam,WILD_FAR()));if(!S.white)fenced('wild small',wilSmallDraw,VP,LU);/* (white: the Pale One's sight is full on, 87c-echo: nothing that lives is drawn with the world) */
  fenced('helicopter',heliDraw,LU,S,cam,fr);/* 54i */
  const use=P=>{gl.useProgram(P.p);setU(P,LU)};
- use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open,...fieldU(),uHol:WIN.hol,...SEA.n?trkU():0});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
+ use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);const teU={uFar:0,uBl:S.blood,uPth:S.open,...fieldU(),uHol:WIN.hol,...SEA.n?trkU():0},teD=c=>{gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++};/* (where a well or a pit is the ground has a hole in it: 22h) */const hU=holeU(cam),pits=hU[2]?vis.filter(holeChunk):[];if(pits.length){use(PR.tp);setU(PR.tp,{...teU,uPit:hU});for(const c of pits)teD(c);use(PR.te)}setU(PR.te,teU);for(const c of vis)if(!pits.length||!holeChunk(c))teD(c);
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);fenced('cliff',()=>rimCliffDraw(LU,cam,fr,S.warm));/* 21c */
  use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it||b.nm||b.m.nm/* (what has just come down is not overgrown: 88ta, 88ua) */?0:b.ug?.3:1,uMs:b.mo||0/* less moss: patches of it (22b, 22c) */,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uStf:b.tree||b.m.stf?1:0,uBend:b.ug?1:0,uSnw:b.it||b.m.ns/* (a fresh cut: 88ta) */?0:1});if(b.nr)mapNearer(()=>drawI(b.m,b.o,b.n));else drawI(b.m,b.o,b.n)}
  use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);
@@ -17644,7 +17739,7 @@ WIN.jobs = () => {
 function winKeep(m) { WIN.car = {v: new Float32Array(m.v), i: new Uint32Array(m.i), n: m.n}; return m }
 function winCar() { const m = new Mesh(), c = WIN.car; m.v = Array.from(c.v); m.i = Array.from(c.i); m.n = c.n; return m }
 /* the programs: handed over all at once, taken when the driver is done with them */
-WIN.progs = () => ({st: [SVS, SFS, WIN.A + ',WINTER'], stB: [SVS, SFS, 'BAKE,WINTER'], te: [TVS, TFS, 'WINTER'], wf: [WVS_FAR, WFS, 'WINTER'], wn: [WVS_NEAR, WFS, 'WINTER'], fall: [WFALLV, WFALLF, 'WINTER'], fn: [FSV, FNF, 'WINTER']});
+WIN.progs = () => ({st: [SVS, SFS, WIN.A + ',WINTER'], stB: [SVS, SFS, 'BAKE,WINTER'], te: [TVS, TFS, 'WINTER'], tp: [TVS, TFS, 'WINTER,PITS'], wf: [WVS_FAR, WFS, 'WINTER'], wn: [WVS_NEAR, WFS, 'WINTER'], fall: [WFALLV, WFALLF, 'WINTER'], fn: [FSV, FNF, 'WINTER']});
 /* winter is chosen somewhere (the setup, a lobby, a game about to start): begin */
 function winWant(n) { if (!gl || !MS.tree) return; const K = lookOf(n); if (!K) return; winSounds(); if (K.want) return; K.want = 1; K.L = K.jobs(); K.i = 0; WIN.busy = 1 }
 const winSounds = () => { if (!WIN.snd) { WIN.snd = 1; labStart(1) } };   // (footsteps in snow: 60-audio)
@@ -19623,6 +19718,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   for (const k in pt) list(propMesh(k), P_(pt[k]), { ts: 1 });
   for (const k in ps) list(propMesh(k), P_(ps[k]), { sh: 1 });
   fieldFarBatch(cam, fr, vis, S.warm, list);   /* corn too far off for its plants (20b) */
+  holeBatch(list, cam, fr);   /* the shafts of wells, and pits (22h) */
   /* bridges (22b-spans) */
   const far_ = S => hypot(S.x - cam[0], S.z - cam[2]) > S.hl + 22;
   spanBatch(list, S => hypot(S.x - cam[0], S.z - cam[2]) < 190 && inFr(fr, S.x, S.y0, S.z, S.hl + 3), {}, far_);
@@ -20662,12 +20758,15 @@ void main(){
 
 /* how hot a body is: [head, torso, limbs, overall] */
 const HEATB = new WeakMap();
+/* how much of its warmth somebody dead still has: 1 at first, half after two minutes, next to nothing after seven. Heat sight and their
+   circle on the monster's map (86e) go by the same (owner message 446) */
+const bodyWarm = e => { const t = max(0, e.deadT || 0, e.deadAt != null ? G.t - e.deadAt : 0); return exp(-max(0, t - 20) / 140) };
 function heatVec(e) {
   let hd = 1, to = 1, li = 1, w = 1;
   if (e.gib) { if (!HEATB.has(e)) HEATB.set(e, T0); return [1, 1, 1, .62 * exp(-(T0 - HEATB.get(e)) / 70)] }
   if (e.of) e = e.of;/* a Skinwalker as a person is as cold as itself (53e) */
   if (e.mon) w = .95 * monHeat(e);
-  else if (e.state == 'dead') w = .82 * exp(-max(0, G.t - (e.deadAt ?? G.t)) / 75) + .04;
+  else if (e.state == 'dead') w = .82 * bodyWarm(e) + .04;
   if (!e.mon && typeof heatOf == 'function') {
     const r = heatOf(e);
     if (typeof r == 'number') hd = to = li = r;
@@ -25494,7 +25593,7 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  if(e.state=='held'||e.state=='pinned'){if(e.act||e.use)cancelAct(e);e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
  mapStep(e,I);/* 36d */e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null&&isFinite(I.th))e.th=clamp(+I.th,0,2);e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
- if(e.lad&&ladderStep(e,I,wx,wz,dt))return;/* on a ladder (45b-ladder) */if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);{/* over to it as a step, not flung there */const V=e.stv&&e.stv[2]===e.seat?e.stv:(e.stv=[0,0,e.seat]),q=1+14*dt+49*dt*dt;for(const j of[0,2]){const o=j>>1;V[o]=(V[o]+49*(e.seat[j]+f[j]*.10-e.pos[j])*dt)/q;e.pos[j]+=V[o]*dt}}e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(e.act)useStep(e,{...I,use:0,h:0},dt);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
+ if(e.clg&&clingStep(e,I,dt))return;/* hanging on to an edge (45c-cling) */if(e.lad&&ladderStep(e,I,wx,wz,dt))return;/* on a ladder (45b-ladder) */if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);{/* over to it as a step, not flung there */const V=e.stv&&e.stv[2]===e.seat?e.stv:(e.stv=[0,0,e.seat]),q=1+14*dt+49*dt*dt;for(const j of[0,2]){const o=j>>1;V[o]=(V[o]+49*(e.seat[j]+f[j]*.10-e.pos[j])*dt)/q;e.pos[j]+=V[o]*dt}}e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(e.act)useStep(e,{...I,use:0,h:0},dt);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(stillAct(e)){wx*=.35;wz*=.35}
  if(e.state=='down'){if(e.act||e.use)cancelAct(e);downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}
@@ -25507,7 +25606,7 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  let sp=run?heroStatsOf(e).speed.total:(e.prone?.8:e.crouch?1.05:e.aim?1.2:e.tired?1.5:2.0)*paceOf(e);sp*=(e.getup>.35?0:e.getup>0?.5:1)*(e.gdn>0?.08:1)*(blowBack(e,wx,wz)?.45:1)*(1-.6*clamp((e.land||0)-.3,0,1))*(1-.42*clamp(1-e.life/65))*(e.jp>0?.6:1)*(e.ank>0&&!e.prone?.75:1)*wadeMul(e,run)*soreK(e);/* bare feet (39h) */soreStep(e,dt);if(mapUp(e))sp=min(sp,MAP_WALK);
  /* (40b-aim-turn; lying down one crawls round, 40c) */if(e.prone){[wx,wz]=lowMove(e,I,wx,wz,dt);wl=hypot(wx,wz)}else hunYaw(e,I,want,wx,wz,e.aim,dt);if(e.anim&&(e.anim.n=='stab'||e.anim.n=='throw'))blowWait(e,e.anim.n=='throw'?.27:.3*e.anim.sl,dt);
  /* at a fence it is climbed, or leapt over at a sprint (88l-over) */if(overTry(e,I,wx,wz))return;const pk=e.kind,py=e.pos[1];/* a jump takes energy, and someone panting has none in them: a puff and a dip of the knees (owner msg 156) */if(I.jump&&e.ground&&!e.prone&&!e.seat&&!e.use&&!e.act&&!(e.jp>0)&&!(e.dis>0)&&!(e.getup>0)){if(e.en>=JUMP_EN&&!e.tired)e.jp=.15;else if(!(e.nojT>G.t)){e.nojT=G.t+.9;e.land=max(e.land||0,.22);emit('snd',{n:'pant',p:e.pos,id:e.id})}}if(e.jp>0){e.jp-=dt;if(e.jp<=0&&e.ground){const hv=(1-.25*clamp(1-e.life/60)-.12*max(0,e.fat||0))*jumpHv(e);e.vel[1]=4.9*hv*(1+.35*(sizeOf(e)-1));e.jv=e.vel[1];e.ground=false;e.en=max(0,e.en-JUMP_EN);if(e.en<=0)e.tired=true;emit('snd',{n:'jump',p:e.pos,id:e.id})}}
- /* how quickly you get going (39c-body-sim) */moveBody(e,wx,wz,sp,startOf(e),dt);
+ /* how quickly you get going (39c-body-sim) */moveBody(e,wx,wz,sp,startOf(e),dt);if(clingTry(e,I))return;/* an edge within reach (45c) */
  /* coming down: a dip, a catch step, a stumble or a fall, in proportion (42-body) */landShock(e,e.landed);e.landed=0;footingStep(e,pk,e.pos[1]-py,dt);
  /* tripping only ever happens at a run */e.tripT=max(0,e.tripT-dt);if(run&&e.ground&&hypot(e.vel[0],e.vel[2])>4&&e.wL==null/* wading slows you instead (46-water-body) */){const dn=-(e.slopeV||0)/5.5;let p=0;if(e.kind!=pk&&(e.kind=='wood'||e.kind=='rock')&&e.pos[1]-py>.07)p=.13;if(e.tripT<=0&&random()<p*slipK(e)){e.tripT=14;e.stum=1;emit('snd',{n:'rustle',p:e.pos,id:e.id});emit('snd',{n:'grunt',p:e.pos,id:e.id});/* a stumble: catch yourself, or not */e.bal=(e.bal||0)+(.5+random()*.62)*(.8+.3*slipK(e));e.balA=atan2(e.vel[0],e.vel[2])}else if(p>.05)e.tripT=max(e.tripT,1.2)}
  slopeFoot(e,dt);if(e.state!='ok')return;/* running over a slope (42b-ground) */
@@ -25625,7 +25724,7 @@ function bodyStep_(it,dt,hit){/* a rod made of two weighted ends: it topples, bo
  while(q.acc>=h&&it.fly){q.acc-=h;let mv=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){for(let i=0;i<3;i++){const v=(p[i]-o[i])*.9985;o[i]=p[i];p[i]+=v}p[1]-=10.5*h*h}
   const ce=mix3(q.a,q.b,.5);if(it.thr&&POKE[it.k]){/* flies point first */const v=sub(q.a,q.pa),d=norm(v);for(const[p,o,s]of[[q.a,q.pa,1],[q.b,q.pb,-1]]){const n=madd(ce,norm(mix3(it.d,d,.06)),H*s),m=sub(n,p);for(let i=0;i<3;i++){p[i]+=m[i];o[i]+=m[i]}}}
   for(let k=0;k<3;k++){const x=sub(q.b,q.a),d=len(x)||1e-4,f=(d-2*H)/d*.5;q.a=madd(q.a,x,f);q.b=madd(q.b,x,-f);}
-  let con=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){const g=surf(p[0],p[2],p[1]+.25)+r;if(p[1]<g){const v=sub(p,o);if(it.thr&&POKE[it.k]&&len(v)/h>8&&p===q.a&&surf.kind!='rock'){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});break}if(v[1]/h<-2.2&&q.bn++<7)emit('snd',{n:it.k=='boulder'?'land':'thud',p,v:min(1,-v[1]/h/9)});p[1]=g;const bo=it.k=='boulder',rk=it.k=='rock',e=bo?.14:rk?.2:.30;o[1]=g+v[1]*e;/* forest floor: soft litter takes a hard landing's speed (a rock thuds and skids a few metres, a boulder rolls a little further); resting contact drags, and slow things settle instead of creeping downhill */const hv=hypot(v[0],v[2])/h,imp=v[1]/h<-1.5,fr=imp?min(bo?.55:.7,(bo?.25:rk?.35:.3)-v[1]/h*(bo?.03:.035))/* the harder it lands, the deeper it digs in */:(bo?.09:rk?.12:.16)+(hv<1.2?.3:0);o[0]+=(p[0]-o[0])*fr;o[2]+=(p[2]-o[2])*fr;con++;it.thr=q.t>.15?0:it.thr}else if((it.k=='rock'||it.k=='boulder')&&p[1]<g+.03){/* skipping along the litter still drags */o[0]+=(p[0]-o[0])*.06;o[2]+=(p[2]-o[2])*.06}
+  let con=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){if(holeKeep(p,r)){o[0]+=(p[0]-o[0])*.1;o[2]+=(p[2]-o[2])*.1}/* down a well (22h) */const g=surf(p[0],p[2],p[1]+.25)+r;if(p[1]<g){const v=sub(p,o);if(it.thr&&POKE[it.k]&&len(v)/h>8&&p===q.a&&surf.kind!='rock'){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});break}if(v[1]/h<-2.2&&q.bn++<7)emit('snd',{n:it.k=='boulder'?'land':'thud',p,v:min(1,-v[1]/h/9)});p[1]=g;const bo=it.k=='boulder',rk=it.k=='rock',e=bo?.14:rk?.2:.30;o[1]=g+v[1]*e;/* forest floor: soft litter takes a hard landing's speed (a rock thuds and skids a few metres, a boulder rolls a little further); resting contact drags, and slow things settle instead of creeping downhill */const hv=hypot(v[0],v[2])/h,imp=v[1]/h<-1.5,fr=imp?min(bo?.55:.7,(bo?.25:rk?.35:.3)-v[1]/h*(bo?.03:.035))/* the harder it lands, the deeper it digs in */:(bo?.09:rk?.12:.16)+(hv<1.2?.3:0);o[0]+=(p[0]-o[0])*fr;o[2]+=(p[2]-o[2])*fr;con++;it.thr=q.t>.15?0:it.thr}else if((it.k=='rock'||it.k=='boulder')&&p[1]<g+.03){/* skipping along the litter still drags */o[0]+=(p[0]-o[0])*.06;o[2]+=(p[2]-o[2])*.06}
    /* trunks as they really are (leaning, curving): trunkSlice in 45-climb */treesNear(p[0],p[2],t=>{const k=trunkSlice(t,p,r);if(!k)return;const X=p[0]-k.c[0],Z=p[2]-k.c[2],D=hypot(X,Z),R=k.r+r;if(D<R&&D>.01){const v=sub(p,o);if(it.thr&&EDGED[it.k]&&len(v)/h>9){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});return}const nx=X/D,nz=Z/D,vn=v[0]*nx+v[2]*nz;p[0]=k.c[0]+nx*R;p[2]=k.c[2]+nz*R;o[0]=p[0]-(v[0]-1.4*vn*nx)*.7;o[2]=p[2]-(v[2]-1.4*vn*nz)*.7;if(vn/h<-2)emit('snd',{n:'knock',p});it.thr=0}});
    if(carThing){/* a car: in through a window, off the metal (02c) */const k=carMeet(p,o,min(r,.09));if(k){if(k/h>2)emit('snd',{n:'clang',p,v:min(1,k/h/14)});if(k/h>3)it.thr=0}}
    const c=[p[0],p[1],p[2]];const st=structAt(p[0],p[2]);if(st){collide(c,r);if(c[0]!=p[0]||c[2]!=p[2]){p[0]=c[0];p[2]=c[2];o[0]=p[0]+(p[0]-o[0])*.2;o[2]=p[2]+(p[2]-o[2])*.2;it.thr=0}}mv=max(mv,dist(p,o))}
@@ -26863,13 +26962,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
   const slack = dead && !AN, slope = slack ? {} : null;
   const LO = logsOver(p.pel, k), lo = {};
   const gnd = {}, rim = rimDist(p.pel[0] * k, p.pel[2] * k) > -12;
-  let gone = 0;
+  let gone = 0; const hole = !this.mon && holeNear(p.pel[0] * k, p.pel[2] * k, 1.5), holeIn = hole && hypot(p.pel[0] * k - hole.x, p.pel[2] * k - hole.z) < hole.r - .08 && p.pel[1] * k < hole.y + 1.3;
   for (const q of RAGK) {
     const a = p[q];
     if (rim) {
       const v = mul(a, k), dn = rimClear(v, r.rad[q] * k);
       if (dn) { const b = o[q], x = v[0] / k - a[0], z = v[2] / k - a[2]; a[0] += x; a[2] += z; if (x || z) { b[0] = a[0] - (a[0] - b[0] - x) * .8 - x * .25; b[2] = a[2] - (a[2] - b[2] - z) * .8 - z * .25; b[1] += (a[1] - b[1]) * .04 } gnd[q] = -1e9; gone = max(gone, dn); continue }
     }
+    if (holeIn) {   // (the hips are over it: the rest of them goes down after, it does not stay lying across)
+      const v = mul(a, k), x = v[0] - hole.x, z = v[2] - hole.z, d = hypot(x, z), m = max(.06, holeR(hole, v[1]) - r.rad[q] * k); if (d > m) { const s = min(d - m, v[1] > hole.y ? .035 : 9) / d / k; a[0] -= x * s; a[2] -= z * s } gnd[q] = hole.b / k; continue;
+    }
+    if (hole) { const v = mul(a, k); if (holeKeep(v, r.rad[q] * k)) { a[0] = v[0] / k; a[2] = v[2] / k } }   // (down a well: 22h)
     if (LO.length) surf.und = -.35 * k;
     let g = G(a[0], a[2], a[1] + .35);
     surf.und = null;
@@ -27707,7 +27810,9 @@ function slideStep(e, dt) {
 function slopeMove(e, wx, wz, spd, dt) {
   if (!e.ground || e.wsw || e.state == 'tree' || e.seat || e.state == 'dead') { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); return [wx, wz, spd] }
   /* up on a log or a deck, the ground far below has no say (a bank under it slid people off a log they walked along) */
-  if (e.pos[1] - terrainH(e.pos[0], e.pos[2]) > .3) { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); e.slid = 0; if (e.sv) e.sv = [0, 0]; return [wx, wz, spd] }
+  /* (nor has the drop behind somebody who has just climbed up over an edge: they stand where they came up, 45c) */
+  const C = e.clS; if (C && hypot(e.pos[0] - C[0], e.pos[2] - C[2]) > 1.3) e.clS = null;
+  if (e.clS || e.pos[1] - terrainH(e.pos[0], e.pos[2]) > .3) { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); e.slid = 0; if (e.sv) e.sv = [0, 0]; return [wx, wz, spd] }
   const L = e.mon ? SLOPE.m : SLOPE.h, [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz);
   let ux = gx, uz = gz;
   e.slope = g;
@@ -28128,7 +28233,7 @@ function fallBlood(h, d) {
 function bloodDead(h, how) {
   const b = bloodOf(how), own = cutOpen(b), was = bleeding(h) ? .55 : 0, k = max(b, was);
   h.gore = own ? 1 : min(1, (h.gore || 0) + b);
-  if (/^(fell|over)$/.test(how) && rimOver(h.pos)) return;/* nothing has hit anybody in mid-air */
+  if (/^(fell|over)$/.test(how) && farDown(h.pos)) return;/* nothing has hit anybody in mid-air */
   if (own || was) emit('blood', {p: h.pos, r: 1.5 * k});
   /* from the nose or the mouth: beside the head, once it lies still (deadBlood) */
   else if (b > .02) { noseBleed(h, how == 'fell' || how == 'over' ? .4 : .5 + b); h.nosR = .06 + .7 * b }
@@ -28136,7 +28241,7 @@ function bloodDead(h, how) {
 /* each step of a dead person */
 function deadBlood(h) {
   if (!h.nosR || h.deadT < 2.4) return; const P = h.rig && h.rig.w, r = h.nosR; h.nosR = 0;
-  if (P && P.hea && !rimOver(h.pos)) emit('blood', {p: [P.hea[0], P.hea[1], P.hea[2]], r});
+  if (P && P.hea && !farDown(h.pos)) emit('blood', {p: [P.hea[0], P.hea[1], P.hea[2]], r});
 }
 /* how red the edges of the view go when it goes badly for you: only as red as you are bloody. Anything else darkens it */
 const bloodView = e => !e ? 0 : !e.mon && bleeding(e) ? 1 : !e.mon && (e.drown || (e.cold || 0) >= 1) ? 0 : clamp(((e.gore || 0) - .03) * 5);
@@ -28619,6 +28724,119 @@ function unpackLad(e, w) {
 
 /* climbing is quiet */
 { const f = noiseOf; noiseOf = e => e.lad ? 2 : f(e) }
+/* ===== Holding on to an edge (owner message 444) =====
+   Where the ground ends over a drop that would hurt (a pit, a cliff, a roof, the end of the world) nobody just walks off it: they catch the edge
+   with their hands, hang there and climb back up. Whoever runs off it catches it with some luck, or when they hold the Use button on the way
+   down; whoever was thrown, or has no arm to hold on with, falls. Hanging tires: with no strength left the fingers slip. A blow lets them fall too.
+     clingTry    in the air, the host: is there an edge within reach of the hands?
+     clingStep   one step of hanging there: Forward or Jump climbs up, Back or Crouch lets go
+     clingFig    the body, for every page (54j heliSet): palms on the edge, feet against the wall, then up and over
+   e.clg: {t: how long, a: where they were, h: where the feet hang, e: the edge, n: out from the wall, b: where they come to stand, up: 0..1}.
+   It goes over the wire with packCross (88). */
+const CLG = {drop: 3, run: 3.9, luck: .6, reach: 1.79, out: .34, take: .28, up: 1.35, tire: [0, 11, 5.5], least: 4};
+/* the edge nearest to this body that its hands can take: {e, n, b, h} or null */
+function clingEdge(e) {
+  const s = sizeOf(e), [x, y, z] = e.pos, v = hypot(e.vel[0], e.vel[2]), a0 = v > .2 ? atan2(-e.vel[0], -e.vel[2]) : e.yaw, top = y + 2.2 * s; let best = null;
+  const at = (a, r) => surf(x + sin(a) * r, z + cos(a) * r, top), low = surf(x, z, y + .3), ok = (h, a, r) => h > y + .03 && h < top && h - low > CLG.drop && abs(at(a, r + .3) - h) < .45 && abs(at(a, r + .55) - h) < .7;
+  for (let i = 0; i < 16 && !(best && best.r < .35); i++) {
+    const a = a0 + (i & 1 ? 1 : -1) * ((i + 1) >> 1) * TAU / 16;
+    for (const r of [.12, .3, .5, .7, .9]) { if (best && r >= best.r) break; const h = at(a, r); if (ok(h, a, r)) { best = {a, r, y: h}; break } }
+  }
+  if (!best) return null;
+  /* the very lip of it, and the stand behind it */
+  let {a, r} = best, lo = max(-.1, r - .22), hi = r; for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; if (at(a, m) > best.y - .35) hi = m; else lo = m } r = hi;
+  /* (square to the edge: the way the ground falls away on either side of it) */
+  const P = [x + sin(a) * r, z + cos(a) * r]; let nx = 0, nz = 0; for (let i = 0; i < 12; i++) { const q = i / 12 * TAU, c = sin(q), d = cos(q); if (surf(P[0] + c * .3, P[1] + d * .3, best.y + .3) < best.y - .6) { nx += c; nz += d } }
+  const l = hypot(nx, nz); if (l > .5) { nx /= l; nz /= l } else { nx = -sin(a); nz = -cos(a) }
+  const E_ = [P[0], best.y, P[1]], out = CLG.out * s, h = [P[0] + nx * out, best.y - CLG.reach * s, P[1] + nz * out], b = [P[0] - nx * .42, 0, P[1] - nz * .42]; b[1] = surf(b[0], b[2], best.y + .4);
+  if (abs(b[1] - best.y) > .6) return null; const q = [...b]; collide(q, .25); if (hypot(q[0] - b[0], q[2] - b[2]) > .2) return null;
+  if (surf(h[0], h[2], best.y - .5) > h[1] + .25) return null;   // (the slope under it holds them up: no wall to hang on)
+  return {e: E_, n: [nx, 0, nz], b, h};
+}
+const clingCan = e => !e.mon && e.state == 'ok' && !e.clg && !e.lad && !e.seat && !e.wsw && !e.ov && !e.by && !e.hng && !(e.fl > .75) && arms(e) > 0 && e.life > 0 && !(e.clN > G.t);
+function clingTry(e, I) {
+  if (e.ground || !clingCan(e)) { e.clV = null; return false }
+  const v = hypot(e.vel[0], e.vel[2]); if (e.clV == null) { e.clV = v; e.clL = random() < CLG.luck }
+  if (e.vel[1] > .5 || I.stance > 0 && !e.offEdge) return false;
+  if (!(I.use || e.ai || (e.clV < CLG.run ? 1 : e.clL))) return false;
+  const q = clingEdge(e); if (!q) return false; const w = wQ(q.h[0], q.h[2]); if (w && !I.use && w.L - surf(q.h[0], q.h[2], q.e[1]) > 1.6) return false;   // (over deep water they just drop in)
+  clingOn(e, q, I); return true;
+}
+function clingOn(e, q, I) {
+  const hard = max(0, -e.vel[1] - 4) + (e.clV > CLG.run ? 1.5 : 0);
+  e.clg = {...q, t: 0, a: [...e.pos], up: 0, st: I ? I.stance || 0 : 0, dn: 0}; e.vel = [0, 0, 0]; e.wv = [0, 0]; e.ground = true; e.offEdge = 0; e.fallY = null; e.landed = 0; e.clV = null; e.sf = undefined; e.liftY = null;
+  e.crouch = false; e.prone = false; e.aim = false; e.use = null; e.useP = null; e.act = null; e.anim = null; e.stum = 0; e.bal = 0; e.en = max(0, e.en - 6 - hard * 3); e.dis = max(e.dis || 0, .3);
+  emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .8}); emit('snd', {n: 'rustle', p: q.e, id: e.id, v: .9}); emit('snd', {n: 'gasp', p: e.pos, id: e.id, v: .6});
+}
+/* they let go, or are made to */
+function clingOff(e, slip) {
+  const C = e.clg; if (!C) return; e.clg = null; e.clN = G.t + (slip ? 9 : 1.2); e.ground = false; e.vel = [C.n[0] * .5, 0, C.n[2] * .5]; e.wv = [0, 0]; e.fallY = e.pos[1]; e.offEdge = 0; e.sf = undefined;
+  if (slip) emit('snd', {n: 'scream', p: e.pos, id: e.id, v: 1});
+}
+/* one step; true while it has the body */
+function clingStep(e, I, dt) {
+  if (e.ai) I = {...IDLE, yaw: I.yaw, fw: 1};   // (AI people get straight back up)
+  const C = e.clg; if (e.state != 'ok' || e.life <= 0 || e.fl > .75 || !arms(e)) { clingOff(e); return false }
+  if (abs(surf(C.b[0], C.b[2], C.b[1] + .3) - C.b[1]) > .6) { clingOff(e, 1); return false }   // (what they held on to is gone)
+  C.t += dt; const n = arms(e), two = n > 1 ? 1 : .55, fw = I.fw != null ? I.fw : -(I.mx * C.n[0] + I.mz * C.n[2]) || 0, old = C.up;
+  if (I.stance == null || I.stance < C.st) C.st = I.stance || 0;
+  if (!C.up) {
+    if (C.t > CLG.least * two) { e.en = max(0, e.en - dt * CLG.tire[n]); if (e.en <= 0) { clingOff(e, 1); return false } } else e.en = max(1, e.en - dt * 2);
+    if (I.stance > C.st && C.t > .3) { clingOff(e); return false }
+    C.dn = fw < -.5 ? C.dn + dt : 0; if (C.dn > .45) { clingOff(e); return false }
+    if (C.t > CLG.take && (fw > .3 || I.jump)) { C.up = .001; e.en = max(1, e.en - 8); emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .7}) }
+  } else C.up = min(1, C.up + dt / CLG.up * two * (e.tired || e.en < 12 ? .7 : 1));
+  if (old < .45 && C.up >= .45) emit('snd', {n: 'cloth', p: C.e, id: e.id, v: .6});
+  clingPut(e); e.vel = [0, 0, 0]; e.wv = [0, 0]; e.walk = 0; e.ground = true; e.crouch = false; e.prone = false; e.yaw = dampA(e.yaw, atan2(-C.n[0], -C.n[2]), 12, dt);
+  if (C.up >= 1) { e.clg = null; e.pos = [...C.b]; e.clS = [...C.b]; e.sf = undefined; e.getup = .25; e.land = .25; emit('snd', {n: 'step', p: e.pos, id: e.id, v: .7}) }
+  return true;
+}
+/* where the feet are: the place everybody's page has, and what hits them goes by */
+function clingPut(e) { const C = e.clg, a = smooth(0, CLG.take, C.t), y = smooth(0, .62, C.up), f = smooth(.5, 1, C.up); for (const i of [0, 1, 2]) e.pos[i] = lerp(lerp(C.a[i], C.h[i], a), C.b[i], i == 1 ? y : f) }
+
+/* ---------- the body ---------- */
+function clingFig(e) {
+  const C = e.clg, k = sizeOf(e), t = T0, id = e.id % 5, yaw = atan2(-C.n[0], -C.n[2]), fw = dirY(yaw), lf = sideY(yaw), u = C.up, hang = 1 - smooth(0, .25, u), rise = smooth(0, .6, u), over = smooth(.45, 1, u), sw = (i, a) => hang * a * sin(t * 2.1 + i * 2.4 + id);
+  const Y = C.e[1], F = {p: [0, 0, 0], R: [1, 0, 0, 0, 1, 0, 0, 0, 1]}, tw = smooth(0, CLG.take, C.t), pel = add(e.pos, [0, lerp(.93, lerp(.62, .93, smooth(.72, 1, u)), smooth(.2, .6, u)) * k, 0]); pel[0] += lf[0] * sw(0, .02); pel[2] += lf[2] * sw(0, .02);
+  const lean = .05 + 1.05 * smooth(.15, .5, u) * (1 - smooth(.66, .97, u)), hold = 1 - smooth(.74, .92, u), side = .21 * k;
+  const ft = [0, 1].map(i => { const s = i ? -1 : 1, wall = add(pel, add(add(mul(lf, s * (.10 + sw(i, .02)) * k), mul(fw, (.06 + .10 * (i ? sin(u * 20) * .5 + .5 : cos(u * 20) * .5 + .5) * rise) * k + sw(i, .04))), [0, (i ? -.83 : -.78) * k + (i ? .32 : .18) * k * smooth(0, .3, u), 0]));
+    /* the knee over the edge, then the foot, and the other after it */
+    const g = [C.b[0] + lf[0] * s * .11 * k, C.b[1] + .095 * k, C.b[2] + lf[2] * s * .11 * k], w = i ? smooth(.42, .72, u) : smooth(.66, .95, u), an = mix3(wall, g, w); an[1] += .16 * k * sin(w * PI);
+    return {an, d: norm(add(fw, [0, -.7 * (1 - w), 0])), k: norm(add(fw, add(mul(lf, s * .35), [0, .35, 0])))} });
+  const hd = [0, 1].map(i => { const s = i ? -1 : 1, on = okL(e, i) ? 1 : 0, one = okL(e, 1 - i) ? 1 : .35, p = [C.e[0] + lf[0] * s * side * one + fw[0] * .07, Y + .035, C.e[2] + lf[2] * s * side * one + fw[2] * .07], rest = add(pel, add(add(mul(lf, s * .27 * k), mul(fw, .08 * k)), [0, -.02 * k, 0])), w = on ? hold * tw : 0;
+    return {p: mix3(rest, p, w), d: norm(mix3([fw[0] * .4, -1, fw[2] * .4], [fw[0], -.12, fw[2]], w)), n: norm(mix3(mul(lf, -s), [0, -1, 0], w)), k: norm(add(mul(lf, s * .75), add(mul(fw, -.25), [0, lerp(-.5, .5, smooth(.3, .7, u)), 0]))), c: lerp(.35, .55, hang)} });
+  return {F, k, pel, yaw, pitch: lean, pp: .55, roll: sw(1, .02), tw: 0, hy: .22 * hang * sin(t * .9 + id), hp: lerp(-.55, .25, smooth(0, .5, u)) * (1 - over * .8), w: tw * (1 - smooth(.9, 1, u)), ft, hd};
+}
+{ const f = heliFig; heliFig = e => e.clg ? clingFig(e) : f(e) }
+
+/* ---------- over the wire ---------- */
+const packCling = e => { const C = e.clg; return C && e.state == 'ok' ? [r2(C.e[0]), r2(C.e[1]), r2(C.e[2]), r2(atan2(C.n[0], C.n[2])), r2(min(C.t, 9)), r2(C.up)] : 0 };
+function unpackCling(e, q) {
+  if (!q) { e.clg = null; return } const n = [sin(q[3]), 0, cos(q[3])], s = sizeOf(e), o = CLG.out * s, was = e.clg && dist(e.clg.e, q) < .2 ? e.clg : null;
+  if (was) { was.up = max(was.up, q[5]); was.t = max(was.t, q[4]); was.upS = q[5] > 0; return } const b = [q[0] - n[0] * .42, q[1], q[2] - n[2] * .42]; b[1] = surf(b[0], b[2], q[1] + .4);
+  e.clg = {e: [q[0], q[1], q[2]], n, b, h: [q[0] + n[0] * o, q[1] - CLG.reach * s, q[2] + n[2] * o], a: [...e.pos], t: q[4], up: q[5], upS: q[5] > 0, st: 0, dn: 0};
+}
+/* between two messages it goes on by itself, so the climb is smooth on every page */
+function clingFrame(dt) { if (!G.host) for (const e of G.ents) if (e.clg) { e.clg.t += dt; if (e.clg.upS) e.clg.up = min(.995, e.clg.up + dt / CLG.up * (arms(e) > 1 ? 1 : .55) * .95) } }
+
+/* ---------- into the rest of the game ---------- */
+/* too big for a hole: for the creatures the ground goes on over it (22h) */
+const noHole = (f, k = 1) => function (...a) { const was = surf.nh, m = this && this.mon || a[0] && a[0].mon; surf.nh = m ? k : 0; try { return f.apply(this, a) } finally { surf.nh = was } };
+/* walking, it goes round a pit that is in its way, close by the edge; in a leap over it */
+{ const f = moveBody; moveBody = (e, wx, wz, ...a) => {
+  const l = hypot(wx, wz), v = hypot(e.vel[0], e.vel[2]), H = e.mon && e.ground && l > .05 ? holeNear(e.pos[0], e.pos[2], .8) : null;
+  /* running, a foot goes down the hole and it falls its whole length (owner message 447) */
+  if (H && H.open && v > 3.4) { if (hypot(e.pos[0] - H.x, e.pos[2] - H.z) < H.r + .1 && e.state == 'ok' && !(e.hoT > G.t)) { e.hoT = G.t + 2.5; if (e.anim) e.anim = null; const d = [e.vel[0] / v, 0, e.vel[2] / v]; monTrip(e, d, clamp(v / 6, .9, 1.7)); emit('snd', {n: 'thud', p: [H.x, H.y, H.z], v: 1}) } }
+  else if (H && H.open && e.ai) { const x = e.pos[0] - H.x, z = e.pos[2] - H.z, d = hypot(x, z) || .01, t = -(wx * x + wz * z) / (d * l); if (t > .15) { const s = wx * z - wz * x < 0 ? -1 : 1, k = smooth(.15, .5, t); wx = lerp(wx, s * z / d * l, k); wz = lerp(wz, -s * x / d * l, k) } }
+  return f(e, wx, wz, ...a);
+} }
+monsterStep = noHole(monsterStep); Rig.prototype.update = noHole(Rig.prototype.update, 2);
+/* nobody gets up from the bottom of a well */
+{ const f = worldFall; worldFall = () => { f(); for (const e of G.ents) if (!e.mon && alive(e) && e.ground && !e.clg && !e.by && holeDn(e.pos) > 6) { killH(e, 'fell') } } }
+{ const f = spansFx; spansFx = dt => { f(dt); if (dt > 0 && G.ents) clingFrame(dt) } }
+/* hanging there is not quiet, and is no fast thing to do */
+{ const f = noiseOf; noiseOf = e => e.clg ? 5 : f(e) }
+{ const f = nsCanPredict; nsCanPredict = e => !e.clg && f(e) }
 /* ===== The creature's blows: aim assist, lunges, quick kills, and what it may do with things =====
    Numbers (also in docs/work/monster-play.md):
    - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
@@ -29683,7 +29901,7 @@ function grabStep(m, a) {
 }
 function monSeize(m, H) {
   H.gs = heldSide(m, H); H.grabT0 = G.t; m.vd = null; m.fnT = 0;/* how they were: 46f */
-  cancelAct(H); H.lad = null; H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
+  cancelAct(H); H.lad = null; H.clg = null; H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
   setState(H, 'held'); H.grabP = [...H.pos]; m.vic = H.id; m.kv = null; m.fatal = false; m.ht = 0;
   setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5, gs: H.gs}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
   H.scrN = 0; scream(H, 1); emit('snd', {n: 'growl', p: m.pos, id: m.id});
@@ -30126,6 +30344,10 @@ function ragPushers(e) {
 const SCR = {
   gap: 3.5,          /* seconds between two screams from the same person */
   roarR: 45,         /* a roar is heard (and frightens) this far */
+  few: [0, 170, 130, 95, 70],  /* with only so many left alive a roar reaches them this far off: the woods have gone quiet (owner message 444) */
+  lone: 85, near: 25,  /* with more alive: this far. Mostly who is alone or with one other (within `near` metres) screams at it (owner messages 448, 450) */
+  farR: 14,          /* a scream from out there only says roughly where: the circle on the map gets this small */
+  farGap: 14,        /* one roar after another does not frighten the same person again */
   startleR: 9,       /* it appears this close... */
   startleGone: 10,   /* ...after nobody near has seen it for this long */
   loudFor: 2.6,      /* a noise sharpens the map for this long */
@@ -30144,20 +30366,27 @@ function frightK(h) {
   return k;
 }
 /* a scream now, if they can (not twice in a breath, not under water, not dead) */
-function scream(h, v = 1) {
+function scream(h, v = 1, far = 0) {
   if (!h || !alive(h) || h.mon || (h.scrN || 0) > G.t || h.under > .5) return false;
   h.scrN = G.t + SCR.gap + random();
-  emit('snd', {n: 'scream', p: h.pos, id: h.id, v});
+  emit('snd', far ? {n: 'scream', p: h.pos, id: h.id, v, far: 1} : {n: 'scream', p: h.pos, id: h.id, v});
   if (h.ai) h.ai.fear = min(1, (h.ai.fear || 0) + .15);
   return true;
 }
 /* the creature roars: everyone in earshot may scream, a beat later (the time it takes to react) */
 function monRoar(m) {
-  for (const h of hunters()) {
+  const L = hunters().filter(alive), few = SCR.few[L.length] || SCR.lone; let big = 0;
+  /* the fewer stand together, the likelier one of them screams: alone or in a pair the whole of it, three a third, eight hardly ever; of those in groups two at the most */
+  for (const h of hunters().sort(() => random() - .5)) {
     if (!alive(h) || h.state == 'held') continue;
-    const d = dist(h.pos, m.pos); if (d > SCR.roarR) continue;
+    const n = L.filter(o => dist(o.pos, h.pos) < SCR.near).length, kg = n < 3 ? 1 : big > 1 ? 0 : 1.5 * pow(n, -1.3);
+    const d = dist(h.pos, m.pos); if (d > SCR.roarR) {
+      /* far off, and nearly alone in the woods: sometimes it gets a scream out of them all the same, and the creature hears from where */
+      if (d < few && !h.away && !(h.rfN > G.t)) { h.rfN = G.t + SCR.farGap; if (random() < kg * clamp(.62 * frightK(h) * smooth(few * 1.25, few * .4, d), 0, .8)) { if (n > 2) big++; h.scrAt = G.t + .5 + d / 340 + random() * .8; h.scrF = 1 } }
+      continue;
+    }
     const p = clamp(.8 * smooth(SCR.roarR, 6, d) * frightK(h), 0, .95);
-    if (random() < p) h.scrAt = G.t + .25 + random() * .5;
+    if (random() < p * kg) { if (n > 2) big++; h.scrAt = G.t + .25 + random() * .5; h.scrF = 0 }
     else if (d < 25 && random() < .5) h.gaspAt = G.t + .2 + random() * .3;
   }
 }
@@ -30165,7 +30394,7 @@ function monRoar(m) {
 function monFright(m, dt) {
   for (const h of hunters()) {
     if (!alive(h) || h.away) { h.scrAt = h.gaspAt = null; continue }   // (disconnected: nobody there to be frightened, 94c-leave)
-    if (h.scrAt != null && G.t >= h.scrAt) { h.scrAt = null; scream(h, 1) }
+    if (h.scrAt != null && G.t >= h.scrAt) { h.scrAt = null; scream(h, 1, h.scrF); h.scrF = 0 }
     if (h.gaspAt != null && G.t >= h.gaspAt) { h.gaspAt = null; if ((h.scrN || 0) < G.t) emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .8}) }
     if (h.state == 'held' || m.state == 'dead') continue;
     /* when did this person last have it close (and in sight)? A sudden reappearance close is the fright */
@@ -30186,7 +30415,7 @@ function monFright(m, dt) {
 /* every event on every machine passes here: loud things from a person sharpen where the creature's map puts them */
 function noteLoud(e) {
   let id = null, r = null;
-  if (e.type == 'snd' && LOUD_R[e.n] != null && e.id != null) { id = e.id; r = LOUD_R[e.n] }
+  if (e.type == 'snd' && LOUD_R[e.n] != null && e.id != null) { id = e.id; r = e.far ? SCR.farR : LOUD_R[e.n] }
   else if (e.type == 'shot' && e.id != null) { id = e.id; r = LOUD_R.shot }
   if (id == null) return;
   const h = G.ents.find(x => x.id == id); if (!h || h.mon) return;
@@ -30195,6 +30424,13 @@ function noteLoud(e) {
   h.loudT = G.t;
   if (e.n == 'scream') h.scrT = G.t;   /* the face screams with it (15-hands-face mouth) */
 }
+/* an AI creature that finds nobody, with few left, roars now and then and listens */
+{ const f = monsterStep; monsterStep = (m, I, dt) => {
+  if (m.ai && m.state == 'ok' && !monAsleep() && !clicker(m) && !(typeof skinIs == 'function' && skinIs(m))) {
+    const L = hunters().filter(alive), few = SCR.few[L.length];
+    if (few) { let d = 1e9; for (const h of L) d = min(d, dist(h.pos, m.pos)); if (d < 30) m.lrT = G.t + 25 + random() * 20; else if (!(m.lrT > G.t)) { if (m.lrT) I.roar = 1; m.lrT = G.t + 45 + random() * 50 } } }
+  return f(m, I, dt);
+} }
 /* ===== How each kind of monster fights (docs/work/monster-combat.md; owner messages 365, 366) =====
    What a button does is the same for all of them (46c-monster-combat): a quick blow, an attack at a run, somebody on the
    ground, a held attack, a grab and what follows. HOW it is done is each kind's own: MFIGHT below has a row for each input and
@@ -31133,7 +31369,7 @@ function wayClub(m, A, I, h, K, d, tp, face) {
    changes. Every page lets its own rag body hang from the hands it draws (50d mullGrips, h.anH); let go, it comes to rest as any
    body does and the host tells how it lies (88p lay). Host: bodySeize, bodyLet, bodyFling, bodyFly; every page: bodyHeld, bodyLoose. */
 /* one whole body, lying where hands can reach it */
-const bodyWhole = h => !!h && !h.torn && !h.out && !h.left && !h.kept && h.wL == null && !(h.under > .6) && !rimOver(h.pos);
+const bodyWhole = h => !!h && !h.torn && !h.out && !h.left && !h.kept && h.wL == null && !(h.under > .6) && !farDown(h.pos);
 /* does this monster have a body in its hands (on this page, now): who */
 function bodyHeld(m) {
   if (!m.mon || m.vic == null || m.state != 'hold' && m.state != 'kill') return null; const a = m.anim, v = G.ents.find(x => x.id === m.vic); if (!v || v.mon || v.state != 'dead') return null;
@@ -32988,7 +33224,7 @@ const MULL_FIRST = {hit: 2.6, lift: .3, drag: .1, paw: .5, stand: 1.6, sniff: .3
 /* where they lie; and is there anything left lying there */
 const mullAt = V => V.gone ? V.p : V.h.state == 'held' ? V.h.pos : bodyMid(V.h);
 /* (it sees where they roll or slide to; found somewhere else than it left them, they are gone) */
-const mullGone = V => { const p = mullAt(V), g = !G.ents.includes(V.h) || V.h.out || V.h.left || dist2(p, V.p) > 3 || rimOver(p) > 0; if (!g) V.p = [...p]; return g };
+const mullGone = V => { const p = mullAt(V), g = !G.ents.includes(V.h) || V.h.out || V.h.left || dist2(p, V.p) > 3 || farDown(p) > 0; if (!g) V.p = [...p]; return g };
 /* somebody living, on the ground and as still as the dead */
 const mullStillNow = (h, t) => lowBody(h) && hypot(h.vel[0], h.vel[2]) < .3 && !((h.gp || 0) > .06) && !h.use && !(h.loudT > (t ?? G.t - .8));
 /* everybody it struck down just now: does it stop over them. true: it does, from this step on */
@@ -33003,7 +33239,7 @@ function mullBegin(m, A) {
       /* the one it is over anyway: it does not notice */
       if (A.mu && A.mu.h === h) continue;
       /* its own blow, or it was at them when the blood ran out; anybody else who dies (one it left, say) it knows nothing of, and nothing about it changes */
-      if (!((h.deadT || 0) < 3) || d > 24 || !(isMonHow(h.how) || A.tg === h.id && A.mode == 'strike') || rimOver(h.pos) || h.under > .6) continue;
+      if (!((h.deadT || 0) < 3) || d > 24 || !(isMonHow(h.how) || A.tg === h.id && A.mode == 'strike') || farDown(h.pos) || h.under > .6) continue;
       if (b) mullNote(m, A, b, 0); b = h;
     } else if (A.tg === h.id && A.mode == 'strike' && d < 5 && h.hurtT > (h.muB || 0) && G.t - h.hurtT > .25 && G.t - h.hurtT < 1.5 && !(m.anim && m.anim.t > .3) && !isLeft(h) && lowBody(h)) {
       /* one blow, one look (what the blow itself brought out of them does not count) */
@@ -33284,7 +33520,7 @@ function mullGrips() {
   for (const h of G.ents) {
     if (h.mon) continue; if (h.anH && !N.has(h)) { h.anH = 0; h.an = null; mullLoose(h) }
     /* where they are is where the body is */
-    if (G.host && h.state == 'dead' && (h.anH || h.muF > G.t)) { if (h.anH) h.muF = G.t + 3; const p = h.rig.w.pel; if (p && !rimOver(p)) { h.pos[0] = p[0]; h.pos[2] = p[2]; if (h.anH) h.pos[1] = surf(p[0], p[2], h.pos[1] + .6) } }
+    if (G.host && h.state == 'dead' && (h.anH || h.muF > G.t)) { if (h.anH) h.muF = G.t + 3; const p = h.rig.w.pel; if (p && !farDown(p)) { h.pos[0] = p[0]; h.pos[2] = p[2]; if (h.anH) h.pos[1] = surf(p[0], p[2], h.pos[1] + .6) } }
   }
 }
 /* dead weight: it swings a little and the legs hang; however it is shaken they never go over the top */
@@ -34532,7 +34768,7 @@ function tagSpot(from, x, z) {
 /* host, every step of somebody dead (40-sim) */
 function tagDrop(h) {
   if (h.tagAt || h.tagNo || (h.deadT || 0) < .7 || !tagTorn(h)) return;
-  const W = h.rig && h.rig.w; if (!W || !W.che || rimOver(h.pos)) return; const r = h.rig.rag; if (r && !(r.hit > .2) && h.deadT < 4) return;
+  const W = h.rig && h.rig.w; if (!W || !W.che || farDown(h.pos)) return; const r = h.rig.rag; if (r && !(r.hit > .2) && h.deadT < 4) return;
   h.tagNo = 1; const c = W.nec || W.che, R = rng((h.id * 7919 + round(G.t * 1e3)) >>> 0);   // (numbers of its own)
   for (let i = 0; i < LTAG.tries; i++) { const a = R() * TAU, d = i < 30 ? LTAG.near + R() * (LTAG.far - LTAG.near) : .35 + R() * 3, p = tagSpot(c, c[0] + sin(a) * d, c[2] + cos(a) * d); if (p) { h.tagAt = p; h.tagA = r2(R() * TAU); emit('snd', {n: 'cloth', p, v: .4}); return } }
 }
@@ -43947,7 +44183,7 @@ function addGib(ev){const e=G.ents.find(x=>x.id==ev.id);if(!e||!e.rig.w.pel)retu
 function gibStep(g,dt){const it=g.it;if(g.rest)return;const w=it.v[1];if(bodyStep(it,dt)||!it.fly)g.rest=1;if(w<-1.5&&it.v[1]>-.5&&!(g.pl>2)){g.pl=(g.pl||0)+1;pool(it.p,.16)}if(g.rest)pool(it.p,.28);g.pos=it.p;
  /* shortest turn from how it left the body to how it lies now */const a=g.a0,d=it.d,x=cross(a,d),c=dot(a,d),u=1/(1+max(-.999,c)),R=[c+x[0]*x[0]*u,x[0]*x[1]*u+x[2],x[0]*x[2]*u-x[1],x[0]*x[1]*u-x[2],c+x[1]*x[1]*u,x[1]*x[2]*u+x[0],x[0]*x[2]*u+x[1],x[1]*x[2]*u-x[0],c+x[2]*x[2]*u];for(let b=0;b<BN;b++){const o=b*16;for(let k=0;k<3;k++){const v=m3v(R,[g.B0[o+k*4],g.B0[o+k*4+1],g.B0[o+k*4+2]]);g.rig.B[o+k*4]=v[0];g.rig.B[o+k*4+1]=v[1];g.rig.B[o+k*4+2]=v[2]}const t=m3v(R,[g.B0[o+12]-g.c0[0],g.B0[o+13]-g.c0[1],g.B0[o+14]-g.c0[2]]);for(let k=0;k<3;k++)g.rig.B[o+12+k]=t[k]+g.pos[k]}}
 fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */noteLoud(e);/* what the wild animals hear, and what the host says they do (34-wildlife) */wilHear(e);hearNote(e);switch(e.type){case'wl':wilEvent(e);break;case'ask':case'askr':askFx(e);break;case'tag':case'found':tagFx(e);break;/* 52t */case'team':teamFx(e);break;case'camp':campFx(e);break;case'mode':modeFx(e);break;
- case'snd':{const m=G.me;sfx(e.n,e.p,e.v??1,{s:e.s,id:e.id,mine:m&&e.id===m.id&&(e.n=='step'||e.n=='mstep'||e.n=='jump'||e.n=='pant')});if(m&&(e.n=='land'||e.n=='mstep'&&e.v>.5)&&e.id!=m.id)FX.shake=max(FX.shake,.30*(e.n=='land'?1.4:.5)*exp(-dist(e.p,m.pos)/9));if(e.n=='roar'&&m)FX.shake=max(FX.shake,.5*exp(-dist(e.p,m.pos)/25));break}
+ case'snd':{const m=G.me;sfx(e.n,e.p,(e.v??1)*(e.far&&m&&m.mon?1+.011*min(130,dist(e.p,m.pos)):1)/* (the creature listens for it: 46d) */,{s:e.s,id:e.id,mine:m&&e.id===m.id&&(e.n=='step'||e.n=='mstep'||e.n=='jump'||e.n=='pant')});if(m&&(e.n=='land'||e.n=='mstep'&&e.v>.5)&&e.id!=m.id)FX.shake=max(FX.shake,.30*(e.n=='land'?1.4:.5)*exp(-dist(e.p,m.pos)/9));if(e.n=='roar'&&m)FX.shake=max(FX.shake,.5*exp(-dist(e.p,m.pos)/25));break}
  case'mhit':{/* a blow from the creature landing on someone (46c monHitH) */bloodFx(e.p,(.45+.5*e.n)*(e.b??1),e.d);const m=G.me;if(m&&(m.id==e.id||m.id==e.h)){FX.shake=max(FX.shake,(m.id==e.h?.55:.22)+.2*e.n);rumble(min(1,.4+.4*e.n),m.id==e.h?260:140)}break}
  case'smash':{dustFx(e.p,e.r,e.n);sfx('land',e.p,1);const m=G.me;if(m)FX.shake=max(FX.shake,(.35+.35*e.n)*exp(-dist(e.p,m.pos)/8));break}
  case'stomp':{dustFx(e.p,.9,.35*e.f);const v=G.ents.find(x=>x.id==e.id),R=v&&v.rig&&v.rig.rag;if(R){/* the weight comes down through the body */const k=v.rig.k||1,q=mul(e.p,1/k);for(const n in R.p){const a=R.p[n],dd=dist(a,q);if(dd<.6/k)R.o[n][1]+=e.f*.045*(1-dd*k/.6)/k}}const m=G.me;if(m)FX.shake=max(FX.shake,.3*e.f*exp(-dist(e.p,m.pos)/6));break}
@@ -43957,7 +44193,7 @@ fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */
  case'shot':if(e.bg)break;/* only how loud the belt gun is: its rounds are played by each page (40b mgFx) */sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
  case'fgun':case'fseg':case'fstr':flareFx(e);break;/* 54c */case'mfire':case'mfno':mfFx(e);break;/* 54d */
  case'rk':branchFalls(e);if(!G.host)takeRock(e.x,e.z);break;
- case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':/^(fell|over)$/.test(e.how)&&rimOver(d.pos)?'You fell off the world.':'You are dead.',4);break}
+ case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':/^(fell|over)$/.test(e.how)&&rimOver(d.pos)?'You fell off the world.':e.how=='fell'&&holeDn(d.pos)>3?'You fell to the bottom.':'You are dead.',4);break}
  case'mdead':{/* with more than one, say how many are left */const M=monsters(),left=M.filter(m=>alive(m)&&m.id!=e.id).length;say(M.length<2?'It stopped moving.':left?(M.length-left>1?'Another one stopped moving. ':'One of them stopped moving. ')+(left>1?'Two are still out there.':M.length>2?'One is still out there.':'The other is still out there.'):M.length>2?'The last one stopped moving too.':'The other one stopped moving too.',5);break}case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
 /* --- things in hands and on heads --- */
 /* turned so its length lies along g; dirQM the same as a matrix (15g-grip places hands on a thing's own parts with it) */
@@ -43987,13 +44223,13 @@ const IN={e:{},yaw:0,pitch:0,mx:0,my:0,lock:false,d:{}};
 /* a point kept out of the logs: lifted over it like over a wave (never flipped from one side to the other), or let down under it when it is well below the middle */
 function offLogs(p,rad){let o=p;solids(p[0],p[2],3,c=>{for(const l of c.clogs||c.logs){const ab=sub(l.b,l.a),q=clamp(dot(sub(o,l.a),ab)/dot(ab,ab)),d=sub(o,madd(l.a,ab,q)),R=l.r*(1-.25*q)+rad;if(len(d)<R){const w=hypot(d[0],d[2]);if(d[1]>-R*.35)o=[o[0],o[1]-d[1]+sqrt(max(0,R*R-w*w)),o[2]];else o=madd(madd(l.a,ab,q),norm(d),R)}}});return o}
 function camFor(e,dt){const m=e.mon,gl=m?null:doGlance(e,dt)/* down at the work in their hands (11d) */,ev=m&&!fpNow(e)?endCam(e,dt):null/* 46f */,y=IN.yaw+(gl?gl[0]:0)+(ev?ev[0]:0),p=IN.pitch+(gl?gl[1]:0);const D=norm([sin(y)*cos(p),sin(p),cos(y)*cos(p)]),rt=[-cos(y),0,sin(y)];
- const held=e.state=='held'||e.state=='pinned',slp=m&&sleepsNow(e),lowd=e.state=='crawl'||e.state=='down'||e.state=='pinned'||slp/* asleep: 42e */;CAMV.hide=null;CAMV.nearR=1.15;for(const q of G.ents)q.fpv=0;const over=rimOver(e.pos,e.ground||!alive(e)?1.5:.3);if(over&&e.state=='dead')return rimFallCam(e,dt);/* over the edge of the world (21c) */const P=e.rig.w,own=e===G.me,ht=sizeOf(e)/* a tall person sees over the grass, a short one does not */;
+ const held=e.state=='held'||e.state=='pinned',slp=m&&sleepsNow(e),lowd=e.state=='crawl'||e.state=='down'||e.state=='pinned'||slp/* asleep: 42e */;CAMV.hide=null;CAMV.nearR=1.15;for(const q of G.ents)q.fpv=0;const over=rimOver(e.pos,e.ground||!alive(e)?1.5:.3);if(over&&e.state=='dead')return rimFallCam(e,dt);if(!over&&holeDn(e.pos)>2.2&&(e.state=='dead'||!fpNow(e)||e!==G.me))return holeCam(e,dt);/* down a well: from its edge (22h) *//* over the edge of the world (21c) */const P=e.rig.w,own=e===G.me,ht=sizeOf(e)/* a tall person sees over the grass, a short one does not */;
  /* the camera has its own weight: it trails the body a little and dips when it lands */
  const ey0=camBase(e),jy=abs((CAMV.y??ey0)-ey0)>4,jx=!CAMV.bp||hypot(CAMV.bp[0]-e.pos[0],CAMV.bp[1]-e.pos[2])>5;CAMV.y=damp(jy?ey0:CAMV.y??ey0,ey0,e.ground?13:e.wsw?6:30,dt);if(jx)CAMV.bp=[e.pos[0],e.pos[2]];const rg=e.rig.rag&&P.pel?P.pel:null;CAMV.bp=[damp(CAMV.bp[0],rg?rg[0]:e.pos[0],fpNow(e)&&own?60:13,dt),damp(CAMV.bp[1],rg?rg[2]:e.pos[2],fpNow(e)&&own?60:13,dt)];if(rg&&held)CAMV.y=damp(CAMV.y,rg[1]-.9,12,dt);
  if(fpNow(e)&&own&&e.state!='dead'&&P.hea&&!(m&&e.state=='kill')){CAMV.hide=e;e.fpv=1;CAMV.ai=damp(CAMV.ai||0,e.aim?1:0,7,dt);/* (in your own view too the picture narrows as you aim, and widens again: owner message 389) *//* the creature's eyes are high and its shoulders wide: clear more leaves from in front of them */CAMV.nearR=m?3.1:1.15;const hp=add(P.hea,m3v(P.Rh,m?[0,.2*MK,.62*MK]:[0,.125*ht,.085*ht]));const fw=[sin(y),0,cos(y)];const sit=(e.rig.sit||0)>.1||lowd||held||e.rig.mix>0||!m&&!!e.rig.DO&&e.rig.DO.w>.12&&!e.rig.DO.vq/* bent over their work: the eyes are in the head, wherever it goes */;const vq=!m&&e.rig.DO&&e.rig.DO.vq?.80:0,dw=m||!e.rig.DO?0:(vq?clamp(e.rig.DO.w):smooth(0,.5,e.rig.DO.w));/* the eyes go down and up with the body (11b-crawl lowU), and onto a seat in a moment (a new person, or a new place, starts there) */const nw=jx||CAMV.lyId!==e.id;CAMV.lyId=e.id;CAMV.ly=smooth(.05,1,e.rig.lowU||0);CAMV.se=nw?+!!e.seat:damp(CAMV.se,+!!e.seat,6,dt);const fe=m?fightEye(e,dt):null/* 46e */,ey=m?lerp(2.75,2.2,e.rig.quad)+fe[1]:lerp(lerp((1.665-.40*e.rig.crouch-(vq?0:.95)*(e.rig.kn||0))*ht-.12*(e.land||0)-.05*(e.rig.hurt||0),.42+.78*ht,CAMV.se),.32*ht,CAMV.ly);/* looking down, the head goes forward over the chest (else you look down your own collar) */const ff=m?(isShrike(e)?.30-(.42+.45*smooth(2,8,e.rig.sp||0))*(e.rig.wa||0)/* its neck is long and thin: from further back it sees its own wings */:1)+fe[0]:.10+.15*ht*smooth(.5,1.1,-p)*(1-CAMV.ly);const st=[CAMV.bp[0]+fw[0]*ff,CAMV.y+ey,CAMV.bp[1]+fw[2]*ff];CAMV.fk=damp(CAMV.fk??0,sit?1:m?.35:.22*S.shake,6,dt);/* eyes steady themselves: only the slow part of the head's movement gets through */const ho=sub(hp,st);CAMV.ho=sit||!CAMV.ho||len(sub(ho,CAMV.ho))>1?ho:CAMV.ho.map((q,i)=>damp(q,ho[i],lerp(16,160,dw),dt));/* as quickly as they bend: else the head goes down and the eyes stay behind in the collar. Something quick (picked up, put down) does not take them quite as far down as the head */const fd=max(CAMV.fk,dw),o=add(st,[CAMV.ho[0]*fd,CAMV.ho[1]*(vq?max(CAMV.fk,vq*dw):fd),CAMV.ho[2]*fd]);if(!m&&CAMV.ly>.01){/* lying down, the head is well in front of the feet's place: the eyes are with it, not in the back of the shirt */const f=max(CAMV.fk,CAMV.ly)-CAMV.fk,q=[CAMV.ho[0]*f,0,CAMV.ho[2]*f],k=(sweep.cloth=1,sweep.car=underCar(e),sweep(o,add(o,q),.04));sweep.cloth=0;sweep.car=false;o[0]+=q[0]*k;o[2]+=q[2]*k}
   /* a person leans into a walk, a run or a crouch and the neck comes forward with it: looking down, the eyes stay in front of it (they were right over the open collar, and you looked into your own neck) */
   if(!m){const a=(o[0]-P.hea[0])*fw[0]+(o[2]-P.hea[2])*fw[2],dw_=e.rig.DO?max(e.rig.DO.w*smooth(.2,.6,e.rig.DO.pi),e.rig.DO.k=='self'?1:0):0,w=held?0:(clamp(.225*ht-a,0,.34)*smooth(.35,1,-p)*(1-dw_)-.07*dw_*smooth(.5,1,-p))*(1-CAMV.ly);CAMV.nf=nw?w:damp(CAMV.nf||0,w,9,dt);if(abs(CAMV.nf)>.003){const q=[fw[0]*CAMV.nf,0,fw[2]*CAMV.nf],k=sweep(o,add(o,q),.1);o[0]+=q[0]*k;o[2]+=q[2]*k}/* down for something quick and looking there: the eyes keep ahead of the collar from the first moment */if(vq){const l=max(0,.21*ht*smooth(.3,.9,-p)-((o[0]-P.hea[0])*fw[0]+(o[2]-P.hea[2])*fw[2]))*smooth(0,.3,e.rig.DO.w);o[0]+=fw[0]*l;o[2]+=fw[2]*l}}
-  if(over)rimEye(o,dt,e.id);else if(!rimClear(o,.5)){const g=terrainH(o[0],o[2])+.12;o[1]=max(o[1],g)}if(!m)carEye(e,o,dt);CAMV.dst=0;CAMV.eo=sub(o,e.pos);/* the eye from the feet: where your own hands are carried (15f) */
+  if(over)rimEye(o,dt,e.id);else if(!rimClear(o,.5)&&!holeKeep(o,.16)&&!e.clg){const g=terrainH(o[0],o[2])+.12;o[1]=max(o[1],g)}if(!m)carEye(e,o,dt);CAMV.dst=0;CAMV.eo=sub(o,e.pos);/* the eye from the feet: where your own hands are carried (15f) */
   if(slp)return[o,sleepLook(e,D)];if(e.state=='down'||held){/* the fall takes your view with it */const f=m3v(P.Rh,[0,0,1]);const k=.55*S.shake+.15;return[o,norm(mix3(D,f,k))]}return[o,D]}
  const h=(slp?1.7:m?(e.state=='kill'||e.state=='hold'?2.9:lerp(3.6,3.3,e.rig.quad)):own&&underCar(e)?1.45:lowd||e.prone?.75:e.rig.sit>.3?1.0:e.seat?max(1.15/ht,.42/ht+.73)/* over the back of the bench, however short */:1.6-.45*e.rig.crouch-.4*(e.rig.kn||0))*(m?1:ht),aim=e.aim?1:0;CAMV.h=damp(CAMV.h??h,h,5,dt);CAMV.ai=damp(CAMV.ai||0,aim,7,dt);const bob=(m?.035:.007)*S.shake*smooth(1,5.5,e.rig.sp)*sin(e.rig.ph*TAU*2);const T=[CAMV.bp[0],CAMV.y+CAMV.h+(ev?ev[2]:0)+bob-.16*(e.land||0),CAMV.bp[1]];
  const mg=!lowd&&!e.prone&&mgHeld(e);if(mg)T[1]+=.09;const su=CAMV.su=damp(CAMV.su||0,own&&e.use&&(e.use.k=='setup'||e.use.k=='mkfire')?1:0,4,dt);T[1]+=.42*su;/* over your shoulder at the decoy you kneel by (39i) *//* round to the side the great gun is on and over it, to look down on its belt (40b mgHold) */
@@ -44798,39 +45034,44 @@ addEventListener('keyup', e => { if (e.key == 'Meta' || e.key == 'OS') bindFree(
 /* ===== The people on the monster's radar (owner messages 178, 296) =====
    Circles that overlap are one shape: filled once, with a line only round the very edge of all of them together, so it
    never says how many are in there or which of them is the one that moves. Somebody shows again when they come out of it. The
-   dead keep their circle like anyone lying still; whoever comes back somewhere else (55-modes respawnH) leaves the one where
+   dead keep their circle like anyone lying still, and it fades as their body cools (35-heat bodyWarm, owner message 446): for the first minutes
+   nothing tells, after about seven it is gone. Whoever comes back somewhere else (55-modes respawnH) leaves the one where
    they died behind for a while, or its going would tell. */
-const RDR = {c: null, keep: 90};
+const RDR = {c: null, keep: 90, gone: .05};
 /* the circle of the life that is over, kept with the new one (replaceEnt) */
-function radarKeep(old, e) { if (old && e && !old.mon && !e.mon && !alive(old)) e.mg = {p: old.mz || [old.pos[0], old.pos[2]], r: old.fv || old.fr || 40, t: G.t} }
+function radarKeep(old, e) { if (old && e && !old.mon && !e.mon && !alive(old)) e.mg = {p: old.mz || [old.pos[0], old.pos[2]], r: old.fv || old.fr || 40, t: G.t, w: bodyWarm(old)} }
 function radarPeople(c, P, k, H) {
   const L = [], lim = H - 22;
-  const add_ = (h, p, fv) => {
+  const add_ = (h, p, fv, w = 1) => {
     let [x, y] = P([p[0], 0, p[1]]); const d = hypot(x, y); if (d > lim) { x *= lim / d; y *= lim / d }
     /* a pinpoint for someone running, a circle that grows fainter the less it knows */
-    L.push({h, x, y, pin: smooth(5, 2, fv), R: d > lim ? clamp(fv * k * .6, 8, 20) : max(9, fv * k), a: lerp(.9, .45, smooth(15, 60, fv))});
+    L.push({h, x, y, pin: smooth(5, 2, fv), R: d > lim ? clamp(fv * k * .6, 8, 20) : max(9, fv * k), a: lerp(.9, .45, smooth(15, 60, fv)), w});
   };
   for (const h of hunters()) {
-    if (h.mg) { if (G.t - h.mg.t < RDR.keep) add_(null, h.mg.p, max(h.mg.r, 6)); else h.mg = null }
+    if (h.mg) { if (G.t - h.mg.t < RDR.keep) add_(null, h.mg.p, max(h.mg.r, 6), (h.mg.w ?? 1) * (1 - smooth(60, RDR.keep, G.t - h.mg.t))); else h.mg = null }
     if (h.out || h.left || h.kst) continue;
     const f = fuzz(h); h.mz = h.mz ? [lerp(h.mz[0], f[0], .12), lerp(h.mz[1], f[1], .12)] : f; h.fv = lerp(h.fv || h.fr, h.fr, .15);
-    add_(h, h.mz, h.fv);
+    const w = h.state == 'dead' ? smooth(RDR.gone, .75, bodyWarm(h)) : 1; if (w > .01) add_(h, h.mz, h.fv, w);
   }
-  const C = L.filter(q => q.pin < .5), round_ = (g, q, r) => { g.moveTo(q.x + r, q.y); g.arc(q.x, q.y, r, 0, TAU) };
+  const C = L.filter(q => q.pin < .5).sort((a, b) => a.w - b.w), pale = C.length && C[0].w < 1, round_ = (g, q, r) => { g.moveTo(q.x + r, q.y); g.arc(q.x, q.y, r, 0, TAU) };
   if (C.length) {
     /* one path for all of them: where they overlap it is filled once */
-    c.fillStyle = 'rgba(205,48,28,.24)'; c.beginPath(); for (const q of C) round_(c, q, q.R); c.fill();
+    if (!pale) { c.fillStyle = 'rgba(205,48,28,.24)'; c.beginPath(); for (const q of C) round_(c, q, q.R); c.fill() }
     /* the edge: every ring, and then the inside of every circle taken out again */
     if (!RDR.c) { const e = document.createElement('canvas'); e.width = e.height = H * 2; RDR.c = e.getContext('2d') }
     const g = RDR.c; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, H * 2, H * 2); g.setTransform(c.getTransform());
-    for (const q of C) { g.fillStyle = 'rgba(232,84,56,' + q.a + ')'; g.beginPath(); round_(g, q, q.R + 1.2); g.fill() }
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); for (const q of C) round_(g, q, max(1, q.R - 1.2)); g.fill();
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(g.canvas, 0, 0); c.restore();
+    const put = () => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(g.canvas, 0, 0); c.restore() };
+    /* some of them fading: the faintest first, and each takes out what lies under it as far as it is there itself, so a strong one is never doubled */
+    if (pale) { for (const q of C) for (const [o, s] of [['destination-out', 'rgba(0,0,0,' + q.w + ')'], ['source-over', 'rgba(205,48,28,' + .24 * q.w + ')']]) { g.globalCompositeOperation = o; g.fillStyle = s; g.beginPath(); round_(g, q, q.R); g.fill() } put(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, H * 2, H * 2); g.restore() }
+    if (pale) for (const q of C) { if (q.w < 1) { g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + q.w + ')'; g.beginPath(); round_(g, q, q.R); g.fill() } g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(232,84,56,' + q.a * q.w + ')'; g.beginPath(); round_(g, q, q.R + 1.2); round_(g, q, max(1, q.R - 1.2)); g.fill('evenodd') }
+    else for (const q of C) { g.fillStyle = 'rgba(232,84,56,' + q.a + ')'; g.beginPath(); round_(g, q, q.R + 1.2); g.fill() }
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); for (const q of C) if (q.w == 1) round_(g, q, max(1, q.R - 1.2)); g.fill();
+    put();
   }
   for (const q of L) {
     if (!q.h) continue;
     /* running inside somebody else's circle: it cannot be told apart in there */
-    const hid = C.some(o => o !== q && hypot(o.x - q.x, o.y - q.y) < o.R); q.h.pv = lerp(q.h.pv ?? (hid ? 0 : 1), hid ? 0 : 1, .3);
+    const hid = C.some(o => o !== q && o.w > .3 && hypot(o.x - q.x, o.y - q.y) < o.R); q.h.pv = lerp(q.h.pv ?? (hid ? 0 : 1), hid ? 0 : 1, .3);
     const a = q.pin * q.h.pv; if (a < .02) continue;
     c.globalAlpha = a; c.fillStyle = '#f0583a'; c.beginPath(); c.arc(q.x, q.y, 11, 0, TAU); c.fill(); c.strokeStyle = 'rgba(13,9,7,.8)'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1;
   }
@@ -45845,8 +46086,8 @@ function spansFx(dt) {
 /* the wobble, or losing your balance on the ground, whichever is worse: [how much, which way] (the rig, 11-rig) */
 function wobOf(e) { const w = abs(e.wb || 0) * .92 + (e.onl && !e.strd ? .1 : 0), b = e.bal || 0; return w > b ? [w, (e.wa || 0) + ((e.wb || 0) < 0 ? PI : 0)] : [b, e.balA] }
 /* over the wire (only while there is something to say) */
-const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.rp || e.cold > .3 || e.ov ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, 0, e.rp || 0, 0, e.cold > .3 ? r2(e.cold) : 0, packOver(e)] : 0;
-function unpackCross(e, q) { unpackOver(e, q && q[11]); e.cold = q && q[10] || (e === G.me ? min(e.cold || 0, .3) : 0)/* (below .3 a page works out its own: 55e) */; if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, , e.rp] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.rp = 0 }
+const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.rp || e.cold > .3 || e.ov || e.clg ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, 0, e.rp || 0, 0, e.cold > .3 ? r2(e.cold) : 0, packOver(e), packCling(e)] : 0;
+function unpackCross(e, q) { unpackOver(e, q && q[11]); unpackCling(e, q && q[12]); e.cold = q && q[10] || (e === G.me ? min(e.cold || 0, .3) : 0)/* (below .3 a page works out its own: 55e) */; if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, , e.rp] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.rp = 0 }
 
 /* ---------- an AI on something narrow or broken ---------- */
 function aiCross(e, I) {
@@ -47344,7 +47585,7 @@ function hitFromHud(me, al) {
 const BODY = {limb: 55, head: 130, r: .62};
 /* a body that lies somewhere it can be reached: from the very moment they die, or the dot would let go of them for half a second and
    say so (owner message 429) */
-const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && !(h.under > .6) && !rimOver(h.pos);
+const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && !(h.under > .6) && !farDown(h.pos);
 /* may this one strike that one: the living always, a body only by somebody's own hand, or by an AI
    monster that has not had enough of it (50d) */
 const canStrike = (by, h) => alive(h) || (!by.ai || by.human || by.ai.mu && by.ai.mu.h === h) && bodyThere(h);
@@ -49613,7 +49854,7 @@ function finWay(p, lo, hi, r, score) {
 function finWays(p, lo, hi, r) { const L = []; finWay(p, lo, hi, r, (y, l) => { L.push({f: [sin(y), 0, cos(y)], l, y}); return 0 }); return L }
 /* somewhere to stand on foot near x, z */
 const finStand = (x, z, y, rad = .55) => { const g = surf(x, z, y + .8); return abs(g - y) < 1 && waterAt(x, z) == null && rimDist(x, z) < -3 && sweep([x, g + rad * .8 + .3, z], [x, g + rad * .8 + 1.1, z], rad) >= 1 ? g : null };
-const finFell = R => { const P = (R.P || []).filter(p => !p.ok && !p.ov).sort((a, b) => b.at - a.at); for (const p of P) { const e = G.ents.find(e => e.id == p.id); if (e && !e.out && !rimOver(e.pos)) return e } return null };
+const finFell = R => { const P = (R.P || []).filter(p => !p.ok && !p.ov).sort((a, b) => b.at - a.at); for (const p of P) { const e = G.ents.find(e => e.id == p.id); if (e && !e.out && !farDown(e.pos)) return e } return null };
 const finMid = e => { const W = e.rig && e.rig.w; return W && W.pel && W.che ? mix3(W.pel, W.che, .5) : add(e.pos, [0, .4, 0]) };
 
 /* ---------- the scenes ---------- */
@@ -49691,7 +49932,7 @@ function finLiving(H, D) {
 /* (a Shrike in the air or on a tree top is put on the ground with its wings folded) */
 function finFold(m) { const w = isShrike(m) && wingOf(m); if (!w || !w.air && !w.perch) return false; shrikeSet(m, {air: 0, dive: 0, ld: 0, perch: 0}); w.k = 0; m.sit = null; return true }
 function finOut(m) {
-  const up = finFold(m); if (!up && m.state != 'tree' && !structAt(m.pos[0], m.pos[2]) && waterAt(m.pos[0], m.pos[2]) == null && !rimOver(m.pos) && rimDist(m.pos[0], m.pos[2]) < -14) return true;
+  const up = finFold(m); if (!up && m.state != 'tree' && !structAt(m.pos[0], m.pos[2]) && waterAt(m.pos[0], m.pos[2]) == null && !farDown(m.pos) && rimDist(m.pos[0], m.pos[2]) < -14) return true;
   for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 5 + i * .7, x = m.pos[0] + cos(a) * r, z = m.pos[2] + sin(a) * r; if (rimDist(x, z) < -20 && spotOK(x, z, 0, 1.6)) { m.pos = [x, terrainH(x, z), z]; m.state = 'ok'; m.anim = null; m.vic = null; m.ground = true; finNew(m); return true } }
   return false;
 }
@@ -49700,7 +49941,7 @@ function finGone(R) { const m = monsters().find(alive), s = m && (finLeave(m, fi
 /* it is dead: whoever lived and was near comes up to it, not too close. One tries whether it moves, one goes down on a knee and looks, one
    has seen enough and turns away. The camera is low on its other side and goes slowly round */
 function finKilled(R) {
-  const M = monsters().filter(m => !alive(m) && !rimOver(m.pos)).sort((a, b) => (a.deadT || 0) - (b.deadT || 0)), m = M[0]; if (!m) return null;
+  const M = monsters().filter(m => !alive(m) && !farDown(m.pos)).sort((a, b) => (a.deadT || 0) - (b.deadT || 0)), m = M[0]; if (!m) return null;
   const c = finMid(m), g = surf(c[0], c[2], c[1] + .6), w = waterAt(c[0], c[2]); if (w != null && w > g + .8) return null; c[1] = max(c[1], g + .5);
   const near = hunters().filter(e => alive(e) && !e.kst && dist2(e.pos, c) < 45).sort((a, b) => dist2(a.pos, c) - dist2(b.pos, c)), was = near.map(e => [...e.pos]);
   for (const e of near) e.pos = [e.pos[0], e.pos[1] + 900, e.pos[2]];   // (they do not stand in the way of finding the camera)
@@ -49760,7 +50001,7 @@ function finTaken(R) {
 
 /* the last one standing: from up and away down to them, alone in the light */
 function finLast(R) {
-  const L = R.P.filter(p => p.ok).map(p => G.ents.find(e => e.id == p.id)).filter(e => e && alive(e) && !e.kst && !rimOver(e.pos)), e = L.includes(G.me) ? G.me : L[0]; if (!e || e.state != 'ok' || structAt(e.pos[0], e.pos[2]) || waterAt(e.pos[0], e.pos[2]) != null) return null;
+  const L = R.P.filter(p => p.ok).map(p => G.ents.find(e => e.id == p.id)).filter(e => e && alive(e) && !e.kst && !farDown(e.pos)), e = L.includes(G.me) ? G.me : L[0]; if (!e || e.state != 'ok' || structAt(e.pos[0], e.pos[2]) || waterAt(e.pos[0], e.pos[2]) != null) return null;
   const c = add(e.pos, [0, 1.35 * sizeOf(e), 0]); let A = null; for (const m of monsters()) if (alive(m)) finAway(m);   // (alone: whatever is still out there is not in the picture)
   for (const [r0, h0] of [[12, 4.2], [9, 3], [7, 2]]) { for (let k = 0; k < 24 && !A; k++) { const y = SUNWAY + (k % 2 ? 1 : -1) * ceil(k / 2) * TAU / 24 + .5; let good = 1; for (let i = 0; i <= 4 && good; i++) { const u = i / 4; if (!finFree(finAt(c, y - .35 * u, lerp(r0, 2.5, u), lerp(h0, .05, u)), c, [e])) good = 0 } if (good) A = {y, r0, h0} } if (A) break }
   if (!A) return null; const D = finLen(R), f = A.y - .35;
@@ -61007,6 +61248,15 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01d', date: '2027-01-01', title: 'Deep wells, and holding on', items: [
+    'Wells are real holes now, deep and dark. Fall all the way down and you are dead.',
+    'When a monster smashes a well, an open pit stays in the ground for the rest of the night.',
+    'Hold on to the edge! Walk off an edge and you catch it with your hands. Running, you might. Hold Use as you fall and you nearly always do. Forward or Jump climbs back up, Crouch lets go. You hang about twenty seconds, less with one good arm. A hit knocks you off.',
+    'It works at wells, at pits and at the end of the world.',
+    'Monsters are too big to fall into a pit. But one that runs and puts a foot in it trips and goes down.',
+    'A monster\'s roar can get a scream out of people far off, most of all from who is alone or with just one other. In a big group it is rare. The scream shows the monster roughly where they are.',
+    'The circles of people who died fade slowly from the monster\'s map, as the bodies go cold.'
+  ]},
   {id: '2027-01-01c', date: '2027-01-01', title: 'Monster settings, and real sounds', items: [
     'Monster settings are in order. Two choices: how much life they have, and how brutal the AI is. Set them for all monsters at once, or flip the switch and set each one by itself. Speed, senses and how hard they hit are no longer settings.',
     'Random monsters can be picked from just the ones you choose, two or more.',
