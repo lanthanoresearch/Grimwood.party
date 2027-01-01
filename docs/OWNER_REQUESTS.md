@@ -1125,3 +1125,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **396.** (Dec 31, about 7:14 PM Central)
 
 > Release as you can, no one is playing. And the hidden monster toggle should be off by default
+
+**397.** (Dec 31, about 7:38 PM Central; answered: yes, in tonight's update)
+
+> Did you fix the dead people floating and bodies doing unnatural stuff?
