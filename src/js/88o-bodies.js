@@ -50,6 +50,9 @@ function bodyPush(ev) {
   if (m && m.id == ev.id) { FX.shake = max(FX.shake, .18 * ev.n); rumble(min(1, .3 + .3 * ev.n), 120) }
   if (!R || !R.p || !R.o || R.lost || h.kept) return;
   const k = h.rig.k || 1, q = mul(ev.p, 1 / k), v = (1.1 + 1.7 * ev.n) / 90 / k;
+  /* (it still lies there while it gives under the blow: a monster walking over it struck it with its foot, the body stopped being
+     something to stand on for two steps, and the monster dropped through it and was up again: 88p bodyLies) */
+  if (R.sleep || R.hit > .3) R.under = G.t + .5;
   h.frozen = 0; h.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit || 0, .25); R.dT = min(R.dT || 0, .8);
   /* (on its way through the air, thrown or driven down: the blow comes on top of the speed it has) */
   if (R.fly) { for (const n in R.p) { const w = exp(-dist(R.p[n], q) * k / BODY.r); for (let i = 0; i < 3; i++) R.o[n][i] -= ev.d[i] * v * w } return }
@@ -62,7 +65,7 @@ function bodyPick(e, W) {
   const f = dirOf(aimYaw(e)), R = W.r * reachOf(e); let b = null, bs = 1e9;
   for (const h of hunters()) {
     if (h === e || !bodyThere(h)) continue; const c = bodyMid(h), v = sub(c, e.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 1.6) continue;
-    const cs = r > .5 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (cs < .7 || wallCut(add(e.pos, [0, 1.2, 0]), add(c, [0, .1, 0]))) continue; const s = (1 - cs) * 4 + r; if (s < bs) { bs = s; b = h }
+    const cs = r > .5 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (cs < .7 || wallCut(add(e.pos, [0, 1.2, 0]), add(c, [0, .1, 0])) || sideCut(add(e.pos, [0, 1.2, 0]), add(c, [0, .1, 0]))) continue; const s = (1 - cs) * 4 + r; if (s < bs) { bs = s; b = h }
   }
   return b;
 }
