@@ -132,14 +132,14 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
 
 /* ---- per frame ---- */
 /* how much of it your eyes have taken in. It needs YOUR view at the very edge (or that of whoever you are watching):
-   nothing at 10 m from it, all of it from 6 m on; then it comes over about three seconds, as eyes do */
+   nothing at 13 m from it, all of it from 9 m on (the dome, 21e, keeps them a few metres in); then it comes over about three seconds, as eyes do */
 function rimSkySee(S, cam) {
   const dt = RSK.t == null ? 0 : clamp(S.time - RSK.t, 0, .1); RSK.t = S.time;
   let g = 0;
   if (G.phase == 'play' && S.me && S.me.pos) {
     const ec = rimDist(cam[0], cam[2]);
     /* a camera over the shoulder stands a few metres behind (the creature's further): then it is where they stand that counts */
-    if (ec > -20) g = smooth(-10, -6, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
+    if (ec > -20) g = smooth(-13, -9, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
     g *= smooth(.45, .9, env.dk);                        /* it goes out with the dawn */
     g *= 1 - clamp(max(S.post.sense || 0, S.post.echo || 0)); /* heat and sound sight see what they always saw */
     if (S.post.th) g *= 1 - S.post.th;

@@ -66,6 +66,8 @@ const deepAt = p => { const L = waterAt(p[0], p[2]); return L != null && L - sur
    What it met is told in the answer: floor (its feet are on something), top (it is on the top of a crown), hit (something solid) */
 /* full speed: what its player asks for; an AI one only flies as fast as that over the tops of the trees */
 const flyFast = (m, I) => { const F = MTYPES[3].fly; return I.fd || m.human ? F.run : lerp(F.low, F.run, smooth(13, 24, m.pos[1] - terrainH(m.pos[0], m.pos[2]))) };
+/* how high its player can go: up to the dome. In Hunt not out of everybody's reach */
+const flyTop = () => modeId() == 'hunt' ? 70 : DOME.top;
 function flyMove(m, I, dt, o = {}) {
   const F = MTYPES[3].fly, w = wingOf(m), sl = (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
   const sp = (o.run ?? (I.run ? flyFast(m, I) : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
@@ -73,7 +75,7 @@ function flyMove(m, I, dt, o = {}) {
   let want = o.v || soft && flyAsk(m, I, o, sl) || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];
   const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
   /* (how high it is: over the land, also where that has just ended under it) */
-  const fl = j > -1 ? max(flyFloor(m.pos), hFeat(m.pos[0], m.pos[2], 1)) : flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? F.high; want = [...want];
+  const fl = j > -1 ? max(flyFloor(m.pos), hFeat(m.pos[0], m.pos[2], 1)) : flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? (!m.ai ? flyTop() : F.high); want = [...want];
   /* a wind it cannot fly against (54k): no faster through it than wings can beat there, and what speed it came in with goes too, the sooner the worse it blows */
   if (o.wd) { const l = len(want), k = 1 - o.wk; want = add(mul(want, k * min(1, lerp(l, 11, clamp(o.wk * 2)) / (l || 1))), o.wd) }
   if (!o.v) {
@@ -83,7 +85,7 @@ function flyMove(m, I, dt, o = {}) {
   }
   if (soft && off) want[1] = max(want[1], 4 * (1 - w.k));   // (taking off: up first)
   /* the end of the world is as far as it goes */
-  if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
+  if (j > -8 && m.ai/* (its player meets the dome: 21e) */) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
   const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.low / F.drift; const gu = (o.wk || 0) * 7, a = 1 - exp(-(gu + (soft ? v1 > .3 ? 2.9 : 2.7 : v1 < v0 || v0 > 3 ? kh : 9)) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
@@ -116,6 +118,7 @@ function flyGo(m, dt, down) {
     { const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e; if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
     const s = flyFloor(m.pos); if (m.pos[1] <= s + .04) { m.pos[1] = s; r.floor = 1; if (m.vel[1] < 0) { r.v = -m.vel[1]; m.vel[1] = 0 } if (down) break }
   }
+  const dm = len(m.vel); domeBody(m); if (len(m.vel) < dm - .5) { r.hit = 1; r.bang = max(r.bang, dm - len(m.vel)) }   // (the dome: 21e)
   m.ground = false; return r;
 }
 /* flown into a tree or a wall at speed (owner message 400): its wings fold, it is thrown back and falls, over and over, to the ground,

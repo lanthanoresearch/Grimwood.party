@@ -281,7 +281,7 @@ function achDie(N, me, how, p) {
   let id = ACH_DIE[how];
   if (/^bled/.test(how)) achGet('d_bled');
   if (N.rimQ != null) achRim(N);
-  if (how == 'fell' || how == 'over') id = rimDist(p[0], p[2]) > -3 || me.offEdge ? 'd_rim' : 'd_fell';
+  if (how == 'fell' || how == 'over') id = 'd_fell';
   if (/^t_/.test(how) && how != 't_boulder' && how != 't_torch') {
     const k = me.killer != null && G.ents.find(x => x.id === me.killer);
     id = k && !k.mon ? null : 'd_thrown';
@@ -317,8 +317,7 @@ function achKill(N, me, v, how, p) {
 }
 function achMonDead(N, me) {
   achGet('d_mon'); achMark('dkinds', 'd_mon'); achCount('deaths');
-  if (rimDist(me.pos[0], me.pos[2]) > -3) achGet('x_leap');
-  else if (me.drown || me.under > .5 || me.wsw) achGet('x_sink');
+  if (me.drown || me.under > .5 || me.wsw) achGet('x_sink');
 }
 /* dawn, or the night is decided: the results (the same ones the end screen shows) */
 function achEnd(N, me, R) {
