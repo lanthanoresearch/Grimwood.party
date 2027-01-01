@@ -14,6 +14,8 @@ const F = n => `for(let i=0;i<${n};i++){T0+=1/15;logic(1/15)}for(let i=0;i<2;i++
 /* stand d metres from p looking at it, where there is most to be seen */
 const AT = (p, d, up = 0) => `{const p=${p},me=G.me;let b=null,bs=-9;for(let k=0;k<32;k++){const a=k/32*TAU,x=p[0]+sin(a)*${d},z=p[2]+cos(a)*${d};if(waterAt(x,z)!=null||(q=>q&&HOUSE[q.t])(structAt(x,z))||rimDist(x,z)>-20)continue;const y=terrainH(x,z),v=sweep([x,y+1.7,z],[p[0],p[1]+${up}+.8,p[2]],.12)+(y-p[1])*.01;if(v>bs){bs=v;b=[x,y,z]}}me.pos=b||[...p];me.vel=[0,0,0];me.state='ok';me.act=me.use=null;me.usedE=0;me.look=me.yaw=IN.yaw=atan2(p[0]-me.pos[0],p[2]-me.pos[2]);IN.pitch=atan2(p[1]+${up}-me.pos[1]-1.6,${d})}`;
 const OUTD = `globalThis.__o=pcS().T.findIndex((x,i)=>i<pcN()&&(!x.ri||!/barn|cabin|house/.test(reg(x.ri[0],x.ri[1]).t)))`;
+/* the helicopter over drop-off k with its box down, n pieces in it */
+const BOX = (k, n) => `{const s=heliSite(pcAir().T[${k}]),yb=.6,h={dp:1,k:'hover',t:G.t-9,T:60,i:${k},i0:-1,rm:0,lv:[0,0,0,0,0],up:[],ab:[],q:[],n:0,rs:G.t-8,r:0,sn:1,a:[0,0],va:[0,0],b:[0,0],vb:[0,0],yb,bx:${n},last:1e9};h.a=h.b=heliOver(h);G.md.hl=h;modeDo(G.me,{i:0});modeDo(G.me,{i:1})}`;
 const SC = [
   ['start', START(5, 'objA') + F(12)],
   ['far', AT('pcS().T[0].sg', 130, 26) + F(20)],
@@ -22,9 +24,14 @@ const SC = [
   ['work', `globalThis.__o=(globalThis.__o+1)%5;` + AT('pcS().T[__o].p', 1.4) + F(10)],
   ['fell', `{const h=hunters()[1];h.pos=[...G.me.pos];h.pos[0]+=7;h.pos[1]=terrainH(h.pos[0],h.pos[2]);for(let i=0;i<2;i++)modeDo(h,{i:[0,1,2,3,4].find(i=>!G.md.d[i])});killH(h,'claw')}` + F(50) + `globalThis.__q=pcS().T.findIndex((x,i)=>i>=5&&!G.md.d[i]);` + AT('pcS().T[__q].p', 1.6) + F(12)],
   ['pause5', 'togglePause(true);' + F(3)],
-  ['pause10', 'togglePause(false);' + START(10, 'objB') + F(6) + `modeDo(G.me,{i:1});modeDo(G.me,{i:4});modeDo(hunters()[1],{i:6});modeDo(hunters()[2],{i:7});killH(hunters()[2],'claw');` + F(6) + 'togglePause(true);' + F(3)],
+  ['pause10', 'togglePause(false);' + START(8, 'objB') + F(6) + `modeDo(G.me,{i:1});modeDo(G.me,{i:4});modeDo(hunters()[1],{i:6});modeDo(hunters()[2],{i:7});killH(hunters()[2],'claw');` + F(6) + 'togglePause(true);' + F(3)],
   ['snow', 'togglePause(false);' + START(6, 'objC', 1, 3) + F(6) + AT('pcS().T[2].sg', 60, 14) + F(16)],
   ['end', `modeDo(G.me,{i:0});for(let i=1;i<6;i++)modeDo(hunters()[i%3],{i});` + F(10) + `for(let i=0;i<100;i++){T0+=.06;logic(.06)}tick(1/30);`],
+  ['drop', `paused=false;togglePause(false);` + START(5, 'objD') + F(6) + AT('pcAir().T[1].p', 42, 3) + F(20)],
+  ['dropfar', AT('pcAir().T[1].p', 170, 30) + F(20)],
+  ['box', BOX(1, 3) + AT('pcBox().p', 2.1) + F(10) + `G.me.pitch=-.35;` + F(3)],
+  ['boxoff', AT('pcBox().p', 9, 6) + `G.me.pitch=.25;` + F(4)],
+  ['boxwin', `for(let i=0;i<2;i++){G.me.pitch=-.3}` + AT('pcBox().p', 1.3) + F(6) + `pcDo(G.me,interact(G.me));` + F(6)],
   ['setup', `paused=false;menuScene();hostGame(1);SET.mode='obj';SET.goals=6;lobbyUI();0`],
   ['setup2', `for(const q of document.querySelectorAll('.card,.osec,.lopts,.scr'))q.scrollTop=9999;$('amtRow').scrollIntoView({block:'center'});0`],
 ];

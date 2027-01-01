@@ -23,7 +23,7 @@ const doU = e => { const D = e.rig && e.rig.DO, u = e.use; return D && u && D.k 
 /* with what a wound is tied: the time it takes says so (40-sim, 39d) */
 const doTie = u => u.k == 'treat' ? u.len < 3 ? 'tq' : u.len < 3.8 ? 'med' : 'own' : [['tq', TIE_T.tq], ['med', TIE_T.med], ['own', TIE_T.own]].map(q => [q[0], min(abs(u.len - q[1]), abs(u.len - q[1] * 2.35))]).sort((a, b) => a[1] - b[1])[0][0];
 /* the task of the night's mode at this place (55-modes) */
-function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { if (x.k == 'piece') continue; const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } } catch (x) {} return b }
+function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { if (x.k == 'piece' || x.dp) continue; const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } } catch (x) {} return b }
 
 /* ---------- small things nobody has to wait for: seen from what changed on the person ----------
    A gun loaded, goggles pushed up or down, a helmet put on, a flare struck, something put away at the belt. */

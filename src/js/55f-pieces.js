@@ -1,17 +1,21 @@
 /* ===== Objectives: the pieces of a recorder (docs/work/modes.md, owner messages 227 to 230, 289 and 383) =====
    The story in a sentence: a research station out here went silent; its recorder is in pieces, one under each blue smoke, and
    whoever gets them all together can hear what it recorded. "It ends whenever everybody has all the pieces."
-   - As many objectives as the host chose (setup.goals, 2 to 10), all of them there from the first second. Anybody does any of
+   - As many objectives as the host chose (setup.goals, 1 to 8), all of them there from the first second. Anybody does any of
      them, in any order, several at a time. No two of a night give the same piece.
    - The work gives whoever did it the piece. They are small: nobody walks slower for them. Whoever dies or leaves the game lets
-     theirs fall: they lie there, blue smoke rises from them, anybody picks them up. None is ever lost (pcRest).
-   - Won the moment all of them are in the hands of living people, wherever those are: nothing has to be brought anywhere.
+     theirs fall: they lie there and nothing marks the place; anybody picks them up. None is ever lost (pcRest).
+   - Found is half of it (owner message 412): they have to be brought to one of five places with red flares, whichever. A helicopter
+     goes round those five and nowhere else (54h, 'dp'), and lowers a box where it sees somebody who has pieces; one or several go in at once.
+     Won the moment all of them are in the box. (S.air is the stage the helicopter knows; setup.pcs 2. With pcs 1, a host from before,
+     it was won as soon as the living had them all, and blue smoke rose from the fallen ones.)
    - Each has a smoke can. It goes on smoking when the work is done, until somebody puts it out by hand at the can (PC_SM seconds).
      Only then can it be put out: else one person could hide all that is left from the others.
    The night is one stage of the kind 'jobs' (55-modes): S.T has the objectives (0 to n-1) and after them, in the same order, the
    pieces that have fallen (k 'piece', where they lie). In G.md, the host's, sent as 'mode' events and in the full state:
      d[i] 1 done (of a piece: 1 while it does NOT lie about)    cr[i] who has the piece (or had it last)
      cs[i] where it lies, null while somebody has it            sm[i] 1 the smoke is out           by[i] who did the work
+     dl[i] 1 the helicopter has it. After the pieces S.T has the five places with flares (k 'reach', dp 1), never done
    Everybody makes the same list from the night's seed. setup.pcs says that the host plays by these rules; without it (a host
    with the page from before) modePlan still makes the chain of stages it had. */
 const PC_SM = 2, PC_TAKE = .7;
@@ -32,11 +36,15 @@ const PC_KIND = {
 const PC_NM = {tape: 'the tape', mic: 'the microphone', card: 'the memory card', power: 'the power pack', board: 'the circuit board', prog: 'the program', aerial: 'the aerial', recv: 'the receiver', batt: 'the battery', code: 'the code book'};
 const pcS = () => { const S = G.mp && G.mp.S[0]; return S && S.k == 'jobs' ? S : null };
 const pcN = () => { const S = pcS(); return S ? S.n : 0 };
-const pcDone = () => { const S = pcS(); let n = 0; if (S) for (let i = 0; i < S.n; i++) if (G.md.d[i]) n++; return n };
+const pcAir = () => { const S = pcS(); return S && S.air || null };   // (the pieces have to be brought to the flares)
+const pcIn = () => { const D = G.md; let n = 0; for (let i = 0; i < pcN(); i++) if (D.dl && D.dl[i]) n++; return n };
+/* which pieces e has on them */
+const pcLoad = e => { const D = G.md, L = [], S = pcS(); if (S && D.cr) for (let i = 0; i < S.n; i++) if (D.d[i] && !D.cs[i] && !(D.dl && D.dl[i]) && D.cr[i] === e.id) L.push(i); return L };
+const pcDone = () => { const S = pcS(); if (pcAir()) return pcIn(); let n = 0; if (S) for (let i = 0; i < S.n; i++) if (G.md.d[i]) n++; return n };
 /* how many the living have on them */
-const pcHeld = i => { const D = G.md; if (!D.d[i] || D.cs[i]) return null; const h = G.ents.find(h => h.id === D.cr[i]); return h && !h.mon && alive(h) && !h.kst ? h : null };
+const pcHeld = i => { const D = G.md; if (!D.d[i] || D.cs[i] || D.dl && D.dl[i]) return null; const h = G.ents.find(h => h.id === D.cr[i]); return h && !h.mon && alive(h) && !h.kst ? h : null };
 const pcHave = () => { let n = 0; for (let i = 0; i < pcN(); i++) if (pcHeld(i)) n++; return n };
-const pcArr = D => { for (const k of ['cr', 'cs', 'sm', 'by']) if (!Array.isArray(D[k])) D[k] = []; return D };
+const pcArr = D => { for (const k of ['cr', 'cs', 'sm', 'by', 'dl']) if (!Array.isArray(D[k])) D[k] = []; return D };
 
 /* ---------- where they are (every page alike, from the night's seed) ---------- */
 /* an open spot in the woods, away from the others */
@@ -69,7 +77,7 @@ function pcCan(p, r) {
 /* the night's objectives: as many kinds as there are objectives, at places as far from each other as they go, those reached on
    dry land first. A kind whose place is not in these woods is another one out in the open instead, with the same piece */
 function pcPlan(s, rnd, P) {
-  const n = setGoals(s), J = [], dry = new Map(), isDry = q => { if (!dry.has(q)) dry.set(q, dryLine(0, 0, q.x, q.z)); return dry.get(q) };
+  const n = s.pcs > 1 ? setGoals(s) : clamp(Math.round(+s.goals) || 4, 2, 10), J = [], dry = new Map(), isDry = q => { if (!dry.has(q)) dry.set(q, dryLine(0, 0, q.x, q.z)); return dry.get(q) };
   const K = Object.keys(PC_KIND).map(k => [rnd(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]).slice(0, n);
   for (const k0 of K) {
     let k = k0, r = null, bs = -1e9; const open = PC_KIND[k].at.test('') || k == 'take';
@@ -84,19 +92,38 @@ function pcPlan(s, rnd, P) {
     J.push({j: k, pc: PC_KIND[k0].pc, r, p, sg: pcCan(p, r)});
   }
   const T = J.map(j => { const {at, pc, ...o} = PC_KIND[j.j]; return {...o, j: j.j, pc: j.pc, w: j.j == 'take' ? 'take ' + PC_NM[j.pc] : o.w, p: j.p, sg: j.sg, ri: j.r ? [j.r.i, j.r.j] : null, nm: j.r ? PLACE_NM[j.r.t] || 'there' : 'the crate', jb: 1} });
-  return {k: 'jobs', n, T: T.concat(T.map((x, i) => ({k: 'piece', i, pc: x.pc, p: [...x.p], sg: [...x.p], nm: PC_NM[x.pc]}))), need: 1e9, say: 'Do the work there and its piece is yours. Then put the smoke out by hand, or leave it.'};
+  const S = {k: 'jobs', n, T: T.concat(T.map((x, i) => ({k: 'piece', i, pc: x.pc, p: [...x.p], sg: [...x.p], nm: PC_NM[x.pc]}))), need: 1e9, say: 'Do the work there and its piece is yours. Then put the smoke out by hand, or leave it.'};
+  if (s.pcs > 1 && heliNight(s)) { const A = pcDrops(rnd, J); S.T.push(...A); S.air = {k: 'reach', dp: 1, T: A}; S.say = 'Do the work there and its piece is yours. Bring it to any of the red flares: the helicopter lets a box down for it.' }
+  return S;
+}
+/* the five places with flares: all round the map, open to the sky, away from the work and from each other */
+const PC_DROPS = 5;
+function pcDrops(rnd, J) {
+  const a0 = rnd() * TAU, L = [];
+  for (let k = 0; k < PC_DROPS; k++) {
+    let b = null, bs = -1e9, n = 0;
+    for (let t = 0; t < 220 && n < 7; t++) {
+      const a = a0 + (k + (rnd() - .5) * .7) * TAU / PC_DROPS, r = lerp(150, clamp(WR * .5, 300, 520), sqrt(rnd())), x = cos(a) * r, z = sin(a) * r, gap = 1 - t / 220;
+      if (J.some(j => hypot(j.p[0] - x, j.p[2] - z) < 80 * gap) || L.some(q => hypot(q.p[0] - x, q.p[2] - z) < 190 * gap) || !spotOK(x, z)) continue;
+      n++; const q = {p: [x, terrainH(x, z), z]}, h = heliSite(q), s = (dryLine(0, 0, x, z) ? 60 : 0) - max(0, h.y - h.f[1] - 24) * 2 + rnd() * 20; if (s > bs) { bs = s; b = q }
+    }
+    const p = b ? b.p : openFar(rnd, 150), x = {k: 'reach', dp: 1, p, sg: p, nm: 'the red flares'}; if (b) x.hs = b.hs; L.push(x);
+  }
+  return L;
 }
 /* where the fallen ones lie, into S.T (after every change, on every page) */
 function pcSync() {
   const S = pcS(), D = G.md; if (!S || !D) return; pcArr(D);
   for (let i = 0; i < S.n; i++) { const c = D.d[i] && D.cs[i], x = S.T[S.n + i]; D.d[i] = D.d[i] ? 1 : 0; D.d[S.n + i] = c ? 0 : 1; if (c && (x.p[0] !== c[0] || x.p[1] !== c[1] || x.p[2] !== c[2])) { x.p = [c[0], c[1], c[2]]; x.sg = x.p } }
+  for (let i = 2 * S.n; i < S.T.length; i++) D.d[i] = 0;
 }
 
 /* ---------- doing them (host; the prompts on every page) ---------- */
 function pcAct(e, S) {
   const D = G.md, near = (p, R) => { const d = dist2(p, e.pos); return d < R && abs(p[1] - e.pos[1]) < 2.2 ? d : 99 }; let b = null, bd = 9;
+  if (S.air) { const B = pcBox(), L = B && near(B.p, 2.4) < 9 ? pcLoad(e) : []; if (L.length) return {a: 'mode', i: 2 * S.n + B.i, bx: 1, p: add(B.p, [0, .45, 0]), t: .8 + .3 * min(L.length, 4), s: 'Hold to put in ' + (L.length == 1 ? PC_NM[S.T[L[0]].pc] : 'your ' + L.length + ' pieces')} }
   for (let i = 0; i < S.T.length; i++) {
-    if (D.d[i]) continue; const x = S.T[i], d = near(x.p, x.k == 'piece' ? 1.9 : 2.3); if (d > bd) continue; bd = d;
+    if (D.d[i] || S.T[i].dp) continue; const x = S.T[i], d = near(x.p, x.k == 'piece' ? 1.9 : 2.3); if (d > bd) continue; bd = d;
     b = {a: 'mode', i, st: D.st, p: x.p, t: x.k == 'piece' ? PC_TAKE : x.k == 'fire' && e.lt && e.lt.k == 'torch' && e.lt.lit ? 2.4 : x.t, s: x.k == 'piece' ? 'Hold to pick up ' + PC_NM[x.pc] : 'Hold to ' + (x.w || 'search ' + x.nm)};
   }
   if (b) return b;
@@ -114,11 +141,16 @@ function pcDo(e, x) {
   const S = pcS(), D = G.md, T = S && S.T[x.i]; if (!T || G.winner) return;
   if (x.sm) { if (T.k == 'piece' || !D.d[x.i] || D.sm[x.i]) return; D.sm[x.i] = 1; emit('snd', {n: 'snuff', p: T.sg}); modeSend({e: 'smo', i: x.i, by: e.id}); return }
   if (D.d[x.i]) return;
+  if (T.dp) {   /* into the box: all they have */
+    const B = pcBox(), L = pcLoad(e); if (!B || !L.length || dist2(B.p, e.pos) > 3.4) return;
+    for (const i of L) D.dl[i] = 1; const h = D.hl; h.bx = (h.bx || 0) + L.length; h.last = G.t; e.gd = (e.gd || 0) + 1; pcSync(); helpDid(e); emit('snd', {n: 'pick', p: B.p}); modeSend({e: 'pcv', L, by: e.id}); return }
   if (T.k == 'piece') { const i = T.i; D.cr[i] = e.id; D.cs[i] = null; pcSync(); emit('snd', {n: 'pick', p: e.pos}); modeSend({e: 'pct', i, by: e.id}); return }
   if (T.k == 'fire') { const r = T.ri && reg(T.ri[0], T.ri[1]); if (campCold(r)) { campSet(r); r.litBy = e.id; emit('camp', {i: r.i, j: r.j}); emit('snd', {n: 'ignite', p: T.p}) } }
   if (T.loud) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
   pcGot(x.i, e);
 }
+/* the box, where it stands open on the ground: {p, i which of the five places}, or null */
+function pcBox() { const h = G.md && G.md.hl; if (!h || h.k != 'hover' || !h.rs || h.r || h.i < 0 || !pcAir()) return null; const p = heliPlace(h.i); return p && G.t > h.rs + heliRopeT(h, p) - .1 ? {p: p.f, i: h.i} : null }
 /* the work at i is done: whoever did it has the piece (nobody there any more: it lies there) */
 function pcGot(i, e) {
   const D = G.md, S = pcS(); if (D.d[i]) return;
@@ -138,7 +170,7 @@ function pcStep(S) {
   const D = pcArr(G.md), F = {};
   for (let i = 0; i < S.n; i++) {
     if (!D.d[i]) { const x = S.T[i]; if (x.k == 'fire' && x.ri) { const r = reg(x.ri[0], x.ri[1]); if (r && r.lit === G.setup) { const h = ent(r.litBy); pcGot(i, h && !h.mon && alive(h) ? h : null) } } continue }
-    if (D.cs[i]) continue;
+    if (D.cs[i] || D.dl[i]) continue;
     const h = G.ents.find(h => h.id === D.cr[i]);
     if (h && !h.mon && alive(h) && !h.left) { if (h.pos.every(Number.isFinite)) (D.at ||= {})[h.id] = h.pos; continue }   // (not over the net: where they are everybody sees)
     (F[D.cr[i] || 0] ||= []).push(i);
@@ -153,25 +185,28 @@ function pcStep(S) {
    of the nearest place left, so that a night never goes on for ever (once a second, 55h knowStep) */
 function pcHelpEnd(H) {
   const S = pcS(), D = G.md; if (!S || HELP.in || G.t - HELP.la < 240 || D.nud > G.t) return;
-  const L = H.filter(h => h.ai && h.state == 'ok'), T = S.T.filter((x, i) => !D.d[i]); if (!L.length || T.some(x => L.some(h => knowsTask(h, x)))) return;
+  const L = H.filter(h => h.ai && h.state == 'ok'), T = S.T.filter((x, i) => !D.d[i] && !x.dp); if (!L.length || T.some(x => L.some(h => knowsTask(h, x)))) return;
   let b = null, bd = 1e9; for (const x of T) for (const h of L) { const d = dist2(h.pos, x.p); if (d < bd) { bd = d; b = [h, x] } }
   if (b) { knowGuess(knowOf(b[0]), b[1], 60, 0); D.nud = G.t + 100 }
 }
-/* won: the living have all of them */
-const pcAll = () => { const n = pcN(); return n > 0 && pcHave() == n };
+/* won: all of them are in the box (a host from before: the living have them) */
+const pcAll = () => { const n = pcN(); return n > 0 && (pcAir() ? pcIn() : pcHave()) == n };
 
 /* ---------- in words ---------- */
-const pcCount = () => pcHave() + ' of ' + pcN();
-const pcGoal = mon => mon ? 'They are after the pieces of a recorder, one under each blue smoke. Stop them.' : 'The lost station\'s recorder is in ' + pcN() + ' pieces, one under each blue smoke. Get them all.';
-const pcHow = () => 'Look for blue smoke. At each one there is something to do, and then a piece of the recorder is yours. In any order, and it helps to split up. When the living have all ' + pcN() + ', you have won. Whoever falls drops theirs: pick them up. A smoke burns on until somebody puts it out by hand.';
+const pcCount = () => (pcAir() ? pcIn() : pcHave()) + ' of ' + pcN();
+const pcGoal = mon => pcAir() ? mon ? 'They are after the pieces of a recorder, one under each blue smoke, and bring them to the red flares. Stop them.' : pcN() == 1 ? 'The last piece of the lost station\'s recorder is under the blue smoke. Get it and bring it to any red flares.' : 'The lost station\'s recorder is in ' + pcN() + ' pieces, one under each blue smoke. Bring them all to red flares, any of them.' : mon ? 'They are after the pieces of a recorder, one under each blue smoke. Stop them.' : 'The lost station\'s recorder is in ' + pcN() + ' pieces, one under each blue smoke. Get them all.';
+const pcHow = () => pcAir() ? 'Look for blue smoke. There is something to do there, and then a piece of the recorder is yours. Bring it to any of the five red flares and wait for the helicopter: it lets down a box for it. Bring one at a time or many at once. When all ' + (pcN() > 1 ? pcN() + ' ' : '') + 'are in, you have won. Whoever dies drops theirs, and no smoke shows where.' : 'Look for blue smoke. At each one there is something to do, and then a piece of the recorder is yours. In any order, and it helps to split up. When the living have all ' + pcN() + ', you have won. Whoever falls drops theirs: pick them up. A smoke burns on until somebody puts it out by hand.';
 function pcFx(ev) {
   const S = pcS(); if (!S) return;
   const me = G.me, by = ev.by && G.ents.find(h => h.id == ev.by), mine = !!by && by === me, who = mine ? 'You' : by ? cleanName(by.name) || 'Someone' : 'Someone', has = mine ? ' have ' : ' has ', nm = i => S.T[i] ? PC_NM[S.T[i].pc] : 'a piece', D = G.md;
   if (ev.e == 'smo') { (D.smT ||= {})[ev.i] = G.t; if (mine) say('The smoke is out.', 2.5); return }
-  if (!me) return; const n = pcCount() + '.';
-  if (ev.e == 'pcd') { const L = ev.L || []; if (!L.length) return; const w = L.length == 1 ? nm(L[0]) : L.length == 2 ? nm(L[0]) + ' and ' + nm(L[1]) : L.length + ' pieces'; say(w[0].toUpperCase() + w.slice(1) + (L.length > 1 ? ' lie' : ' lies') + ' where ' + (mine ? 'you' : who) + ' fell, under blue smoke. ' + n, 6); return }
+  if (!me) return; const air = pcAir(), n = pcCount() + (air ? ' delivered.' : '.');
+  if (ev.e == 'pcv') { const L = ev.L || []; modeTone('done'); if (me.mon) { say('The helicopter has ' + n.replace(' delivered', ''), 3.5); return } const w = L.length == 1 ? nm(L[0]) : L.length + ' pieces'; say((mine ? 'You put ' : who + ' put ') + w + ' in the box. ' + n, 5); return }
+  if (ev.e == 'pcd') { const L = ev.L || []; if (!L.length) return; const w = L.length == 1 ? nm(L[0]) : L.length == 2 ? nm(L[0]) + ' and ' + nm(L[1]) : L.length + ' pieces'; say(w[0].toUpperCase() + w.slice(1) + (L.length > 1 ? ' lie' : ' lies') + ' where ' + (mine ? 'you' : who) + ' fell' + (air ? '. No smoke marks it. ' : ', under blue smoke. ') + n, 6); return }
   if (ev.e == 'pcg') modeTone('done'); else modeTone('find', ev.i);
-  if (me.mon) { say('They have ' + n, 3); return }
+  if (me.mon) { say(air ? 'They have found a piece.' : 'They have ' + n, 3); return }
+  if (air && by) { const k = mine ? pcLoad(me).length : 0, tip = mine && ev.e == 'pcg' ? k > 1 ? ' You carry ' + k + '. Any red flares will do.' : ' Bring it to any red flares.' : ''; say(who + has + nm(ev.i) + '.' + tip, tip ? 5.5 : 4); return }
+  if (air && ev.e == 'pcg') { say(nm(ev.i)[0].toUpperCase() + nm(ev.i).slice(1) + ' lies by its blue smoke.', 5); return }
   if (ev.e == 'pcg' && !by) { say(nm(ev.i)[0].toUpperCase() + nm(ev.i).slice(1) + ' lies under a blue smoke. ' + n, 5); return }
   /* (the first time it says that the smoke is theirs to put out) */
   const tip = ev.e == 'pcg' && mine && !D.smo && pcHave() < S.n ? ' Put the smoke out, or leave it.' : ''; if (tip) D.smo = 1;
@@ -180,7 +215,7 @@ function pcFx(ev) {
 /* the pause screen: every piece and how it stands; never where */
 function pcRows() {
   const S = pcS(), D = G.md, cap_ = t => t[0].toUpperCase() + t.slice(1);
-  return S.T.slice(0, S.n).map((x, i) => { const h = pcHeld(i); return {n: cap_(PC_NM[x.pc].replace(/^the /, '')), d: h ? 1 : 0, t: h ? h === G.me ? 'You have it' : (cleanName(h.name) || 'Somebody') + ' has it' : D.d[i] ? 'Fell to the ground' : cap_(x.k == 'search' && x.j == 'find' ? 'search a place' : x.w)} });
+  return S.T.slice(0, S.n).map((x, i) => { const h = pcHeld(i), in_ = D.dl && D.dl[i]; return {n: cap_(PC_NM[x.pc].replace(/^the /, '')), d: in_ || h && !S.air ? 1 : 0, t: in_ ? 'Delivered' : h ? h === G.me ? 'You have it' : (cleanName(h.name) || 'Somebody') + ' has it' : D.d[i] ? 'Fell to the ground' : cap_(x.k == 'search' && x.j == 'find' ? 'search a place' : x.w)} });
 }
 function pcList() {
   const at = $('pinfo'), S = pcS(); let L = $('ppcs'); if (!at) return;
@@ -190,7 +225,7 @@ function pcList() {
   for (const q of R) { const b = el('li', q.d ? 'dn' : ''); b.append(el('b', null, q.n), el('small', null, q.t)); L.append(b) }
 }
 /* the results */
-const pcAllN = n => n == 2 ? 'Both pieces' : 'All ' + n + ' pieces';
+const pcAllN = n => n == 1 ? 'The piece' : n == 2 ? 'Both pieces' : 'All ' + n + ' pieces';
 function pcEnd(R, line) {
   const n = R.md.gn, g = R.md.gd, m = R.P.length, s = R.P.filter(p => p.ok).length;
   if (!line) return R.w == 'set' ? 'The recorder is whole' : R.w == 'lost' && s ? 'Pieces were still missing' : null;
@@ -203,6 +238,7 @@ function pcEnd(R, line) {
 /* ---------- AI people (how they find them: 55h; whose work it is: 55i) ---------- */
 /* may AI person e do i now? (helpMay asks, when somebody real is or was among the hunted) */
 function pcMay(e, S, x, i) {
+  if (x.dp) return false;
   /* what somebody dropped: a player close by takes it themselves if they want it */
   if (x.k == 'piece') return !HELP.in || G.t - ((G.md.ct || {})[x.i] || 0) > 20;
   if (!HELP.in) return G.t - (HELP.la > HELP.gone ? HELP.la : HELP.gone) > (HELP.la > HELP.gone ? 25 : HELP_T.gone[hardOf()]);   // (nobody real left: slowly on, one after the other)
@@ -210,6 +246,14 @@ function pcMay(e, S, x, i) {
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && ((HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7 && G.t - HELP.la > 25) }
   if (G.t - HELP.t0 > HELP_T.left[hardOf()] && HELP.own < helpShare()) { HELP.own++; HELP.ownI = i; return true }
   return false;
+}
+/* what an AI person has on them they bring to the nearest flares they know of, and wait there for the box (modeAI). false: nothing to bring, or they know of none yet */
+function pcBringAI(e, S, A, I, face, scan) {
+  if (!S.air || !pcLoad(e).length) return false; const K = knowOf(e); let b = null, bd = 1e9;
+  for (const x of S.air.T) { const q = K.T.get(kpK(x.p)), d = q ? dist2(q.p, e.pos) - (A.bri === x ? 60 : 0) : 1e9; if (d < bd) { bd = d; b = [x, q] } } if (!b) return false;
+  const [x, q] = b, p = q.sure ? x.p : q.p, B = pcBox(), d = dist2(p, e.pos); A.bri = x; A.why = 'bring'; if (!q.sure) { knowMiss(K, x, e, .05); if (d < 5) { scan(); return true } }
+  if (B && S.air.T[B.i] === x && d < 60) { if (dist2(B.p, e.pos) > 1.5) go(e, I, B.p, e.en > 20, .9); else { face(B.p, .3); const u = interact(e); if (u && u.bx) I.use = e.usedE && !e.use ? 0 : 1 } return true }
+  if (d > 6) go(e, I, p, d > 30 && e.en > 30, 3); else scan(); return true;
 }
 /* the smoke: whoever just did the work puts it out before they go on, unless something is after them; and one that somebody left
    burning a while ago is put out in passing, when no player is about who might be on the way there for it */
@@ -251,18 +295,32 @@ function pcMeshes() {
   for (const s of [-1, 1]) { box(m, [s * .124, Y, 0], [.005, .072, .089], I3, 26); box(m, [s * .07, Y + .01, .087], [.014, .016, .006], I3, 26) }
   box(m, [0, Y + .012, 0], [.127, .003, .087], I3, 26); box(m, [0, Y + .0695, -.01], [.07, .0012, .045], I3, L.BIRCH, {us: 2});
   m.tube([[-.045, Y, .088], [-.042, Y - .002, .118], [.042, Y - .002, .118], [.045, Y, .088]], [.006, .007, .007, .006], 6, 20, {ur: 1}); MS.pcCase = m.build();
+  /* the box the helicopter lets down: an open metal crate, orange at the corners, on four wires that meet at the rope's hook */
+  const b = new Mesh(), W = .46, D_ = .36, H_ = .42; box(b, [0, .025, 0], [W, .025, D_], I3, 26);
+  for (const s of [-1, 1]) { for (const y of [.12, .25, .38]) { box(b, [0, y, s * D_], [W, .035, .010], I3, L.PAINT, {us: 1.4}); box(b, [s * W, y, 0], [.010, .035, D_], I3, L.PAINT, {us: 1.4}) }
+    box(b, [0, H_ + .01, s * D_], [W + .02, .018, .018], I3, 26); box(b, [s * W, H_ + .01, 0], [.018, .018, D_ + .02], I3, 26);
+    for (const t of [-1, 1]) { box(b, [s * W, H_ / 2, t * D_], [.026, H_ / 2, .026], I3, 26); b.tube([[s * W, H_, t * D_], [s * .02, 1.28, t * .02]], [.006, .006], 5, 26, {ur: 1}) } }
+  b.tube([[0, 1.24, 0], [0, 1.31, 0], [0, 1.38, 0]], [.03, .045, .02], 8, 26, {ur: 1, cap: 26}); MS.pcBox = b.build();
 }
-const PC_GONE = 24;   // (how long the last of the smoke goes on rising after it is put out)
+const PC_DT = 1 / 60, PC_GONE = 24;   // (how long the last of the smoke goes on rising after it is put out)
+/* the box on its rope, with what is in it (drawn wherever the rope's end is: 54i) */
+function pcBoxShow(props, cam) {
+  const V = HV.S, Q = V && V.rope, h = G.md && G.md.hl; if (!props || !Q || HV.film || !h || !h.dp || dist(Q.foot, cam) > 120) return; pcMeshes();
+  const y = h.yb || 0, q = qY(y), c = cos(y), s = sin(y), at = (u, v, w) => [Q.foot[0] + c * u + s * w, Q.foot[1] + v, Q.foot[2] - s * u + c * w]; props.push({m: 'pcBox', p: Q.foot, q, ts: 1});
+  for (let k = 0; k < min(h.bx || 0, 4); k++) props.push({m: 'pcCase', p: at(k % 2 ? .19 : -.19, .05 + (k > 1 ? .15 : 0), k % 2 ? .05 : -.06), q: qY(y + k * 1.2), ts: 1});
+}
 function pcLights(S, cam, LC, parts, props, look) {
+  if (S.air) pcBoxShow(props, cam);
   const D = pcArr(G.md), lh = look ? hypot(look[0], look[2]) : 0;
   /* a column that is behind the camera or well to its side is not made at all: there can be ten (look: where the camera looks) */
   const seen = (p, d) => !(lh > .55 && d > 60) || ((p[0] - cam[0]) * look[0] + (p[2] - cam[2]) * look[2]) / lh > d * .25 - 55;
   for (let i = 0; i < S.T.length; i++) {
     const x = S.T[i], pc = x.k == 'piece', open = !D.d[i], ds = dist(x.sg, cam);
+    if (x.dp) { if (seen(x.sg, ds)) flareSpot(x, i - 2 * S.n, ds, cam, LC, parts, PC_DT, 700 + i * 5); continue }
     if (pc) {
       if (!open) continue;
       if (props && ds < 80) { pcMeshes(); props.push({m: 'pcCase', p: x.p, q: qY(i * 1.3), ts: 1}) }
-      if (seen(x.sg, ds)) taskSigns(x.sg, ds, cam, parts, LC, i, 0); continue;
+      if (!S.air && seen(x.sg, ds)) taskSigns(x.sg, ds, cam, parts, LC, i, 0); continue;
     }
     if (open) {   /* the lantern at the work */
       const Ln = lanternAt(x), d = dist(x.p, cam), f = .82 + .18 * sin(T0 * 3.1 + i * 2) * sin(T0 * 11 + i), p = Ln.L, g = smooth(4, 30, d);
