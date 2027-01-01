@@ -200,7 +200,7 @@ function skinInteract(p) {
   if (!e.of) return f(e, W); const d0 = dirOf(aimYaw(e)), R = W.r; let b = null, bs = 1e9;
   for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue; const v = sub(h.pos, e.pos), r = hypot(v[0], v[2]); if (r > R * .82 || abs(v[1]) > 1.8) continue;
-    const c = r > .3 ? (v[0] * d0[0] + v[2] * d0[2]) / r : 1; if (c < .82) continue; const s = e.at ? (1 - c) * 6 + r * .3 : r; if (s < bs) { bs = s; b = h }
+    const c = r > .3 ? (v[0] * d0[0] + v[2] * d0[2]) / r : 1; if (c < .82) continue; const s = e.at ? (1 - c) * 6 + r * .3 : r; if (s < bs && blowFree(e, h)) { bs = s; b = h }
   }
   return b;
 } }

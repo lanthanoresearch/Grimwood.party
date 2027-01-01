@@ -165,7 +165,7 @@
  #fr #frH.all{font-size:0}#fr #frH.all:after{content:"People";font-size:24px}
  .frtabs.frtabs{flex:1 1 100%;margin:0}
  #frTabs button{flex:1 1 auto;padding:0 6px;font-size:var(--fs-m);gap:6px}.frtabs :is(svg,.frav){display:none}
- .port.mini{width:22px;height:22px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:11px}
+ .port.mini{width:22px;height:22px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:12px}
  #codeRow:not(.open) #bShareG span{display:none}#codeRow:not(.open) #bShareG{padding:0 12px}
  .frq{flex-wrap:wrap}.frsort{width:100%}
  .frdl{grid-template-columns:minmax(0,1fr)}
@@ -175,7 +175,7 @@
  .pf{display:grid;grid-template-columns:minmax(118px,.62fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:var(--s3) var(--s4);height:auto}
  .pf .pfi{display:contents}
  .pfi>*{grid-column:1/-1}
- .pfst{grid-column:1;grid-row:1/4;min-height:236px}.pfturn{font-size:11px}
+ .pfst{grid-column:1;grid-row:1/4;min-height:236px}.pfturn{font-size:12px}
  .pfi>.pfh{grid-column:2;align-self:end}.pfi>.pfc{grid-column:2}.pfi>.pfa{grid-column:2;align-content:start}
  .pfi>.frh{margin:var(--s3) 0 -2px}
  .pfl{align-items:baseline}
@@ -203,7 +203,7 @@
 .pcc[hidden]+.pco{flex:1}
 
 /* ---------- AI people (95c-ai-profiles): a cool blue mark that no person's profile has ---------- */
-.aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 11px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}
+.aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 12px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}
 .pfn .aibadge{margin-left:12px;font-size:14px;padding:5px 8px 5px 9px}
 .pfainote{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;border-radius:8px;border:1px solid rgba(156,192,228,.42);background:rgba(156,192,228,.08)}
 .pfainote p{margin:0;font-size:var(--fs-s);line-height:1.4;color:#d5e2ee}
@@ -215,5 +215,5 @@
 .port>.dot.ai{display:none}
 .rwfa>.rwp{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 9px;font-size:13px;border-radius:999px;border:1px solid var(--line2);background:rgba(14,12,10,.85);color:var(--ink)}
 .rwfa>.rwp:hover{border-color:rgba(236,229,214,.35)}.rwfa>.rwp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rwfa>.rwp .aibadge{font-size:10px;padding:2px 5px 2px 6px}
+.rwfa>.rwp .aibadge{font-size:12px;padding:2px 5px 2px 6px}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rwfa>.rwp{min-height:28px;font-size:12px}}

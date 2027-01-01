@@ -30,7 +30,7 @@
 .lzh h3{font:400 var(--fs-l)/1.15 var(--serif);overflow-wrap:anywhere}
 .lzt{font-size:var(--fs-m);line-height:1.4;color:#cfc7b6}
 .lzk{display:flex;flex-wrap:wrap;gap:6px}
-.lzk em{font:600 11px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
+.lzk em{font:600 12px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
 .lzk em.w{color:#f0b98f;border-color:rgba(232,105,43,.5)}
 /* (the game's own orange button, .big, as high as in a dialog) */
 .lzgo{display:flex;align-items:center;justify-content:center;gap:9px;min-height:var(--hit);padding:6px 12px;text-align:center;text-decoration:none;font-size:var(--fs-l)}

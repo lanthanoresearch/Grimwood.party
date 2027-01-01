@@ -346,7 +346,9 @@ function chatButtons() {
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }
-  $('chBn').textContent = n; $('chBn').hidden = !n;
+  /* (this runs twice a second: only what is different is written, or the page lays itself out again each time and a phone stutters, 473) */
+  const txt = (e, v) => { v = '' + v; if (e.textContent != v) e.textContent = v };
+  txt($('chBn'), n); $('chBn').hidden = !n;
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
   /* only while you can play: not in the sunset, while a night loads, or in the film at its end (owner) */
   const play = !chatDead() && G.phase == 'play' && !G.winner && $('load').hidden && !paused && $('pause').hidden;
@@ -354,11 +356,11 @@ function chatButtons() {
      with the key that takes the phone out. Never the words themselves (owner msg 116) */
   const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : bindLbl('phone');
   const gps = !!chatWhy();   // (nobody to write to: the button takes the phone out to see where you are, 96h)
-  T.hidden = panel || !play || !chatNight() || chatMon() || DEV != 'touch' && !tn; if (T.dataset.g != gps) { T.dataset.g = gps; T.firstElementChild.outerHTML = svg(gps ? 'phone' : 'chat') }
+  T.hidden = panel || !play || !chatNight() || chatMon() || DEV != 'touch' && !tn; if (T.dataset.g != '' + gps) { T.dataset.g = gps; T.firstElementChild.outerHTML = svg(gps ? 'phone' : 'chat') }
   if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
-  T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
+  T.classList.toggle('kb', DEV != 'touch'); txt($('chTk'), key); $('chTk').hidden = !key;
   const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
-  N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', gps ? 'Your phone' : tn ? 'Chat, ' + tn + ' new' : 'Chat');
+  const al = gps ? 'Your phone' : tn ? 'Chat, ' + tn + ' new' : 'Chat'; txt(N, tn); N.hidden = !tn; if (T.getAttribute('aria-label') != al) T.setAttribute('aria-label', al);
   /* the mic button: phones during a night; everyone in the lobby and on the results */
   /* ... and with a keyboard or a controller while you are talking (or the microphone is starting for it): the button is what says so (owner msg 130) */
   V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits()) && !vTip.on;

@@ -189,7 +189,7 @@ const PUB_MK = 'r';
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard, lives: 0}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 1, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard, lives: 0}});
 }
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The public game: the server says where to go */

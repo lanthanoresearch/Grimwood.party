@@ -138,7 +138,8 @@ function nsInDue() {
 }
 function nsUseIn(e, I, q) {
   /* a button pressed in an input that is replaced before the game saw it still counts */
-  const o = G.rin[e.id] || {}; for (const k of EDGE) if (o[k] && !I[k]) I[k] = 1;
+  const o = G.rin[e.id] || {}; if (o.us && !I.us && o.jm && !I.jm) I.jm = o.jm; for (const k of EDGE) if (o[k] && !I[k]) I[k] = 1;
+  if (I.us) I.use = 1;   // (a tap that is over already: it picks the thing up all the same)
   /* a leap: as strong as on the player's screen (how long jump was held there; the host's own count is off by the
      jitter), within reason */
   if (e.mon && !I.jumpHeld && isFinite(I.lc) && e.charge > 0 && e.ground) e.charge = clamp(+I.lc, max(0, e.charge - .25), min(1, e.charge + .25));

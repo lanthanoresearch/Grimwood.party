@@ -52,5 +52,5 @@ export async function navBoot({w = 1280, h = 720, touch = false, warned = true, 
   const step = (n = 1, dt = .016) => E(`for(let i=0;i<${n};i++){fenced('input',padPoll,${dt});if(G.phase=='menu'&&typeof custPadTick=='function')custPadTick(${dt})}0`);
   const pad = async (i, frames = 1, dt = .016) => { const k = typeof i == 'string' ? PAD[i] : i; await p.evaluate(k => { window.__padOn = true; Object.assign(window.__pad.buttons[k], {pressed: true, value: 1}) }, k); await step(frames, dt); await p.evaluate(k => Object.assign(window.__pad.buttons[k], {pressed: false, value: 0}), k); await step(1) };
   const at = () => E(`(()=>{const a=document.activeElement;return a&&a!=document.body?(a.id||navSig(a).key):''})()`);
-  return {b, cx, p, E, errs, step, pad, at, shot: async (name, out) => { mkdirSync(out, {recursive: true}); await p.screenshot({path: `${out}/${name}.png`}); console.log('shot', name) }, close: () => browser ? cx.close() : b.close()};
+  return {b, cx, p, E, errs, step, pad, at, shot: async (name, out) => { mkdirSync(out, {recursive: true}); await p.screenshot({path: `${out}/${name}.png`}); process.env.NAV_QUIET||console.log('shot', name) }, close: () => browser ? cx.close() : b.close()};
 }

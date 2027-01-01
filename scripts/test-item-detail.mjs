@@ -79,7 +79,7 @@ ok(r.headTab.includes('f') && r.headTab.includes('hat'), 'the Head tab edits the
 ok(!r.beanieThenBalaclava.hat && r.beanieThenBalaclava.f === 4 && r.balaclavaThenBeanie.hat === 1 && !r.balaclavaThenBeanie.f, 'a beanie and a balaclava/sack/hockey/gas mask never go together');
 ok(r.offForHat && r.offForHat[0] === 'f' && r.offForHat[1] === 4, 'picking a beanie over a balaclava says which thing it does not work with');
 ok(r.sackHelmet.f === 0 && r.sackHelmet.sg === 2, 'the sack still does not go under a helmet');
-ok(r.gogMask.f === 3 && r.gogMask.fg === 1 && r.gogBandana.f === 1 && r.gogBandana.fg === 0, 'goggles sit over a whole-head mask, and still clash with a bandana');
+ok(r.gogMask.f === 0 && r.gogMask.fg === 1 && r.gogBandana.f === 1 && r.gogBandana.fg === 0, 'goggles clash with a gas mask (owner message 471) and with a bandana');
 ok(r.stam.gas > r.stam.bare + 5 && r.stam.breath < r.stam.bareBreath, 'the gas mask gives more stamina and slower breathing (' + r.stam.gas.toFixed(0) + ' vs ' + r.stam.bare.toFixed(0) + ')');
 ok(r.gasCard.some(s => s.l === 'Stamina') && r.gasHead === 'Gas mask' && r.balaclavaHead === 'Balaclava', 'the gas mask card shows its stamina and the head tab shows the mask on the card');
 ok(r.giantWear && r.giantWear.stam === 1 && r.giantWear.breath === 1, 'the giant coat has its own coat stats');

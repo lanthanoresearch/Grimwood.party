@@ -225,36 +225,83 @@ function mfStomp(m, f) { const lf = dirOf(m.yaw + PI / 2), v = sub(f.p, m.pos); 
 function mfStamped(p) { for (const f of mfAll()) if (mfState(f) == 2 && dist2(f.p, p) < .7) { f.end = G.t; f.out = G.t + 25; mfTell(f, 'st'); emit('snd', {n: 'snuff', p: f.p}) } }
 
 /* ---------- AI people ----------
-   One with a kit, on their own in the dark or cold, may make themselves a fire: a stick from the ground if they hold nothing, then
-   down on their knees where it can be done. Hardly more than one a couple of minutes in the whole woods. */
+   One with a kit lights a fire when there is a reason to: they are getting cold, or they and everybody round them stand in the dark
+   without a light. First the hands are emptied (a gun goes to the belt or the back), then a stick: one that lies there, else a branch off
+   a tree; a cold campfire close by is lit rather than a new one made. Then down on their knees where it can be done. Somebody cold does
+   it every time; for the light alone there is hardly more than one a couple of minutes in one part of the woods. */
+/* why they would: 2 cold, 1 dark, 0 no reason */
+function mfReason(e) {
+  if ((e.cold || 0) > .35 && shelterAt(e) < 2) return 2;
+  if (wxUnder(e.pos) || senseMoon(e.pos) >= .5) return 0;
+  /* (a light in anybody's hand near by is light enough, and of several with a kit one does it) */
+  for (const h of hunters()) if (alive(h) && dist2(h.pos, e.pos) < 18 && (lightOf(h) || h !== e && h.ai && !h.human && h.id < e.id && kitN(h) > 0 && h.state == 'ok' && !(h.ai.mfn > G.t))) return 0;
+  return 1;
+}
+/* the stick to walk to within R m: no climb, no water, nothing they gave up on. {p, r: one of the ground's own, it: one somebody dropped} */
+function mfStickNear(e, A, R) {
+  let b = null, bd = R; const P = e.pos, no = (x, z) => A.bad && A.bad.get('st' + round(x) + '|' + round(z)) > G.t;
+  const see = (x, y, z, o) => { const d = hypot(x - P[0], z - P[2]) + 2.5 * max(0, abs(y - P[1]) - .6); if (d < bd && abs(y - P[1]) < 5 && !no(x, z) && !worldAvoid(x, z) && !wQ(x, z)) { bd = d; b = {p: [x, y, z], ...o} } };
+  looseNear(P, R, o => { if (o[0] == 3) see(o[1], o[2], o[3], {r: 1}) });
+  for (const i of G.items) if (i.k == 'stick' && !i.fly && i.p) see(i.p[0], i.p[1], i.p[2], {it: i});
+  return b;
+}
+/* or a branch to break off */
+const mfBranchNear = (e, A, R) => arms(e) < 1 ? null : branchesNear(add(e.pos, [0, 1.5, 0]), R).filter(q => q.h > 1.1 && q.h < 2.3 && !GONE.has(q.id) && !(A.bad && A.bad.get(q.id) > G.t)).sort((a, b) => dist2(a.pos, e.pos) - dist2(b.pos, e.pos))[0] || null;
+const mfWoodNear = (e, A, R) => { if (hasStick(e)) return {h: 1}; const s = mfStickNear(e, A, R); if (s) return {s}; const b = mfBranchNear(e, A, min(R, 14)); return b ? {b} : null };
+/* somebody they go along with is on the move: not now */
+const mfLeft = e => { const L = e.fw != null && G.ents.find(h => h.id === e.fw); return !!L && alive(L) && (hypot(L.vel[0], L.vel[2]) > .8 || dist2(L.pos, e.pos) > 9) };
 function mfAI(e, A, I, dt) {
   const T = G.t, q = A.mfg;
   if (q) {
-    /* (never got as far as the kit: another try soon, further on) */const end = () => { A.mfg = null; if (q.u || kitHeld(e)) A.mfn = T + 150 + r01() * 120; else { A.mfn = T + 8; G.mfAI = T + 8 } };
-    if (T > q.t + 26 || T > q.t + 11 && !hasStick(e) && !kitHeld(e) && !q.u && !e.act || e.state != 'ok' || A.threat && T - A.threat.t < 3 || q.u && !e.tool && !e.use && !hasStick(e) || kitN(e) < 1 && !torchLit(e)) { end(); return }
-    I.run = I.atk = I.thr = I.h = 0; A.why = 'make a fire';
-    if (kitN(e) > 0 && !kitHeld(e)) {
-      /* the stick first (in the hand), then the kit off the belt; the stick waits in the other hand while the kit is out */
+    q.n ??= kitN(e); q.e ??= T + 30;
+    const made = kitN(e) < q.n, end = bad => {
+      A.mfg = null; if (made) { A.mfn = T + 150 + r01() * 120; G.mfAI = T + 90; G.mfAP = [...e.pos]; if (q.w == 2) A.mfr = {t: T + 50, p: q.c ? fireP(q.c) : [...(q.g || e.pos)]}; return }
+      /* (it came to nothing: another try soon, with another stick) */
+      A.mfn = T + 8 + 6 * (A.mff = min(9, (A.mff || 0) + 1)); if (bad && q.s) aiBad(A, 'st' + round(q.s.p[0]) + '|' + round(q.s.p[2]), 120); if (bad && q.b) aiBad(A, q.b.id, 200);
+    };
+    if (made) { A.mff = 0; end(); return }
+    if (e.state != 'ok' || e.wL != null || A.threat && T - A.threat.t < 3 || kitN(e) < 1) { end(); return }
+    if (T > q.e) { end(1); return }
+    I.run = I.atk = I.thr = I.h = I.use = I.g = I.x = I.f = I.mx = I.mz = 0; I.stance = undefined; A.why = 'make a fire';
+    if (!kitHeld(e)) {
+      /* both hands free first, then the stick (in the hand), then the kit off the belt; the stick waits in the other hand while the kit is out */
+      if (e.use || e.act || e.anim || e.brb) return;
       if (!hasStick(e)) {
-        if (e.act) { I.mx = I.mz = 0; return } const s = looseFor(e, 9, 3); if (!s || e.tool) { end(); return }
-        const x = interact(e), p = [s.x, s.y, s.z], d = dist2(p, e.pos); if (d > .8) go(e, I, p, 0, .5); else I.mx = I.mz = 0; A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]); A.wp = -.7;
-        if (d < 1.1 && x && x.a == 'rock' && x.r.loose == 3) I.use = e.usedE ? 0 : 1; return;
+        const t = e.tool;
+        if (t || e.wt) {
+          if (T < (q.fn || 0)) return; q.fn = T + .5; if ((q.f = (q.f || 0) + 1) > 7) { end(); A.mfn = T + 60; return }
+          if (t && t.k == 'rock') I.g = 1; else slotStart(e, t && t.o && OUTK.includes(t.k) ? beltCode(t.k) : 0); return;
+        }
+        if (!q.s && !q.b) { const w = mfWoodNear(e, A, 26); if (!w || w.h) { end(); return } q.s = w.s; q.b = w.b }
+        const p = q.b ? [q.b.pos[0], e.pos[1], q.b.pos[2]] : q.s.p, d = dist2(p, e.pos), x = d < 2.6 && interact(e);
+        if (d > (q.b ? 1.1 : .7)) go(e, I, p, d > 12 && e.en > 40 ? 1 : 0, .4);
+        A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]); A.wp = q.b ? .2 : d < 3 ? -.7 : 0; if (d < 1.6 && (q.nr = (q.nr || 0) + dt) > 5) { end(1); return }
+        if (x && (q.b ? x.a == 'branch' : x.a == 'rock' && x.r.loose == 3 || x.a == 'take' && x.it.k == 'stick')) I.use = e.usedE ? 0 : 1; return;
       }
-      I.mx = I.mz = 0;
-      if (e.use || e.act || e.anim) return;
-      if (slotStart(e, beltCode('fkit'))) return;
-      end(); return;
+      if (q.s || q.b) { q.s = q.b = null; q.e = max(q.e, T + 20) }
+      if (q.c) { const c = fireP(q.c), d = dist2(c, e.pos); if (!campCold(q.c)) { q.c = null; return } if (d > 1.9) { q.e = max(q.e, T + 12); if ((q.cw = (q.cw || 0) + dt) > 30) { q.c = null; return } go(e, I, c, 0, 1.5); A.wy = atan2(I.mx, I.mz); A.wp = 0; return } }
+      if (!slotStart(e, beltCode('fkit')) && (q.kn = (q.kn || 0) + dt) > 3) end();
+      return;
     }
-    I.mx = I.mz = 0;
     const x = interact(e);
-    if (x && x.a == 'mkfire') { q.u = 1; I.use = 1; A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 } else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 9) end() }
+    if (x && x.a == 'mkfire') { q.g = x.g; I.use = 1; q.e = max(q.e, T + 3); A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 }
+    /* not here: turn about, and after a few looks some steps further on */
+    else if (q.mv) { if (T > q.mv.t || dist2(q.mv.p, e.pos) < .8) q.mv = null; else { go(e, I, q.mv.p, 0, .5); A.wy = atan2(I.mx, I.mz) } }
+    else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 20) end(); else if (q.k % 5 == 0) { const a = r01() * TAU; q.mv = {t: T + 3, p: [e.pos[0] + sin(a) * 3.5, e.pos[1], e.pos[2] + cos(a) * 3.5]}; q.e = max(q.e, T + 12) } }
     return;
   }
+  /* made because it was cold: they warm themselves at it before they go on */
+  if (A.mfr) {
+    const p = A.mfr.p; if (T > A.mfr.t || (e.cold || 0) < .1 || e.state != 'ok' || A.threat && T - A.threat.t < 6 || dist2(p, e.pos) > 9 || /fight|treat|help|ask/.test(A.why) || mfLeft(e)) A.mfr = null;
+    else { const d = dist2(p, e.pos); I.run = I.mx = I.mz = 0; A.why = 'warm'; if (d > 2.2) go(e, I, p, 0, 1.9); else if (d < 1.1) { I.mx = (e.pos[0] - p[0]) / max(d, .1) * .5; I.mz = (e.pos[2] - p[2]) / max(d, .1) * .5 } A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]) + sin(A.clk * .4) * .8; A.wp = -.2; return }
+  }
   if ((A.mfq = (A.mfq ?? 3 + r01() * 5) - dt) > 0) return; A.mfq = 2 + r01() * 2;
-  if (T < 30 || T < (A.mfn || 0) || T < (G.mfAI || 0) || !(kitN(e) > 0) || e.state != 'ok' || e.use || e.act || e.seat || e.wL != null || e.tool && e.tool.k != 'stick' || bleeding(e) || A.threat && T - A.threat.t < 30 || A.goal && A.goal.k != 'item') return;
-  const cold = (e.cold || 0) > .35, dark = !(e.lt && e.lt.lit) && senseMoon(e.pos) < .5; if (!cold && !(dark && !hunters().some(h => h !== e && alive(h) && dist2(h.pos, e.pos) < 18))) return;
-  if (fireNear(e, 45, 1) || mfRain(e.pos) > .5 || wxUnder(e.pos) || !hasStick(e) && !looseFor(e, 9, 3) || r01() > .5) return;
-  G.mfAI = T + 90; A.mfg = {t: T}; A.goal = null;
+  if (T < 20 || T < (A.mfn || 0) || !(kitN(e) > 0) || e.state != 'ok' || !e.ground || e.use || e.act || e.anim || e.brb || e.seat || e.fh || e.carry || e.wL != null || arms(e) < 1 || bleeding(e) || A.hide > 0 || A.lo || A.mad || e.human) return;
+  const w = mfReason(e), C = w && (e.cold || 0); if (!w || A.threat && T - A.threat.t < (w == 2 ? 15 : 30) || /fight|treat|help|ask|still/.test(A.why) || A.goal && A.goal.k == 'branch') return;
+  if (w == 1 && (T < (G.mfAI || 0) && !(G.mfAP && dist2(G.mfAP, e.pos) > 130) || A.goal && A.goal.k != 'item' || A.why == 'task' || A.why == 'guard') || C < .7 && mfLeft(e)) return;
+  if (fireNear(e, 45, 1) || mfRain(e.pos) > (w == 2 ? .8 : .5) || G.ents.some(o => o !== e && o.ai && o.ai.mfg && dist2(o.pos, e.pos) < 40) || !mfWoodNear(e, A, w == 2 ? 26 : 16)) return;
+  const r = structNear(e.pos[0], e.pos[2], 45), c = r && campCold(r) && !helpCold(e, r) && hypot(r.x - e.pos[0], r.z - e.pos[2]) < (w == 2 ? 40 : 25) ? r : null;
+  A.mfg = {t: T, w, c}; A.goal = null;
 }
 /* ---------- light ---------- */
 /* what the eyes of the AI make of it (53-sense), and how bright it is all around (31 nightLights) */

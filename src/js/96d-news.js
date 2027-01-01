@@ -6,6 +6,21 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
+    'Steep rock can no longer be walked up like a stair. Use Jump where there is a ledge within reach, and you climb it with your hands.',
+    'In Hunt, AI people with guns no longer win nearly every time. They get scared, they miss, and in its hands they often never get the gun up.',
+    'AI people are as good as you set them. Clueless: worse than you. Decent: average, and never more than the players do. Capable: really good, they go and get things done.',
+    'Hits stop at walls: no fist, blade or claw reaches anybody through them.',
+    'With a helping hand you are up much faster than alone.',
+    'AI people watch where they walk and no longer go over steep edges by themselves.',
+    'AI people who are cold or in the dark make a fire if they have what it takes.',
+    'Bodies lie and move better.',
+    'The phone comes up after the map or what you hold is put away.',
+    'A small stutter twice a second on phones during a night is gone.',
+    'A quick tap on a thing always picks it up, also when the phone stutters or the connection is slow.',
+    'Goggles no longer go on over a gas mask, a hockey mask or a sack.',
+    'On small phones nothing is cut off any more, and no words are tiny.'
+  ]},
   {id: '2027-01-01f', date: '2027-01-01', title: 'The dome, much better', items: [
     'The glass is the same everywhere now, from the ground to the very top. The sky beyond it is always there: from deep in the woods you only see the night, and the closer you come, the more of it shines through, whatever the weather.',
     'From high up you look down on the whole land by moonlight: woods, clearings, water and roads, until it is lost in the haze.',

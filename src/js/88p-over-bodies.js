@@ -16,7 +16,7 @@ const BODF = {
 };
 /* the bodies there are to step on, and the shape of one: [[A, B, radius], ...], its middle and how far it reaches */
 let bodT = null, bodL = [];
-const bodyLies = h => { if (h.mon || h.out || h.left || h.kst && h.state != 'dead') return 0; const r = h.rig && h.rig.rag; if (!r || r.lost || r.fly) return 0; return h.state == 'dead' ? (r.sleep || r.hit > .3) && !(h.wL != null && h.wL - h.pos[1] > .5) : h.state == 'down' && h.lie != null && !(h.gp > .03) && r.hit > .3 };
+const bodyLies = h => { if (h.mon || h.out || h.left || h.kst && h.state != 'dead') return 0; const r = h.rig && h.rig.rag; if (!r || r.lost || r.fly) return 0; return h.state == 'dead' ? (r.sleep || r.hit > .3 || r.under > G.t) && !(h.wL != null && h.wL - h.pos[1] > .5) : h.state == 'down' && h.lie != null && !(h.gp > .03) && r.hit > .3 };
 function bodyShape(h) {
   const r = h.rig.rag, P = h.rig.w, s = h._bs; if (s && s.r === r && (s.t === G.t || s.z && r.sleep)) return s;
   const k = h.rig.k || 1, f = k * (1 + .35 * clamp(h.fat || 0, -.6, 1)), C = [];

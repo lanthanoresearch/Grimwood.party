@@ -359,7 +359,7 @@ const fightVal = t => !t ? 0 : GUNS[t.k] && !(t.ammo > 0) ? 3 : FIGHT[t.k] || 0;
 /* the best weapon anywhere on them */
 const bestOn = e => max(fightVal(e.tool), fightVal(e.wt), fightVal(e.back), ...hipOf(e).map(fightVal), 0);
 function slotAI(e) {
-  const A = e.ai; if (!A || e.human || !slotsFree(e) || A.fgo || (A.slT || 0) > G.t) return; A.slT = G.t + .3;
+  const A = e.ai; if (!A || e.human || !slotsFree(e) || A.fgo || A.mfg/* (their hands are kept free for a fire: 54d) */ || (A.slT || 0) > G.t) return; A.slT = G.t + .3;
   if (e.fh) { if (e.fh.k == 'flaregun') slotStart(e, 1); return }
   const t = e.tool, h = fightVal(t), near = A.mad || A.threat && G.t - A.threat.t < 3 && dist(A.threat.p, e.pos) < 45;
   /* what waits is better than what is out (a stone, the decoy when the creature comes, a flashlight with the rifle on its strap) */
