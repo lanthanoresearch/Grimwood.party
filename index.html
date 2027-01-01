@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="d1b7779fc465">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="f7aa458e50b4">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -23518,17 +23518,19 @@ const pkTq = e => e.pk ? e.pk.tq | 0 : 0;
    soon: a kind that is not finished. Nobody is offered it and no draw makes one (mtPool); a setup that says its letter has it.
    A night can have any mix of them. m.mtype holds the kind (m.kind is already the ground under a body's feet); a monster
    without one, from an older page or an older saved night, is the Beast.
-   life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. see: how well it
+   life, run, walk, leap, climb, hit: against the first one's; nobody hits harder than the Beast. fling: how far whoever it strikes off
+   their feet flies, the Beast's farthest (owner message 425). hear: how many times as far a noise reaches it. see: how well it
    sees in the dark without its own sight, people 1 (31-weather WX.eyes and WX.poor, 53-sense): the Pale One half as far and half as clear
    as the Beast, so its sound sight pays (owner message 363). heat: how much it glows to
    whatever sees heat, against a living body (monHeat). on: the same numbers while its sight is
    on; snap: how much further off it locks on to somebody then (46-monster-play). */
 const MTYPES = [
-  {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1, see: 1.25},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
-  {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15},
-  {k: 'f', n: 'The Shrike', s: 'Flies', life: 450 / 700, run: 7.1 / 8.6, walk: .95, leap: .9, climb: 1, hit: .7, stag: 1.5, hear: 1, see: 1.6,
-    fly: {run: 10.7, walk: 5.5, glide: 5.5, beat: 2.3, soar: 8.5, crash: [6.5, 8.5], up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 20], miss: 1.6,
+  {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, fling: 1.25, stag: 1, hear: 1, see: 1.25},
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .8, fling: .8, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
+  {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: .95, fling: 1, stag: .8, hear: 1, see: 1.6, heat: .15},
+  {k: 'f', n: 'The Shrike', s: 'Flies', life: 450 / 700, run: 7.1 / 8.6, walk: .95, leap: .9, climb: 1, hit: .7, fling: .7, stag: 1.5, hear: 1, see: 1.6,
+    /* run: at full speed, far faster than anybody runs, slower than the helicopter (message 431); low: an AI one between the trees */
+    fly: {run: 22, low: 10.7, walk: 5.5, glide: 5.5, beat: 3, soar: 8.5, crash: [6.5, 8.5], up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 20], miss: 1.6,
       hurt: [34, 88], hit: 1.1, struck: 50, carry: {run: 5.2, up: 3, high: 8, t: 7}}}
 ];
 /* the kinds that may be drawn by chance, by number, up to the last one that everybody's page knows */
@@ -29358,16 +29360,17 @@ function monAttack(m, I) {
   monSwipe(m);
 }
 const lowBody = h => h.state == 'down' || h.state == 'dead' || h.state == 'crawl' || !!h.prone;
-/* someone on the ground at its feet, roughly where it looks, and nobody standing it is aiming at more directly */
+/* someone on the ground at its feet, roughly where it looks, and nobody standing it is aiming at more directly.
+   Somebody who stands right in front of it goes before whoever lies between them (a body too: nothing says it is one), unless it looks down */
 function stompTarget(m) {
   const f = dirOf(aimYaw(m)); let best = null, bs = 1e9, st = 1e9;
   for (const h of hunters()) {
     if (!canStrike(m, h) || h.state == 'held' || h.state == 'pinned' || h.kst && alive(h)) continue;
-    const P = h.rig && h.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
-    const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > MC.stompR + (lowBody(h) ? 0 : .6) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
+    const P = h.rig && h.rig.w, c = P && P.pel && lowBody(h) ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
+    const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > (lowBody(h) ? MC.stompR : max(MC.stompR + .6, 2.6)) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
     if (!monCanTouch(m, h)) continue;
     /* (right at its feet, to a side or behind: a stomp shoves them round it, and it struck at the air in front of it) */
-    const c0 = (v[0] * f[0] + v[2] * f[2]) / max(r, .01), cs = r < 1.35 ? max(c0, .6) : c0, s = (1 - cs) * 5 + r * .3;
+    const c0 = (v[0] * f[0] + v[2] * f[2]) / max(r, .01), cs = r < 1.35 ? max(c0, .6) : c0, s = lowBody(h) ? (1 - cs) * 5 + r * .3 : (1 - c0) * 5 + r * .1 - .25 + smooth(.35, .7, -(m.pitch || 0));
     if (lowBody(h)) { if (cs > .35 && s < bs) { bs = s; best = h } }
     else if (cs > .62 && s < st) st = s;
   }
@@ -29399,6 +29402,13 @@ function swipeBearing(a, t) {
   const s = a.arm ? -1 : 1, A = s * 1.3, B = -s * .95, p = a.dir > 0 ? A : B, q = a.dir > 0 ? B : A;
   return t < .38 ? lerp(p, 0, smooth(.24, .38, t)) : lerp(0, q, smooth(.38, .53, t));
 }
+/* whoever runs is easily thrown: any claw that catches them has them off their feet, one that takes them fully sends them flying, whichever
+   monster's it is; and so has the next one whoever still reels from the last (owner messages 424, 426) */
+/* how much harder a blow lands for the speed it is brought with (owner message 429): only what goes toward them counts.
+   1 standing still, SPDK.max more at a full gallop. The charge, the leap and the feet have their own */
+const SPDK = {from: 2, to: 9, max: .4, kn: .3}, spdK = (m, H) => { const v = sub(H.pos, m.pos), r = max(.3, hypot(v[0], v[2])); return smooth(SPDK.from, SPDK.to, (m.vel[0] * v[0] + m.vel[2] * v[2]) / r) };
+const SPD_HOW = new Set(['claw', 'backhand', 'smash', 'grab', 'slam']);
+const runKn = (H, full, kn) => H.state == 'ok' && (hypot(H.vel[0], H.vel[2]) > 1.9 || (H.stum || 0) > .35) ? max(kn, full ? 1.15 : .95) : kn;
 /* this frame's slice of the arc: every hunter it passes through gets hit, once per swing */
 function swipeStep(m, a) {
   if (a.t < mfOf(m, 'claw').from || a.t > .58) return;
@@ -29424,7 +29434,7 @@ function swipeStep(m, a) {
     const P = H.rig && H.rig.w, at = P && P.che ? [...P[mfOf(m, 'claw').at[a.v - 1]]] : add(H.pos, [0, 1.25, 0]);
     if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
     if (full) slotTorn(H, dir);   // (what hangs on the back or the belt: 39m-slots)
-    monHitH(m, H, dmg, dir, lerp(.5, mfOf(m, 'claw').kn[a.v - 1], (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
+    monHitH(m, H, dmg, dir, runKn(H, full, lerp(.5, mfOf(m, 'claw').kn[a.v - 1], (k - MC.rakeK) / (1 - MC.rakeK))), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
   /* furniture, a fence, a bench: it comes apart (88g-smash) */
@@ -29445,8 +29455,9 @@ function swipeStep(m, a) {
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at, 1, bloodOf(how)) } return }
+  if ((m.ground || isShrike(m) && wingOf(m).air) && SPD_HOW.has(how)) { const k = spdK(m, H); dmg *= 1 + SPDK.max * k; kn *= 1 + SPDK.kn * k }
   dmg *= mtOf(m).hit * monBlow(m); if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
-  const K = mfOf(m, 'hit');
+  const K = mfOf(m, 'hit'), F = mtOf(m).fling || 1;
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = K.stop;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   /* (an AI creature does not always kill with it: 50c-left) */
@@ -29457,15 +29468,15 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   emit('snd', {n: K.snd[dmg > 34 ? 1 : 0], p: at, v: K.v});
   /* a hard blow tears a scream out of them; a lighter one a cry (46d-screams) */
   if (!((dmg > 26 || kn >= .95) && H.life > 0 && random() < .7 && scream(H))) emit('snd', {n: 'hurt', p: H.pos, id: H.id});
-  if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5), .3, dir[2] * (1 + kn * 1.5)]; H.vel = add(mul(dir, 2 + kn * 2.5), [0, 1 + kn, 0]); killH(H, how); return }
+  if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5) * F, .3, dir[2] * (1 + kn * 1.5) * F]; H.vel = add(mul(dir, (2 + kn * 2.5) * F), [0, 1 + kn, 0]); killH(H, how); return }
   H.dz = min(1.5, max(H.dz || 0, dmg / 34 * (.45 + injuryOf(H))));
   if (H.state == 'ok' && canStand(H)) {
     /* a real shove: the body goes the way it was hit, off its feet if the blow is big enough */
     if (kn >= .95 || !jolt(H, kn * .9, dir)) {
-      if (kn >= .95) { fall(H, 'hit'); H.vel = add(mul(dir, 2.2 + kn * 2.6), [0, .8 + kn * 1.3, 0]); H.ground = false }
-      else { H.vel = add(H.vel, mul(dir, 2.4 * kn)); H.stum = max(H.stum || 0, .6) }
+      if (kn >= .95) { fall(H, 'hit'); H.vel = add(mul(dir, (2.2 + kn * 2.6) * F), [0, (.8 + kn * 1.3) * lerp(1, F, .5), 0]); H.ground = false }
+      else { /* it breaks their stride: a blow from behind never helps them away (owner message 424) */ H.vel = add(mul(H.vel, .3), mul(dir, 2.4 * kn)); H.stum = max(H.stum || 0, .7 + .6 * kn) }
     }
-    if (H.state == 'down') H.fallK = [dir[0] * (1 + kn * 1.6), .25 + .35 * kn, dir[2] * (1 + kn * 1.6)];
+    if (H.state == 'down') H.fallK = [dir[0] * (1 + kn * 1.6) * F, .25 + .35 * kn, dir[2] * (1 + kn * 1.6) * F];
   } else if (H.state == 'crawl' && kn > .7) { setState(H, 'down'); H.deadDir = 1; H.fallK = mul(dir, 1.5) }
   if (H.ai) { H.ai.fear = min(1, (H.ai.fear || 0) + .25) }
 }
@@ -29747,33 +29758,50 @@ function thrownImpact(m, h, dt) {
    plants it: swing over, or back from the air), whoever is lying under that sole takes its weight. Contact is the
    real foot (ankle to toes, from the rig) against the real body (the ragdoll's parts), not an area round the
    creature. The weight it brings: a step, more at a run, most from a leap. What is under it decides the rest:
-   the head, the chest, a limb (it breaks at a run or from a leap). Bodies already dead are only pushed down. */
+   the head, the chest, a limb (it breaks under a full step). A body takes it exactly as the living do: nothing tells them
+   apart (owner message 429). Each time a foot is put down counts once for everybody under it; a foot that stays on them while the creature turns or shifts on it grinds, and counts again (TRMP.turn, .go). */
+const TRMP = {r: .4, fast: .14, turn: .75, go: .45, gap: .16, walk: .8, run: .95, leap: 1.1};
 function trample(m) {
   m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */ if (m.topY != null) leapLands(m);/* 46f */
   const R = m.rig, W = R && R.w; if (!R || !R.ft || !W || !W.baL) return;
-  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'slam'/* (who it has just driven down lies under its own feet: once is enough) */ || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
+  const yw = m.yaw, dY = abs(wrapA(yw - (m.ftY ?? yw))), dP = m.ftP ? dist2(m.ftP, m.pos) : 0; m.ftY = yw; m.ftP = [...m.pos];
+  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'slam'/* (who it has just driven down lies under its own feet: once is enough) */ || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; m.ftOn = null; return }/* the deliberate stomp has its own blow (stompHit) */
   const was = m.ftWas || (m.ftWas = [0, 0, 0, 0]);
+  const on = m.ftOn || (m.ftOn = [0, 1, 2, 3].map(() => new Map()));
   const v = hypot(m.vel[0], m.vel[2]), run = smooth(2, 7, v);
   const leap = G.t - (m.landT ?? -9) < .3 ? clamp((m.landV || 0) / 9) : 0;
   /* its four contacts: two feet, and the knuckles of its long arms (it walks on them too) */
   for (let i = 0; i < 4; i++) {
     const S = i % 2 ? 'R' : 'L', foot = i < 2, F = foot ? R.ft[i] : R.hd && R.hd[i - 2];
     const down = !F ? 0 : foot ? (F.s < 0 && !F.air ? 1 : 0) : (F.ok && F.s < 0 ? 1 : 0), w = was[i]; was[i] = down;
-    /* it came down this frame: the end of a step, the end of a leap */
-    if (!down || w) continue;
+    if (!down) { on[i].clear(); continue }
+    /* (it came down this frame: the end of a step, the end of a leap) */
+    const fresh = !w, moved = dY * 1.2 + dP * TRMP.go; if (fresh) on[i].clear();
     const a = W[(foot ? 'an' : 'wr') + S], b = W[(foot ? 'ba' : 'ha') + S]; if (!a || !b) continue;
     const tip = madd(b, norm(sub([b[0], a[1], b[2]], a)), foot ? .18 : .08), sole = [a, tip];
     /* the weight it brings: a step, more at a run, most from a leap; the arms carry less of it than the legs */
-    const force = (.45 + .55 * run + 1.1 * leap) * (foot ? 1 : .7);
+    const force = (TRMP.walk + TRMP.run * run + (fresh ? TRMP.leap * leap : 0)) * (foot ? 1 : .7);
     for (const h of G.ents) {
       if (h.mon || h.state == 'held' || h.state == 'pinned' || !(h.state == 'down' || h.state == 'crawl' || h.prone || h.state == 'dead')) continue;
       if (dist2(h.pos, m.pos) > 9 || h.tmp > G.t && isShrike(m)) continue;   // (whom it has just come down on has had its weight: 46f)
       const P = h.rig && h.rig.w; if (!P || !P.hea) continue;
-      const hit = footOn(sole, h, P); if (!hit) continue;
+      const g = on[i].get(h.id); if (g != null && (g + moved < TRMP.turn)) { on[i].set(h.id, g + moved); continue }
+      const hit = footOn(sole, h, P, TRMP.r + TRMP.fast * max(run, leap)/* (it skids over more than its own length) */); if (hit && g == null && !fresh) { on[i].set(h.id, TRMP.turn * .5); continue }/* (they got under a foot that stood there already: nothing until it moves on them) */
+      if (!hit || (h.trT || -9) > G.t - TRMP.gap && !(leap > .25)) continue; h.trT = G.t; on[i].set(h.id, 0);
       emit('stomp', {id: h.id, p: hit.at, f: min(1.2, .35 + .5 * force), m: m.id});
-      if (h.state == 'dead') continue;
-      footStomp(m, h, hit, force, leap);
+      footStomp(m, h, hit, force, fresh ? leap : 0);
     }
+  }
+  runOver(m, run);
+}
+/* galloping right over somebody, a stride can carry both feet past them: it does not step over anybody at a run, it goes through them.
+   Called after the feet (trample) */
+function runOver(m, run) {
+  if (run < .35) return; const f = dirOf(atan2(m.vel[0], m.vel[2])), sole = [madd(m.pos, f, -.25), madd(m.pos, f, .3)];
+  for (const h of G.ents) {
+    if (h.mon || !(lowBody(h)) || h.state == 'held' || h.state == 'pinned' || dist2(h.pos, m.pos) > 2.5 || (h.trT || -9) > G.t - .4 || h.tmp > G.t && isShrike(m)) continue;
+    const P = h.rig && h.rig.w; if (!P || !P.hea) continue; const hit = footOn(sole, h, P, .42); if (!hit) continue; h.trT = G.t;
+    emit('stomp', {id: h.id, p: hit.at, f: .9, m: m.id}); footStomp(m, h, hit, TRMP.walk + TRMP.run * run, 0);
   }
 }
 /* a leap at someone lying on the ground comes down ON them (a pounce): while it is in the air, if where it will
@@ -29789,7 +29817,7 @@ function monPounce(m, dt) {
   const L = [m.pos[0] + m.vel[0] * T, 0, m.pos[2] + m.vel[2] * T], f = norm([m.vel[0], 0, m.vel[2]]);
   let best = null, bd = 9;
   for (const H of hunters()) {
-    if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
+    if (!canStrike(m, H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
     const P = H.rig && H.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : H.pos;
     const d = hypot(c[0] - L[0], c[2] - L[2]); if (d > min(bd, 3.2 * snapMul(m, H))) continue;
     /* only someone ahead of the leap, not behind where it took off */
@@ -29798,13 +29826,13 @@ function monPounce(m, dt) {
     bd = d; best = c;
   }
   if (!best) return;
-  const want = [(best[0] - m.pos[0]) / T, (best[2] - m.pos[2]) / T], dv = [want[0] - m.vel[0], want[1] - m.vel[2]], l = hypot(dv[0], dv[1]), cap = 7 * dt;
+  const want = [(best[0] - m.pos[0]) / T, (best[2] - m.pos[2]) / T], dv = [want[0] - m.vel[0], want[1] - m.vel[2]], l = hypot(dv[0], dv[1]), cap = 12 * dt;
   const k = l > cap ? cap / l : 1; m.vel[0] += dv[0] * k; m.vel[2] += dv[1] * k;
 }
 /* which part of a body lying there is under the sole (a segment, ankle to toes): {part, at} or null */
-function footOn(sole, h, P) {
+function footOn(sole, h, P, r = TRMP.r) {
   const [A, B] = sole, ab = [B[0] - A[0], 0, B[2] - A[2]], ll = max(1e-4, ab[0] * ab[0] + ab[2] * ab[2]);
-  let best = null, bd = .3;
+  let best = null, bd = r;
   for (const [n, a, b] of PARTS) {
     if (typeof n == 'number' && !h.limb[n]) continue;
     for (let k = 0; k <= 3; k++) {
@@ -29819,16 +29847,17 @@ function footOn(sole, h, P) {
 /* the weight of the foot on them */
 function footStomp(m, h, hit, force, leap) {
   const f = dirOf(m.yaw), dir = [f[0] * .4, -1, f[2] * .4], part = hit.part;
-  m.ate = G.t; h.tmp = G.t + .3;
+  m.ate = G.t; h.tmp = G.t + .3; if (m.ai && !m.human) force *= .62;/* (an AI one walks over people without meaning to) */
+  if (!alive(h)) { if (bodyThere(h)) bodyStruck(m, h, (part == 'torso' ? 14 : 18) + 26 * force, dir, hit.at); return }
   const how = leap > .25 ? 'pounce' : 'trample';
   if (part == 'head') {
     /* a leap onto the head, or a gallop across it, ends it */
     if (leap > .45 || force > 1.25 && random() < .5) { h.lastMon = m.id; h.life = 0; emit('mhit', {p: hit.at, d: [0, -1, 0], n: 1.4, id: m.id, h: h.id}); emit('snd', {n: 'crunch', p: hit.at}); killH(h, 'stomp'); return }
-    monHitH(m, h, 18 + 26 * force, dir, .2, how, hit.at);
-  } else if (part == 'torso') monHitH(m, h, 12 + 22 * force, dir, .2, how, hit.at);
+    monHitH(m, h, 20 + 30 * force, dir, .2, how, hit.at);
+  } else if (part == 'torso') monHitH(m, h, 12 + 26 * force, dir, .2, how, hit.at);
   else {
-    monHitH(m, h, 5 + 7 * force, dir, .15, how, hit.at);
-    if (alive(h) && (force > .85 || leap > .2)) { breakLimb(h, part); emit('snd', {n: 'snap', p: hit.at}); if (h.life <= 0) killH(h, how) }
+    monHitH(m, h, 7 + 9 * force, dir, .15, how, hit.at);
+    if (alive(h) && (force > .75 || leap > .2)) { breakLimb(h, part); emit('snd', {n: 'snap', p: hit.at}); if (h.life <= 0) killH(h, how) }
   }
   if (alive(h)) { if (h.state == 'crawl' && force > .8) { setState(h, 'down'); h.deadDir = 1 } h.stun = max(h.stun || 0, .8 + .5 * force); h.dz = min(1.5, (h.dz || 0) + .2 + .2 * force) }
 }
@@ -30089,7 +30118,7 @@ function noteLoud(e) {
    own way: add its column here, and its movements to FMOV.
    0 The Beast: the huge ape. Its movements are in the rig itself (11-rig), its times and numbers in MC (46c).
    2 The Skinwalker has no column yet: as itself it fights as the Beast does, with the arms its own rig gives it (11g); as a person
-     it does not come here at all, it hits as people do (53e-skin-form).
+     it does not come here at all, it hits as people do, only harder (53e-skin-form).
    1 The Pale One: starved, long-armed, sudden. It coils, whips, and is dead still. It is never a weight coming down on them: it
      slashes with stretched fingers, springs on them with all fours, crouches over whoever is down, clings and bites.
    Only the movement, the times and the sound are the kind's; on the wire an attack keeps the name it always had, so a page of
@@ -30100,7 +30129,7 @@ const MFIGHT = {
   claw: [{from: .26, at: ['che', 'che', 'che'], t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35], D: [1, 1, 1]},
     /* the three together last as long as the Beast's three and take as much, but the first two come quick and only stagger;
        after the third it is still for a moment */
-    {mv: ['rise', 'face', 'rake'], t0: [0, .06, .04], chain: [.5, .5, .9], len: [.86, .86, 1.12], kn: [.5, .42, 1.05], D: [.88, .74, .76], from: .36, at: ['che', 'nec', 'nec']}],
+    {mv: ['rise', 'face', 'rake'], t0: [0, .06, .04], chain: [.5, .5, .9], len: [.86, .86, 1.12], kn: [.6, .6, 1.3], D: [.88, .74, .76], from: .36, at: ['che', 'nec', 'nec']}],
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */
@@ -30561,7 +30590,7 @@ function fightEye(e, dt) {
    The times and numbers of its blows are here. Which movement shows each of them is said by the file that has the movements, so that a
    blow never asks for one that is not there. */
 for (const k in MFIGHT) MFIGHT[k][3] = {...MFIGHT[k][0]};
-Object.assign(MFIGHT.claw[3], {from: .24, at: ['che', 'che', 'nec'], t0: [0, .04, .04], chain: [.42, .42, .74], len: [.7, .7, .98], kn: [.45, .5, .9], D: [.72, .72, 1.05]});
+Object.assign(MFIGHT.claw[3], {from: .24, at: ['che', 'che', 'nec'], t0: [0, .04, .04], chain: [.42, .42, .74], len: [.7, .7, .98], kn: [.6, .6, 1.25], D: [.72, .72, 1.05]});
 MFIGHT.hit[3] = {snd: ['tear', 'stab'], v: .8, stop: .03};
 Object.assign(MON_DIE, {sky: 'Crushed from the sky', dropped: 'Dropped from the sky', peck: 'Pecked to death', wing: 'Slashed by its wings'});
 { const f = mfHow; mfHow = (m, how) => isShrike(m) ? ({claw: 'wing', backhand: 'peck'}[how] || how) : f(m, how) }
@@ -34704,8 +34733,8 @@ function palePow(m, A, h, K, d) {
 /* what the AI's senses make of h: eyes, or the sight that is no sight; for a moment after a click at will both */
 let monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
 /* ---------- its clicks ----------
-   While it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). And it can
-   click at will, on the button the Beast roars with (owner messages 363, 378): as often as the button is pressed, up to nearly four a second. The first
+   An AI one clicks with its tongue every few seconds while it listens like that, and the clicks show it the woods (87c-echo). Its player does all
+   the clicking (owner message 432): without, it is silent, and there is nothing but the white and what makes a noise of its own. It clicks at will, on the button the Beast roars with (owner messages 363, 378): as often as the button is pressed, up to nearly four a second. The first
    goes a little further than its own; each one more in a row reaches further, shows more and stays longer (87c clickR), up to row of them.
    With its sight off the white comes up for those clicks and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed and
    no longer reach than its poor eyes have, so switching it on still pays.
@@ -34714,7 +34743,7 @@ let monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) 
    gap: seconds between two at will, whatever is pressed (the host says when: more never goes over the network); a press up to early before that is
    kept. show: how long its AI knows by one what its sight would have shown it; see: how long the white stays for one. v: how loud, which is
    also how everybody knows one (over 1.2), less by dv for each before it in a row: soon is the longest pause that still counts as one */
-const CLICK = {gap: .27, early: .2, soon: 1.1, row: 5, show: 2, see: 2.2, v: 2, dv: .12, hear: 44};
+const CLICK = {gap: .27, early: .2, soon: .8, row: 5, show: 1.5, see: 1.5, v: 2, dv: .12, hear: 44};
 const clicker = m => isPale(m) && monSightOn(m);
 function paleClicks(m, dt, I) {
   if (!isPale(m)) return; m.clkR = max(0, (m.clkR || 0) - dt); m.clkJ = max(0, (m.clkJ || 0) - dt);
@@ -34725,7 +34754,7 @@ function paleClicks(m, dt, I) {
     m.clkQ = 0; m.clkR = CLICK.gap; m.clkJ = .16; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
     emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: round((CLICK.v - CLICK.dv * n) * 100) / 100}); return;
   }
-  if (!(m.pow > 0)) return;
+  if (!(m.pow > 0) || !m.ai || m.human) return;   // (its player's never clicks by itself: silent for as long as they like, and blind)
   m.clk = (m.clk ?? 3) - dt; if (m.clk > 0) return;
   m.clk = 3.4 + random() * 2.2; emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: m.crouch ? .4 : .9});
 }
@@ -34883,6 +34912,8 @@ const SKW = {
   stop: .6,     // seconds a blow holds up the change back into itself
   wait: 2,      // seconds after a blow before it can take a person's shape again
   hum: [40, 45], // as a person: seconds from one hum or call to the next, at least and up to so many more
+  hit: 1.9,     // how much harder than a person it hits while it looks like one
+  toss: 3.2,    // and how fast whoever it throws goes, m/s
   life: 66      // a person this well neither limps nor drags: what every rule for people is told about its health, at least
 };
 /* the things it picks up as a person: only what one hits with or throws, never a gun */
@@ -35065,7 +35096,11 @@ function skinInteract(p) {
 for (const k of ['none', ...SKW_HOLD]) MON_DIE['sk_' + k] = k == 'none' ? 'Beaten to death' : 'Struck down with ' + (k == 'axe' ? 'an ' : 'a ') + NAMES[k];
 function skinBlow(p) {
   const m = p.of, t = p.tool, k = t && WPN[t.k] ? t.k : 'none', W = WPN[k], f = dirOf(aimYaw(p)), H = meleePick(p, W); if (!H) return;
-  H.fallK = mul(f, 1.6); emit('snd', {n: EDGED[k] ? 'stab' : 'thud', p: H.pos}); blowTo(H, W.d * 1.25, m, 'sk_' + k); if (alive(H) && BONEBR[k] && random() < .4) breakLimb(H, floor(random() * 4));
+  H.fallK = mul(f, 1.6); const ran = hypot(H.vel[0], H.vel[2]) > 2.8 || (H.skB || 0) > G.t;
+  emit('snd', {n: EDGED[k] ? 'stab' : 'thud', p: H.pos}); blowTo(H, W.d * SKW.hit, m, 'sk_' + k);
+  /* there is more behind it than a person has: who runs, or still reels from the blow before, is thrown a few feet (owner message 426) */
+  if (alive(H) && H.state == 'ok' && canStand(H)) { if (ran) { fall(H, 'hit'); H.vel = add(mul(f, SKW.toss), [0, 1.7, 0]); H.ground = false; if (H.state == 'down') H.fallK = add(mul(f, 1.8), [0, .4, 0]) } else { H.vel = add(mul(H.vel, .3), mul(f, 2)); H.stum = max(H.stum || 0, 1.1); H.skB = G.t + 2 } }
+  if (alive(H) && BONEBR[k] && random() < .4) breakLimb(H, floor(random() * 4));
 }
 { const f = melee; melee = e => e.of ? nsLagged(e.of, () => skinBlow(e)) : f(e) }
 /* what it throws is meant for people */
@@ -35354,9 +35389,11 @@ const deepAt = p => { const L = waterAt(p[0], p[2]); return L != null && L - sur
    I.fd: its player's (88t): which way, up and down as well, 0 to 1. It goes where they look or pull, and swings into it and out of
    it softly; I.fl or I.q beats the wings: faster, and it climbs (owner message 399). An AI says mx, mz, jumpHeld and crouch.
    What it met is told in the answer: floor (its feet are on something), top (it is on the top of a crown), hit (something solid) */
+/* full speed: what its player asks for; an AI one only flies as fast as that over the tops of the trees */
+const flyFast = (m, I) => { const F = MTYPES[3].fly; return I.fd || m.human ? F.run : lerp(F.low, F.run, smooth(13, 24, m.pos[1] - terrainH(m.pos[0], m.pos[2]))) };
 function flyMove(m, I, dt, o = {}) {
   const F = MTYPES[3].fly, w = wingOf(m), sl = monRun(m) * (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
-  const sp = (o.run ?? (I.run ? F.run : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
+  const sp = (o.run ?? (I.run ? flyFast(m, I) : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
   m.flT = I.fd && (I.q || I.fl) ? .6 : max(0, (m.flT || 0) - dt); w.fl = m.flT > 0 ? 1 : 0;
   let want = o.v || soft && flyAsk(m, I, o, sl) || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];
   const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
@@ -35372,7 +35409,7 @@ function flyMove(m, I, dt, o = {}) {
   /* the end of the world is as far as it goes */
   if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
-  const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.run / F.drift; const a = 1 - exp(-(soft ? v1 > .3 ? 3.4 : 2.4 : v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
+  const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.low / F.drift; const a = 1 - exp(-(soft ? v1 > .3 ? 2.9 : 2.7 : v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
   const r = flyGo(m, dt, down); r.down = down; r.fast = fast; return r;
 }
@@ -35572,7 +35609,7 @@ function skyWay(m, A, I) {
   const F = MTYPES[3].fly, w = wingOf(m), S = A.sk; if (!w.air || w.dive || m.anim && !m.anim.hit && m.anim.tg != null) return; let l = hypot(I.mx || 0, I.mz || 0), v = I.jumpHeld ? 1 : I.crouch ? -1 : 0; if (l < .05 && v < 1) return;
   const W = S.way || (S.way = {t: 0, s: 1}), a0 = l < .05 ? m.yaw : atan2(I.mx, I.mz);
   if (!(W.t > G.t && W.t < G.t + .2) || abs(wrapA(a0 - W.a0)) > .5 || W.v0 != v) {
-    const o = add(m.pos, [0, flyMid, 0]), run = I.run && w.k >= 1, sp = l < .05 ? 0 : run ? F.run : F.walk * min(1, l); let b = null;
+    const o = add(m.pos, [0, flyMid, 0]), run = I.run && w.k >= 1, sp = l < .05 ? 0 : run ? flyFast(m, I) : F.walk * min(1, l); let b = null;
     const look = (a, u, c, r) => { const q = a == null ? [0, u * F.up, 0] : [sin(a0 + a) * (r || sp || F.walk), u > 0 ? F.up : u * F.down, cos(a0 + a) * (r || sp || F.walk)], n = len(q), L = a == null ? 6 : n * (run ? 1.25 : 1), f = skyFree(o, mul(q, 1 / n), L), s = c + 2.2 * (1 - f / L); if (!b || s < b.s) b = {s, a, u, f, k: f / L}; return f >= L - .01 };
     if (!look(l < .05 ? null : 0, v, 0)) for (const [a, c] of [[0, .3], [.45, .45], [-.45, .47], [.9, .85], [-.9, .87], [1.5, 1.2], [-1.5, 1.22], [2.4, 1.7], [-2.4, 1.72]]) { if (b && b.s <= c) break; for (const u of v ? [v, 0, 1] : [0, 1]) if ((a || u != v || l < .05) && look(a * W.s, u, c + (u != v ? .1 : 0))) break }
     if (b.a < 0 == W.s > 0 && b.a) W.s = -W.s; Object.assign(W, {t: G.t + .12, a0, v0: v, a: b.a, u: b.u, k: b.k, f: b.f});
@@ -38299,7 +38336,7 @@ const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'heat'}, 
 const MON_PWR = ['heat', 'echo', 'form', 'fly'];   // by kind of monster (39b-monsters)
 /* the other button of the monster's: its voice, by kind and by what the night lets it do. The Beast roars; the Pale One clicks to see (53b), and shrieks
    where there is no sound sight tonight */
-const CALLS = {screech: {n: 'Screech', ic: 'roar', w: 'Screech. Everybody near hears it, and some scream'}, roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click, again and again if you like: each one shows you more of the woods, and who moves. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
+const CALLS = {screech: {n: 'Screech', ic: 'roar', w: 'Screech. Everybody near hears it, and some scream'}, roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click. It shows you the woods for a moment, and who moves. A few in a row show more. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
 const callOf = m => CALLS[isShrike(m) ? 'screech' : !isPale(m) ? 'roar' : clicker(m) ? 'click' : 'shriek'];
 /* ... in words for the lists: in a night yours, in the menus both */
 const callWord = () => G.phase != 'menu' && G.me && G.me.mon ? callOf(G.me).n : 'Roar or click';
@@ -41376,7 +41413,7 @@ function labPale(L) {
 Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pclack: ['pclack', 1.75, 14, .95], pclacks: ['pclack', 1.2, 12, 1], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});
 if (!SND.mhurt) SND.mhurt = SND.mdown;
 /* the rest about them, as AU_SX and AU_RANK (69-audio-tick) say it for the Beast; its throat is lower down: it stands lower */
-Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pclack: {bus: 'voice', pri: 4, h: 1.9, send: .6, echo: 1}, /* (more of them in a row: softer, each a little higher or lower, no cliffs answering) */ pclacks: {bus: 'voice', pri: 3, h: 1.9, send: .3, rate: [.88, .26]}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
+Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pclack: {bus: 'voice', pri: 4, h: 1.9, send: .45, echo: 1, rate: [1.3, .1]} /* (played quicker: higher, shorter, a hard dry snap) */, /* (more of them in a row: softer, each a little higher or lower, no cliffs answering) */ pclacks: {bus: 'voice', pri: 3, h: 1.9, send: .22, rate: [1.24, .3]}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
 Object.assign(AU_RANK, {pwheeze: 0, pclick: 1});
 const PALE_VOICE = {roar: 'pshriek', growl: 'pchit', mbreath: 'pwheeze', sniff: 'pwheeze', clicks: 'pchit', mdown: 'pyelp', mhurt: 'pyelp', sense: 'pclick', mswing: 'pslash'};
 /* whose sound is it? By the number it came with, or by where it is */
@@ -41585,7 +41622,7 @@ const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[fl
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,sl:a.k=='swap'?a.sl:undefined,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h,b:u.b}:0};
 function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:e.sub?2:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,c:e.crouch?1:0,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sb:e.sub?1:0,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),ar:e.amr?itWire(e.amr):undefined,lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,bn:e.bnd&&e.bnd.some(v=>v)?e.bnd:undefined/* what their limbs are tied with (11d) */,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),...(e.nos?{ns:r2(e.nos)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
-function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;if(!full&&o.f<e.life-2)e.hurtT=G.t;/* a blow: the pain in their face and hands (15, 16b) */e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.sub=o.sb?1:0;e.away=!!o.aw&&!o.sb;e.afk=e.away&&o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{crouch:!!o.c,tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,nos:o.ns||0,sore:o.so||0,nvg:flareIn(o.nv),helm:o.hm,amr:flareIn(o.ar)||null,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
+function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5+.35*len(o.v||[0,0,0]))e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;if(!full&&o.f<e.life-2)e.hurtT=G.t;/* a blow: the pain in their face and hands (15, 16b) */e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.sub=o.sb?1:0;e.away=!!o.aw&&!o.sb;e.afk=e.away&&o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{crouch:!!o.c,tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,nos:o.ns||0,sore:o.so||0,nvg:flareIn(o.nv),helm:o.hm,amr:flareIn(o.ar)||null,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),BR:smashPack(),HL:hurlPack(),WL:wallPack(),CR:carPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,FL:flarePack(),MF:mfPack(),X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(flareIn(v))}
@@ -44155,8 +44192,8 @@ function groundHud(me) {
     document.body.classList.add('onground');
   }
   const i = GH.el.querySelector('i'); i.hidden = bar < 0; if (bar >= 0) i.firstChild.style.width = (clamp(bar) * 100).toFixed(1) + '%';
-  /* the button stays for a try at any time: a try that cannot work shows you why */
-  const sb = !TOUCH || g.k == 'fall'; if (GH.btn.hidden != sb) { GH.btn.hidden = sb; if (sb) GH.btn._off() }
+  /* the button stays while you may get up, also for a try too soon. Who cannot stand has none: it could not do anything (owner message 429) */
+  const sb = !TOUCH || g.k == 'fall' || me.state == 'crawl' || g.k == 'nostand'; if (GH.btn.hidden != sb) { GH.btn.hidden = sb; if (sb) GH.btn._off() }
 }
 /* ===== Where everything goes on a touch screen =====
    (owner: "every time I turn on different controls for touchscreen, they're overlapping and all kinds of stuff";
@@ -44933,7 +44970,7 @@ function aimPoint(e) {
     e.aimO = CAMV.pos; e.aimD = CAMV.D;
     if (e.state == 'tree') return {p: U.p, who: null};   // it leaps off to there
     const H = !t && e.ground && stompTarget(e) || monTarget(e, t ? MA.range + .4 : MA.range);
-    if (H && echoSees(H)/* (never on somebody it does not see: 87c) */) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
+    if (H && echoSees(H)/* (never on somebody it does not see: 87c) */) return {p: alive(H) ? add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]) : add(bodyMid(H), [0, .15, 0]), who: H, lean: H !== U.who};
     return {p: U.p, who: null, far: dist2(U.p, e.pos) > MC.reach + .8};
   }
   if (k == 'flaregun') return {p: U.p, who: U.who, far: U.open};   // up into the sky, or straight at something (54c)
@@ -44966,8 +45003,8 @@ function seeThrough(dt, me, a) {
   SEE.e = on ? me : null; if (!on) { SEE.h.length = 0; return }
   const W = me.rig.w, cam = CAMV.pos, cand = [];
   if (a && a.p && !a.who && !a.far) cand.push({id: 'dot', p: a.p, r: .4});
-  for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45 && echoSees(h))
-    cand.push({id: h.id, p: add(h.pos, [0, h.state == 'crawl' || h.state == 'down' || h.prone ? .35 : .95, 0]), r: h === (a && a.who) ? 1.15 : 1});
+  for (const h of hunters()) if ((alive(h) || bodyThere(h)) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45 && echoSees(h))
+    cand.push({id: h.id, p: alive(h) ? add(h.pos, [0, h.state == 'crawl' || h.state == 'down' || h.prone ? .35 : .95, 0]) : add(bodyMid(h), [0, .15, 0]), r: h === (a && a.who) ? 1.15 : 1});
   const live = new Set();
   for (const c of cand) {
     const v = sub(c.p, cam), L = len(v); if (L < 1.5) continue;
@@ -45088,7 +45125,7 @@ function inkTex() {
    and evenly, the louder it was the later (87b-echo-ink): nothing goes out at once.
    Whoever moves or makes themselves heard stands in it as a dark ember-red figure, the only thing with a colour, as strong
    as they stir (stirOf, 53e-stir). Whoever keeps still and quiet is not there at all: no figure, no gap, no shadow. So are
-   the dead, and things lying about. It clicks with its tongue every few seconds (53b paleClicks), and as often as its player likes: each
+   the dead, and things lying about. It clicks with its tongue as often as its player likes, never by itself (53b paleClicks): each
    click in a row shows more, from further off, and for longer. With the sight off the white comes up for those clicks and goes again
    (ECHO.pk). A noise off to the side darkens that edge of the screen.
 
@@ -45137,11 +45174,11 @@ function stirEar(e) {
   if (by) stirNoise(by, e.type == 'shot' ? 110 : (ECHO_SND[e.n] || [0])[0] * min(1, e.v ?? 1));
 }
 /* a click at will: how many quick ones came before it travels in how loud it is (53b CLICK). Each in a row reaches further and stays longer */
-const clickN = e => clamp(round((CLICK.v - e.v) / CLICK.dv), 0, CLICK.row), clickR = n => 38 + 6 * n, clickS = n => 2.3 + .4 * n;
+const clickN = e => clamp(round((CLICK.v - e.v) / CLICK.dv), 0, CLICK.row), clickR = n => 38 + 6 * n, clickS = n => .8 + .1 * n;
 /* every sound there is, on every page alike (the fx hook sees them all) */
 function echoEv(e) {
   const me = G.me, hard = e.type == 'snd' && clickHard(e); if (!e.p) return;
-  if (hard) { const by = ent(e.id); if (by) by.clkAt = T0; if (by && by === me && isPale(me)) { if (!(me.pow > 0)) ECHO.pk = T0 + CLICK.see + .35 * clickN(e); if (!(G.pwN > T0)) { G.pwN = T0 + 60; say('They can hear you click.', 3.2) } } }
+  if (hard) { const by = ent(e.id); if (by) by.clkAt = T0; if (by && by === me && isPale(me)) { if (!(me.pow > 0)) ECHO.pk = T0 + CLICK.see + .2 * clickN(e); if (!(G.pwN > T0)) { G.pwN = T0 + 60; say('They can hear you click.', 3.2) } } }
   if (!echoOn()) return;
   if (e.type == 'shot') { echoAdd(e.p, 110, 1.3, 1); return }
   if (e.type == 'smash') { echoAdd(e.p, 30, .8, 4); return }
@@ -47146,8 +47183,9 @@ function hitFromHud(me, al) {
    struck often enough comes off. Nobody gains anything by it. AI people leave the dead alone; an AI monster cannot tell (50d-over-the-dead).
    Host: bodyStruck. Every page: the event 'bhit' (blood, and the push on that page's own rag body). */
 const BODY = {limb: 55, head: 130, r: .62};
-/* a body that lies somewhere it can be reached */
-const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && (h.deadT || 0) > .5 && !(h.under > .6) && !rimOver(h.pos);
+/* a body that lies somewhere it can be reached: from the very moment they die, or the dot would let go of them for half a second and
+   say so (owner message 429) */
+const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && !(h.under > .6) && !rimOver(h.pos);
 /* may this one strike that one: the living always, a body only by somebody's own hand, or by an AI
    monster that has not had enough of it (50d) */
 const canStrike = (by, h) => alive(h) || (!by.ai || by.human || by.ai.mu && by.ai.mu.h === h) && bodyThere(h);
@@ -47702,7 +47740,7 @@ function skinTell(me, I) {
   const tell = (k, w, s) => { if (!(SKT.t[k] > T0)) { SKT.t[k] = T0 + s; say(w, 3) } };
   if (I.q && alive(me) && !monAsleep()) { const w = skinNo(me); if (w.trim()) say(w, 1.6); else if (!w && !me.form) tell('c', 'The change can be heard.', 90) }
   else if (skinHeld(me) && SKW_TRY.some(k => I[k])) tell('a', 'Not as a person.', 4);
-  const p = (me.fm || 0) >= 1; if (p && !SKT.p) tell('p', 'From afar you look like a person. You hit like one, too.', 90); SKT.p = p;
+  const p = (me.fm || 0) >= 1; if (p && !SKT.p) tell('p', 'From afar you look like a person. You hit harder than one.', 90); SKT.p = p;
 }
 /* planks, ropes and logs give under it, and creak, only as much as under whoever it looks like (88-crossings, 88d) */
 { const f = spansStep; spansStep = dt => skinSeen(() => f(dt)) }
@@ -48616,8 +48654,8 @@ function howCaps(a, mon) {
 const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => devShown() == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => devShown() == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
 /* what each kind is told of itself (39b MTYPES, in that order; its name comes from there): a line about it, its own button there and in the first steps. w0: the line for a night without its power (55c) */
 const KIND_SAY=[{w:'',how:'Night sight. They can see your eyes',tip:'to see in the dark. Your eyes will shine.',ok:m=>m.pow>0},
- {w:'Your eyes are poor. You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ',w0:'Your eyes are poor. You hear far better than the Beast, but a bullet hurts you more. ',how:'Sound sight: all white, but for what moves or makes a noise. It clicks by itself, and they can hear it',tip:'to see sound. Whoever keeps still and quiet is not there.',ok:m=>m.pow>0},
- {w:'You can take the shape of a person. From afar they see one of their own; close by they see what is wrong. In that shape you are slow and hit like a person. ',w0:'You are slow, but you take more to kill than the Beast, and you hit harder. ',how:'Change shape. It takes a moment, and they can hear it',tip:'to look like a person. Do it where nobody sees you.',ok:m=>!!m.form||(m.fm||0)>0},
+ {w:'Your eyes are poor. You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ',w0:'Your eyes are poor. You hear far better than the Beast, but a bullet hurts you more. ',how:'Sound sight: all white, but for what moves or makes a noise. Click to see the woods. Without a click you are silent, and nearly blind',tip:'to see sound. Whoever keeps still and quiet is not there.',ok:m=>m.pow>0},
+ {w:'You can take the shape of a person. From afar they see one of their own; close by they see what is wrong. In that shape you are slow, and hit harder than any person, but not with your full strength. ',w0:'You are slow, but you take more to kill than the Beast, and you hit harder. ',how:'Change shape. It takes a moment, and they can hear it',tip:'to look like a person. Do it where nobody sees you.',ok:m=>!!m.form||(m.fm||0)>0},
  {w:'You fly where you look, for as long as you like. You are the weakest, so come from above: fall on somebody, from as high as you can. A roof stops you, and so do thick trees. ',w0:'You are the weakest, but you can jump down on people. ',how:'Take off. In the air: beat your wings, to climb and go faster. They hear it',tip:'to take off. To land, come down slowly.',ok:m=>!!wingOf(m).air}];
 const kindSay=()=>KIND_SAY[mtypeOf(G.me)]||KIND_SAY[0];
 const howFly = () => isShrike(G.me || {}) && monSightOn(G.me);
@@ -60749,6 +60787,16 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01b', date: '2027-01-01', title: 'Monsters with real power', items: [
+    'Every monster hits with real power: whoever runs and is struck goes flying. The Beast hits hardest and throws farthest. Each of the others has its own strength.',
+    'Even looking like a person, the Skinwalker hits harder than anybody and throws people a few feet.',
+    'The faster a monster comes at you, the harder it hits.',
+    'Every step a monster takes on somebody lying down crushes them, also when it turns on the spot.',
+    'Nothing tells a monster that somebody is dead any more. It has to decide for itself whether to go on or to leave.',
+    'The Shrike flies twice as fast at full speed. Slowly it hovers as before.',
+    'The Pale One only clicks when you press the button. Its clicks are sharper, and what they show is gone sooner. Without a click it is silent, and nearly blind.',
+    'The Get up button is gone while your legs or arms cannot lift you.'
+  ]},
   {id: '2027-01-01', date: '2027-01-01', title: 'The Shrike flies for real', items: [
     'Playing the Shrike, you fly where you look: no more buttons for up and down. Its ability beats its wings, to climb and go faster. Attack dives at your dot.',
     'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',
