@@ -125,7 +125,7 @@ function vrTapOn(rate) {
   }
   VC.sendBus.connect(n); VR.tap = {c, n, set};
 }
-function vrTapOff() { const T = VR.tap; if (!T) return; VR.tap = null; VR.out = []; try { VC.sendBus.disconnect(T.n) } catch (e) {} try { T.n.disconnect() } catch (e) {} if (T.n.port) T.n.port.postMessage({end: 1}); else T.n.onaudioprocess = null; vrEncOff() }
+function vrTapOff() { const T = VR.tap; if (!T) return; VR.tap = null; VR.out = []; try { VC.sendBus.disconnect(T.n) } catch (e) {} try { T.n.disconnect() } catch (e) {} if (T.n.port) { T.n.port.postMessage({end: 1}); T.n.port.onmessage = null /* (or the two hold each other for good: one more left behind each time somebody talks) */ } else T.n.onaudioprocess = null; vrEncOff() }
 function vrPiece(x, first, rate) {
   if (!VR.to.length || rate != VR.rate) return;
   if (first) { VR.b = 1; VR.out = [] }

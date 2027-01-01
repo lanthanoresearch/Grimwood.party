@@ -3,7 +3,7 @@
 // notices and voice run as they do for a player. Only the drawing calls themselves are left out (a machine without a graphics
 // card would measure nothing else); every texture, buffer and program is really made. Used by measure-heavier.mjs and test-heavier.mjs.
 import {createRequire} from 'node:module';
-import {readFileSync, writeFileSync, readdirSync, mkdtempSync, symlinkSync} from 'node:fs';
+import {readFileSync, writeFileSync, readdirSync, mkdtempSync, symlinkSync, copyFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
@@ -47,7 +47,7 @@ function spy() {
   window.setTimeout = (f, ms, ...a) => { const id = sT(typeof f == 'function' ? (...b) => { L.to.delete(id); f(...b) } : f, ms, ...a); L.to.set(id, line()); return id }; window.clearTimeout = id => { L.to.delete(id); L.iv.delete(id); cT(id) };
   window.requestAnimationFrame = f => { const id = rA(t => { L.raf.delete(id); f(t) }); L.raf.set(id, f.name || line()); L.rafMax = Math.max(L.rafMax, L.raf.size); return id }; window.cancelAnimationFrame = id => { L.raf.delete(id); cA(id) };
   const wrap = (k, list) => { const F = window[k]; if (!F) return; window[k] = new Proxy(F, {construct(t, a, n) { const o = Reflect.construct(t, a, n); list.push(new WeakRef(o)); return o }}) };
-  wrap('AudioContext', L.ac); wrap('RTCPeerConnection', L.pc);
+  L.wn = []; { const F = window.AudioWorkletNode; if (F) window.AudioWorkletNode = new Proxy(F, {construct(t, a, n) { const o = Reflect.construct(t, a, n); L.wn.push([a[1], new WeakRef(o)]); return o }}) } wrap('AudioContext', L.ac); wrap('RTCPeerConnection', L.pc);
   { const W = window.Worker; if (W) window.Worker = new Proxy(W, {construct(t, a, n) { const o = Reflect.construct(t, a, n); L.wk++; const f = o.terminate; o.terminate = () => { L.wk--; f.call(o) }; return o }}) }
   const md = navigator.mediaDevices; if (md) for (const k of ['getUserMedia']) { const f = md[k].bind(md); md[k] = async (...a) => { const s = await f(...a); L.ms.push(new WeakRef(s)); return s } }
   window.WebSocket = new Proxy(window.WebSocket, {construct(t, a, n) { const o = Reflect.construct(t, a, n); L.ws.push(new WeakRef(o)); L.sock = o; o.addEventListener('message', e => { L.wsIn++; L.wsInB += e.data.length }); const f = o.send; o.send = d => { L.wsOut++; L.wsOutB += d.length; f.call(o, d) }; return o }});
@@ -76,7 +76,7 @@ export async function stage(o = {}) {
   const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:${port}/`;
   /* a copy of the game in which one thing is changed: the page has a way in, as a test page has anyway */
   const from = resolve(process.env.ROOT || root), game = mkdtempSync(join(tmpdir(), 'gw-game-'));
-  for (const f of readdirSync(from)) if (!/^(\.git|index\.html|scripts|docs)$/.test(f)) symlinkSync(join(from, f), join(game, f));
+  for (const f of readdirSync(from)) if (!/^(\.git|index\.html|scripts|docs)$/.test(f)) /\.(js|json|webmanifest)$/.test(f) ? copyFileSync(join(from, f), join(game, f)) : symlinkSync(join(from, f), join(game, f));   // (copies: another build meanwhile must not look like an update)
   { const t = readFileSync(join(from, 'index.html'), 'utf8'), a = 'if(window.__T)window.__E='; if (!t.includes(a)) throw new Error('no way into the page (99-boot)'); writeFileSync(join(game, 'index.html'), t.replace(a, 'window.__E=')) }
   const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: game, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-heavy-'))}, stdio: ['ignore', 'pipe', 'pipe']});
   let log = ''; srv.stdout.on('data', d => log = (log + d).slice(-9000)); srv.stderr.on('data', d => log = (log + d).slice(-9000)); for (let i = 0; i < 100 && !log.includes('server on'); i++) await wait(100);
@@ -94,7 +94,7 @@ export async function stage(o = {}) {
     cdp.on('WebAudio.audioNodeCreated', e => { au.live++; kind.set(e.node.nodeId, e.node.nodeType); au.kinds[e.node.nodeType] = (au.kinds[e.node.nodeType] || 0) + 1 }); cdp.on('WebAudio.audioNodeWillBeDestroyed', e => { const t = kind.get(e.nodeId); if (t) { au.live--; au.kinds[t]--; kind.delete(e.nodeId) } });
     await cdp.send('WebAudio.enable'); await cdp.send('HeapProfiler.enable'); await cdp.send('Performance.enable');
     const E = s => p.evaluate(s => { const v = window.__E(s); return v && typeof v == 'object' ? 0 : v }, s), J = s => E(`JSON.stringify(${s})`).then(t => t === undefined ? t : JSON.parse(t));
-    const until = async (s, ms = 40000) => { for (const t = Date.now(); Date.now() - t < ms;) { try { if (await E(s)) return true } catch (e) {} await wait(100) } errs.push(`${name}: waited in vain for ${s} (${await J('[G.phase,LB.code,LB.in,LB.host,LB.players.length,Net.kind]').catch(() => '?')})`); return false };
+    const until = async (s, ms = 25000) => { for (const t = Date.now(); Date.now() - t < ms;) { try { if (await E(s)) return true } catch (e) {} await wait(100) } const m = `${name}: waited in vain for ${s} (${await J('[G.phase,G.ct,G.t,G.winner,LB.code,LB.in,LB.host,LB.players.length,Net.kind,document.querySelector("#dlg:not([hidden])")?.textContent]').catch(e => e.message)})`; errs.push(m); console.log('  ! ' + m); return false };
     if (await p.isVisible('#wY')) await E(`$('wY').click()`);
     await E(`S.tut=1;S.warn=1;G.howNext=0;0`);
     const q = {name, p, ctx, E, J, until, cdp, au};
@@ -107,8 +107,8 @@ export async function stage(o = {}) {
         /* the game's own work in a picture: its whole tick, sixty of them in a row, the middle one */
         const a = [L.wsIn, L.wsOut, L.wsInB, L.wsOutB], t0 = performance.now(); const T = []; await new Promise(r => { let last = 0, k = 0; const iv = setInterval(() => {}, 1e9); clearInterval(iv); const tick0 = __E('tick'); __E('(f=>{tick=f})')(dt => { const s = performance.now(); tick0(dt); T.push(performance.now() - s) }); setTimeout(() => { __E('(f=>{tick=f})')(tick0); r() }, 3000) });
         const s = (performance.now() - t0) / 1000; T.sort((x, y) => x - y);
-        return {gl: {...L.gl}, mb: {tex: +(L.by.tex / 1048576).toFixed(1), buf: +(L.by.buf / 1048576).toFixed(1), rb: +(L.by.rb / 1048576).toFixed(1)}, iv: L.iv.size, ivs: tally(L.iv), to: L.to.size, tos: tally(L.to), raf: L.raf.size, rafs: tally(L.raf), ac: alive(L.ac).filter(c => c.state != 'closed').length, pc: alive(L.pc).filter(c => c.connectionState != 'closed').length, pcMade: L.pc.length, ms: alive(L.ms).filter(m => m.active).length, ws: alive(L.ws).filter(w => w.readyState < 2).length, wk: L.wk,
-          in: +((L.wsIn - a[0]) / s).toFixed(1), out: +((L.wsOut - a[1]) / s).toFixed(1), inB: Math.round((L.wsInB - a[2]) / s), outB: Math.round((L.wsOutB - a[3]) / s), work: +(T[T.length >> 1] || 0).toFixed(2), slow: +(T[Math.floor(T.length * .95)] || 0).toFixed(1), fps: Math.round(T.length / s),
+        return {gl: {...L.gl}, mb: {tex: +(L.by.tex / 1048576).toFixed(1), buf: +(L.by.buf / 1048576).toFixed(1), rb: +(L.by.rb / 1048576).toFixed(1)}, iv: L.iv.size, ivs: tally(L.iv), to: L.to.size, tos: tally(L.to), raf: L.raf.size, rafs: tally(L.raf), ac: alive(L.ac).filter(c => c.state != 'closed').length, pc: alive(L.pc).filter(c => c.connectionState != 'closed').length, pcMade: L.pc.length, ms: alive(L.ms).filter(m => m.active).length, ws: alive(L.ws).filter(w => w.readyState < 2).length, wk: L.wk, wns: tally(new Map(L.wn.filter(w => w[1].deref()).map((w, i) => [i, w[0]]))),
+          in: +((L.wsIn - a[0]) / s).toFixed(1), out: +((L.wsOut - a[1]) / s).toFixed(1), inB: Math.round((L.wsInB - a[2]) / s), outB: Math.round((L.wsOutB - a[3]) / s), work: +(T[T.length >> 1] || 0).toFixed(2), best: +(T[Math.floor(T.length * .1)] || 0).toFixed(2), slow: +(T[Math.floor(T.length * .95)] || 0).toFixed(1), fps: Math.round(T.length / s),
           g: JSON.parse(__E('JSON.stringify({ents:G.ents.length,parts:FX.parts.length,lights:FX.lights.length,notices:NC.list.length,oops:OOPS.size})')), W: deep ? (0, eval)('(' + walk + ')')(names, __E) : null, long: L.long.splice(0)};
       }, [names, walk.toString(), !!deep]);
       return {heap: +(M.JSHeapUsedSize / 1048576).toFixed(1), nodes: M.Nodes, ears: M.JSEventListeners, docs: M.Documents, au: au.live, auK: Object.fromEntries(Object.entries(au.kinds).filter(e => e[1])), ...w};

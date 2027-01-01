@@ -74,7 +74,7 @@ const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp
    whether they come or go. Places change, people walk there on their own feet (lobStep). */
 function lobDress(h, ap, sig) {
   h._apSig = sig; h.ap = wornAp(ap); h.lt = null; h.tool = null; h.act = null; h.useP = null; h._act = null;
-  menuEquip(h, h.ap.st, true); menuHeadGear(h); refreshHold(h); h.kit0 = {lt: h.lt, tool: h.tool}; if (h.psx) { h.psx.id0 = -1; h.psx.stuck = null; if (h._w) h._w.set = 1 }
+  menuEquip(h, h.ap.st, true); menuHeadGear(h); refreshHold(h); h.kit0 = {lt: h.lt, tool: h.tool}; if (h.psx) { h.psx.id0 = -1; h.psx.stuck = null; if (h._w) h._w.set = 1; if (!poseFits(START_KIT[h.ap.st | 0] || 'none', h.psx.id)) h.psx.id = 0 }   // (nobody goes on leaning on what they have just put away, not for one picture: the arm would have no place, and the whole body was lost)
 }
 function lobSceneSync() {
   if (!lobSceneActive()) { lobSceneClear(); return }

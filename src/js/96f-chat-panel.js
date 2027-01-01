@@ -468,7 +468,7 @@ async function vTest() {
   audioInit(); const c = AU.ctx; if (!c || !window.MediaRecorder) { toast('This browser cannot record a test.', 4); return }
   let st; try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}) } catch (e) { toast(vMicWhy(e), 6); return }
   VC.test = true; drawSet();
-  const src = c.createMediaStreamSource(st), dst = c.createMediaStreamDestination();
+  const src = c.createMediaStreamSource(st), dst = vDst(c);
   let m = null, l = null;
   try { await vWorklet(c); m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m);
     /* (as loud as the others get it: 96d-voice-level) */
@@ -476,7 +476,7 @@ async function vTest() {
   const rec = new MediaRecorder(dst.stream), parts = [];
   rec.ondataavailable = e => parts.push(e.data);
   rec.onstop = () => {
-    for (const t of st.getTracks()) t.stop(); try { src.disconnect(); m && m.disconnect(); if (l) { l.disconnect(); l.port.postMessage({end: 1}) } } catch (e) {}
+    for (const t of st.getTracks()) t.stop(); try { src.disconnect(); if (m) { m.disconnect(); m.port.postMessage({end: 1}) } if (l) { l.disconnect(); l.port.postMessage({end: 1}) } } catch (e) {} vDstOff(dst);
     const a = new Audio(URL.createObjectURL(new Blob(parts, {type: rec.mimeType}))); a.volume = Math.min(1, vVol()); a.play().catch(() => {});
     a.onended = () => { VC.test = false; if (!$('set').hidden) drawSet() };
     setTimeout(() => { VC.test = false; if (!$('set').hidden) drawSet() }, 4500);

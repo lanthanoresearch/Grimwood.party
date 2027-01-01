@@ -6,7 +6,7 @@
 import {writeFileSync} from 'node:fs';
 import {stage, wait, LOOK, inLobby} from './lib-heavy.mjs';
 const N = +process.argv[2] || 12, GUESTS = +process.argv[3] || 4, t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0).padStart(4) + 's';
-const S = await stage(), H = await S.page('Ada'), Gs = []; for (let i = 0; i < GUESTS; i++) Gs.push(await S.page('Guest' + 'BCDEFGHIJKLM'[i]));
+const S = await stage(), [H, ...Gs] = await Promise.all(['Ada', ...Array.from({length: GUESTS}, (_, i) => 'Guest' + 'BCDEFGHIJKLM'[i])].map(n => S.page(n)));
 const all = [H, ...Gs], MODES = ['classic', 'hunt', 'reach', 'night', 'obj'], MK = ['b', 'p', 's', 'o', 'r'], each = f => Promise.all(all.map(f));
 await each(q => q.until(`Net.kind=='online'&&ACCT.ready`)); console.log(sec(), 'five pages online');
 await each(q => q.E(`S.vc={...VC0,...(S.vc||{}),voice:true,lobby:true};saveAll();chatAgeChanged&&0;0`));
@@ -15,7 +15,7 @@ await H.E(`SET.open=false;SET.max=8;SET.fill=true;hostGame(false,false);0`); awa
 const code = await H.E('LB.code'), join = q => q.E(`openPlay();joinCode('${code}');0`).then(() => q.until(`LB.in&&!$('lobby').hidden`)); for (const g of Gs) await join(g);
 await each(q => q.until(inLobby(all.length))); console.log(sec(), 'lobby of', all.length);
 const rounds = [];
-for (let r = 0; r < N; r++) {
+for (let r = +process.env.FROM || 0; r < N; r++) {
   /* the lobby */
   for (let k = 0; k < 2; k++) await each((q, i) => look(q, 1000 + r * 50 + k * 10 + i)); await wait(1200);
   await each((q, i) => q.E(`chatSend('round ${r} says ${i}');lobPoseSet(${(r + i) % 14});0`));
@@ -27,13 +27,13 @@ for (let r = 0; r < N; r++) {
   await H.E(`SET.mode='${mode}';SET.mon=2;SET.mk='${mk}';SET.cast=null;SET.who='${r % 3 == 2 ? 'rand' : 'ai'}';pushLobby();startNight();0`); await each(q => q.until(`G.phase=='cut'||G.phase=='play'`));
   await each(q => q.until(`(G.phase=='cut'&&(G.ct=CUTL),G.phase=='play')`)); await each(q => q.E(`{const i0=readInput;window.__ri=i0;readInput=e=>({...i0(e),f:1,r:.6,atk:Math.random()<.1?1:0,yaw:T0*.5})}0`)); await wait(6000);
   await H.E(`{const m=monsters()[0],h=hunters().filter(h=>alive(h));for(const x of h.slice(-3)){x.killer=m.id;x.lastMon=m.id;killH(x,'half',-1);emit('blood',{p:x.pos,r:1})}}0`); await wait(5000); await each(q => q.E(`chatSend('night');readInput=window.__ri;0`));
-  await H.E(`G.t=G.len-.05;0`); await H.until(`G.winner||G.phase!='play'`); await each(q => q.until(`(!$('bSkip').hidden&&$('bSkip').click(),G.endAt=performance.now()-9000,G.phase=='res'&&!$('end').hidden)`, 60000)); await wait(1500);
+  await H.E(`if(G.len>1e5)endGame('people');else G.t=G.len-.05;0`); await H.until(`G.winner||G.phase!='play'`); await each(q => q.until(`(!$('bSkip').hidden&&$('bSkip').click(),G.endAt=performance.now()-9000,G.phase=='res'&&!$('end').hidden)`, 60000)); await wait(1500);
   await each(q => q.E(`typeof openHow=='function'&&0;chatSend('gg');0`));
   await H.E(`$('bLobby').click();0`); await H.until(`G.phase=='menu'&&LB.stage`); await wait(400); await H.E(`createLobbyNow();0`); await each(q => q.until(`G.phase=='menu'&&` + inLobby(all.length)));
   /* and all of them as they were each time, before counting */
   await each((q, i) => look(q, 7 + i)); await each(q => q.E(`lobPoseSet(0);0`)); await wait(4500);
   const deep = process.env.DEEP || r == 1 || r == N - 1 || r == (N >> 1), a = await H.count(deep), b = await Gs[0].count(deep); rounds.push({r, mode, mk, host: a, guest: b});
-  for (const [n, c] of [['host ', a], ['guest', b]]) console.log(sec(), 'round', r, mode, mk, n, `heap ${c.heap} nodes ${c.nodes} ears ${c.ears} au ${c.au} ac ${c.ac} pc ${c.pc}/${c.pcMade} ms ${c.ms} ws ${c.ws} wk ${c.wk} iv ${c.iv} to ${c.to} raf ${c.raf} gl ${JSON.stringify(c.gl).replace(/["{}]/g, '')} mb ${Object.values(c.mb).join('/')} in ${c.in}/${c.inB} out ${c.out}/${c.outB} work ${c.work}/${c.slow} fps ${c.fps} ${JSON.stringify(c.g).replace(/["{}]/g, '')} long ${JSON.stringify(c.long.map(x => x[1]))}`);
+  for (const [n, c] of [['host ', a], ['guest', b]]) console.log(sec(), 'round', r, mode, mk, n, `heap ${c.heap} nodes ${c.nodes} ears ${c.ears} au ${c.au} ac ${c.ac} pc ${c.pc}/${c.pcMade} ms ${c.ms} ws ${c.ws} wk ${c.wk} iv ${c.iv} to ${c.to} raf ${c.raf} gl ${JSON.stringify(c.gl).replace(/["{}]/g, '')} mb ${Object.values(c.mb).join('/')} in ${c.in}/${c.inB} out ${c.out}/${c.outB} work ${c.best}/${c.work}/${c.slow} fps ${c.fps} ${JSON.stringify(c.g).replace(/["{}]/g, '')} long ${JSON.stringify(c.long.map(x => x[1]))}`);
   if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(rounds));
 }
 /* what grew from the second round to the middle and on to the last */
