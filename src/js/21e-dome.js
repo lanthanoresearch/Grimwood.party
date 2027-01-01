@@ -9,7 +9,7 @@
    moon and the sun are far outside (owner message 448). */
 /* see: from how near its colours show, near to where they are all there; clr: from how near you see through it, all of it from the second on. The same at every height
    (owner messages 452, 453): from afar the night is only the night, with whatever weather it has */
-const DOME = {top: 640, n: 1024, off: .35, see: 60, clr: [24, 8]};
+const DOME = {top: 640, n: 1024, off: .35, see: 60, clr: [250, 6]};
 let DOML = null;
 function domeLine() {
   if (DOML && DOML.w === RIML && DOML.sd === SEED) return DOML;
@@ -162,6 +162,6 @@ function domeDraw(S, R, VP, cam) {
 /* for the sky (31-sky dmap): how much the night sky is a picture on the dome from where the camera is, and how big that is */
 const domeSky = cam => [G.phase == 'play' ? smooth(70, 330, cam[1] - (domeFar(cam) ? terrainH(cam[0], cam[2]) : 20)) : 0, WORLD_R, DOME.top, 0];
 /* the shape of it about the camera, for the shaders: [how wide, how high, where it stands, near enough to matter] */
-const domeU = (cam, far = 60) => { if (G.phase != 'play' && G.phase != 'over' || domeFar(cam) || domeGap(cam) > far) return [1, 1, 0, 0]; domeS(cam); return [DMS.R, DMS.H, DMS.y, 1] };
+const domeU = (cam, far = 60, all) => { if (G.phase != 'play' && G.phase != 'over' || !all && domeFar(cam) || domeGap(cam) > far) return [1, 1, 0, 0]; domeS(cam); return [DMS.R, DMS.H, DMS.y, 1] };
 /* whatever moves the camera, it never leaves the dome and never cuts into the glass (owner message 453): the last word on where it is (85 draw) */
 function domeCam(c) { if (G.phase != 'play' && G.phase != 'over' || !c || domeFar(c) || domeGap(c) > .42 && domeS(c) <= 1) return c; const p = [...c]; domeKeep(p, .42, {dmO: 0}); return p }

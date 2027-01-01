@@ -1,7 +1,7 @@
 // The dome over the world (owner message 447; 21e-dome): nothing gets out, no tree near it, the helicopter glides through. Logic only, in Node.
 // Usage: node scripts/test-dome.mjs [part=shape,glass,walk,things,fly,smack,claws,strike,camera,trees,touch,heli] [seed=5]
 import {bootNode} from './lib-node-game.mjs';
-const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d, PART = arg('part', 'shape,glass,walk,things,fly,smack,claws,strike,camera,trees,touch,heli').split(','), P = k => PART.includes(k);
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d, PART = arg('part', 'shape,glass,walk,things,fly,smack,claws,strike,camera,trees,touch,heli,air').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: +arg('seed', 5), day: false, pre: `SET.mon=1;SET.mk='${P('fly') || P('smack') ? 'f' : 'b'}';SET.wake=0;SET.wx=1`}), E = g.ev, J = s => { const r = E(`JSON.stringify(${s})`); return r === undefined ? undefined : JSON.parse(r) };
 E(`G.len=1e5;window.__m=monsters()[0];window.__h=hunters().find(h=>h!==G.me);
@@ -67,5 +67,11 @@ if (P('heli')) {
   const r = J(`(()=>{domeLine();const o=[];for(const[a,y,v] of[[.05,80,[60,0,0]],[2,300,[0,0,0]],[3.3,500,[0,-3,10]],[5,40,[-30,0,9]]]){const R=domeTab(DOML.R,a)*sqrt(1-(y/640)**2),H=d=>({p:[cos(a)*(R+d),y,sin(a)*(R+d)],v,R:[1,0,0,0,1,0,0,0,1]}),q=[];for(const d of[-300,-60,-6,0,6,60,400]){const m=domeHeli(H(d));q.push([m.g?+m.g.k.toFixed(2):0,+m.k.toFixed(2)])}o.push(q)}return o})()`);
   ok(r.every(q => q[0][0] == 0 && q[0][1] == 1 && q[3][0] > .95 && q[3][1] == 1 && q[6][1] == 0), 'the glass answers the helicopter as it goes through, anywhere and whichever way it goes', r);
   ok(r.every(q => q[2][1] == 1 && q[4][1] > .9 && q[5][1] > .2 && q[5][1] < 1), 'no hole and no cut: past the glass it only grows dim, and then it is gone', r);
+}
+if (P('air')) {
+  const a = J(`(()=>{env.dk=1;const q=[-120,terrainH(-120,150)+1.7,150];farLand(q);const k0=FLND.k;const c=[-120,terrainH(-120,150)+300,150];for(let i=0;i<4e3&&!(FLND.q&&!FLND.q.length);i++)farLand(c);let out=0,mis=0;for(let i=0;i<FLND.n;i+=37){const x=FLND.a[i*12],z=FLND.a[i*12+2];if(rimDist(x,z)>0)out++;let f=0;treesNear(x,z,t=>{if(abs(t.x-x)<.01&&abs(t.z-z)<.01)f=1});if(!f)mis++}return [k0,FLND.k,FLND.n,out,mis]})()`);
+  ok(a[0] == 0 && a[1] == 1 && a[2] > 5000 && a[3] == 0 && a[4] == 0, 'from the air every tree of the world is there, the same ones as on the ground, and none past the edge', a);
+  const s = J(`(()=>{const o=[];G.phase='play';for(const d of [-400,-245,-200,-100,-40,-10,-3]){const[x,z]=domeAt(.8,d);const p=[x,terrainH(x,z)+1.7,z];RSK.t=null;rimSkySee({time:1,me:G.me,post:{}},p);o.push([d,RSK.k])}return o})()`);
+  ok(s[0][1] == 0 && s.slice(2).every(q => q[1] === s[6][1] && q[1] > .9), 'what you see of the sky beyond depends on where you are, at once, with no line to cross', s);
 }
 console.log(fails ? fails + ' FAILED' : 'ALL GOOD'); process.exit(fails ? 1 : 0);
