@@ -1,6 +1,6 @@
 // Do the AI actually play every mode? In Node (no browser): you are the monster and stand still, AI hunters play the
 // night; or you are hunted and stand still while AI play beside you and the AI monster hunts. Per mode it checks what
-// a person would expect to see happen by itself: the AI hunters work through the Objectives stages and get out, run
+// a person would expect to see happen by itself: the AI hunters get the pieces of the Objectives together, run
 // for the flares in Escape, come back after dying in Hunt, find warmth in Survive the night; with two monsters both
 // start far away and apart. Usage: node scripts/test-modes-ai.mjs [modes=obj,reach,hunt,night,classic2] [seed]
 import {bootNode} from './lib-node-game.mjs';
@@ -22,14 +22,14 @@ function run(sec, every = 0, fn = null) {
 }
 const t0 = Date.now();
 if (ONLY.includes('obj')) {
-  /* you are the monster and do nothing: the AI hunters should get through the stages on their own */
+  /* you are the monster and do nothing: the AI hunters should do the objectives on their own */
   ok(night('obj', 'm') == 'play', 'objectives: a night as the monster, AI hunters');
-  const sc = E('G.setup.sc'), n = E('G.mp.S.length');
+  const n = E('pcN()');
   let best = 0;
-  const w = run(14 * 60, 30, t => { const s = E('G.md.st'); if (s > best) { best = s; console.log(`      ${Math.round(t)} s: stage ${s} of ${n} (${E('curStage()&&curStage().k')})`) } });
-  best = Math.max(best, E('G.md.st'));
-  ok(best >= 2, `objectives (${sc}): the AI hunters work through the stages by themselves (${best} of ${n} done, ${w || 'still on'})`);
-  ok(w == 'esc' || best >= n - 1, 'objectives: they reach the last stage or get out: ' + (w || 'on'));
+  const w = run(14 * 60, 30, t => { const s = E('pcDone()'); if (s > best) { best = s; console.log(`      ${Math.round(t)} s: ${s} of ${n} done`) } });
+  best = Math.max(best, E('pcDone()'));
+  ok(best >= 2, `objectives: the AI hunters do them by themselves (${best} of ${n} done, ${w || 'still on'})`);
+  ok(w == 'set' || best >= n - 1, 'objectives: they have all the pieces, or all but one: ' + (w || 'on'));
 }
 if (ONLY.includes('reach')) {
   ok(night('reach', 'm') == 'play', 'escape: as the monster, AI hunters');

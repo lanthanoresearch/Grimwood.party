@@ -137,12 +137,12 @@
   <div id="hostOnly" class="lopts">
    <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
    <section class="osec" id="modesec"><h3>Mode</h3>
-    <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
+    <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Get every piece</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
     <div class="mown" id="ownBox"><p class="mapd" id="modeD"></p>
     <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
-    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
+    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button></div></div>
     <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
     </div>
    </section>
@@ -154,6 +154,7 @@
     <p class="fhint" id="wxD"></p>
     <!-- one amount for everything, or Custom: each its own, in a pop-up (94i-own-amounts), remembered while another one is chosen -->
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
+    <p class="fhint" id="amtD">What people built, left or lost. The woods stay the same.</p>
    </section>
    <section class="osec" id="psec"><h3>People</h3>
     <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
@@ -241,6 +242,7 @@
    </section>
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->
    <section class="osec" id="amtsec"><h3>How much of everything</h3>
+    <p class="fhint">What people built, left or lost. The woods stay the same at every amount.</p>
     <div id="amts"></div>
     <!-- its steps are in 40b-belt-gun MG_ODDS -->
     <div class="f" id="legRow"><span>Gatling gun</span><div class="seg" id="sLeg" role="group" aria-label="Gatling gun"><button data-v="0">Off</button><button data-v="3">Very rare</button><button data-v="1">Rare</button><button data-v="4">Often</button><button data-v="2">Always</button></div></div>

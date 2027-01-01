@@ -17,7 +17,7 @@ const MODES = J('MODE_LIST'), noise = () => J(`__ev.filter(x=>/roar|howl|wake|mr
 /* do what the mode asks for, by hand: each job, then to the way out */
 const work = () => { for (let c = 0; c < 40 && !E('G.winner'); c++) {
   const k = E(`curStage()?curStage().k:''`); if (!k) break;
-  E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board')for(const h of hunters())if(alive(h)){h.pos=[...S.T[0].p];h.pos[1]=surf(h.pos[0],h.pos[2],500)}})()`);
+  E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='jobs')for(let i=0;i<S.n;i++)modeDo(me,{i});else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board')for(const h of hunters())if(alive(h)){h.pos=[...S.T[0].p];h.pos[1]=surf(h.pos[0],h.pos[2],500)}})()`);
   if (E('!!heliStage()')) E(heliTakes()); run(.3, 1); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2, 1); E('G.t=G.md.wt+.01'); run(.2, 1) }
 } };
 
@@ -38,7 +38,7 @@ if (only != '3') {
     if (m == 'night') w = run(130, 1); else if (m == 'reach' || m == 'obj') { ok(run(60) == '', '  it goes on by itself'); work(); w = E('G.winner') }
     else { /* outside winter nobody gets cold: it just goes on (owner messages 255, 256) */ ok(run(60) == '' && E('!coldOn()&&(G.t=1500,1)') && run(60) == '' && E('hunters().every(h=>alive(h)&&!h.cold)'), '  a summer night: nobody gets cold, nobody freezes'); E('SEA.n=1;G.t=120;0');
       E(`window.__left=[];window.__ff=0;0`); for (let i = 0; i < 26 && !E('G.winner'); i++) { run(60); E(`__left.push(hunters().filter(alive).length);0`) } w = E('G.winner'); E('SEA.n=0;0') }
-    const T = Math.round(E('G.t') / 6) / 10, want = {night: 'dawn', reach: 'esc', obj: 'esc', classic: 'last'}[m];
+    const T = Math.round(E('G.t') / 6) / 10, want = {night: 'dawn', reach: 'esc', obj: 'set', classic: 'last'}[m];
     ok(w == want, `  over after ${T} min: ${w} (${E('riseHead(G.R)')} / ${E('riseLine(G.R)')})${m == 'classic' ? ', left each minute: ' + J('__left') : ''}`);
     ok(!noise().length, '  nothing roared, howled or woke ' + noise().slice(0, 3)); ok(!E('hunters().some(h=>h.ai&&(h.ai.threat||h.ai.fear>.01&&hunters().every(alive)))'), '  no bot was afraid of anything');   // (somebody's dying cries may frighten the others)
     if (m == 'classic') continue;

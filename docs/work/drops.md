@@ -2,6 +2,9 @@
 
 Verbatim words: docs/OWNER_REQUESTS.md, message 227. Goes with rescue.md (159) and hard-find.md (155 to 161). No marker on the screen for any of it.
 
+## Newest (message 383, built: modes.md, "Objectives: the pieces of a recorder")
+No drop zone and no heavy cases in Objectives: the pieces are small and the night is won when the living have all of them. What stands below about samples is the older plan.
+
 ## 0. As decided in message 230 (goes before everything below)
 - Nothing hangs in the sky by itself: no rocket over the flares, no beam over the tasks. Flares burn on the ground, smoke goes up.
 - Escape: a helicopter round the drop zone (the flares) with a spotlight along the ground. Now and then it leaves, or crosses the whole map fast, and comes back:

@@ -91,38 +91,20 @@ try {
   }
   if (want('obj')) {
     await fresh();
-    /* ---------- Objectives: every stage, done by hand ---------- */
-    for (const seed of ['objA', 'objB', 'objC', 'objD']) {
-      if (seed != 'objA') await fresh();
-      await night('obj', 30, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='${seed}';return r};`);
-      const sc = await E(`G.mp.S.map(s=>s.k).join('>')+' ('+G.setup.sc+')'`);
-      let n = 0;
-      for (; n < 12 && !(await E(`!!G.winner`)); n++) {
-        const k = await E(`curStage()?curStage().k:''`); if (!k) break;
-        await E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call'){S.T.forEach((x,i)=>{if(!G.md.d[i]&&G.md.st==G.md.st)modeDo(me,{i})});}
-          else if(S.k=='fire'){for(const x of S.T){const r=reg(x.ri[0],x.ri[1]);r.lit=G.setup}}
-          else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}
-          else if(S.k=='wait')G.t=G.md.wt+.01})()`);
-        if (await E(`!!heliStage()`)) await E(heliTakes());
-        await run(.5);
-        if (await E(`curStage()&&(curStage().k=='board')`)) await E(`G.t=G.md.wt+.01`);
-      }
-      const w = await E(`G.winner`);
-      ok(w == 'esc', 'objectives ' + sc + ': all stages done, they got out (' + w + ', ' + n + ' steps)');
-      ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(riseLine(G.R))`), '  line: ' + await E(`riseLine(G.R)`));
-    }
-    /* the car or truck: nobody at it when its time is up: the engine dies, the night goes on, start it again */
-    await fresh();
-    await night('obj', 20, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='qa2';return r};`);
-    ok(await E(`G.setup.sc`) == 'truck', 'objectives qa2: the vehicle plan');
-    for (let n = 0; n < 4 && await E(`curStage().k!='board'`); n++) { await E(`(()=>{const S=curStage();S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(G.me,{i,st:G.md.st})})})()`); await run(.5) }
-    const away = `{const p=curStage()?curStage().T[0].p:[0,0,0];for(const h of hunters())if(dist2(h.pos,p)<60){h.pos=[p[0]+80,0,p[2]+80];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0]}}`;
-    ok(await E(`curStage().k`) == 'board', 'objectives: everyone to the vehicle');
-    const ws = await run(33, away);
-    ok(!ws && await E(`curStage().k`) == 'call' && await E(`hunters().filter(alive).length`) > 1, 'objectives: nobody at the vehicle: the engine died, back to starting it (' + (ws || 'still on') + ', ' + await E(`curStage().k`) + ')');
-    await E(`(()=>{const S=curStage();S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(G.me,{i,st:G.md.st})})})()`); await run(.5);
-    await E(`(()=>{const p=curStage().T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}G.t=G.md.wt+.01})()`);
-    ok(await run(1) == 'esc', 'objectives: started again, on board in time: they got out');
+    /* ---------- Objectives: the pieces, in any order (all of its rules: test-pieces, in Node; here the page: words, pause, drawing) ---------- */
+    await night('obj', 30, 0, `SET.goals=5;if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='objA';return r};`);
+    ok(await E(`pcN()`) == 5 && await E(`G.inf`), 'objectives: five of them, no length: ' + await E(`goalOf(G.me)`));
+    await E(`for(const e of G.ents)if(e!==G.me)e.ai=null;for(const m of monsters()){m.pos=[0,terrainH(0,-420),-420]}0`);
+    /* at one of them: the prompt, the work held to its end, the words, the smoke */
+    const at = (i, sm) => E(`(()=>{const x=pcS().T[${i}],p=${sm ? 'x.sg' : 'x.p'},me=G.me;let q=null;for(let r=1;r<1.8&&!q;r+=.25)for(let k=0;k<16&&!q;k++){const a=k*.393,X=p[0]+sin(a)*r,Z=p[2]+cos(a)*r,Y=surf(X,Z,p[1]+.6);if(abs(Y-p[1])<1.3&&waterAt(X,Z)==null)q=[X,Y,Z]}me.pos=q||[...p];me.vel=[0,0,0];me.state='ok';me.life=100;me.use=me.act=null;me.usedE=0;IN.yaw=me.look=me.yaw=atan2(p[0]-me.pos[0],p[2]-me.pos[2]);IN.pitch=-.4;const t=interact(me);return t&&t.s||''})()`);
+    const s2 = await at(2); ok(/^Hold to /.test(s2), 'objectives: at the third one: "' + s2 + '"'); await E(`doUse(G.me,interact(G.me))`); await run(.3);
+    const m2 = await E(`$('msg').textContent`); ok(/^You have the .*1 of 5\./.test(m2), '  its piece is yours: "' + m2 + '"');
+    const s3 = await at(2, 1); ok(s3 == 'Hold to put out the smoke', '  then at the smoke: "' + s3 + '"'); await E(`doUse(G.me,interact(G.me))`); await run(.3); ok(await E(`G.md.sm[2]`) == 1, '  and it is out');
+    ok(!/put out/.test(await at(0, 1)), '  a smoke whose work is not done cannot be put out');
+    await E(`togglePause(true)`); await run(.8); const pl = await E(`[...$('ppcs').children].map(l=>l.textContent).join(' | ')`); ok(await E(`!$('ppcs').hidden&&$('ppcs').children.length`) == 5 && /You have it/.test(pl) && !/\d+ ?(m|ft)\b/.test(pl), 'objectives: the pause screen lists the five, never where: ' + pl); await E(`togglePause(false)`);
+    await E(`modeDo(hunters()[1],{i:0});modeDo(hunters()[1],{i:4});killH(hunters()[1],'claw')`); await run(.5); ok(await E(`pcHave()`) == 1 && /2 of 5|1 of 5/.test(await E(`$('msg').textContent`)), 'objectives: somebody with two dies: "' + await E(`$('msg').textContent`) + '"');
+    await E(`modeDo(G.me,{i:1});modeDo(G.me,{i:3});modeDo(G.me,{i:5})`); await run(.3); ok(!await E(`G.winner`), '  one still on the ground: not over'); await E(`modeDo(G.me,{i:9})`); const w5 = await run(1); ok(w5 == 'set', 'objectives: the living have all five: won (' + w5 + ')');
+    ok(/recorder/.test(await E(`riseHead(G.R)`)) && /All 5 pieces/.test(await E(`riseLine(G.R)`)), '  "' + await E(`riseHead(G.R)`) + '. ' + await E(`riseLine(G.R)`) + '"');
   }
   if (want('night')) {
     await fresh();

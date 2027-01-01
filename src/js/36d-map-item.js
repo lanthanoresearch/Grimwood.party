@@ -80,8 +80,8 @@ function mapEase(e, cam, dt) {
    somebody near you holds one up). Until then the sheet is bare paper */
 /* jotted in a corner by whoever carries it: what this night is about, in a few words. That is where a person reads it: there is
    nothing about it on the screen (owner message 238). Never where anything is */
-const MAP_NOTE = {classic: ['STAY ALIVE', 'OUTLAST IT'], night: ['LAST UNTIL', 'MORNING'], hunt: ['FIND IT', 'KILL IT'], reach: ['GET TO THE', 'FLARES'], obj: ['FIND PARTS', 'GET OUT'], roam: ['HELP OUT', 'STAY ALIVE']};
-const mapNote = () => { const S = G.mp && G.mp.S[0]; return S && S.k == 'jobs' ? ['CASES TO', 'DROP ZONE'] : MAP_NOTE[modeId()] || [] };
+const MAP_NOTE = {classic: ['STAY ALIVE', 'OUTLAST IT'], night: ['LAST UNTIL', 'MORNING'], hunt: ['FIND IT', 'KILL IT'], reach: ['GET TO THE', 'FLARES'], obj: ['GET EVERY', 'PIECE'], roam: ['HELP OUT', 'STAY ALIVE']};
+const mapNote = () => { const S = G.mp && G.mp.S[0]; return S && S.k == 'jobs' ? ['GET EVERY', 'PIECE'] : MAP_NOTE[modeId()] || [] };
 /* cv: the land on its paper; top: the same with tonight's places on it, which goes to the graphics card (n: how often); wc: whose woods it is, mk: what is marked */
 const mapKey = () => G.worldCode + '|' + modeId() + (S.units == 'met' ? 'm' : '');
 const MAPT = {tex: null, wc: null, it: null, cv: null, top: null, blank: null, mk: '', at: 0, n: 0, sp: null, spd: null};

@@ -12,12 +12,12 @@
    Nobody real left in the woods: they carry on by themselves, slowly, so that the night still ends. A person as the monster, or nobody
    real at all: they do what the night asks as well as they can.
    The last of the monster's life takes a player too: helpMon. */
-const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, go: -1, far: 0, mT: 0, aT: 0, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map()};
+const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, go: -1, far: 0, mT: 0, aT: 0, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map(), ownI: -1, la: 0};
 const HELP_T = {near: 6, left: [170, 240, 330, 430], third: 3, gone: [110, 150, 190, 230], out: 240};
 const realOnes = H => H.filter(h => !h.ai && h.own && !h.away && !h.left);
 /* once a second (55h knowStep). H: who is alive and here */
 function helpStep(H) {
-  const D = G.md; if (HELP.md !== D) Object.assign(HELP, {md: D, st: -1, own: 0, ownSt: -1, go: -1, far: 0, gone: 0, any: 0, mT: 0, aT: 0});
+  const D = G.md; if (HELP.md !== D) Object.assign(HELP, {md: D, st: -1, own: 0, ownSt: -1, go: -1, far: 0, gone: 0, any: 0, mT: 0, aT: 0, ownI: -1, la: 0});
   if (HELP.st !== D.st) { Object.assign(HELP, {st: D.st, t0: G.t, me: 0, ai: 0}); HELP.near.clear() }
   const R = realOnes(H), all = realOnes(hunters()); if (all.length) HELP.any = 1;
   HELP.in = R.length || all.some(comingBack) ? 1 : 0; if (HELP.in) HELP.gone = 0; else if (HELP.any) HELP.gone ||= G.t;
@@ -26,12 +26,13 @@ function helpStep(H) {
   kpOpen().forEach((x, i) => { const N = R.filter(h => dist2(h.pos, x.p) < 7 && h.state == 'ok'), at = N.some(p => p.use && p.use.k == 'mode'); if (at) HELP.go = D.st; HELP.near.set(i, N.length ? at ? 0 : (HELP.near.get(i) || 0) + 1 : 0) });
 }
 /* somebody did a part (55-modes modeDo, modeStep) */
-function helpDid(h) { if (HELP.md !== G.md) return; const k = h && !h.ai; k ? HELP.mT++ : HELP.aT++; if (HELP.st === G.md.st) k ? HELP.me++ : HELP.ai++ }
+function helpDid(h) { if (HELP.md !== G.md) return; const k = h && !h.ai; if (pcS()) { HELP.t0 = HELP.la = G.t; HELP.ownI = -1 } k ? HELP.mT++ : HELP.aT++; if (HELP.st === G.md.st) k ? HELP.me++ : HELP.ai++ }
 /* how many of the night's goals they may do all by themselves with players in it */
 const helpShare = () => modeId() == 'roam' ? 1e9 : floor(goalsOf() / HELP_T.third);
 /* may AI person e do task i of stage S now? */
 function helpMay(e, S, x, i) {
   if (!HELP.any) return true;
+  if (S.k == 'jobs') return pcMay(e, S, x, i);
   const open = G.t - (HELP.gone > HELP.t0 && HELP.gone || HELP.t0);
   if (!HELP.in) return open > HELP_T.gone[hardOf()] || S.k == 'reach' && S.esc || S.k == 'board';
   if (S.k == 'board') return true;
@@ -65,7 +66,7 @@ function helpMon(m, src) {
 /* a cold camp that is one of the night's jobs: not lit in passing by those who may not do it */
 function helpCold(e, r) {
   if (!HELP.any || !G.mp) return false; const S = curStage(), is = x => x.ri && x.ri[0] === r.i && x.ri[1] === r.j;
-  return G.mp.S.some((q, n) => n >= G.md.st && q.k == 'fire' && q.T.some((x, i) => is(x) && !(q === S && helpMay(e, S, x, i))));
+  return G.mp.S.some((q, n) => n >= G.md.st && /fire|jobs/.test(q.k) && q.T.some((x, i) => x.k == 'fire' && is(x) && !(q === S && helpMay(e, S, x, i))));
 }
 /* following a player, and by a job that is theirs to do now */
 function helpFw(e) {

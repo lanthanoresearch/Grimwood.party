@@ -44,8 +44,11 @@ for (const m of ['classic', 'night', 'obj', 'reach', 'hunt']) {
   ok(n == 4, `${m}: dead four times, back four times`); E(`for(const h of hunters())if(alive(h))killH(h,'claw')`); ok(run(2) == '' && !E('hunters().some(alive)') && run(14) == '' && E('hunters().every(alive)'), '  everybody dead at once: all of them come back');
   E(`G.t=pubEndT()-1`); run(3); const R = J('G.R.P.find(p=>p.id==G.me.id)'); ok(R.dn == 5 && !E('lived(G.R.P.find(p=>p.id==G.me.id))'), `  and the results say how often: ${R.dn}`);
 }
-for (const m of ['obj', 'reach']) { night(m); E('escape(G.me)'); run(1); const l = E('pubLeft()'); ok(l > 100 && l <= 121, `${m}: somebody got out, the next game is ${Math.round(l)} s away`); E(`hunters().find(h=>h!==G.me).own='x1'`); ok(run(40) == '' , '  the others may still try'); ok(run(90) == 'esc', '  then it is over') }
-night('obj', 90); E('escape(G.me)'); ok(run(1) == '' && E('pubEndT()') == 90, 'nearly over anyway: its end stays');
+for (const m of ['reach']) { night(m); E('escape(G.me)'); run(1); const l = E('pubLeft()'); ok(l > 100 && l <= 121, `${m}: somebody got out, the next game is ${Math.round(l)} s away`); E(`hunters().find(h=>h!==G.me).own='x1'`); ok(run(40) == '' , '  the others may still try'); ok(run(90) == 'esc', '  then it is over') }
+night('reach', 90); E('escape(G.me)'); ok(run(1) == '' && E('pubEndT()') == 90, 'nearly over anyway: its end stays');
+
+/* Objectives: nobody gets out of it, it is over when the living have every piece */
+night('obj'); E(`for(let i=0;i<pcN();i++)modeDo(hunters()[i%2],{i})`); ok(run(1) == 'set', 'obj: all the pieces are found: over at once, the next game begins'); 
 
 /* ---------- the host casts it ---------- */
 E(`castNight=window.__c0;G.phase='menu';SET.mode='obj';SET.name='Mine';hostGame(0);PB.off=0;0`);

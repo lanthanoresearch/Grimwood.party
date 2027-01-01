@@ -60,7 +60,7 @@ function pickGoal(c, L, avoid) {
   const needFire = c.m.some(id => { const h = ent(id); return h && h.ai.fireW > G.t - 30 });
   /* someone has a good flame: a cold campfire is a place they can light up (54-fires) */
   const flame = c.m.some(id => { const h = ent(id); return h && h.lt && h.lt.k == 'torch' && h.lt.lit && h.lt.fuel > 40 });
-  const K = knowOf(L), sk = knowSeeks(L), hint = sk ? knowHint() : '';
+  const K = knowOf(L), sk = knowSeeks(L), hint = sk ? knowHint(K) : '';
   if (c.vst !== KN.stT) { c.vst = KN.stT; if (sk) c.vis.clear() }   /* a new job: it may be where they have been */
   const w_ = helpGoal(c, L, K) || lookoutGoal(c, L, sk); if (w_) return w_;
   let best = null, bs = -1e9;
