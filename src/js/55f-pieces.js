@@ -227,11 +227,11 @@ function pcList() {
 /* the results */
 const pcAllN = n => n == 1 ? 'The piece' : n == 2 ? 'Both pieces' : 'All ' + n + ' pieces';
 function pcEnd(R, line) {
-  const n = R.md.gn, g = R.md.gd, m = R.P.length, s = R.P.filter(p => p.ok).length;
+  const n = R.md.gn, g = R.md.gd, air = R.md.pc > 1, m = R.P.length, s = R.P.filter(p => p.ok).length;
   if (!line) return R.w == 'set' ? 'The recorder is whole' : R.w == 'lost' && s ? 'Pieces were still missing' : null;
   if (R.w == 'set') return pcAllN(n) + ' in ' + clk(R.t) + '. The station can be heard again' + (m > 1 && s < m ? ', by the ' + s + ' of ' + m + ' who lived.' : '.');
-  if (R.w == 'monster') return 'They found ' + g + ' of ' + n + ' pieces before ' + (R.M.length > 1 ? 'the monsters' : 'it') + ' got them all.';
-  if (R.w == 'lost') return (s ? 'Time was up with ' : 'Nobody was left, with ') + g + ' of ' + n + ' pieces found.';
+  if (R.w == 'monster') return (air ? 'They delivered ' : 'They found ') + g + ' of ' + n + ' pieces before ' + (R.M.length > 1 ? 'the monsters' : 'it') + ' got them all.';
+  if (R.w == 'lost') return (s ? 'Time was up with ' : 'Nobody was left, with ') + g + ' of ' + n + ' pieces ' + (air ? 'delivered.' : 'found.');
   return null;
 }
 
