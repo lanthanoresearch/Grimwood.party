@@ -125,7 +125,7 @@ function vLevSet(P) {
   P.an.fftSize = P.lc ? 2048 : 512; P.buf = new Float32Array(P.an.fftSize);
   P.lev.connect(P.lp); if (P.wn) P.lev.connect(P.wn); P.inn.connect(P.lev); vLevEnd(P, old);
 }
-function vLevEnd(P, n) { if (!n) return; try { P.inn.disconnect(n) } catch (e) {} try { n.disconnect(); n.port && n.port.postMessage({end: 1}) } catch (e) {} }
+function vLevEnd(P, n) { if (!n) return; try { P.inn.disconnect(n) } catch (e) {} try { n.disconnect(); if (n.port) { n.port.postMessage({end: 1}); n.port.onmessage = null } } catch (e) {} }
 function vBus() {
   if (VC.bus || !AU.ctx) return VC.bus;
   const c = VC.ctx = AU.ctx;
@@ -159,6 +159,10 @@ function vBus() {
    - with push to talk only while you hold the key: until then nothing of your microphone goes out. The loop stays
      connected for a while after you last talked and is switched into, so the next press loses nothing (the echo
      canceller has it within 0.3 s). */
+/* where a voice leaves Web Audio for a connection. A browser never lets go of one of these before the page closes, however it is
+   ended, and everybody who came, left or connected anew took another: so those no longer needed are kept and used again */
+const vDst = c => { const L = VC.dsts || (VC.dsts = []), i = L.findIndex(d => d.context === c); return i < 0 ? c.createMediaStreamDestination() : L.splice(i, 1)[0] };
+const vDstOff = d => { if (d) (VC.dsts || (VC.dsts = [])).push(d) };
 const LOOP_WARM = 30e3;
 const vLoopNeed = () => !!(vcs('ec') && VC.live && (VC.mic || Date.now() - VC.usedAt < LOOP_WARM) && window.RTCPeerConnection && (VC.echo || !(VC.ecAll || VC.hp)));
 function vOut() {
@@ -166,7 +170,7 @@ function vOut() {
   const need = vLoopNeed();
   if (need == !!VC.loop) { vRoute(); return }
   if (!need) { vLoopOff(); return }
-  const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: c.createMediaStreamDestination(), inn: c.createGain(), el: new Audio(), on: false};
+  const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: vDst(c), inn: c.createGain(), el: new Audio(), on: false};
   L.el.autoplay = true; L.inn.gain.value = 0; VC.out.connect(L.inn); L.inn.connect(L.dst); if (VC.keep) VC.keep.connect(L.dst);
   L.a.onicecandidate = e => e.candidate && L.b.addIceCandidate(e.candidate).catch(() => {});
   L.b.onicecandidate = e => e.candidate && L.a.addIceCandidate(e.candidate).catch(() => {});
@@ -180,8 +184,8 @@ function vOut() {
 function vLoopOff() {
   const L = VC.loop; if (!L) return;
   VC.loop = null; VC.direct.gain.setTargetAtTime(1, VC.ctx.currentTime, .004);
-  try { VC.out.disconnect(L.inn); if (VC.keep) VC.keep.disconnect(L.dst) } catch (e) {}
-  L.a.close(); L.b.close(); L.el.srcObject = null;
+  try { VC.out.disconnect(L.inn); L.inn.disconnect(); if (VC.keep) VC.keep.disconnect(L.dst) } catch (e) {}
+  L.a.close(); L.b.close(); L.el.srcObject = null; vDstOff(L.dst);
 }
 /* straight out, or through the loop, right now. Into the loop at once (what was said up to now has been heard, the
    rest follows through the loop); back out of it when nobody is heard, so no word is heard twice. */
@@ -436,7 +440,7 @@ function vLink(P, asked) {
   try { pc = new RTCPeerConnection({iceServers: VC.ice || [{urls: 'stun:stun.l.google.com:19302'}]}) } catch (e) { P.nextAt = Date.now() + 60e3; return }   // (switched off in this browser)
   Object.assign(P, {pc, on: true, sid: rid(6), rsid: '', making: false, ignore: false, up: 0, downAt: 0, linkAt: Date.now(), offAt: Date.now(), jb: null, jbHigh: 0, gapAt: 0, hear: undefined, rx: null, miss: 0, sd1: false});
   /* sound out: this connection's own track for its whole life, your voice through its gain (0: they get silence) */
-  P.sg = c.createGain(); P.sg.gain.value = 0; P.sd = c.createMediaStreamDestination(); VC.sendBus.connect(P.sg); P.sg.connect(P.sd);
+  P.sg = c.createGain(); P.sg.gain.value = 0; P.sd = vDst(c); VC.sendBus.connect(P.sg); P.sg.connect(P.sd);
   P.trk = P.sd.stream.getAudioTracks()[0];
   pc.ontrack = e => {
     if (P.pc !== pc) return;
@@ -465,7 +469,8 @@ function vUnlink(P) {
   const pc = P.pc; P.on = false; P.pc = V_NONE; P.was = ''; P.send = P.tr = null; P.st = null; P.hear = false;
   try { pc.close() } catch (e) {}
   if (P.src) { try { P.src.disconnect() } catch (e) {} P.src = null }
-  try { VC.sendBus.disconnect(P.sg); P.sg.disconnect(); P.trk.stop() } catch (e) {}
+  try { VC.sendBus.disconnect(P.sg); P.sg.disconnect() } catch (e) {}
+  vDstOff(P.sd);
   P.sg = P.sd = P.trk = null; if (P.el) { P.el.srcObject = null; P.el = null }
 }
 /* the last few hang-ups and why, for looking into a voice that would not stay up */

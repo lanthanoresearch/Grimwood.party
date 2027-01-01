@@ -8,7 +8,7 @@ const run = async (dir, rec) => {
   p.setDefaultTimeout(240000); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} }); if (!rec) await p.addInitScript(() => { window.__noRec = 1 });
   await p.goto('file://' + dir + '/index.html'); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
-  await E(`audioInit();AU.ctx.resume();/* (what only a winter night needs too) */if(typeof auRecWant!='undefined'){labStart(1);window.__noRec||auRecWant('winter')}0`); await p.waitForFunction(() => window.__E('AU.done&&(AU.b.snslump||AU.rec&&AU.rec.snslump)?1:0'), null, {polling: 500});
+  await E(`audioInit();AU.ctx.resume();/* (what only a winter night or one kind of monster needs too) */if(typeof auRecWant!='undefined'){labStart(1);if(!window.__noRec)for(const g in AU_REC)auRecWant(g)}0`); await p.waitForFunction(() => window.__E('AU.done&&(AU.b.snslump||AU.rec&&AU.rec.snslump)?1:0'), null, {polling: 500});
   if (rec) await p.waitForFunction(() => window.__E(`typeof AU_REC=='undefined'||Object.keys(AU_REC).every(g=>AU.recOn&&AU.recOn[g])?1:0`), null, {polling: 500});
   const r = await E(`(async()=>{const c=AU.ctx,m=AU.m,R={},wait=t=>new Promise(r=>setTimeout(r,t)),keep=AU.m;
     /* each sound gets an output of its own, so they can be measured side by side */

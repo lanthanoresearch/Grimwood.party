@@ -49,6 +49,12 @@ sync 72-netsync.js, docs/PROTOCOL.md. The other branches with sounds: stream/aud
 - The host decides the sounds and heat that matter to play, so everyone in a game has the same deer in the same place.
 - A Node test: an animal is in the heat list, its steps reach the AI's ears and the monster's map, and the AI lets it go again.
 
+## In the films (owner message 378: "Birds freeze in the opening scene?")
+The night's clock `G.t` stands still in the sunset and in the sunrise. The animals run on `wlfNow()` (34d) instead, which goes through both
+and meets `G.t` exactly when the sunset ends. Anything new that flies, glows or walks by itself takes its time from there, never from
+`G.t`. The first flock of crows flies home across the sunset, in both seasons; bats come down out of the sky as it gets dark.
+Test: `scripts/test-film-birds.mjs` (places and wings frame by frame, through the sunset, the first of the night and the sunrise).
+
 ## Merging
 - `86-hud-touch.js` drawMap calls `noiseMap(c, P, k)`; three-monsters has its own drawMap (`86c`), which draws `MMAP.pings` instead.
 - With the weather of stream/sky, `wilCalm` follows `wxHush`, `noiseMade` uses `wxEar`, and `wildSeen` reads the moon through `senseMoon`.

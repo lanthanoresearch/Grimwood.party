@@ -54,7 +54,9 @@ function aiDecoy(e, I, A, th, age, td) {
   /* off the belt with it first (39m-slots) */
   if (!half && belt) { if (!slotStart(e, beltCode('decoy'))) return false; I.mx = I.mz = 0; A.why = 'decoy'; return true }
   const x = interact(e); if (!x || x.a != 'setup') return false;
-  I.use = 1; I.mx = I.mz = 0; I.run = I.crouch = 0; A.why = 'decoy'; return true;
+  /* it will not go up here, whatever it is: something else for a while */
+  if (!(G.t - A.dcL < 2)) A.dc0 = G.t; A.dcL = G.t; if (G.t - A.dc0 > 15) { if (G.t - A.dc0 < 40) return false; A.dc0 = G.t }
+  I.use = e.usedE && !e.use ? 0 : 1; I.mx = I.mz = 0; I.run = I.crouch = 0; A.why = 'decoy'; return true;
 }
 
 /* the AI Beast with its heat sight on: a warm decoy it can see pulls it in, as if a person stood there; close up it

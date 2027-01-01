@@ -38,7 +38,7 @@ ev('light();mfAll()[0].end=G.t-1;0'); ok('embers do nothing', stand('P0') == 0);
 const camp = J(`(()=>{const r=REGL.find(r=>r.t=='camp');return r?REGL.indexOf(r):-1})()`);
 if (camp >= 0) { ev(`globalThis.R0=REGL[${camp}];globalThis.CP=()=>{const p=fireP(R0);return[p[0],p[1]-.35,p[2]]};R0.lit=1;0`); const h = stand('CP()'); ok('a campfire burns', h > 8, h.toFixed(0)); ev('R0.lit=null;R0.cold=1;0'); ok('a cold campfire does not', stand('CP()') == 0) }
 if (J('PLIGHTS.some(q=>q.fire)')) { const h = stand('(q=>[q.x,q.y,q.z])(PLIGHTS.find(q=>q.fire))'); ok('the small fires in the woods burn', h > 8, h.toFixed(0)) }
-ev(`mfAll().length=0;G.items.push({id:G.nid++,k:'torch',lit:1,fuel:200,p:[P0[0],P0[1]+.04,P0[2]],yaw:0,__t:1});0`); { const h = stand('at(P0,0,.4)'); ok('a burning torch on the ground a little', h > 1 && h < 12, h.toFixed(1)); ok('beside it nothing', stand('at(P0,.5,.4)') == 0); ev('G.items=G.items.filter(i=>!i.__t);0') }
+ev(`mfAll().length=0;/* (one they let fall before, on fire, burns beside them) */for(const i of G.items)i.lit=0;G.items.push({id:G.nid++,k:'torch',lit:1,fuel:200,p:[P0[0],P0[1]+.04,P0[2]],yaw:0,__t:1});0`); { const h = stand('at(P0,0,.4)'); ok('a burning torch on the ground a little', h > 1 && h < 12, h.toFixed(1)); ok('beside it nothing', stand('at(P0,.5,.4)') == 0); ev('G.items=G.items.filter(i=>!i.__t);0') }
 
 /* ---- the dead, the creature ---- */
 ev(`light();fresh(A,at(P0,0,0));killH(A,'bled');A.chr=0;0`); st(150); { const v = J('[A.brn,A.chr,Math.min(...burnPts(A).map(p=>hypot(p[0]-P0[0],p[2]-P0[2])))]'); ok('a body that falls into it burns and is scorched', v[0] > 0 && v[1] > .1, v.map(x => x.toFixed(2)).join(' ')) } ev('A.pos=at(P0,300,0);A.state="ok";A.rig=new Rig(false);0');

@@ -3,7 +3,7 @@
 // Usage: node scripts/test-monster-life.mjs
 import {nodeNight} from './lib-node-sim.mjs';
 /* the kinds differ in life (39b-monsters): everything here is held against the Beast's */
-const lf = {p: .8, s: 850 / 700}[process.env.MK] || 1;
+const lf = {p: .8, s: 850 / 700, f: 450 / 700}[process.env.MK] || 1;
 let fails = 0;
 const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails++ };
 const lives = [];

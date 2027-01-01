@@ -21,8 +21,7 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
   if (!ai) ev(`G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=null}});0`);
   /* one host frame: input for me, the sim, then the rigs (as logic() does) */
   ev(`window.__frame=(dt,I)=>{const me=G.me;T0+=dt;const inp={};if(me)inp[me.id]={...IDLE,yaw:me.look,pitch:me.pitch||0,...I};simStep(dt,inp);
-    grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);
-     if(e.state=='dead'){const W=e.rig&&e.rig.w,hi=W&&W.hea&&W.che&&W.pel?Math.max(W.hea[1],W.che[1],W.pel[1])-surf(e.pos[0],e.pos[2],e.pos[1]+.35):9;if(e.frozen&&hi>.45)e.frozen=0;else if((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5||(e.deadT||0)>14&&!(e.stir>G.t))&&hi<.45&&!wDrift(e))e.frozen=1}}};0`);
+    grips();for(const e of G.ents){if(e.state=='dead'&&bodyStill(e,dt))continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead')bodySet(e)}};0`);
   return {
     ev, W, rand: W.rand, randAt: W.randAt,
     /* n frames of 1/30 s with my input I (world-axis move mx/mz, run, jump, stance...) */

@@ -115,6 +115,28 @@ https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
 | Rain + Long Thunder | WuxiaScrub | https://opengameart.org/content/rain-long-thunder | thunder |
 | 50 RPG sound effects | Kenney (www.kenney.nl) | https://opengameart.org/content/50-rpg-sound-effects | cloth, leather, metal, paper: what hands do |
 | Impact Sounds | Kenney (www.kenney.nl) | https://kenney.nl/assets/impact-sounds | knocks, metal, handling |
+| Deep Bone Crack/Break SFX | Zane Little Music | https://opengameart.org/content/deep-bone-crackbreak-sfx | the Skinwalker's change |
+| Crunch sounds (cucumber) | cogitollc | https://opengameart.org/content/crunch-sounds-cucumber | the Skinwalker's change |
+| Evil Screech 1 | Nocturnal_Vanguard | https://opengameart.org/content/evil-screech-1 | the Pale One's shriek |
+| Ghostly Humming | Nocturnal_Vanguard | https://opengameart.org/content/ghostly-humming | the Skinwalker's hum |
+| Peacock scream | qubodup | https://opengameart.org/content/peacock-scream | the Pale One's shriek |
+| Bat Screeches | AntumDeluge | https://opengameart.org/content/bat-screeches | the Pale One, a raccoon |
+| Hungry ghoul | Darsycho | https://opengameart.org/content/hungry-ghoul | the Pale One's and the Skinwalker's breath |
+| Small Dino Raspy Calls | CaveboyTup | https://opengameart.org/content/small-dino-raspy-calls | the Pale One, a deer's alarm |
+| Bones rattle | congusbongus | https://opengameart.org/content/bones-rattle | the Pale One's clicks, the Skinwalker's bones |
+| Ghost breath | qubodup | https://opengameart.org/content/ghost-breath | breath of the Pale One and the Skinwalker |
+| Swish - bamboo stick weapon swhoshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | the Pale One's blows |
+| 40 wet towel club/pound/hit/attack sounds | qubodup | https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds | the Pale One's bare feet |
+| Gorilla Sounds | AntumDeluge | https://opengameart.org/content/gorilla-sounds | the Skinwalker |
+| Bear Growls | AntumDeluge | https://opengameart.org/content/bear-growls | the Skinwalker |
+| Wolf Monster Sound | CaveboyTup | https://opengameart.org/content/wolf-monster-sound | the Skinwalker |
+| Undead Moans | AntumDeluge | https://opengameart.org/content/undead-moans | the Skinwalker |
+| Zombie moans | Darsycho | https://opengameart.org/content/zombie-moans | the Skinwalker |
+| Ghost Monster Voice Moaning & Growling | qubodup | https://opengameart.org/content/ghost-monster-voice-moaning-growling | the Skinwalker |
+| Rain in the Gutter Loop | Ogrebane | https://opengameart.org/content/rain-gutter-loop | rain on a roof |
+| Flare ignition | qubodup | https://opengameart.org/content/flare-ignition | flares |
+| Simple Fuse Sound | themightyglider | https://opengameart.org/content/simple-fuse-sound | flares |
+| hand digging, dirt leaves crunch | splicesound | https://freesound.org/s/260130/ | what the Skinwalker drags |
 | Woman Screaming | DanJFilms | https://freesound.org/people/DanJFilms/sounds/845164/ | a scream |
 | Woman Screaming.wav | (Freesound 618193) | https://freesound.org/s/618193/ | a scream |
 | scream_female_dry | (Freesound 844112) | https://freesound.org/s/844112/ | a scream |

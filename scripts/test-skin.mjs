@@ -16,12 +16,12 @@ E(`for(const e of G.ents)e.ai=null;window.__b=monsters().find(m=>mtypeOf(m)==0);
 
 if (P('cast')) {
   ok(J(`(()=>{const me=G.me,o=G.setup.opt,v=o.mnv;G.me=__s;const f=()=>[/shape of a person/.test(howGoal(true)),/like one of you/.test(howGoal(false))];o.mnv=true;const a=f();o.mnv=false;const b=f();o.mnv=v;G.me=me;return [...a,...b]})()`).join() == 'true,true,false,false', 'How to play tells of its shape, but not in a night without it');
-  ok(E(`['backhand','smash','ram','crush','slam','sk_axe'].every(h=>mfHow(__s,h)==h&&!!monDieTxt(h))&&Object.values(MFIGHT).every(r=>r.length<3)&&Object.keys(MFIGHT).every(k=>mfOf(__s,k)===(MFIGHT[k][2]||MFIGHT[k][0]))`), 'it fights and kills as the Beast does until it has a way of its own, in the Beast\'s words');
+  ok(E(`['backhand','smash','ram','crush','slam','sk_axe'].every(h=>mfHow(__s,h)==h&&!!monDieTxt(h))&&Object.values(MFIGHT).every(r=>!r[2])&&Object.keys(MFIGHT).every(k=>mfOf(__s,k)===(MFIGHT[k][2]||MFIGHT[k][0]))`), 'it fights and kills as the Beast does until it has a way of its own, in the Beast\'s words');
   ok(J(`monsters().map(mtypeOf).sort()`).join() == '0,1,2', 'one of each, with three monsters: all three');
   ok(E(`mwText(mwNight())`).includes('Skinwalker'), 'the sunset says which are about: ' + E(`mwText(mwNight())`));
   const cast = (k, n) => J(`castKinds('${k}',${n})`);
   ok(cast('s', 2).join() == '2,2' && new Set(cast('o', 2)).size == 2, 'the Skinwalker alone; one of each with two are two different ones');
-  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 140 && x < 260), `random: about a third each (${n.join(', ')} of 600)`);
+  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2, 3].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 105 && x < 200), `random: about a quarter each (${n.join(', ')} of 600)`);
   ok(E(`mkOf({mon:1,mk:'s'})`) == 's' && E(`mkOf({mon:1,mk:'x'})`) == 'b', 'its letter is known, an unknown one is the Beast');
   const c = J(`(()=>{const P0=LB.players,S0={...SET},so=LB.solo;LB.solo=0;SET.mk='s';SET.mon=3;SET.who='pick';SET.pick=['z1','z2','z3'];LB.players=[P0[0],{...P0[0],id:'q1',pid:'z1',name:'Old',mk:undefined},{...P0[0],id:'q2',pid:'z2',name:'Mid',mk:1},{...P0[0],id:'q3',pid:'z3',name:'New',mk:MKN}];const L=castNight().setup.ents.filter(d=>d.mon).map(d=>[d.name,d.mtype|0]);LB.players=P0;Object.assign(SET,S0);LB.solo=so;return L})()`);
   ok(c.length == 3 && c.every(([n, k]) => n == 'New' ? k == 2 : k == 0), 'somebody whose page does not know it plays the Beast', c);
@@ -47,8 +47,8 @@ if (P('form')) {
   ok(why[0] == '' && why.slice(1).every(w => w.length > 3 && w.split(' ').length <= 4), 'not in a leap, up a tree, holding somebody or in water, and it says why: ' + why.slice(1).join(' '), why);
   const hit = J(`(()=>{const m=__home(__s,0),o=[];__drive(m,1,()=>({q:1}));__drive(m,20,()=>({}));hurtMon(m,12,__h,'none');o.push(m.form);__home(m,1);hurtMon(m,8,__h,'none');o.push(m.form);__home(m,1);hurtMon(m,90,__h,'revolver');o.push(m.form,m.life>700);const s=skinNo(m);__home(m,1);__drive(m,1,()=>({q:1}));__drive(m,10,()=>({}));const a=m.fm;hurtMon(m,12,__h,'none');__drive(m,12,()=>({}));const b=m.fm;__drive(m,90,()=>({}));o.push(a-b,m.fm);return o})()`);
   ok(hit[0] == 0, 'a blow while it becomes a person stops that', hit); ok(hit[1] == 1 && hit[2] == 0, 'a graze leaves it a person, a hard blow throws it out of it', hit); ok(hit[4] < .06 && hit[5] == 0, 'a blow on the way back holds it up, and it still gets there', hit);
-  const dis = J(`(()=>{const o=[];for(let i=0;i<20;i++){const a=skinLook();o.push([hunters().some(h=>JSON.stringify(cleanAp(h.ap))==JSON.stringify(a)),a.f|0])}return o})()`);
-  ok(dis.every(d => !d[0] && !d[1]), 'what it looks like is nobody who is here, with nothing over its face', dis);
+  const dis = J(`(()=>{const a=skinLook(),b=skinLook();return {same:JSON.stringify(a)==JSON.stringify(b),dull:Math.max(...CLOTH[a.c1],...CLOTH[a.tc],...TROU[a.pc])<.05,bare:!a.hat&&!a.f&&!a.hair&&!a.beard&&!a.ol&&!a.gl&&!a.h1,h:a.h}})()`);
+  ok(dis.same && dis.dull && dis.bare && dis.h == 1, 'always the same figure, a person\'s size, no hair or gear; an older page dresses it in the dullest there is', dis);
   const own = J(`(()=>{const m=__home(__s,1),b=new Set(Object.keys(m));G.items.push({id:G.nid++,k:'axe',p:add(m.pos,[.4,.1,.6]),d:[1,0,0]});__drive(m,40,i=>({mz:.5,use:i>5&&i<20?1:0}));const t=m.tool&&m.tool.k;const over=Object.keys(m).filter(k=>!b.has(k));__drive(m,1,()=>({q:1}));const t2=m.tool;return {t,t2,over,st:m.state}})()`);
   ok(own.t == 'axe' && !own.t2, 'it picks up an axe as a person, and lets it fall when it changes', own); console.log('     new on it after a walk as a person: ' + own.over.join(' '));
   const gun = E(`(()=>{const m=__home(__s,1);G.items.push({id:G.nid++,k:'revolver',ammo:6,p:add(m.pos,[.4,.1,.6]),d:[1,0,0]});__drive(m,40,i=>({use:i>5&&i<20?1:0}));const t=m.tool&&m.tool.k||'';__home(m,0);__away(m);return t})()`); ok(gun != 'revolver', 'it takes no gun', gun);
@@ -102,7 +102,7 @@ if (P('ai')) {
 }
 if (P('voice')) {
   const V = J(`(()=>{const L=labAll(labParts()),n={};for(const j of L.J)if(/^sk/.test(j[0]))n[j[0]]=(n[j[0]]||0)+1;const miss=['skroar','skgrowl','skrattle','skhurt','skturn','skpain','skhum','skstep','skdrag'].filter(k=>!SND[k]||!n[SND[k][0]]);return {n,miss}})()`); ok(!V.miss.length, 'every sound of it is made', V);
-  const h = J(`(()=>{const L=[],f0=fxHook;fxHook=e=>{if(e.type=='snd')L.push(e.n);return f0(e)};const run=(f,s)=>{L.length=0;const m=__home(__s,f);m.humT=f?2:null;__drive(m,s*30,()=>({mz:1}));return [...new Set(L)]};const a=run(1,5),b=run(0,5);L.length=0;const m=__home(__s,0);__drive(m,2,i=>({q:i==0}));const c=[...L];fxHook=f0;__away(m);return {a,b,c}})()`);
+  const h = J(`(()=>{const L=[],f0=fxHook;let W=null;/* (its own sounds: the other monsters of the night walk too) */fxHook=e=>{if(e.type=='snd'&&(W==null||e.id==null||e.id==W))L.push(e.n);return f0(e)};const run=(f,s)=>{L.length=0;const m=__home(__s,f);W=m.id;m.humT=f?2:null;__drive(m,s*30,()=>({mz:1}));return [...new Set(L)]};const a=run(1,5),b=run(0,5);L.length=0;const m=__home(__s,0);__drive(m,2,i=>({q:i==0}));const c=[...L];fxHook=f0;__away(m);return {a,b,c}})()`);
   ok(h.a.includes('step') && !h.a.some(n => /mstep|growl|roar|mbreath/.test(n)), 'as a person: a person\'s footsteps and nothing of the creature', h.a); ok(h.a.includes('skhum'), 'and now and then a hum'); ok(h.b.includes('mstep') && !h.b.includes('skhum'), 'as itself: its own heavy steps', h.b); ok(h.c.includes('skturn'), 'the change is heard', h.c);
   ok(E(`HEAR_R.skturn`) == 25 && E(`SKW.hear`) == 25, 'as far as 25 m');
 }

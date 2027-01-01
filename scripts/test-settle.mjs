@@ -48,6 +48,7 @@ async function runCase(name, js) {
   /* step, recording per frame: body KE (from the particles), the biggest joint move, pelvis height */
   const N = (/^grab/.test(name) ? 9.5 : 7) * FPS;
   const rows = await g.E(`(()=>{const h=G.me,out=[];let prev=null;for(let f=0;f<${N};f++){T0+=1/60;logic(1/60);
+    /* (whoever plays the monster has them still after the last blow, for as long as they like: owner message 303. Here it lets go) */const M=h.state=='dead'&&G.ents.find(x=>x.mon&&x.state=='hold'&&x.vic===h.id);if(M)monRelease(M,h,'drop');
     const r=h.rig.rag,W=h.rig.w;let ke=0,vmax=0;if(r)for(const q in r.p){const a=r.p[q],b=r.o[q],v=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*90;ke+=.5*v*v/r.w[q];vmax=Math.max(vmax,v)}
     let jump=0,jk='';const cur={};for(const k of ['pel','che','hea','haL','haR','anL','anR','knL','knR','elL','elR']){if(!W[k])continue;cur[k]=[...W[k]];if(prev&&prev[k]){const d=Math.hypot(cur[k][0]-prev[k][0],cur[k][1]-prev[k][1],cur[k][2]-prev[k][2]);if(d>jump){jump=d;jk=k}}}prev=cur;
     out.push([h.state,+ke.toFixed(4),+vmax.toFixed(3),+jump.toFixed(4),jk,W.pel?+(W.pel[1]-terrainH(W.pel[0],W.pel[2])).toFixed(5):0,h.frozen?1:0,r?+r.still.toFixed(2):-1,+(h.gp||0).toFixed(3),G.ents.some(x=>x.mon&&(x.vic===h.id||x.state=='kill'))?1:0])}return out})()`);
@@ -58,7 +59,7 @@ async function runCase(name, js) {
   /* jiggle: after 2 s, count reversals of pelvis height direction bigger than 1 mm */
   let rev = 0, lastD = 0;
   for (let i = 2 * FPS + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (lastD && Math.sign(d) != Math.sign(lastD)) rev++; lastD = d } }
-  /* a death is judged from 2 s after it happens (a kill can take a few seconds before the body dies):
+  /* a death is judged from 3 s after it happens (2 s until a body that lies folded got more time to come open: 41 ragStep 'long') (a kill can take a few seconds before the body dies):
      nothing moving faster than 0.3 m/s and no bobbing up and down */
   let after = null, restAt = '-';
   /* when the body came to rest: from here on nothing moves faster than 0.3 m/s (seconds after death) */
@@ -66,7 +67,7 @@ async function runCase(name, js) {
   /* (from when the creature let go of it, if that was later: a body it still shakes, or throws aside once it is dead, is not
      settling yet) */
   const free = Math.max(dead, rows.findLastIndex(r => r[9]) + 1);
-  if (dead >= 0) { const a = free + 2.0 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
+  if (dead >= 0) { const a = free + 3 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
   /* a knock-down: they go down, come to rest (half a second with nothing faster than 0.3 m/s) within 3.5 s of going down, and
      from then on nothing moves (0.5 m/s: they are alive, a limb may still ease down) until they start to push up (gp, how far up they are) or crawl off on a broken leg */
   let down = null;

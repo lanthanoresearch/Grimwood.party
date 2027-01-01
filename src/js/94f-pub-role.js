@@ -118,7 +118,7 @@ function roleTake(p, e) {
   store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   Net.send('ok', {to: p.id, late: 1});
   Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: e.id, late: 1});
-  pushLobby(); toast(cleanName(p.name) + ' is ' + roleKind(e) + ' now.'); modeTone('join');
+  pushLobby(); toast(cleanName(p.name) + (monVeil() ? ' joined' : ' is ' + roleKind(e) + ' now.')); modeTone('join');
 }
 /* its player left for good: it is the AI's again, where it stands */
 function roleLet(e) {
@@ -141,7 +141,7 @@ function roleSub(e) {
 /* it is its player's: free hands, eyes on */
 function roleGive(e) {
   e.sub = e.subN = 0; e.ai = null; e.subW = e.subF = e.subD = null; e.lvFrom = G.t; e.lvLive = G.t; e.charge = 0; e.qAtk = 0; e.aimD = null;
-  if (monSightOn(e) && alive(e)) e.pow = 1;
+  if (monSightOn(e) && alive(e) && powerEyes(e)) e.pow = 1;
   inDrop(e.id);
 }
 /* a new body for the same monster (55-modes respawnM) stays whose it was */
@@ -222,7 +222,7 @@ Net.on.mp = m => {
   /* this page was gone for so long that somebody else has it by now */
   if (e === G.me && own != Net.id) { PRL.lost = LB.code; return }
   if (own == Net.id || G.phase != 'play') return;
-  if (m.on) { toast(cleanName(name) + ' is ' + roleKind(e) + ' now.'); modeTone('join') }
+  if (m.on) { toast(cleanName(name) + (monVeil() ? ' joined' : ' is ' + roleKind(e) + ' now.')); modeTone('join') }
   else if (m.off) { const us = lvNewHost(e); toast(cleanName(m.off) + ' left the game.' + us, us ? 5 : 3); modeTone('leave') }
 };
 /* into the public game again, as somebody new (who we were is somebody else's by now) */

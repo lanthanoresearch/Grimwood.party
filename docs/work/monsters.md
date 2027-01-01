@@ -28,18 +28,18 @@ jumps. Everybody asks there: the host's step, the player's own page (72-netsync)
 locks on (strike, grab, leaping grab, homing). How far its claws reach is the same for both kinds.
 
 **Its sight** (87c-echo.js, drawn in the composite pass). The whole view is white, like fog or blank paper. Noise makes waves that draw
-what they wash over in dark ink, near things darker than far, and it sinks back into the white. Nothing is inked before the view is all white (`ECHO.i`), so switching it on
+what they wash over in dark ink, near things darker than far, and it sinks slowly back into the white (87b-echo-ink.js, below). Nothing is inked before the view is all white (`ECHO.i`), so switching it on
 never shows who stands still; walls close by stay pale, so a small room is white too. Whoever moves or makes a noise is a dark
 ember-red figure, the only colour there is. A noise off the screen darkens that edge. Light counts for nothing: it looks the same on every
 night and at every Brightness. The white comes up over .8 s and goes in .5 s, is never the screen's own white (`ECHO_W` .87, with Less
-motion .70), and one body inks the ground at most every .7 s: nothing flashes.
+motion .70), and what is drawn dries slowly: nothing flashes.
 **Who keeps still is not there** (message 342). `stirOf(e)` (53e-stir.js) says how much a body moves and makes itself heard, 0 to 1:
 walking, turning, aiming, reloading, using something, a cough or a cry, hard breathing after a run. The picture, its AI, the lock-on and
 the aiming dot all ask there. It goes up at once and down in about 1.5 s. At 0 there is nothing at all: with the white up, no body, held
 thing, loose thing, shadow or blood is drawn with the world (`echoHides`), and whoever stirs is drawn apart and laid on top
 (`echoBodies`). So there is never a gap where somebody stands. The dead who lie still are not there either. Nobody sees hearts any more.
 Whoever stands still when it comes close, even turning to look, does not scream with fright (46d-screams), as they do before the Beast; its roar can still get a
-scream out of them. The aiming dot goes through them as if they were not there. Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs: a new sound people make needs one line there
+scream out of them. The aiming dot goes through them as if they were not there. Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs; a sound nobody put there goes by its loudness in `SND`, so none is missing. Add a line to say it better
 and, if an AI Pale One should hear it, one in `PALE_LOUD` (53b-pale-sense.js).
 Bodies are drawn through whatever is nearer the camera than its own back (`uThru`): leaves it cannot see hide nobody.
 Its shader is a composite of its own (`echoProg`, the define ECHO): people who are not the Pale One do not pay for it.
@@ -59,13 +59,21 @@ Measured (`shots-see.mjs all=1`: how far off somebody standing in the open is to
 60 to about 28, fog 22 to about 10, storm 36 and more to 8, with Brightness at 1.8 36 to 17. The AI: clear 45 m to 24, a usual night 11 to 5.5, fog and
 storm 9 to 4.5. On a bare slope, where nobody stands out against anything: fog 8 to 4, storm 8 to 6, a usual night 8 to 8 but fainter.
 
-**Clicks at will** (message 363; 53b `CLICK`, `paleClicks`). The button the Beast roars with. One hard click: a wave of 46 m (its own ones 30), stronger,
-at once. It is the sound `pclick` with a loudness of 2, so older pages play and draw it too; `clickHard(e)` knows it, `pclack` is what it sounds like
-(with echoes off the rocks). Rest: 3 s with its sight on, 5 s with it off; the button is dim meanwhile, as the Beast's is after a roar.
-With the sight off the white comes up for that one wave, about two seconds (`ECHO.pk`), with whoever is moving just then in it, and goes again. No speed, no longer
-reach, and most of the time still the poor eyes: switching it on pays. It costs: people hear it far off, and AI people within 44 m know roughly where it is
+**All noise shows its place** (message 378). The ink lies in a map of the ground, 160 by 160 cells of 1.25 m round it (`EINK`, 87b), which the shader reads
+once a dot; so any number of noises costs the same, and nothing goes out when a wave ends or is dropped. `inkLay`: what a wave's front passes. `inkHold`: the ground round
+whoever moves (`echoAuras`: itself 6 m creeping to 14 m running, people and animals 3 to 11 m, by `stirOf`; no pulse foot by foot). `inkBase`: what stands
+still and goes on sounding (`echoStill`: fires, water, lit flares, rain). It adds up and dries evenly in seconds, the louder the later. Each cell also knows how high its ink reaches and where the ground lies: a noise at the foot of a cliff inks nothing on top of it. Sounds come in by the fx hook (`echoEv`)
+and, for what each page plays by itself (animals, branches, thunder, gusts, belt gun), by a hook on `sfx` (`echoEar`). Voices of people talking: `rig.vo`.
+A figure fades over two or three seconds once it rests (`echoFig`); the lock-on and the AI go by `stirOf` as before. A held torch is too quiet to count.
+Pictures over time: `node scripts/shots-echoes.mjs`. Its cost with a crowd: `node scripts/qa-echo-frames.mjs`.
+
+**Clicks at will** (messages 363, 378; 53b `CLICK`, `paleClicks`). The button the Beast roars with, as fast as it is pressed: one every .27 s at most, and the host says when.
+Each quick one after another reaches further (38 m to 68 m), inks darker and stays longer. How many came before it is in its loudness (2, less .12 each), so it
+needs nothing new on the network; `clickHard(e)` (over 1.2) knows one. The first sounds as `pclack` with echoes off the rocks, the next as `pclacks`: softer, higher or lower.
+The button never dims. With the sight off the white comes up for the clicks (`ECHO.pk`), the ink sinks first, then the white goes. No speed and no longer
+reach meanwhile: switching it on pays. It costs: people hear every one far off, and AI people within 44 m know roughly where it is
 (`m.clkT`, 50-ai). It frightens no scream out of anybody, so whoever stands still and quiet stays unseen, clicked at or not. The touch button is there for the
-Pale One without turning it on in Settings. Its AI (`paleCalls`) clicks when it has just lost somebody and now and then on a search; with its sight off a click shows
+Pale One without turning it on in Settings. Its AI (`paleCalls`) clicks two or three times when it has just lost somebody and now and then on a search; with its sight off a click shows
 it for two seconds what its sight would. Its shriek stays: after a kill, as it wakes, as it gets up after being knocked down, and in its AI's feints.
 `callOf(m)`, `callWord()` (55c) are the name, picture and words of the button everywhere.
 
@@ -74,7 +82,7 @@ come, else at the sunset. `paleTurn` (11e) turns its head and ears to what it he
 **Its AI** (53b, 50-ai) lives by the same: with its sight on it knows only who stirs, a runner within
 24 m, a creeper within a few, never through a house wall. Whoever goes still and quiet is lost to it: it goes to where it last had them and
 finds them there only by touch or by opening its plain eyes.
-**Its voice** (69p-pale-voice.js): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
+**Its voice** (69p-pale-voice.js; recordings since message 378: audio.md): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
 
 **Choosing it**: Setup, Monsters: a card for each monster, who plays it and which kind (monster-picker.md). The older setting `SET.mk` (b, p, s, r any,
 o all different) is still written and read. A page from before this sends no `mk` when it joins: whoever plays on one is always cast as the

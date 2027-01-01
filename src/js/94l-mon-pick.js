@@ -4,7 +4,7 @@
    host changes them. With somebody still to be drawn there is also who could be: a switch by each person.
    What is chosen is SET.cast, SET.bar and the older SET.who, SET.mk, SET.pick (39ba-mon-cast, which also has the draw). */
 const mcSolo = () => !!(LB.host && LB.solo), mcCan = () => !!LB.host && !LB.pub && !LB.cd;
-const mcNow = () => mcPlan(LB.host ? SET : LB.cfg || {}, mcSolo());
+const mcNow = () => monHid() ? secPlan() : mcPlan(LB.host ? SET : LB.cfg || {}, mcSolo());
 const mcBar = () => (LB.host ? SET.bar : (LB.cfg || {}).bar) || [];
 /* who is named for it, if they are here (the older pages' "me" is whoever hosts) */
 const mcWho = s => s.w == 'm' ? LB.players.find(p => LB.host ? p.id == Net.id : p === LB.players[0]) : s.w == 'p' ? LB.players.find(p => LB.host ? (p.pid || p.id) == s.p : p.id == s.id) : null;
@@ -58,7 +58,7 @@ function mcLeft(p) {
 /* ---------- the cards ---------- */
 const MC_AI = () => (setupArt.L || (setupArt.L = setupArtList())).sWho.ai.replace(/<\/svg>[^]*/, '</svg>').replace('"ti fr"', '"ti"') /* (alone it has a second picture, for Hunted) */, mcIc = k => { const s = el('span', 'mci'); s.innerHTML = k; return s };
 const mcFace = p => { const f = p.ap ? portEl(cleanAp(p.ap), {w: 34, h: 34, frame: 'bust'}, 'av') : portEl(null, null, 'av'); return f };
-const mcKindN = k => (MTYPES[mcKind(k)] || {n: 'Random'}).n, mcKindI = k => mcIc(artSvg(monArt(k), 24, 24, 'ti'));
+const mcKindN = k => k == '?' ? 'Secret' : (MTYPES[mcKind(k)] || {n: 'Random'}).n, mcKindI = k => mcIc(artSvg(k == '?' ? SEC_ART : monArt(k), 24, 24, 'ti'));
 const mcName = p => (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '');
 /* one button of a card: a picture and a name. It is written only when it has changed, so that the focus stays on it */
 function mcBtn(b, sig, pic, name, say, can) {
@@ -81,12 +81,13 @@ function mcCards(B, inLob) {
     t.textContent = nm; c.setAttribute('role', 'group'); c.setAttribute('aria-label', nm);
     if (p) mcBtn(w, 'p' + p.id + mcName(p) + JSON.stringify(p.ap || 0), () => mcFace(p), mcName(p), nm + ', who plays it', can);
     else if (s.w == 'a') mcBtn(w, 'a', () => mcIc(MC_AI()), 'AI', nm + ', who plays it', can);
+    else if (s.w == '?') mcBtn(w, '?', () => mcKindI('?'), 'Secret', nm + ', who plays it', can);
     else mcBtn(w, 'r', () => mcIc(artSvg(ACH_IC.dice, 24, 24, 'ti')), mcSolo() ? 'You or AI' : 'Random person', nm + ', who plays it', can);
     mcBtn(k, s.k, () => mcKindI(s.k), mcKindN(s.k), nm + ', which kind', can);
     const x = gone ? (s.n ? cleanName(s.n) : 'They') + ' left. ' + (mcFree().length ? 'Somebody is drawn by chance.' : 'The AI plays it.') : ''; if (note.textContent != x) note.textContent = x; note.hidden = !x; mxCardUI(mx, s, nm, can);
   });
   /* who could be: in the setup one line that opens the list, in the lobby the list itself */
-  const C = B._mcc, on = !mcSolo() && L.some(mcOpen) && !!LB.players.length; C.hidden = !on; if (!on) return;
+  const C = B._mcc, on = !mcSolo() && !monHid() && L.some(mcOpen) && !!LB.players.length; C.hidden = !on; if (!on) return;
   if (inLob) { if (!C.firstChild) C.append(el('h3', null, 'Who could be'), el('div', 'mcpl')); mcPeople(C.lastElementChild) }
   else { if (!C.firstChild) { const b = el('button', 'mcb'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = mcAskCould; C.append(b) } mcBtn(C.firstChild, 'c' + mcCouldSay(), () => el('b', 'mct', 'Who could be'), mcCouldSay(), 'Who could be the monster', can) }
 }
@@ -128,7 +129,7 @@ function mcAskWho(i) {
 }
 function mcAskKind(i) {
   if (!mcCan()) return; const L = mcNow(), k = L[i].k, put = k => () => { const L = mcNow(); if (L[i]) { L[i] = {...L[i], k}; mcSet(L) } };
-  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', 'Any of them', k == 'r', put('r')]]);
+  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.filter(t => !t.soon || k == t.k).map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', 'Any of them', k == 'r', put('r')]]);
 }
 function mcAskCould() {
   const B = el('div', 'mcpl'); mcPeople(B); dlgOpen({title: 'Who could be the monster?', body: B, buttons: [['Done', 'big']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : B.querySelector('button:not(:disabled)') || undefined});
@@ -145,12 +146,13 @@ function mcUI() {
   $('castRow').hidden = !n; $('castL').hidden = n > 1; for (const i of ['mcSet', 'mcLob']) $(i).classList.toggle('one', n == 1);
   if (n && !inl) mcCards($('mcSet'), 0);
   if (inl && !LB.pub) { if (n) mcCards($('mcLob'), 1); else $('mcLob').textContent = 'No monster tonight.' }
+  secUI(n);   // (94n: the switch, and what the others read)
   if (n) $('lobMonT').textContent = n > 1 ? 'The monsters' : 'The monster';
   { const d = DLG.on && $('dlgB').querySelector('.mcpl'); if (d) mcPeople(d); const x = DLG.on && $('dlgB').querySelector('.mxl'); if (x) mxAskUI(x) }   // (the open list of who could be)
   /* the button under the people: one line for each monster */
   let E = $('lwho'); if (!E) { E = el('button', 'mwho'); E.id = 'lwho'; E.type = 'button'; E.setAttribute('aria-haspopup', 'dialog'); E.setAttribute('aria-controls', 'lobMon'); E.onclick = () => lobPop('lobMon'); $('pbox').append(E); mcPlace() }
   E.hidden = !inl; if (!inl) return; E.disabled = !n || !!LB.pub;
-  const rows = L.map((s, i) => [s.k, n > 1 ? ORDS[i] + ' monster' : 'monster', mcWho(s) ? mcName(mcWho(s)) : s.w == 'a' ? 'AI' : 'Random']), sig = JSON.stringify(rows); if (E.dataset.k == sig) return;
+  const rows = L.map((s, i) => [s.k, n > 1 ? ORDS[i] + ' monster' : 'monster', mcWho(s) ? mcName(mcWho(s)) : s.w == 'a' ? 'AI' : s.w == '?' ? 'Secret' : 'Random']), sig = JSON.stringify(rows); if (E.dataset.k == sig) return;
   E.dataset.k = sig; E.textContent = ''; if (!n) { E.append(el('span', 'mcr', 'No monster tonight')); return }
   for (const [k, t, w] of rows) { const r = el('span', 'mcr'), i = mcKindI(k); i.title = mcKindN(k); r.append(i, el('span', 'mcrt', t.replace(/^./, x => x.toUpperCase())), el('b', null, w)); E.append(r) }
   E.insertAdjacentHTML('beforeend', '<svg class="mcv" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');

@@ -81,9 +81,12 @@ function wlfPut(k, p, s, q, a = 0, b = 0, c = 0, d = 1) { (WLF.list[k] || (WLF.l
 function wilHush(p) { let h = 0; if (G.phase == 'play') for (const m of monsters()) if (alive(m) && monShown(m)) h = max(h, smooth(52, 34, dist2(m.pos, p))); return h }
 const wlfNear = (x, z, r) => G.ents.map(skinNow).some(e => e.state != 'dead' && hypot(e.pos[0] - x, e.pos[2] - z) < r * (e.mon ? 2.2 : e.crouch || e.prone ? .6 : 1));
 
+/* the animals' own clock. The night's clock (G.t) stands still in the films: it starts after the sunset and has stopped by the
+   sunrise. Theirs runs through both, and meets the night's exactly when the sunset ends */
+const wlfNow = () => G.phase == 'cut' ? G.t + min(0, (G.ct || 0) - CUTL) : G.phase == 'rise' ? G.t + RISE.t : G.t;
 function wilLife(dt) {
   WLF.list = {}; WLF.N = 0; WLF.sit = null; if (!wilOn() || !WIL.s) return;
-  const cam = CAMV.pos || [0, 0, 0], t = G.t, T = T0, low = Q === QUAL.low, dawn = clamp((t / (G.len || 900) - .93) / .07);
+  const cam = CAMV.pos || [0, 0, 0], t = wlfNow(), T = T0, low = Q === QUAL.low, dawn = clamp((t / (G.len || 900) - .93) / .07);
   /* --- the owl --- */
   const O = WLF.owl;
   if (O) {
@@ -112,17 +115,18 @@ function wilLife(dt) {
   /* --- crows on their way over: soon after sunset and at first light --- */
   if (wlfStale()) wlfCalls();
   for (const F of WLF.crows) {
-    const u = t - F.t; if (u < 0 || u > 26) continue; const a = F.a, c = F.c || (F.c = F.k ? [round(cam[0] / 40) * 40, 0, round(cam[2] / 40) * 40] : [0, 0, 0]);
+    const u = t - F.t; if (u < 0 || u > 34) continue; const a = F.a, c = F.c || (F.c = [round(cam[0] / 40) * 40, 0, round(cam[2] / 40) * 40]);
     for (let i = 0; i < F.n; i++) {
-      const r = q => h3(i, q, 40 + F.k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = c[0] + sin(a) * s + cos(a) * l, z = c[2] + cos(a) * s - sin(a) * l, y = terrainH(c[0], c[2]) + 27 + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1);
+      const r = q => h3(i, q, 40 + F.k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = c[0] + sin(a) * s + cos(a) * l, z = c[2] + cos(a) * s - sin(a) * l, y = (c[1] || terrainH(c[0], c[2]) + 27) + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1);
       /* one or another of them caws */
       const j = floor(u / 2.2); if (i == floor(F.q[j % 12] * F.n) && F.j != j && u % 2.2 > F.q[(j + 5) % 12] * 1.6) { F.j = j; if (F.q[(j + 3) % 12] < .6 && !wilHush([x, y, z])) sfx('caw', [x, y, z], 1) }
     }
   }
   /* --- bats over the open places, once it is dark --- */
-  if (!SEA.n && env.dk > .45 && dawn < .5) {
+  const bats = SEA.n ? 0 : smooth(.45, .75, env.dk) * smooth(.5, .3, dawn);   // (they come down out of the sky as it gets dark, and go up into it before the light)
+  if (bats > 0) {
     let n = low ? 2 : 5; for (const r of WLF.air || (WLF.air = [])) { if (n <= 0) break; const d = hypot(r.x - cam[0], r.z - cam[2]); if (d > 85) continue;
-      for (let i = 0; i < 2 && n > 0; i++, n--) { const q = k => h3(r.i, i * 7 + k, WIL.seed & 4095), w = t * .62 + q(1) * 50, R_ = min(r.R, 14), at = w => [r.x + R_ * (sin(w * 1.1 + q(2) * 6) * .7 + .4 * sin(w * 2.7 + q(3) * 6)), 0, r.z + R_ * (cos(w * .9 + q(4) * 6) * .7 + .4 * sin(w * 3.1 + q(5) * 6))]; const p = at(w), a = at(w + .05), h = terrainH(r.x, r.z) + 5 + 2.2 * sin(w * 1.9 + i) + .7 * sin(w * 7.1); p[1] = h; wlfPut('bat', p, 1.15, wlfQ(atan2(a[0] - p[0], a[2] - p[2]), .1 + .3 * cos(w * 1.9), .5 * sin(w * 3.3)), 1.0 * sin(t * TAU * 8.5 + i * 2) + .15, .12, 0, 1) } }
+      for (let i = 0; i < 2 && n > 0; i++, n--) { const q = k => h3(r.i, i * 7 + k, WIL.seed & 4095), w = t * .62 + q(1) * 50, R_ = min(r.R, 14), at = w => [r.x + R_ * (sin(w * 1.1 + q(2) * 6) * .7 + .4 * sin(w * 2.7 + q(3) * 6)), 0, r.z + R_ * (cos(w * .9 + q(4) * 6) * .7 + .4 * sin(w * 3.1 + q(5) * 6))]; const p = at(w), a = at(w + .05), h = terrainH(r.x, r.z) + 5 + 2.2 * sin(w * 1.9 + i) + .7 * sin(w * 7.1) + 16 * (1 - bats); p[1] = h; wlfPut('bat', p, 1.15 * smooth(0, .3, bats), wlfQ(atan2(a[0] - p[0], a[2] - p[2]), .1 + .3 * cos(w * 1.9), .5 * sin(w * 3.3)), 1.0 * sin(t * TAU * 8.5 + i * 2) + .15, .12, 0, 1) } }
   }
   wlfWater(dt, cam, t, low);
   wlfVoices(dt, cam, t, dawn);
@@ -131,7 +135,7 @@ function wilLife(dt) {
 function wlfPlaces() {
   WLF.air = REGL.filter(r => RT[r.t].clr > 14 && h3(r.i, r.j, WIL.seed & 1023) < .5).map((r, k) => ({x: r.x, z: r.z, R: clrOf(r) * .6, i: k})); PONDS.forEach((P, k) => WLF.air.push({x: P.x, z: P.z, R: P.R, i: 90 + k}));
   WLF.frogs = [];
-  PONDS.forEach((P, k) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + h3(k, i, 5) * .8; let r = P.R * .3, x, z, ok = 0; for (; r < P.R * 1.8; r += .25) { x = P.x + sin(a) * r; z = P.z + cos(a) * r; if (!waterInfo(x, z)) { ok = 1; break } } if (!ok || structNear(x, z, 8)) continue; WLF.frogs.push({x: x + sin(a) * .25, z: z + cos(a) * .25, y: 0, a: a + PI, wx: x - sin(a) * .8, wz: z - cos(a) * .8, i, k, gone: 0, q: 0}) } });
+  PONDS.forEach((P, k) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + h3(k, i, 5) * .8; let r = P.R * .3, x, z, ok = 0; for (; r < P.R * 1.8; r += .25) { x = P.x + sin(a) * r; z = P.z + cos(a) * r; if (!waterInfo(x, z)) { ok = 1; break } } if (!ok || structNear(x, z, 8)) continue; WLF.frogs.push({x: x + sin(a) * .25, z: z + cos(a) * .25, y: 0, a: a + PI, wx: x - sin(a) * .8, wz: z - cos(a) * .8, i, k, gone: -99, q: 0}) } });
   for (const f of WLF.frogs) f.y = terrainH(f.x, f.z);
 }
 /* fish in the clear shallows, frogs on the bank */
@@ -140,7 +144,7 @@ function wlfWater(dt, cam, t, low) {
   const me = G.me, lights = []; for (const h of hunters()) if (h.lt && h.lt.lit && h.lp && dist(h.lp, cam) < 45) lights.push(h);
   if ((WLF.fc -= dt) <= 0) {/* which fish are near enough to matter: one place looked at per cell of 7 m */
     WLF.fc = .7; const C = 7, R = low ? 2 : 3, cx = floor(cam[0] / C), cz = floor(cam[2] / C), keep = new Map(WLF.fish.map(f => [f.id, f])), out = [];
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .26 + .20 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: 0, yw: null}))}) }
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .26 + .20 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: -99, yw: null}))}) }
     WLF.fish = out;
   }
   for (const S of WLF.fish) for (const f of S.F) {
@@ -176,8 +180,9 @@ function wlfCalls() {
   for (let t = u(70, 260); t < len; t += u(190, 480)) L.push({t, k: 'coyote', a: r() * TAU, n: u(140, 190)});
   for (let t = u(60, 300); t < len; t += u(180, 460)) L.push({t, k: 'fox', a: r() * TAU, n: u(100, 140)});
   for (let t = u(35, 170); t < len; t += u(110, 290)) for (let i = 0, n = 1 + floor(r() * 2.6), w = 0; i < n; i++, w += u(9, 17)) L.push({t: t + w, k: 'owl'});
-  /* crows cross over soon after sunset and in the first light */
-  WLF.crows = [[0, u(7, 26)], [1, len * u(.935, .957)], [2, len * u(.962, .983)]].map(([k, t]) => ({k, t, a: r() * TAU, n: 4 + floor(r() * 6), q: Array.from({length: 12}, () => r()), c: null}));
+  /* crows go home across the sunset, in the film before the night (92: it looks to -x), and cross over twice in the first light */
+  WLF.crows = [[0, 0], [1, len * u(.935, .957)], [2, len * u(.962, .983)]].map(([k, t]) => ({k, t, a: r() * TAU, n: 4 + floor(r() * 6), q: Array.from({length: 12}, () => r()), c: null}));
+  { const F = WLF.crows[0], s = F.a > PI ? 1 : -1; F.t = -23 - F.q[0]; F.a = -PI / 2 + s * (.55 + .3 * F.q[1]); F.c = [-60, terrainH(6, 1) + 11, (F.q[2] - .5) * 8] }
   /* the woods hold their breath: a few spells in which nothing calls, not even the insects */
   WLF.calm = []; for (let t = u(90, 240); t < len * .93; t += u(170, 330)) { const d = u(35, 95); WLF.calm.push([t, t + d]); t += d }
   if (G.inf) { WLF.crows = WLF.crows.slice(0, cn ? 0 : 1); const o = cn * WLF_SPAN; for (const c of L) c.t += o; for (const c of WLF.calm) { c[0] += o; c[1] += o } }
@@ -199,7 +204,7 @@ function wlfVoices(dt, cam, t, dawn) {
 }
 /* fireflies over the wet grass by ponds, moths that circle a lit lamp: points of light, nothing else (called with the frame's lights) */
 function wilSparks(cam, parts, LC) {
-  if (SEA.n || !wilOn() || !WIL.s || env.dk < .4) return; const t = G.t, n = Q === QUAL.low ? 5 : 12;
+  if (SEA.n || !wilOn() || !WIL.s || env.dk < .4) return; const t = wlfNow(), n = Q === QUAL.low ? 5 : 12;
   PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 60 + P.R) return; for (let i = 0; i < n; i++) { const r = q => h3(i, q, 60 + k), a = r(1) * TAU, R = P.R * (.95 + r(2) * .9), x = P.x + sin(a + sin(t * .05 + i) * .25) * R + sin(t * .4 + i * 2) * 1.2, z = P.z + cos(a + sin(t * .05 + i) * .25) * R + cos(t * .33 + i) * 1.2, u = frac(t * (.16 + r(3) * .08) + r(4)), g = smooth(0, .06, u) * smooth(.24, .10, u); if (g < .02) continue; const p = [x, max(terrainH(x, z), P.L || -99) + .5 + r(5) * 1.4 + u * 1.2, z], d = dist(p, cam); parts.push({p, s: .035 + d * .0032, t: 0, c: [.75 * g, 1.15 * g, .16 * g, 1]}) } });
   let m = Q === QUAL.low ? 3 : 8; for (const L of LC) { if (m <= 0) break; if (L.fl || L.d || L.c[0] < 12 || L.r < 30 || dist(L.p, cam) > 26) continue; for (let i = 0; i < 4 && m > 0; i++, m--) { const w = T0 * (2.1 + i * .37) + i * 9, R = .28 + .22 * sin(w * .37 + i), p = add(L.p, [sin(w) * R + .1 * sin(w * 3.7), .1 + .25 * sin(w * 1.31 + i), cos(w * 1.13) * R]); parts.push({p, s: .016 + .006 * sin(T0 * 60 + i), t: 2, c: [.8, .62, .4, .9]}) } }
 }

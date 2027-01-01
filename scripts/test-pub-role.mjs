@@ -99,13 +99,23 @@ test('the Skinwalker', () => {
   plays(B, '  their stick moves it'); agree('  then'); const f = A.E('monsters()[0].form|0'); B.E(`IN.e.q=1;0`); run(3.6); ok((A.E('monsters()[0].form|0') != f) && B.E('(G.me.form|0)==' + (1 - f)), '  and their button changes its shape', [f, A.J('[monsters()[0].form|0,monsters()[0].fm]'), B.J('[G.me.form|0,G.me.fm]')]);
   leaves(B); run(1); const m = mon(A); ok(m.bot && m.ai && A.E('isSkin(monsters()[0])') && m.name == 'The Skinwalker', '  they leave: the AI has it again, under its own name', m);
 });
+test('the Shrike', () => {
+  /* taken over high in the air, and left there again */
+  open('h', {kind: 3}); run(1); A.E(`{const m=monsters()[0];let p=null;for(let i=0;i<3000&&!p;i++){const a=i*2.4,r=40+i*.1,x=sin(a)*r,z=cos(a)*r;if(rimDist(x,z)>-60||coverOver([x,terrainH(x,z),z])||structNear(x,z,16))continue;let f=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<10)f=0});if(f)p=[x,terrainH(x,z)+25,z]}window.__open=[p[0],terrainH(p[0],p[2]),p[2]];m.pos=p;m.vel=[0,0,0];setState(m,'ok');m.ground=false;shrikeSet(m,{air:1,perch:0,dive:0,ld:0})}0`);
+  const up = (q, i = 0) => q.J(`(m=>[wingOf(m).air||wingOf(m).perch,Math.round(m.pos[1]-terrainH(m.pos[0],m.pos[2])),m.state,Math.round(m.life)])(monsters()[${i}])`);
+  join(B, 'm'); wait(B); ok(A.E('isShrike(monsters()[0])') && B.E('isShrike(G.me)') && !B.E('G.me.sub') && said(B, /You are the Shrike/), 'somebody else is it, and hears so', [B.J('[G.me.mtype,G.me.sub||0]'), B.J('__said')]); gives('  at a good moment'); agree('  then');
+  /* (wherever the AI had left it, under a trunk or in the middle of landing: on its feet in the open) */
+  A.E(`{const m=monsters()[0];m.pos=[...__open];m.vel=[0,0,0];m.wv=[0,0];m.anim=null;m.ground=true;setState(m,'ok');shrikeSet(m,{air:0,perch:0,dive:0,ld:0})}0`); run(.5);
+  if (!B.E('wingOf(G.me).air')) { B.E('IN.e.q=1;0'); run(.5) } B.E('IN.d={jump:1};0'); run(3); B.E('IN.d={};0'); run(.5); const a = up(A), b = up(B); ok(a[0] && b[0] && a[1] > 12 && Math.abs(a[1] - b[1]) < 2, '  it flies up where its player wants, the same on both pages', [a, b]);
+  leaves(B); run(.3); const c = up(A), l = A.E('monsters()[0].life'); run(6); const m = mon(A); ok(c[0] && m.bot && m.ai && m.name == 'The Shrike' && A.E('monsters()[0].life') >= l - 1 && A.E('alive(monsters()[0])'), '  they leave while it is up there: the AI flies on with it, unhurt', [c, up(A), m]);
+});
 test('taken over', () => {
   open('h'); run(1); A.E(`{const m=monsters()[0];m.life=Math.round(m.maxLife*.6);m.gore=.4}0`); const m0 = mon(A), ml = A.E('monsters()[0].maxLife');
   ask(B, 'm'); deliver(); run(.05, {slow: [B]}); const m1 = mon(A); ok(m1.own == 'p2' && m1.sub && m1.ai && m1.id == m0.id && Math.hypot(m1.p[0] - m0.p[0], m1.p[2] - m0.p[2]) < 3, 'it is kept for them at once, and the AI goes on while their page is still building the woods', m1);
   run(3, {slow: [B]}); ok(mon(A).ai && A.J('__give').length == 0, '  for as long as that takes'); ok(A.E('G.ents.filter(e=>!e.left).length') == A.E('G.setup.ents.length') && !B.E('G.me&&G.me.mon&&0'), '  nobody new is added');
   const l0 = mon(A).life; wait(B); const m2 = mon(A); ok(B.E('!!G.me&&!!G.me.mon&&!G.me.sub') && !m2.ai && !m2.sub && m2.id == m0.id, 'then it is theirs, the same one', m2);
   ok(Math.abs(m2.life - l0) < ml * .25 && m2.life < ml, `  with its wounds (${m0.life}, ${m2.life} of ${ml})`); ok(m2.pow && m2.name == 'Bram' && mon(B).name == 'Bram' && !A.E('aiIsBot(monsters()[0].id)'), '  under their name, with night sight');
-  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram is the (monster|Pale One) now\.$/), '  and everybody hears it', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
+  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram is the (monster|Pale One) now\.$/), '  and everybody hears it (nothing is secret in the public game: 396)', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
   ok(B.E('nsCanPredict(G.me)||G.me.state!="ok"') && B.E('chatWho&&G.me.mon'), '  and on their own screen it answers at once');
   join(C, 'h'); ok(!C.E('G.me.mon') && !said(C, /taken/), 'a person who asked for a person: a person'); ok(C.J('monsters().map(m=>[m.name,m.own])')[0][1] == 'p2', '  who knows who the monster is'); agree('  three');
 });

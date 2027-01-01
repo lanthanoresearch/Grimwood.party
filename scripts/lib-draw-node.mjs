@@ -13,7 +13,7 @@ export async function drawer(g) {
   const PC = {torch: [150, 104, 62], stick: [140, 104, 70], flash: [70, 74, 80], shotgun: [92, 78, 66], revolver: [120, 122, 128], axe: [150, 120, 84], tq: [230, 120, 40], med: [220, 225, 220]};
   const qrot = (q, v) => { const [x, y, z, w] = q, tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]); return [v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx] };
   const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l) };
-  async function shot(path, {from, at, fov = .5, own = 0, w = 300, h = 340, cloth = 0, dt = 0} = {}) {
+  async function shot(path, {from, at, fov = .5, own = 0, w = 300, h = 340, cloth = 0, dt = 0, fine = 0} = {}) {
     ev(`canvas.clientWidth=${w};canvas.clientHeight=${h};CAMV.force=${own ? 'null' : JSON.stringify([from, sub(at, from), fov])};${own ? '' : 'CAMV.hide=null;'}__S=null;draw(${dt});CAMV.force=null;0`);
     const S = ev('__S'); if (!S) throw Error('nothing drawn: ' + g.errs.slice(-2).join(' | '));
     const cam = [...S.cam], D = own ? norm([...ev('CAMV.D')]) : norm(sub(at, from)), hx = ev('CAMV.hx'), hy = ev('CAMV.hy'), R = norm(cross(D, own ? [0, 1, 0] : [0, 1, 0])), U = cross(R, D);
@@ -41,6 +41,12 @@ export async function drawer(g) {
     /* the ground, in squares of half a metre */
     { const c0 = [cam[0] + D[0] * 3, cam[2] + D[2] * 3], N = 28, P = [], I = []; const x0 = Math.floor(c0[0] * 2) - N / 2, z0 = Math.floor(c0[1] * 2) - N / 2, hs = ev(`{const q=[];for(let j=0;j<=${N};j++)for(let i=0;i<=${N};i++)q.push(terrainH((${x0}+i)/2,(${z0}+j)/2));q}`); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) P.push((x0 + i) / 2, hs[j * (N + 1) + i], (z0 + j) / 2); const cs = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; I.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1) }
       tri(P, I, i => (i % (N + 1) + (i / (N + 1) | 0) + x0 + z0) & 1 ? [96, 112, 74] : [84, 100, 66]) }
+    /* fine: also what stands on the ground there (floors, logs, stones, cars), as somebody's feet would find it, every 7 cm, and the trunks */
+    if (fine) { const N = 64, x0 = at[0] - N * .035, z0 = at[2] - N * .035, hs = ev(`{const q=[];for(let j=0;j<=${N};j++)for(let i=0;i<=${N};i++){const x=${x0}+i*.07,z=${z0}+j*.07,t=terrainH(x,z),h=surf(x,z,${at[1]}+.5);q.push(h>t+.015?h:-1e9)}q}`), P = [], I = [];
+      for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) P.push(x0 + i * .07, hs[j * (N + 1) + i], z0 + j * .07);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, V = [a, a + 1, a + N + 1, a + N + 2], H = V.map(v => P[v * 3 + 1]); if (H.some(h => h > -1e8)) { const lo = ev(`terrainH(${x0 + i * .07},${z0 + j * .07})`); V.forEach(v => { if (P[v * 3 + 1] < -1e8) P[v * 3 + 1] = lo }); I.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2) } }
+      tri(P, I, i => (i % (N + 1) >> 2) + ((i / (N + 1) | 0) >> 2) & 1 ? [140, 122, 98] : [126, 109, 86]);
+      for (const [x, y, z, r] of ev(`{const q=[];treesNear(${at[0]},${at[2]},t=>{if(hypot(t.x-(${at[0]}),t.z-(${at[2]}))<2.2)q.push([t.x,t.y,t.z,t.r])});q}`)) { const P = [], I = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * 6.2832; P.push(x + Math.sin(a) * r, y - .2, z + Math.cos(a) * r, x + Math.sin(a) * r, y + 2.2, z + Math.cos(a) * r); if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1) } tri(P, I, () => [98, 74, 52]) } }
     for (const e of S.ents) {
       if (e.gib || Math.hypot(e.pos[0] - cam[0], e.pos[2] - cam[2]) > 9) continue; if (e.mon) { const P = [], I = []; continue }
       ev(`__E1=G.ents.find(e=>e.id==${JSON.stringify(e.id)});0`); const ap = ev('__E1.ap'), m = ev('morphOf(__E1.ap)'), mw = {w: [m[0], Math.max(m[1], 0), Math.max(-m[1], 0), m[3], 0], y: m[1], z: 0}, B = Float32Array.from(e.rig.B), hide = own && e.id == ev('G.me.id');

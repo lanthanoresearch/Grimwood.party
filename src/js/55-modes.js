@@ -210,6 +210,7 @@ function modeStep(dt) {
     if (!up) for (const m of monsters()) if (alive(m)) for (const h of hunters()) if (alive(h) && !h.away && !h.left && dist2(h.pos, m.pos) < WAKE_NEAR) { up = true; break }
     if (up) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
   }
+  fenced('knowing', knowStep);   // what everybody has seen and been told (55h)
   if (coldOn()) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
   /* the dead come back while they have lives left (55e), somewhere else: not those who left the game, and someone disconnected
      when they are here again (94c-leave) */
@@ -219,10 +220,10 @@ function modeStep(dt) {
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
-  if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
+  if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; helpDid(ent(r.litBy)); modeSend({e: 'done', i}) } });
   if (S.k == 'reach') for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held') continue;
-    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; modeSend({e: 'done', i, by: h.id}) } } });
+    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; helpDid(h); modeSend({e: 'done', i, by: h.id}) } } });
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
   if ((S.k == 'wait' || S.k == 'board') && G.t >= D.wt) {
@@ -278,7 +279,7 @@ function modeAct(e) {
 /* the host: a task held long enough */
 function modeDo(e, x) {
   const S = curStage(), D = G.md; if (!S || !S.T || D.d[x.i] || x.st != null && x.st != D.st) return;   // (the task moved on while they held Use)
-  const T = S.T[x.i]; if (!T) return;
+  const T = S.T[x.i]; if (!T) return; helpDid(e);
   if (T.k == 'search') {
     /* (never a search that cannot be finished: when the places left are fewer than what is still missing, it is here) */
     const left = S.T.filter((q, i) => !D.d[i]).length, miss = S.need - D.d.filter(v => v == 1).length, has = T.has || left <= miss;
@@ -357,7 +358,7 @@ function modeCrew(S, T, e) {
   let best = null, bd = 1e18;
   for (const [x, i] of T) {
     const ids = C.by[i] = (C.by[i] || []).filter(keep);
-    if (ids.length < 2) for (const h of H.filter(h => able(h) && !ids.includes(h.id)).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= 2) break; ids.push(h.id) }
+    if (ids.length < 2) for (const h of H.filter(h => able(h) && !ids.includes(h.id) && knowsTask(h, x)).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= 2) break; ids.push(h.id) }
     if (ids.includes(e.id)) { const d = dist2(x.p, e.pos); if (d < bd) { bd = d; best = [x, i, d] } }
   }
   return best;
@@ -387,7 +388,9 @@ function modeAI(e, A, I, face, scan, dt) {
   }
   if (M.howl) return huntAI(e, A, I, face, scan);
   if (!S || !S.T || S.k == 'wait') return false;
-  const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
+  /* only what they know of (55h): until then they search with their crew (51-team). One somebody else has emptied meanwhile stays worth the walk until
+     they get there or hear of it. And only what is theirs to do (55i) */
+  const K = knowOf(e), T = S.T.map((x, i) => [x, i]).filter(([x, i]) => (!G.md.d[i] || G.md.d[i] == 2 && !K.E.has(kpK(x.p))) && K.T.has(kpK(x.p)) && helpMay(e, S, x, i)); if (!T.length) return false;
   /* who goes: everyone for a way out, the nearest two for anything else (a lone bot never does all of it while you wait) */
   const all = S.k == 'board' || S.k == 'reach' && S.esc;
   let tgt = T.map(([x, i]) => [x, i, dist2(x.p, e.pos)]).sort((a, b) => a[2] - b[2])[0];
@@ -395,11 +398,12 @@ function modeAI(e, A, I, face, scan, dt) {
     if (!(tgt = modeCrew(S, T, e))) return false;
     if (S.k == 'fire' && !(e.lt && e.lt.k == 'torch' && e.lt.lit)) return false;   // 50-ai's own wants find them a flame first
   }
-  const x = tgt[0]; A.why = 'task';
+  /* where they think it is: right once they have seen it */
+  const x0 = tgt[0], q0 = K.T.get(kpK(x0.p)), x = q0.sure ? x0 : {...x0, p: q0.p}; A.why = 'task'; if (!q0.sure) knowMiss(K, x0, e, dt); if (!q0.sure && dist2(x.p, e.pos) < 4) { scan(); return true }
   if (S.k == 'fire') { if (dist2(x.p, e.pos) > 1.9) go(e, I, x.p, tgt[2] > 30 && e.en > 30, 1.4); else { face(x.p, .1); I.use = 1 } return true }
   if (S.k == 'reach' || S.k == 'board') { if (dist2(x.p, e.pos) > 3) go(e, I, x.p, tgt[2] > 25 && e.en > 25, 2); else scan(); return true }
   if (dist2(x.p, e.pos) > 1.6) { go(e, I, x.p, tgt[2] > 30 && e.en > 30, 1.1); return true }
-  face(x.p, .3); const q = interact(e); if (q && q.a == 'mode') I.use = 1; return true;
+  face(x.p, .3); const q = interact(e); if (q && q.a == 'mode') I.use = e.usedE && !e.use ? 0 : 1; return true;   /* (let go and take hold again: the next job can be at the same place) */
 }
 
 /* Hunt: the AI hunters go after it. Where one of them last saw it; else where it last howled, then searching round
@@ -556,8 +560,8 @@ function modeLights(cam, LC, parts, dt, props) {
     const g = smooth(4, 30, d);   // close up the glass itself is the light; the halo is for far away
     parts.push({p, s: .05 + d * .0055, t: 0, c: [2.2 * f * (.25 + .75 * g), 1.3 * f * (.25 + .75 * g), .55 * f * (.25 + .75 * g), 1]});
     /* (over the place, not inside it: the smoke and the beam stand beside a building's door) */
-    if (!x.sg) { const r = Ln.in && x.ri && reg(x.ri[0], x.ri[1]), a = r ? atan2(-r.z, -r.x) : 0, R = r ? r.R + 2.5 : 0, sx = r ? r.x + cos(a) * R : Ln.p[0], sz = r ? r.z + sin(a) * R : Ln.p[2]; x.sg = [sx, terrainH(sx, sz), sz] }
-    taskSigns(x.sg, dist(x.sg, cam), cam, parts, LC, i, x.k == 'fire');
+    const sg = taskSg(x);
+    taskSigns(sg, dist(sg, cam), cam, parts, LC, i, x.k == 'fire');
     if (g > .05) parts.push({p, s: .03 + d * .0012, t: 0, c: [9 * f * g, 6 * f * g, 3 * f * g, 1]});
   });
 }

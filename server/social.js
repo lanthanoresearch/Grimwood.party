@@ -110,7 +110,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
     a.made ||= now0; a.seen ||= now0;
     // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
-    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); a.rl = rlOf(a.rl); if (!Array.isArray(a.lo)) delete a.lo; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
+    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); a.rl = rlOf(a.rl); if (!Array.isArray(a.lo)) delete a.lo; if (!a.look || !Array.isArray(a.look.L)) delete a.look; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
     if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
@@ -230,7 +230,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     if (nameOwner(name, a.id)) return {ok: 0, err: 'That name is taken.', code: 'taken', name, state};
     return {ok: 1, name, state};
   }
-  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: stFor(a), at: a.at || 0, made: a.made, nm: nameState(a),
+  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, lo: a.look || undefined, set: a.set || null, st: stFor(a), at: a.at || 0, made: a.made, nm: nameState(a),
     devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length, age: ageView(a)});
   /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
      Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
@@ -325,6 +325,12 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft', 'wm'], at = k => o[k] ?? (k == 'wm' ? 0 : 2); for (const k of F) lim(k, 0, 5);
     for (let n = F.reduce((q, k) => q + at(k), 0); n > 14; n--) { const k = F.reduce((m, f) => at(f) >= at(m) ? f : m, F[0]); o[k] = at(k) - 1 }
     return o;
+  };
+  /* the person and every loadout, the same on all devices of an account (owner message 394): {at: when they last changed, p: the body,
+     L: the loadouts, cur: the one worn}. Only for the account's own pages; each makes a legal one of it (80-settings losOf, cleanAp) */
+  const lookIn = v => {
+    const lo = clip(v, 12000); if (!lo || typeof lo != 'object' || !Array.isArray(lo.L) || !lo.L.length) return null; const now = Date.now(), at = +lo.at;
+    return {at: at > 0 ? Math.min(at, now) : 1, p: obj(lo.p), cur: txt(lo.cur, 24), L: lo.L.slice(0, 6).map(l => { l = obj(l); return {id: txt(l.id, 24), name: txt(l.name, 40), ic: txt(l.ic, 12), ap: obj(l.ap), on: l.on} })};
   };
   /* a loadout somebody shares: what is worn and carried, never the body or the feats behind it. Small whole numbers and nothing else;
      the page that gets it makes a legal one of it for its own person (cleanAp), as with every look from somebody else */
@@ -436,7 +442,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
   function newAccount(ws, m) {
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
     let name = txt(m.name, NAME_MAX); if (!fold(name) || nameOwner(name)) name = randomName();
-    const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
+    const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), look: lookIn(m.lo) || undefined/* (a.lo holds the loadouts friends sent: loWait) */, set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}, nmc: {day: dayKey(now), n: 0}};
     a.st = stOf(null); a.rl = rlOf(null); a.ns = []; achAdd(a, m.ach);
@@ -551,7 +557,11 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
         const r = nameRule(a, want);
         if (r.ok) { a.name = r.name; a.nmc = {day: r.state.day, n: r.state.n + 1}; } else { nameErr = r.err; nameCode = r.code; }
       }
-      const ap = apIn(m.ap), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
+      const ap = apIn(m.ap), st = clip(m.set, 20000), lo = lookIn(m.lo), old1 = a.look && lo && lo.at < a.look.at; if (st) a.set = st;
+      /* the newest person and loadouts count, whatever else a device has to say: one that was away with older ones gets these back with
+         the answer. (A page from before all this sends only what it wears: the loadouts are asked for anew then) */
+      if (!old1) { if (!lo && a.look && ap && JSON.stringify(ap) != oldAp) delete a.look; if (ap) a.ap = ap; if (lo) { const is = JSON.stringify([lo.p, lo.L, lo.cur]), was = a.look && JSON.stringify([a.look.p, a.look.L, a.look.cur]); a.look = lo;
+        if (is != was) for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'lo', ok: 1, lo, ap: a.ap}) } }
       achAdd(a, m.ach);
       a.at = +m.at || Date.now(); save();
       const nameChanged = a.name !== old;

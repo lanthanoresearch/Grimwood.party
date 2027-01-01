@@ -1054,3 +1054,82 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **379.** (Dec 31, about 12:29 PM Central)
 
 > Make sure on by default there's a toggle so that players joining your game or whatever can't necessarily tell which kind of monsters are playing. You can turn it off so everybody can see the monster and stuff. It might say this person as this monster, but it should be hidden by default.
+
+**380.** (Dec 31, about 3:03 PM Central)
+
+> on the main site, whenever I get a message, the phone icon, the icons, so just make sure that doesn't glitch out and happen.
+
+**381.** (Dec 31, about 3:42 PM Central)
+
+> Can you keep working on more updates till then?
+
+**382.** (Dec 31, about 3:50 PM Central; on trees that fall)
+
+> The monsters shouldnt be able to just knock trees down wly nilly. Only if there like dead and able.
+
+**383.** (Dec 31, about 4:05 PM Central)
+
+> And then when it comes to a couple other things, when it comes to like rare body armor, like the rare body armor, heat and night vision in one pair of goggles, those should be paired with like the legendary Gatling gun. Those are like the rare items. You can never start with them, and there's going to be like 1, maybe 2 of them around the map, and they're legendary. Climbing onto cars should work. You should be able to climb under cars as well, or crawl under cars. For some reason that wasn't working. I'm not sure if that's because I had a gun on my back or what. Just make sure that's a thing. Monsters that can hurt each other, again, that should be in friendly fire. I guess that should be a pair for humans, or a toggle for humans and for monsters, friendly fire for each, I guess. It should be on for humans, off for monsters by default. And I don't know what you mean by a realistic switch that turns off helping words. That should just be a toggle in settings or whatever that you can turn off the words that help you or whatever. I think. I don't remember what my original plan there was. When it comes to trees, you shouldn't just be able to go knock down trees with an axe willy-nilly. It should take some time. You have to dedicate 30 seconds to a minute or however long to getting the tree to come down. For the flares, like when it comes to the get to the flares mission or escape or whatever that mode is, that should pretty much be you can see a helicopter. The helicopter should like circle the flares for a bit and then fly off. It should have like a spotlight or whatever, and that's one way it can help you spot the flares is by the helicopter and stuff. It can like fly around the forest for a second or a minute or however long, and then it can come back and hover around the flares, and it can go back. It can just kind of like a search helicopter. And when a person climbs up, it can fly like way off the map or something, and then has to wait until it can come back and get some more players and stuff. And make sure like the way it works is like it flies off the map and then maybe down until like even if a player was on the edge of the world, they can't see it, like just disappear or something unrealistic or something. And the way it should work is if there's multiple players in the flares area or getting close to the flares area, the helicopter should like wait around if it can see them or whatever and pick up multiple people and then fly off, because the players will have to wait around. So it becomes like an escape, but a realistic escape and not like an instant win whenever you get to the flares. Like the monsters can still come and like rip you up, and the helicopter can also pick you up like slightly outside the flares and stuff like that, just realistically if it can see you and stuff. Just different things like that. When it comes to the missions or the objectives one, make sure that your minimum number of objectives is 2, because if it's 1, it's kind of like escape, but a different mode. So make the minimum number 2, make the maximum 10. And then have it where pretty much you can either do the objective and turn the smoke off, or you can just do the objective if you're on the fly, but you have to actively turn off the blue smoke flare or whatever to make the smoke stop. So like if you're planning it with your friends, you all can go do your objectives, turn off your smoke so no one gets confused, and then like the end of it will just like it ends whenever everybody has all the pieces. I don't know. Make it make sense though. Like everybody collects the pieces to hardware or software that somebody needs or something. I don't know, but it needs to make sense. Kind of like the escape makes sense. Mission makes sense. It's not really about you surviving. It's about you accomplishing goals. Other than that, I think everything's good. So just try to keep going. And woods should already be like full of blocks and trees and look like woods or whatever. And same thing for different types of land. And the only difference when you turn up the density of objects and stuff would be like the man-made objects, like how dense are the man-made objects, or objects you'll find around the place, or objects to pick up and stuff like that. That's what that does. It doesn't really change the density of the forest in general or of the landscape or stuff like that. But yeah, and yes, the trees that are dead should be dead and obvious that they're dead, but not like super obvious, like it doesn't need to be glowing or anything. But mostly like realistically dead. Also, there should be a toggle in the menu for objects glowing. Right now, objects glow, they flash to show that you can pick them up or whatever. I want that to be changed to like the item itself flashes, so there's not like a glow around them, but the object itself like flashes, kind of like an object in games do or whatever. But that should be a toggle. You can turn it off by default. And all these different things for the HUD or whatever, like these words or whatever, there should be a master toggle, which is realistic mode, and that if you toggle that on, it turns everything off or whatever, and you play with no on-screen prompts at all, and minimal everything. So, touchscreen, you still have the touchscreen controls, obviously. For anything else, you have pretty much nothing. If you want to see something in your inventory, you have to pause. Make sure that if you pull something off your back, if you do anything, if you pull something off your belt, or you do something, you need to be able to see what you just grabbed. Because I've had it where I know there's a rifle on my back, and I pull it off, but the only reason I know it was rifle is because I visually knew it was on my back. And while that's realistic, I know a lot of players aren't going to like that. And again, if you want realism, you can turn that off and actually have to look at what's in your hands. So, just, make it realistic.
+
+**384.** (Dec 31, about 4:10 PM Central)
+
+> Make sure multiple people chopping the same tree speeds it up. And kind of the reason for adding it is I don't want monsters in hunt mode to be able to escape from people just by climbing a tree. And so pretty much there's nowhere the people can hide, but there's nowhere a monster can hide either. At least not from guns.
+
+**385.** (Dec 31, about 4:27 PM Central)
+
+> How long is the shrike going to take? And why not work on the other stuff first? They don't need another monster. They have 3. If you can do the other stuff, unless it's really quick.
+
+**386.** (Dec 31, about 4:42 PM Central)
+
+> Okay, go ahead and merge the AI people finding missions and different kills, monsters throwing bodies, and merge those into the next update. And then when that update is ready, push them all at once to avoid multiple updates. And then the next update, if there is another update, I'll tell you when to push it, or push them if there's no players playing right now.
+
+**387.** (Dec 31, about 5:05 PM Central, two messages)
+
+> The game has completely froze on my pc twice
+
+> With like 5 people it freezes my lobby or settings or whatever.
+
+**388.** (Dec 31, about 5:10 PM Central)
+
+> Also, boddies float in the air and act unnaturally. That can go in the update later. Or push it all as an update at once
+
+**389.** (Dec 31, about 5:24 PM Central)
+
+> Aiming with shotgun is broken too
+
+**390.** (Dec 31, about 5:30 PM Central)
+
+> Amd a whole camp and stuff is into the ground because the ground is a hill.
+> Fix the big issues first
+
+**391.** (Dec 31, about 5:40 PM Central; the freeze fix was not live yet)
+
+> Now lobby seems fine
+
+**392.** (Dec 31, about 5:42 PM Central)
+
+> Amd aiming too. So it was probably nothing? I did hit get newest update and it said I had it
+
+**393.** (Dec 31, about 5:47 PM Central; "the new 2": the Pale One and the Skinwalker)
+
+> And fix the Beast's head. Its mouth looks dislocated. The new 2 look great
+
+**394.** (Dec 31, about 7:05 PM Central)
+
+> Make sure devices sharing a profile keep the body and laodouts the same, but the settings for stuff can be changed. So like graphics quality, controls, etc.
+
+**395.** (Dec 31, about 7:12 PM Central)
+
+> Whats ready for the next update, whats still being prepped for it to? And whats coming after?
+
+**396.** (Dec 31, about 7:14 PM Central)
+
+> Release as you can, no one is playing. And the hidden monster toggle should be off by default
+
+**397.** (Dec 31, about 7:38 PM Central; answered: yes, in tonight's update)
+
+> Did you fix the dead people floating and bodies doing unnatural stuff?
+
+**398.** (Dec 31, about 8:17 PM Central)
+
+> Also, make sure the notification logo is like the app icon. Its got the tree and stuff. And matches.

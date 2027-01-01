@@ -2,12 +2,16 @@
    A huge chest with nothing alive in it: the air goes through it as through a hollow trunk, its breath rattles, its bones knock and
    its weight drags. The change is bones breaking and setting. As a person it is silent like one, but for a hum or a short
    call now and then, close by, that is almost right (skhum: no words in it).
-   labSkin(L) is part of the sound lab (60-audio): it runs in the worker too, so it may use nothing from the game. */
+   Once fetched they are recordings (assets/audio/skin.mp3: scripts/audio/bake.py, skin()), wanted when one is in the night (64b
+   auRecMon). labSkin(L), part of the sound lab (60-audio), makes what plays until then: it runs in the worker too, so it may use
+   nothing from the game. */
 function labSkin(L) {
-  const {buf, noise, biq, envl, norm, fade, mix, drive, crack, modes, layer, vox, rr, rnd, job} = L;
+  const {buf, noise, biq, envl, norm, fade, mix, drive, crack, modes, layer, rr, rnd} = L;
+  /* every take is a little bigger or smaller than the one before (tk); at 16 kHz there is nothing to hiss */
+  let tk = 1; const job = (n, f, c) => L.job(n, i => { tk = [1, .9, 1.11, .95, 1.06][i % 5]; return f(i) }, c, 5, 16000), vox = o => biq( L.vox({soft: 1, ...o, f0: o.f0.map(([t, f]) => [t, f * tk]), len: Math.round(o.len / Math.sqrt(tk))}), 'lp', 2500, .6);
   const N = (d, k) => noise(d, k);
   /* a bone goes: a dull knock and a dry split, one after the other */
-  const bone = (o, t, g) => { for (let i = 0; i < 2 + rnd() * 5; i++) { const q = t + i * rr(.006, .034); modes(o, q, [[rr(170, 260), .016, .8], [rr(430, 760), .009, 1], [rr(1200, 1900), .005, .7], [rr(2700, 4100), .003, .45]], g * rr(.35, 1), .8); for (let k = 0; k < 7; k++) crack(o, q + rnd() * .018, rr(1700, 7000), .0009, g * .4 * rnd()) } };
+  const bone = (o, t, g) => { for (let i = 0; i < 2 + rnd() * 5; i++) { const q = t + i * rr(.006, .034); modes(o, q, [[rr(170, 260), .016, .8], [rr(430, 760), .009, 1], [rr(1200, 1900), .005, .7], [rr(2700, 4100), .003, .45]], g * rr(.35, 1), .8); for (let k = 0; k < 7; k++) crack(o, q + rnd() * .018, rr(1100, 4600), .0011, g * .3 * rnd()) } };
   /* loose bones knocking together, small */
   const knock = (o, t, g) => { modes(o, t, [[rr(520, 900), .006, 1], [rr(1500, 2300), .003, .5]], g, .4) };
   /* air through something long and hollow: noise in a few narrow bands that belong together */
@@ -41,7 +45,7 @@ function labSkin(L) {
     const d = 2.75, o = buf(d + .4); let t = .02 + .04 * i;
     while (t < d - .15) { const u = t / d; bone(o, t, .35 + .65 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * rr(.45, 1)); t += rr(.06, .30) * (u > .3 && u < .75 ? .65 : 1.25) }
     let q = .2; while (q < d - .2) { crack(o, q, rr(380, 2600), rr(.001, .004), .16 * Math.sin(Math.PI * q / d) * rnd()); q += rr(.002, .009) }   // sinew and hide
-    const w = biq(N(d), 'bp', 900, .8); envl(w, [[0, 0], [.7, .7], [1.4, 1], [2.2, .5], [d, 0]]); mix(o, norm(w, 1), 0, .10);
+    const w = biq(biq(N(d), 'bp', 800, .8), 'lp', 2200, .6); envl(w, [[0, 0], [.7, .7], [1.4, 1], [2.2, .5], [d, 0]]); mix(o, norm(w, 1), 0, .10);
     const x = vox({dur: d, len: 56, wide: 1.2, f0: [[0, 38], [.8, 60], [1.5, 47], [2.2, 74], [d, 50]], shape: [[0, 'u'], [1, 'o'], [1.8, 'e'], [d, 'm']], amp: [[0, 0], [.5, .8], [1.2, .5], [1.7, 1], [d, 0]], voice: .6, breath: 1.1, rough: .9, jit: .05}); mix(o, norm(x, 1), .1, .34);
     return fade(norm(drive(o, 1.5), .94), .002, .25);
   }, 3);
@@ -61,11 +65,11 @@ function labSkin(L) {
   }, 5);
   /* its weight comes down, and what it does not lift is dragged after */
   job('skstep', () => {
-    const o = buf(.95), f = rr(30, 37); modes(o, .004, [[f, .075, 1], [f * 1.9, .045, .7], [rr(120, 160), .02, .4]], .9, .35); for (let i = 0; i < 90; i++) crack(o, .006 - Math.log(1 - rnd() * .97) * .035, rr(1000, 6500), rr(.0006, .003), .34 * Math.pow(rnd(), 2)); if (rnd() < .5) knock(o, rr(.02, .07), .3);
-    const s = biq(N(.62), 'bp', rr(700, 1100), .7); envl(s, [[0, 0], [.10, .7], [.34, 1], [.62, 0]]); mix(o, norm(s, 1), .22, .13); for (let i = 0; i < 80; i++) crack(o, .24 + rnd() * .55, rr(1200, 5600), rr(.0005, .0025), .2 * Math.pow(rnd(), 2));
+    const o = buf(.95), f = rr(30, 37); modes(o, .004, [[f, .075, 1], [f * 1.9, .045, .7], [rr(120, 160), .02, .4]], .9, .35); for (let i = 0; i < 90; i++) crack(o, .006 - Math.log(1 - rnd() * .97) * .035, rr(700, 4200), rr(.0006, .003), .26 * Math.pow(rnd(), 2)); if (rnd() < .5) knock(o, rr(.02, .07), .3);
+    const s = biq(biq(N(.62), 'bp', rr(600, 900), .7), 'lp', 2600, .6); envl(s, [[0, 0], [.10, .7], [.34, 1], [.62, 0]]); mix(o, norm(s, 1), .22, .13); for (let i = 0; i < 80; i++) crack(o, .24 + rnd() * .55, rr(900, 3800), rr(.0005, .0025), .2 * Math.pow(rnd(), 2));
     return fade(norm(drive(o, 1.4), .9), .002, .1);
   }, 5);
-  job('skdrag', () => { const o = buf(.8), s = biq(N(.7), 'bp', rr(800, 1300), .7); envl(s, [[0, 0], [.2, 1], [.7, 0]]); mix(o, norm(s, 1), .02, .22); for (let i = 0; i < 60; i++) crack(o, .02 + rnd() * .65, rr(1300, 5200), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(60, 80), .03, 1]], .3, .1); return fade(norm(o, .6), .01, .1) }, 4);
+  job('skdrag', () => { const o = buf(.8), s = biq(biq(N(.7), 'bp', rr(650, 1000), .7), 'lp', 2600, .6); envl(s, [[0, 0], [.2, 1], [.7, 0]]); mix(o, norm(s, 1), .02, .22); for (let i = 0; i < 60; i++) crack(o, .02 + rnd() * .65, rr(900, 3800), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(60, 80), .03, 1]], .3, .1); return fade(norm(o, .6), .01, .1) }, 4);
 }
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
 Object.assign(SND, {skroar: ['skroar', 2.3, 19, .9], skgrowl: ['skgrowl', 1.2, 7, 1], skrattle: ['skrattle', .85, 5, 1.2], skhurt: ['skhurt', 1.5, 10, 1], skturn: ['skturn', 1.25, 6, 1.2], skpain: ['skpain', .9, 4.5, 1.1], skhum: ['skhum', .42, 2, 1.7], skstep: ['skstep', .95, 5, 1.1], skdrag: ['skdrag', .5, 2.6, 1.25]});

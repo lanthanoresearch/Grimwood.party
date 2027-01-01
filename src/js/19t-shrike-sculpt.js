@@ -1,0 +1,118 @@
+/* ===== The Shrike: the sculpt (docs/work/shrike-body.md) =====
+   A starved, winged thing: a deep keeled chest over a waist one could close two hands round, every rib and knob of the spine
+   standing out, a long corded neck, a narrow skull that runs out into a hooked beak of bare bone with teeth along its edges, a
+   broken crest swept back from the crown. Arms that are all bone and cord down to the knuckles, three hooked claws on each;
+   bird's feet with talons. Distance-field parts at 1/MK of its living size on the joints SHRJ (11h), made into meshes by
+   monMesh (19s). Tags for its shader (19u): 1 sinew, 2 bone under thin skin or bare, 3 the dark inside, 4 scales, 6 claw and
+   beak. hair: how much ragged mane roots here. The wing fingers and the skin between them are made in 19v. */
+const SHN = {};   // its meshes: body, head (coarse), bodyF, headF (fine), claws, clawsC, mouth, mouthC, hair
+const SHR_HS = 1.26, SHR_EYE = [.0420, .030, .0935].map(v => v * SHR_HS);   // its head as big again as it is written below; the middle of its left eye, from the head's joint
+
+function shrParts() {
+  const p = [], P = (a, b, ra, rb, bone, mat, k, o = {}) => p.push({a, b, ra, rb, bone, mat, k, ...o}), f = v => [-v[0], v[1], v[2]];
+  const MB = b => b >= 5 && b < 8 || b >= 11 && b < 14 ? b + 3 : b == SHRB.fL || b == SHRB.fL + 1 ? b + 2 : b == SHRB.tL ? SHRB.tR : b;
+  return {p, P, M: (a, b, ra, rb, bone, mat, k, o = {}) => { P(a, b, ra, rb, bone, mat, k, o); P(f(a), f(b), ra, rb, MB(bone), mat, k, o) }};
+}
+function shrBody() {
+  const {p, P, M} = shrParts(), J = SHRJ, rnd = rng32(733), at = (a, b, t) => mix3(J[a], J[b], t);
+  /* ---- the trunk ---- */
+  P([0, .955, -.02], [0, 1.04, -.045], .066, .066, 0, 0, .05, {s: [1.10, 1, .92], hair: .95});   // from the loins down to the knees it is ragged with quills, like a bird's breeches
+  M([.045, 1.07, .015], [.118, 1.005, -.01], .021, .017, 0, 0, .035, {tg: 2}); M([.118, 1.005, -.01], [.105, .955, -.06], .017, .018, 0, 0, .03, {tg: 2});
+  P([0, 1.03, -.05], [0, 1.25, -.075], .056, .074, 1, 0, .05, {s: [1.12, 1, .82], hair: .55});
+  P([0, 1.30, -.075], [0, 1.56, -.085], .122, .148, 2, 0, .07, {s: [1.10, 1, 1.0]});
+  P([0, 1.20, .010], [0, 1.46, .108], .016, .026, 2, 0, .06, {tg: 2, hair: .3}); P([0, 1.46, .108], [0, 1.67, .052], .026, .022, 2, 0, .06, {tg: 2, hair: .5});   // the keel its wing muscles hang from
+  M([.055, 1.42, .020], [.190, 1.61, .000], .044, .048, 2, 0, .05); M([.020, 1.49, .088], [.150, 1.64, .030], .022, .028, 2, 0, .05, {tg: 1});   // (thin straps of muscle from the keel to the arms, no chest like a person's)
+  M([.03, 1.655, .050], [.205, 1.660, .005], .013, .013, 2, 0, .020, {tg: 2});                                    // collar bones
+  M([.045, 1.67, -.03], [.20, 1.645, -.03], .062, .056, 2, 0, .05);
+  M([.115, 1.50, -.09], [.195, 1.60, -.055], .052, .05, 2, 0, .05);
+  M([.060, 1.68, -.150], [.135, 1.40, -.178], .022, .013, 2, 0, .035, {tg: 2, hair: .5}); M([.060, 1.68, -.150], [.20, 1.665, -.06], .018, .016, 2, 0, .03, {tg: 2, hair: .5});   // shoulder blades like the stumps of other wings
+  const arc = (sg, i, t) => { const y0 = 1.585 - i * .040, w = sin((i + 1.6) / 9.6 * PI), rx = .112 + .045 * w, rz = .118 + .040 * w; return [sg * rx * sin(t), y0 + .055 * (t / 2.7) ** 1.4 - .055 * cos(t), -.082 + rz * cos(t)] };
+  for (let i = 0; i < 8; i++) for (const sg of [1, -1]) { const t0 = .34 + (i > 4 ? (i - 4) * .30 : 0); let a = arc(sg, i, t0); for (let k = 0; k < 6; k++) { const b = arc(sg, i, t0 + (2.75 - t0) * (k + 1) / 6); P(a, b, .0092, .0092, i > 6 ? 1 : 2, 0, .011, {tg: 2}); a = b } }
+  /* the spine: knobs, and over the shoulders and up the neck long broken quills of horn */
+  const back = (y, x = 0) => { let z = -.5; for (let it = 0; it < 60; it++) { const d = sdAll(p, x, y, z); if (d < .001) break; z += d * .85 } return z };
+  for (let i = 0; i < 17; i++) { const y = .97 + i * .044, z = back(y), h = smooth(1.36, 1.60, y), b = y < 1.09 ? 0 : y < 1.29 ? 1 : 2, L = .014 + h * (.045 + .05 * rnd()); P([0, y, z + .012], [(rnd() - .5) * .02 * h, y - .012 - .05 * h, z - L], .0165, lerp(.010, .0035, h), b, 0, .014, {tg: 2, hair: h * .6, fin: h > .2 ? 5 : 0}); }
+  P([0, .95, -.075], [0, .76, -.150], .026, .015, 0, 0, .03, {tg: 2}); P([0, .76, -.150], [0, .54, -.215], .015, .004, 0, 0, .01, {tg: 2}); for (let i = 0; i < 6; i++) P([0, .90 - i * .058, -.112 - i * .0175], [0, .885 - i * .058, -.130 - i * .0175], .0135 - i * .001, .004, 0, 0, .010, {tg: 2});   // the stump of a tail
+  /* ---- the neck: long, cords and knobs, the windpipe standing out in front ---- */
+  const N = [J.nec, SHR_N2, SHR_N3, J.hea], nb = [3, SHRB.n2, SHRB.n3], nr = [.054, .036, .032, .040];
+  P([0, 1.63, -.055], J.nec, .080, .056, 2, 0, .06, {hair: .8});
+  for (let i = 0; i < 3; i++) { P(N[i], N[i + 1], nr[i], nr[i + 1], nb[i], 0, .035, {s: [.92, 1, 1.05], hair: .75});
+    const ax = norm(sub(N[i + 1], N[i])), bk = norm(cross([1, 0, 0], ax)), o = (q, x, z) => add(q, add([x, 0, 0], mul(bk, z)));   // (bk: to the front)
+    const s = dot(bk, [0, 0, 1]) > 0 ? 1 : -1; M(o(N[i], .027, s * .036), o(N[i + 1], .020, s * .027), .0105, .0088, nb[i], 0, .012, {tg: 1}); M(o(N[i], .041, -s * .010), o(N[i + 1], .028, -s * .007), .0105, .0088, nb[i], 0, .014, {tg: 1}); P(o(N[i], 0, s * .046), o(N[i + 1], 0, s * .034), .0140, .0118, nb[i], 0, .012, {tg: 1});
+    for (let k = 0; k < 3; k++) { const q = mix3(N[i], N[i + 1], (k + .3) / 3), r = lerp(nr[i], nr[i + 1], (k + .3) / 3); P(o(q, 0, -s * r * .85), add(o(q, (rnd() - .5) * .014, -s * (r + .018 + .030 * rnd())), [0, -.020, 0]), .0125, .0036, nb[i], 0, .012, {tg: 2, hair: .9, fin: 6 + i}) } }
+  /* ---- the arms ---- */
+  M([.175, 1.645, -.025], J.shL, .056, .058, 5, 0, .045); M(J.shL, at('shL', 'elL', .55), .056, .040, 5, 0, .04); M(at('shL', 'elL', .4), J.elL, .042, .030, 5, 0, .03);
+  M([.245, 1.58, .020], [.375, 1.24, -.095], .026, .014, 5, 0, .025, {tg: 1}); M([.245, 1.60, -.065], [.40, 1.21, -.175], .024, .013, 5, 0, .025, {tg: 1});
+  M(J.elL, J.elL, .037, .037, 6, 0, .02, {tg: 2}); M([.402, 1.18, -.165], [.402, 1.205, -.245], .021, .003, 6, 0, .014, {tg: 2});   // a spur of bone at the elbow
+  M([.415, 1.12, -.148], [.445, .88, -.105], .036, .030, 6, 0, .03); M([.405, 1.14, -.135], [.462, .60, -.028], .021, .019, 6, 0, .02, {tg: 2}); M([.412, 1.14, -.172], [.478, .60, -.048], .017, .016, 6, 0, .016, {tg: 2});
+  M([.432, 1.10, -.115], [.470, .62, -.012], .012, .009, 6, 0, .010, {tg: 1});
+  M(J.wrL, J.wrL, .033, .033, 7, 0, .02, {tg: 2}); M([.470, .575, -.065], [.476, .53, -.050], .027, .024, 7, 0, .02, {tg: 2});         // the knuckle the wing fingers stand on
+  M([.472, .565, -.028], [.484, .435, .008], .029, .034, 7, 0, .022, {s: [.72, 1, 1.15]});
+  [[-.034, .92], [.002, 1.08], [.038, .96]].forEach(([z, l], j) => { const a = [.483, .430, .010 + z], b = [.485, .430 - .085 * l, .016 + z * 1.15], c = [.485, b[1] - .068 * l, b[2] + .004];
+    M([.480, .47, -.004 + z * .7], a, .015, .0165, 7, 0, .012, {tg: 1}); M(a, a, .0180, .0180, 7, 0, .010, {tg: 2}); M(a, b, .0150, .0128, SHRB.fL, 0, .008, {tg: 4}); M(b, b, .0158, .0158, SHRB.fL, 0, .006, {tg: 2}); M(b, c, .0128, .0112, SHRB.fL + 1, 0, .006, {tg: 4});
+    const m = add(c, [0, -.050, -.010]), e = add(c, [0, -.108 - .02 * (j == 1), -.052]); M(add(c, [0, .010, 0]), m, .0120, .0088, SHRB.fL + 1, 11, .004, {tg: 6}); M(m, e, .0088, .0012, SHRB.fL + 1, 11, .004, {tg: 6}); });
+  /* a thumb's hook at the wrist, forward: it climbs by it */
+  M([.462, .575, .0], [.455, .560, .050], .016, .012, 7, 0, .012, {tg: 2}); M([.455, .560, .045], [.450, .525, .085], .0115, .007, 7, 11, .004, {tg: 6}); M([.450, .525, .085], [.448, .478, .083], .007, .001, 7, 11, .004, {tg: 6});
+  /* ---- the legs: a bird's, bone below the knee ---- */
+  M([.080, .985, -.03], [.112, .90, .005], .060, .052, 11, 0, .05, {hair: .95}); M([.112, .90, .005], at('hiL', 'knL', .75), .058, .040, 11, 0, .04, {hair: .85}); M([.125, .86, .05], [.150, .60, .135], .020, .013, 11, 0, .02, {tg: 1}); M(J.knL, J.knL, .035, .035, 12, 0, .02, {tg: 2});
+  M([.150, .55, .125], at('knL', 'anL', .45), .036, .024, 12, 0, .025); M([.150, .55, .140], J.anL, .017, .015, 12, 0, .015, {tg: 2}); M([.150, .50, .07], [.146, .19, -.090], .013, .010, 12, 0, .012, {tg: 1});
+  M(J.anL, J.anL, .024, .024, 13, 0, .015, {tg: 4}); M([.145, .165, -.095], [.145, .195, -.150], .012, .002, 13, 0, .010, {tg: 2});
+  M(J.anL, [.150, .052, .070], .021, .024, 13, 0, .016, {tg: 4}); M([.150, .048, .075], [.150, .046, .082], .027, .025, 13, 0, .014, {tg: 4});
+  [[-.040, -.30, .90], [.0, -.02, 1.12], [.040, .28, .96]].forEach(([x, q, l]) => { const a = [.150 + x * .55, .044, .085], b = [a[0] + q * .075 * l, .034, a[2] + .075 * l], c = [b[0] + q * .065 * l, .027, b[2] + .065 * l]; M(a, b, .0172, .0148, SHRB.tL, 0, .010, {tg: 4}); M(b, b, .0175, .0175, SHRB.tL, 0, .006, {tg: 4}); M(b, c, .0145, .0125, SHRB.tL, 0, .008, {tg: 4});
+    const m = [c[0] + q * .03, .042, c[2] + .042], e = [c[0] + q * .055, .006, c[2] + .086]; M(c, m, .0125, .0092, SHRB.tL, 11, .004, {tg: 6}); M(m, e, .0092, .0012, SHRB.tL, 11, .004, {tg: 6}) });
+  { const a = [.143, .055, .045], b = [.122, .036, -.030]; M(a, b, .0170, .0145, 13, 0, .010, {tg: 4}); M(b, [.117, .043, -.065], .0125, .0090, 13, 11, .004, {tg: 6}); M([.117, .043, -.065], [.114, .006, -.105], .0090, .0012, 13, 11, .004, {tg: 6}) }
+  return p;
+}
+/* the head, from its joint */
+function shrHeadParts() {
+  const {p, P: P0, M: M0} = shrParts(), h0 = SHRJ.hea, h = SHR_HS, H = (x, y, z) => [x * h + h0[0], y * h + h0[1], z * h + h0[2]], P = (a, b, ra, rb, n, m, k, o) => P0(a, b, ra * h, rb * h, n, m, k * h, o), M = (a, b, ra, rb, n, m, k, o) => M0(a, b, ra * h, rb * h, n, m, k * h, o), hb = 4, jw = 17, rnd = rng32(41), E = SHR_EYE.map(v => v / h);
+  P(H(0, -.045, -.070), H(0, .0, -.03), .032, .050, SHRB.n3, 0, .04, {hair: .8});
+  P(H(0, .040, -.045), H(0, .040, .055), .068, .058, hb, 0, .04, {s: [.98, .96, 1], hair: .35});
+  P(H(0, .030, .06), H(0, .014, .150), .050, .036, hb, 0, .035, {s: [.95, .95, 1], tg: 2});
+  /* the crest: three splinters of the skull, one broken short */
+  P(H(0, .088, .045), H(0, .100, -.06), .012, .017, hb, 0, .02, {tg: 2}); P(H(0, .098, -.05), H(.004, .125, -.20), .018, .011, hb, 0, .014, {tg: 2, s: [.7, 1, 1]}); P(H(.004, .125, -.20), H(.010, .120, -.345), .011, .0012, hb, 0, .008, {tg: 2});
+  P(H(-.034, .078, -.065), H(-.050, .086, -.225), .012, .0012, hb, 0, .010, {tg: 2}); P(H(.034, .078, -.065), H(.048, .082, -.130), .012, .006, hb, 0, .010, {tg: 2});
+  /* brows that come down over the eyes, cheekbones, hollows behind them */
+  M(H(.008, .046, .150), H(.064, .064, .084), .0125, .0120, hb, 0, .018, {tg: 2}); M(H(.064, .064, .084), H(.078, .070, .020), .0120, .0035, hb, 0, .014, {tg: 2});
+  M(H(.036, .000, .128), H(.074, .004, .046), .0095, .0095, hb, 0, .018, {tg: 2}); M(H(.074, .004, .046), H(.064, .012, -.03), .0095, .010, hb, 0, .022, {tg: 2});
+  M(H(.066, -.030, .045), H(.066, -.022, -.01), .020, .018, hb, 0, .014, {sub: 1});
+  M(H(E[0] + .014, E[1] - .001, E[2] + .012), H(E[0] - .006, E[1], E[2] - .012), .0135, .0140, hb, MON_GUM, .006, {sub: 1, tg: 3}); M(H(...E), H(...E), .0105, .0105, hb, MON_EYE, .001);
+  M(H(E[0] - .024, E[1] + .0030, E[2] + .026), H(E[0] + .026, E[1] + .0185, E[2] - .004), .0092, .0092, hb, 0, .006, {tg: 1}); M(H(E[0] - .020, E[1] - .0130, E[2] + .024), H(E[0] + .026, E[1] - .0085, E[2] - .004), .0068, .0070, hb, 0, .006, {tg: 1});   // lids like a hawk's: the upper one comes down over the inner corner
+  /* the beak: bare horn with a ridge, hooked at the end; slits for nostrils */
+  P(H(0, .012, .125), H(0, -.002, .255), .034, .0235, hb, 11, .012, {tg: 6, s: [.92, 1, 1]}); P(H(0, .034, .125), H(0, .016, .265), .012, .010, hb, 11, .012, {tg: 6});
+  P(H(0, -.002, .255), H(0, -.016, .325), .0235, .0150, hb, 11, .012, {tg: 6}); P(H(0, -.013, .318), H(0, -.034, .347), .0152, .0125, hb, 11, .010, {tg: 6}); P(H(0, -.034, .347), H(0, -.062, .354), .0125, .0082, hb, 11, .006, {tg: 6}); P(H(0, -.062, .354), H(0, -.104, .338), .0082, .0012, hb, 11, .004, {tg: 6});
+  M(H(.030, .012, .165), H(.026, .010, .198), .0052, .0040, hb, 11, .003, {sub: 1});
+  /* its mouth and the lower half of it */
+  P(H(0, -.016, .02), H(0, -.028, .26), .024, .012, hb, MON_GUM, .01);
+  M(H(.058, -.004, -.010), H(.046, -.040, .060), .016, .017, jw, 0, .016, {tg: 2}); M(H(.046, -.040, .060), H(.026, -.046, .150), .017, .015, jw, 0, .014, {tg: 2});
+  P(H(0, -.050, .120), H(0, -.046, .255), .0215, .0115, jw, 11, .010, {tg: 6, s: [1.05, .8, 1]}); P(H(0, -.046, .255), H(0, -.034, .305), .0115, .0025, jw, 11, .006, {tg: 6});
+  P(H(0, -.028, .04), H(0, -.036, .14), .013, .010, jw, MON_GUM, .010); P(H(0, -.034, .06), H(0, -.030, .215), .0125, .0045, jw, MON_GUM, .006);   // a thin tongue
+  /* teeth along both edges, thin as fish bones, leaning every way; the shrike's own notch behind the hook is a long one */
+  for (const sd of [1, -1]) for (const upr of [1, 0]) for (let i = 0; i < 9; i++) { const t = i / 8, b = upr ? H(sd * lerp(.036, .013, t), -.018 - .004 * t, lerp(.100, .305, t)) : H(sd * lerp(.036, .009, t), lerp(-.032, -.040, t), lerp(.090, .275, t)); if (rnd() < .14) continue; const L = (upr && i == 7 ? .046 : .013 + .021 * rnd()) * (upr ? 1 : .8), q = madd(b, norm([sd * .22 * rnd(), upr ? -1 : 1, (rnd() - .35) * .55]), L); P(b, q, .0050, .0007, upr ? hb : jw, 11, .002, {tg: 0}) }
+  /* strings of skin from cheek to jaw, a bag of it at the throat */
+  for (const sg of [1, -1]) for (let i = 0; i < 3; i++) { const z = .012 + i * .022, x = sg * (.062 - .004 * i); P(H(x, .002, z), H(x * .98, -.022, z + .006), .0065, .0036, hb, 0, .004, {tg: 1}); P(H(x * .98, -.022, z + .006), H(x * .86, -.046, z + .012), .0036, .006, jw, 0, .004, {tg: 1}) }
+  P(H(0, -.052, .03), H(0, -.066, -.045), .026, .030, SHRB.n3, 0, .03);
+  return p;
+}
+const shrLump = (x, y, z) => { const w = monN3(x * 9 + 3, y * 7, z * 9), r = abs(monN3(x * 20 + w * 2, y * 11, z * 20 + 9) - .5); return (w - .5) * .012 + (.09 - min(.09, r)) * .022 + (monN3(x * 44 + 5, y * 44, z * 44) - .5) * .0045 };
+const shrLumpHead = (x, y, z) => { const e = smooth(.018, .034, hypot(abs(x) - SHR_EYE[0], y - SHRJ.hea[1] - SHR_EYE[1], z - SHRJ.hea[2] - SHR_EYE[2])) * smooth(.36, .30, z); return e * ((monN3(x * 36, y * 36, z * 36) - .5) * .0045 + (monN3(x * 95 + 3, y * 95, z * 95) - .5) * .0022) };
+
+/* ---------- building it, in slices of a few milliseconds (sculptDue, 19s). MS.shr: 1 enough to draw, 2 the fine parts too ---------- */
+let shrP = null;
+const shrikeBuild = () => shrP || (shrP = shrMake().catch(x => { shrP = null; oops('shrike', x) }));
+const shrikeReady = () => MS.shr | 0;
+/* a graphics card with few places for bones gets the 18 every creature has: the rest go with the bone they hang on */
+const SHR_ON = b => b < 18 || CHNB >= BN ? b : b == SHRB.n2 || b == SHRB.n3 ? 3 : b < SHRB.fR ? 7 : b < SHRB.tL ? 10 : b == SHRB.tL ? 13 : 16;
+async function shrMake() {
+  sculptT = performance.now(); MS.shr = 0; for (const k in SHN) SHN[k] = null; shrPrograms(1);
+  const lowQ = Q === QUAL.low, on = q => ({...q, thin: q.fin || (lowQ && q.bone >= SHRB.fL && q.bone < SHRB.n ? q.bone < SHRB.fR ? 1 : q.bone < SHRB.tL ? 2 : q.bone - 21 : 0), bone: SHR_ON(q.bone), fur: q.hair || 0}),   // (thin: quills, and in the coarse body fingers and toes: they would come apart in it. Made with the claws, those of one number together)
+    body = shrBody().map(on), head = shrHeadParts().map(on), K = q => q.mat == 11 || q.mat == MON_EYE || q.thin;
+  const bS = body.filter(q => !K(q)), hS = head.filter(q => !K(q)), B = await monMesh(bS, Q.res * 1.15, .06, false, shrLump), Hd = await monMesh(hS, Q === QUAL.high ? .0072 : .0088, .05, false, shrLumpHead);
+  const groups = new Map(); for (const q of body.filter(K)) { const g = q.thin && q.mat != 11 ? 't' + q.thin : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
+  const merge = async (prs, r) => { const L = []; for (const pr of prs) if (pr.length) L.push(await monMesh(pr, r, .012, true)); let nv = 0, ni = 0; for (const m of L) { nv += m.nv; ni += m.idx.length } const by = new Uint8Array(nv * KITV), ix = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, i = 0; for (const m of L) { by.set(m.bytes, v * KITV); for (const k of m.idx) ix[i++] = k + v; v += m.nv } return {va: monVAO(by, ix), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT} };
+  const claws = [...groups.values()], beak = head.filter(q => q.mat == 11 && q.tg == 6 && q.bone == 4), teeth = b => head.filter(q => q.mat == 11 && !q.tg && q.bone == b), low = head.filter(q => q.mat == 11 && q.tg == 6 && q.bone == 17), eyes = head.filter(q => q.mat == MON_EYE), res = Q === QUAL.low ? .0072 : Q === QUAL.med ? .0055 : .0046;
+  SHN.clawsC = await merge(claws, res * 1.25); SHN.mouthC = await merge([beak, low, eyes], res * 1.1); SHN.hair = await skinHairMesh([B, Hd], 1);
+  for (const m of [B, Hd]) m.G = m.grad = null; SHN.body = B; SHN.head = Hd; shrPrograms(2); MS.shr = 1;
+  if (Q !== QUAL.low) { SHN.claws = await merge(claws, res * .72); const a = await merge([beak, low, eyes], res * .66), t = await merge([teeth(4), teeth(17)], Q === QUAL.high ? .0021 : .0027); SHN.mouth = a; SHN.teeth = t;
+    const b = await monMesh(bS, Q.res * (Q === QUAL.high ? .72 : .86), .06, false, shrLump), h = await monMesh(hS, Q === QUAL.high ? .0048 : .0060, .05, false, shrLumpHead); for (const m of [b, h]) m.G = m.grad = null; SHN.bodyF = b; SHN.headF = h }
+  MS.shr = 2;
+}

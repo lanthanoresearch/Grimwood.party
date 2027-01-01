@@ -258,7 +258,7 @@ function mullStep(m, A, I, H, face, set, dt, sc, press) {
     if (!paleBlind(m, h) && (up || loud || !mullStillNow(h, max(G.t - .8, V.t0 + .15))) && r01() < dt * MULL.see[k] * (up ? 3 : loud ? 2 : 1) * (abs(wrapA(atan2(h.pos[0] - m.pos[0], h.pos[2] - m.pos[2]) - I.yaw)) < 1 ? 1 : .35)) { mullAlive(m, A, h, set); return false }
   } else if (V.gone && G.ents.includes(h) && alive(h)) { const K = A.know.get(h.id); if (K && K.q == 2 && G.t - K.t < .3 && r01() < dt * MULL.see[k]) { mullAlive(m, A, h, set); return false } }
   const o = mullCall(m, A, H, V);
-  if (o) { mullDrop(m, A); A.tg = o.id; A.sel = G.t + 7; A.rest = 0; if (r01() < .35) emit('snd', {n: 'growl', p: m.pos, id: m.id}); set('strike', {pl: G.t}); return false }
+  if (o) { const T = bodyThrowAt(m, A, V, o);/* 46g */ mullDrop(m, A); if (T) A.bod = {h: h.id, o: o.id, t: G.t}; A.tg = o.id; A.sel = G.t + 7; A.rest = 0; if (r01() < .35) emit('snd', {n: 'growl', p: m.pos, id: m.id}); set('strike', {pl: G.t}); return false }
   if (A.nogo > G.t - .1 && !/off|drag/.test(V.act) && dist2(mullAt(V), m.pos) > 3) V.end = 0;
   const busy = m.anim && /hang|drag|paw|smash|stomp|grab/.test(m.anim.n);
   if (G.t > V.end && !busy) { mullLeave(m, A, H, set, sc, press); return false }
@@ -333,6 +333,7 @@ function mullGrips() {
     if (a.n == 'hang' && a.t > 1) mullHangs(v, R);
     v.anC = null; v.anH = 1; v.frozen = 0; v.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit, .2); R.dT = min(R.dT || 0, .7); N.add(v);
   }
+  bodyGrips(N);/* 46g */
   for (const h of G.ents) {
     if (h.mon) continue; if (h.anH && !N.has(h)) { h.anH = 0; h.an = null; mullLoose(h) }
     /* where they are is where the body is */

@@ -18,8 +18,6 @@ const SKIN_N2 = [0, 2.17, .20], SKIN_FLAP = [.30, 1.46, .14], SKIN_DEW = [0, 2.0
 /* the fingers: where each begins, bends and ends (the left hand's; its palm looks at the other hand) */
 const SKIN_FIN = [[-.050, .92, -.035], [.025, 1.05, -.012], [.100, 1.03, .014], [.168, .88, .042]].map(([z, l, s]) => ({a: [.885, .405, z], b: [.905, .405 - .125 * l, z + s * .6], c: [.892, .405 - .235 * l, z + s * 1.3], l}));
 
-/* does it stand up for the change? (on the way back it drops onto its hands before the end) */
-const skinRears = e => e.form ? 1 : (e.fm || 0) > .3 ? 1 : 0;
 /* the height of the hips on all fours: low behind; it sinks over the bad leg */
 const skinHip = (R, qr) => lerp(.945, .93, qr) - R.crouch * .24 - .045 * (1 - qr) * smooth(.3, 1.4, R.sp) * max(0, sin(R.ph * TAU + .4));
 /* the trunk climbs from the hips to the hump; in a run it folds and is thrown out again */
@@ -67,14 +65,25 @@ function turnMix(a, b, k) { if (k <= 0) return a; if (k >= 1) return b; const p 
 function skinAim(R, d) { const y = [R[3], R[4], R[5]], c = clamp(dot(y, d), -1, 1); if (c > .99999) return R; let x = cross(y, d); const l = len(x); x = l < 1e-4 ? [R[0], R[1], R[2]] : mul(x, 1 / l); return m3m(turnM(x, acos(c)), R) }
 
 /* ---------- the change ----------
-   each bone: [its joint, the joint it runs to (none: the head and the jaw)], how thick the true form's is to become ([across, deep] of
-   it: the size of a clothed person's there, a little over), and when, from .. to: the limbs draw in first, the back last */
-const SKIN_SEG = {0: ['pel', 'spi', .66, .80, .20, .54], 1: ['spi', 'che', .54, .72, .20, .55], 2: ['che', 'nec', .43, .36, .22, .60], 3: ['nec', 'hea', .40, .40, .16, .54],
-  4: ['hea', 0, .60, .36, .12, .54], 17: ['jaw', 0, .60, .36, .12, .54], 5: ['sh', 'el', .36, .36, .08, .50], 6: ['el', 'wr', .32, .32, .05, .46], 7: ['wr', 'ha', .36, .30, .03, .44],
-  11: ['hi', 'kn', .52, .52, .08, .50], 12: ['kn', 'an', .72, .72, .05, .46], 13: ['an', 'ba', .55, .60, .03, .44]};
-for (const b of [5, 6, 7, 11, 12, 13]) { const s = SKIN_SEG[b]; SKIN_SEG[b + 3] = [s[0] + 'R', s[1] + 'R', ...s.slice(2)]; SKIN_SEG[b] = [s[0] + 'L', s[1] + 'L', ...s.slice(2)] }
-/* how far a joint has gone over to the person's while the change is at f */
-const skinJoin = (n, f) => /^(pel|spi|che|nec)$/.test(n) ? smooth(.12, .66, f) : /^(hea|jaw|sh)/.test(n) ? smooth(.10, .62, f) : smooth(.05, .58, f);
+   The one body turns straight into the other: it is drawn up from all fours into a standing person, every joint by itself and out
+   of step with the rest, in short pulls with hardly anything in between, while its back kinks and its head is wrenched about.
+   Nothing gets smaller than what it becomes, and the height goes straight from the one to the other.
+   Each bone: [its joint, the joint it runs to (none: the head and the jaw)], how thick the true form's is to become ([across, deep] of
+   it), and when its hide draws in, from .. to */
+const SKIN_SEG = {0: ['pel', 'spi', .56, .62, .14, .80], 1: ['spi', 'che', .52, .60, .20, .84], 2: ['che', 'nec', .40, .34, .24, .88], 3: ['nec', 'hea', .36, .36, .16, .80],
+  4: ['hea', 0, .56, .32, .26, .90], 17: ['jaw', 0, .56, .32, .20, .84], 5: ['sh', 'el', .30, .30, .12, .74], 6: ['el', 'wr', .26, .26, .08, .66], 7: ['wr', 'ha', .34, .28, .10, .70],
+  11: ['hi', 'kn', .46, .46, .10, .70], 12: ['kn', 'an', .66, .66, .06, .62], 13: ['an', 'ba', .50, .56, .08, .60]};
+for (const b of [5, 6, 7, 11, 12, 13]) { const s = SKIN_SEG[b]; SKIN_SEG[b + 3] = [s[0] + 'R', s[1] + 'R', ...s.slice(2, 4), s[4] + .10, s[5] + .15]; SKIN_SEG[b] = [s[0] + 'L', s[1] + 'L', ...s.slice(2)] }
+/* from a to b in three pulls of different length, each over quickly and then hardly moving */
+const skinPull = (f, a, b, s = 0) => { const u = clamp((f - a) / (b - a)) * 3, i = min(2, floor(u)), v = u - i, h = frac(s * .618), m = [0, .24 + .16 * h, .62 + .14 * frac(h * 7), 1]; return lerp(m[i], m[i + 1], .9 * smooth(0, .55, v) + .1 * v) };
+/* when each joint goes over to the person's place: the left arm is drawn in first, the head comes last */
+const SKIN_WHEN = {pel: [.08, .86], spi: [.12, .88], che: [.16, .90], nec: [.20, .88], hea: [.24, .90], jaw: [.24, .90], shL: [.14, .76], elL: [.08, .68], wrL: [.03, .60], haL: [.03, .60], shR: [.22, .88], elR: [.18, .84], wrR: [.12, .76], haR: [.12, .76],
+  hiL: [.08, .86], knL: [.06, .62], anL: [.10, .56], baL: [.10, .56], hiR: [.08, .86], knR: [.22, .82], anR: [.26, .76], baR: [.26, .76]};
+/* the trunk's joints pull together, or its spine would come apart */
+const SKIN_BEAT = {pel: 2, spi: 2, che: 2, nec: 2, hiL: 2, hiR: 2, hea: 5, jaw: 5, shL: 3, elL: 4, wrL: 7, haL: 7, shR: 6, elR: 9, wrR: 11, haR: 11, knL: 8, knR: 13, anL: 10, baL: 10, anR: 14, baR: 14};
+const skinJoin = (n, f) => { const w = SKIN_WHEN[n]; return w ? skinPull(f, w[0], w[1], SKIN_BEAT[n]) : smooth(.1, .8, f) };
+/* wrenched: from one place to the next with a jerk, and still there until the next (-1..1); the same for everybody who sees it */
+const skinJolt = (f, s, n = 9) => { const h = i => { const x = sin((i + 1) * 12.9898 + s * 78.233) * 43758.5; return 2 * (x - floor(x)) - 1 }, u = f * n + frac(s * .37), i = floor(u); return lerp(h(i), h(i + 1), smooth(.0, .30, u - i)) };
 /* what is seen of it as a person from d metres (docs/work/four-monsters.md: 35 nothing, 15 something, 6 no doubt), 0..1 */
 const skinWrong = d => pow(clamp((36 - d) / 30), 3.1);
 
@@ -130,7 +139,7 @@ class SkinRig extends Rig {
     const h = this.person(e), H = this.hum; if (!this.huOn) { H.first = 1; H.rag = null; this.huOn = 1 }
     { const c = e.wrD ?? dist(CAMV.pos || e.pos, add(e.pos, [0, 1.5, 0])); this.wrong = skinWrong(c) }
     /* it never settles from one leg onto the other, glances about, breathes or blinks as people do */
-    const w = this.wrong; H.stiff = w; H.wsG = 0; H.glT = 9; h.crouch = e.crouch || f > .12 && f < .72; H.update(h, dt, G); H.blink = 0; H.bre = 0; H.ex = [0, 0, 0]; H.mo = .10 * smooth(.3, 1, w); H.look = [0, 0, 1, 0];
+    const w = this.wrong; H.stiff = w; H.wsG = 0; H.glT = 9;  H.update(h, dt, G); H.blink = 0; H.bre = 0; H.ex = [0, 0, 0]; H.mo = .10 * smooth(.3, 1, w); H.look = [0, 0, 1, 0];
     this.join(e, f, w);
   }
   /* the person it goes about as: somebody with that look, who does what it does */
@@ -146,52 +155,57 @@ class SkinRig extends Rig {
     /* ---- a neck too long and arms that reach too far down ---- */
     const Q = {}; for (const n in T) if (Array.isArray(T[n]) && T[n].length == 3) Q[n] = T[n];
     if (w > 0) {
-      Q.hea = add(add(Q.hea, mul(norm(sub(Q.hea, Q.nec)), .085 * w * k_)), mul(fw, .035 * w * k_ * live));
+      Q.hea = add(add(Q.hea, mul(norm(sub(Q.hea, Q.nec)), .060 * w * k_)), mul(fw, .035 * w * k_ * live));
       for (const s of ['L', 'R']) { const a = Q['sh' + s] = add(Q['sh' + s], mul(lf, (s == 'L' ? -1 : 1) * .012 * w)), l = (s == 'L') == (sd > 0) ? 1.35 : 1/* (one longer than the other) */, el = add(a, mul(sub(T['el' + s], T['sh' + s]), 1 + .12 * w * l)), wr = add(el, mul(sub(T['wr' + s], T['el' + s]), 1 + .17 * w * l)); Q['el' + s] = el; Q['wr' + s] = wr; Q['ha' + s] = add(wr, mul(sub(T['ha' + s], T['wr' + s]), 1 + .22 * w)) }
     }
-    /* ---- between the two, and doubled up on the way ---- */
-    if (f >= 1) Object.assign(W, Q); else {
+    /* ---- between the two ---- */
+    let c = 0; if (f >= 1) Object.assign(W, Q); else {
       for (const n in Q) W[n] = A[n] && A[n].length == 3 ? mix3(A[n], Q[n], skinJoin(n, f)) : Q[n];
-      const c = smooth(.02, .36, f) * smooth(.98, .60, f) * live, t = performance.now() / 1000, sh = c * .035, S = lerp(1.9, 1, skinJoin('pel', f));
+      c = smooth(.01, .10, f) * smooth(.93, .78, f) * live; const t = performance.now() / 1000, S = lerp(1.7, 1, skinJoin('pel', f));
       if (c > 0) {
-        const th = c * (.86 + .06 * sin(t * 9)), R = q => turnM(lf, th * q), o = {...W}, dr = [0, -.23 * c * (W.pel[1] - min(W.baL[1], W.baR[1])), 0];
-        W.pel = add(add(o.pel, dr), [sin(t * 41) * sh, 0, cos(t * 37) * sh]); W.spi = add(W.pel, m3v(R(.35), sub(o.spi, o.pel))); W.che = add(W.spi, m3v(R(.75), sub(o.che, o.spi))); W.nec = add(W.che, m3v(R(1.05), sub(o.nec, o.che))); W.hea = add(W.nec, m3v(R(1.35), sub(o.hea, o.nec)));
-        for (let i = 0; i < 2; i++) {
-          const s = i ? 'R' : 'L', g = i ? -1 : 1, mv = add(sub(W.che, o.che), [0, 0, 0]); W['sh' + s] = add(add(W.che, m3v(R(1), sub(o['sh' + s], o.che))), [0, .03 * S * c * sin(t * 13 + i * 2), 0]);
-          /* the hands close on its own belly and ribs, the elbows jerk */
-          const to = add(add(add(W.che, mul(fw, .20 * S)), mul(lf, -g * .02 * S)), [0, -.24 * S + .04 * S * sin(t * 11 + i), 0]), wr = mix3(add(o['wr' + s], mv), to, smooth(0, .8, c)), l1 = dist(o['sh' + s], o['el' + s]), l2 = dist(o['el' + s], o['wr' + s]);
-          const [el, w2] = ik(W['sh' + s], wr, l1, l2, add(mul(lf, g), [0, -.4 + .5 * sin(t * 7 + i * 3), 0])), q = smooth(0, .3, c); W['el' + s] = mix3(add(o['el' + s], mv), el, q); W['wr' + s] = mix3(add(o['wr' + s], mv), w2, q); W['ha' + s] = add(W['wr' + s], sub(o['ha' + s], o['wr' + s]));
-          const hip = W['hi' + s] = add(W.pel, m3v(R(.2), sub(o['hi' + s], o.pel))), [kn] = ik(hip, o['an' + s], dist(o['hi' + s], o['kn' + s]), dist(o['kn' + s], o['an' + s]), add(fw, mul(lf, g * .5))); W['kn' + s] = mix3(add(o['kn' + s], mul(dr, .5)), kn, q);
-        }
+        /* sideways and to and fro only, so that it neither ducks nor grows; and all of it trembles */
+        const mv = (n, a, b, s) => { W[n] = add(add(W[n], mul(lf, c * S * (a * skinJolt(f, s) + .005 * sin(t * 43 + s * 9)))), mul(fw, c * S * (b * skinJolt(f, s + .5) + .004 * sin(t * 37 + s * 7)))) };
+        mv('spi', .050, .030, 1); mv('che', -.085, .050, 1.2); mv('nec', .070, .050, 2); mv('hea', .110, .060, 2.4);
+        for (const [n, i] of [['L', 0], ['R', 1]]) { const g = i ? -1 : 1, s = 4 + i * 5; mv('sh' + n, .040, .055, 1.2 + i * .3); W['sh' + n][1] += .035 * S * c * skinJolt(f, s + .3); mv('kn' + n, .055, .050, s + 1);
+          /* the elbows go through where no elbow goes */
+          W['el' + n] = add(W['el' + n], add(mul(lf, g * c * S * .10 * (.6 + skinJolt(f, s + 2))), mul(fw, c * S * .13 * skinJolt(f, s + 2.5)))); W['el' + n][1] += .06 * S * c * skinJolt(f, s + 2.8);
+          const o = W['wr' + n]; mv('wr' + n, .055, .070, s + 3); W['ha' + n] = add(W['ha' + n], sub(W['wr' + n], o)) }
       }
-      this.curl = c;
+      this.curl = c * (.55 + .45 * abs(skinJolt(f, 6))); this.twp = f * 21 + 3 * skinPull(frac(f * 5), 0, 1, 2) + .25 * sin(t * 31);
     }
     /* ---- the bones ---- */
     const J = SKINJ, put = (M, i, R3, j, p) => { const o = i * 16, t = m3v(R3, j); for (let n = 0; n < 9; n++) M[o + n + (n / 3 | 0)] = R3[n]; M[o + 12] = p[0] - t[0]; M[o + 13] = p[1] - t[1]; M[o + 14] = p[2] - t[2]; M[o + 15] = 1; M[o + 3] = M[o + 7] = M[o + 11] = 0 };
-    const A0 = f < 1 ? new Float32Array(B) : null, C0 = new Float32Array(C), HP = {...HJ, jaw: [0, HJ.hea[1] - .025, HJ.hea[2]]}, I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1], hs = H.hs || 1, c = f < 1 ? this.curl || 0 : 0;
+    const A0 = f < 1 ? new Float32Array(B) : null, C0 = new Float32Array(C), HP = {...HJ, jaw: [0, HJ.hea[1] - .025, HJ.hea[2]]}, I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1], hs = H.hs || 1;
     const dg = (F, x, y, z) => [F[0] * x, F[1] * x, F[2] * x, F[3] * y, F[4] * y, F[5] * y, F[6] * z, F[7] * z, F[8] * z];
     let hA = null, hC = null;
     for (const i of [0, 1, 2, 3, 4, 17, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
-      const [n, m, gx, gz, t0, t1] = SKIN_SEG[i], k = skinJoin(n, f), kg = smooth(t0, t1, f), foot = i == 13 || i == 16, hint = foot ? [0, 1, 0] : [0, 0, 1];
+      const [n, m, gx, gz, t0, t1] = SKIN_SEG[i], k = skinJoin(n, f), kg = skinPull(f, t0, t1, i * 3.1), foot = i == 13 || i == 16, hint = foot ? [0, 1, 0] : [0, 0, 1];
       const Ba = m ? basis(sub(J[m], J[n]), hint) : I3, Bh = m ? basis(sub(HP[m], HP[n]), hint) : I3;
       let F = m3m(boneF(C0, i), Bh); if (f < 1) F = turnMix(m3m(boneF(A0, i), Ba), F, k); let p = W[n], l = 1;
-      if (m) { const d = sub(W[m], W[n]); l = len(d); F = skinAim(F, norm(d)) } else { if (c > 0) F = m3m(turnM(lf, c * .75 + (i == 17 ? .25 * c * (1 + sin(performance.now() / 70)) : 0)), F); if (w > 0 && live) F = m3m(F, _rz(sd * .20 * w * w)) }
+      if (m) { const d = sub(W[m], W[n]); l = len(d); F = skinAim(F, i == 3 && f > 0 ? norm(mix3(norm(d), [F[3], F[4], F[5]], k)) : norm(d)) } else { if (c > 0) { F = m3m(turnM(fw, c * .62 * skinJolt(f, 3.3)), m3m(rotYXZ(c * .55 * skinJolt(f, 7.1), 0, 0), F)); if (i == 17) F = m3m(turnM(lf, c * .38 * (.7 + skinJolt(f, 8.2, 14))), F) } if (w > 0 && live) F = m3m(F, _rz(sd * .20 * w * w)) }
       /* the true form's */
       if (f < 1) {
         const x = MK * lerp(1, gx, kg), z = MK * lerp(1, gz, kg), y = m ? l / dist(J[m], J[n]) : MK * lerp(1, .60, kg), R3 = m3m(dg(F, x, y, z), m3t(Ba));
-        if (i == 17) p = skinAt(B, 4, J.jaw); else if (i == 4) { hA = F; p = add(p, m3v(F, [0, .055 * kg, -.02 * kg])) }
-        put(B, i, R3, J[n], p);
+        if (i == 17) p = skinAt(B, 4, J.jaw); else if (i == 4) { hA = F; p = add(p, m3v(F, mul(SKIN_HOF, kg))) }
+        put(B, i, R3, J[n], p); B[i * 16 + 3] = kg;
       }
-      /* the person's: thinner than anybody under their clothes, the hands longer */
-      { const thin = w * (m ? !i ? 0/* (its hair takes the size of the whole from this one, 19p dqOf) */ : i == 1 ? .24 : i == 2 ? .15 : i == 3 ? .16 : foot ? 0 : i < 11 ? .22 : .18 : 0), g = k_ * (1 - thin), q = m ? g : k_ * hs, y = m ? l / dist(HP[m], HP[n]) : q, R3 = m3m(dg(F, q, y, i < 3 ? k_ * (1 - 1.5 * thin) : q), m3t(Bh));
-        put(C, i, R3, HP[n], i == 17 ? skinAt(C, 4, HP.jaw) : W[n]); }
+      /* the person's, its limbs drawn out with the distance between their joints */
+      { const q = m ? k_ : k_ * hs, y = m && i != 3 ? l / dist(HP[m], HP[n]) : q; put(C, i, m3m(dg(F, q, y, q), m3t(Bh)), HP[n], i == 17 ? skinAt(C, 4, HP.jaw) : W[n]) }
     }
     /* what hangs on another bone goes with it: [bone, the one it hangs on] */
     const go = (M, O, i, q) => { const a = boneF(O, q), s2 = 1 / max(1e-6, O[q * 16] ** 2 + O[q * 16 + 1] ** 2 + O[q * 16 + 2] ** 2), o = i * 16, b = q * 16, X = [M[b], M[b + 1], M[b + 2], M[b + 4], M[b + 5], M[b + 6], M[b + 8], M[b + 9], M[b + 10]], inv = v => { const u = m3v(m3t(a), v), s = sqrt(s2); return [u[0] * s, u[1] * s, u[2] * s] };
       const R3 = [0, 4, 8].flatMap(n => m3v(X, inv([O[o + n], O[o + n + 1], O[o + n + 2]]))), t = add(m3v(X, inv(sub([O[o + 12], O[o + 13], O[o + 14]], [O[b + 12], O[b + 13], O[b + 14]]))), [M[b + 12], M[b + 13], M[b + 14]]);
       for (let n = 0; n < 9; n++) M[o + n + (n / 3 | 0)] = R3[n]; M[o + 12] = t[0]; M[o + 13] = t[1]; M[o + 14] = t[2]; M[o + 15] = 1 };
-    if (f < 1) { go(B, A0, SKB.n2, 3); go(B, A0, SKB.flL, 2); go(B, A0, SKB.flR, 2); go(B, A0, SKB.dew, 3); for (let j = 0; j < 8; j++) { go(B, A0, SKB.fL + j, 7); go(B, A0, SKB.fR + j, 10) } }
     for (let j = 18; j < 33; j++) { go(C, C0, j, 7); go(C, C0, j + 15, 10) }
+    if (f < 1) {
+      /* the bones of its own end on the ones they hang on, its fingers on a person's */
+      const O = new Float32Array(16), R = HFING ? skinRests() : null, to = (i, T, k) => { for (let n = 0; n < 16; n++) B[i * 16 + n] = lerp(B[i * 16 + n], T[n], k); B[i * 16 + 15] = 1; B[i * 16 + 3] = k };
+      const on = (hb, T, t) => { const b = hb * 16, M = m3m([C[b], C[b + 1], C[b + 2], C[b + 4], C[b + 5], C[b + 6], C[b + 8], C[b + 9], C[b + 10]], T), u = m3v([C[b], C[b + 1], C[b + 2], C[b + 4], C[b + 5], C[b + 6], C[b + 8], C[b + 9], C[b + 10]], t); for (let n = 0; n < 9; n++) O[n + (n / 3 | 0)] = M[n]; for (let n = 0; n < 3; n++) O[12 + n] = u[n] + C[b + 12 + n]; return O };
+      if (R) { go(B, A0, SKB.n2, 3); to(SKB.n2, on(4, R[SKB.n2].T, R[SKB.n2].t), B[67]); to(3, on(3, R[3].T, R[3].t), B[51]) }
+      for (const [i, q] of [[SKB.dew, 3], [SKB.flL, 2], [SKB.flR, 2]]) { go(B, A0, i, q); to(i, B.subarray(q * 16, q * 16 + 16), B[q * 16 + 3]) }
+      for (let j = 0; j < 16; j++) { const i = SKB.fL + j, q = j < 8 ? 7 : 10, k = B[q * 16 + 3]; go(B, A0, i, q); if (!R) { to(i, B.subarray(q * 16, q * 16 + 16), k); continue }
+        to(i, on(R[i].hb, R[i].T, R[i].t), k) }
+    }
     /* what the rest of the game asks of a body: where its joints are */
     const N = {...(f < .5 ? A : T)}; for (const n in W) N[n] = W[n]; this.W = N; if (f > .5) this.k = k_;
   }

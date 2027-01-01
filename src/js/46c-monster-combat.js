@@ -25,7 +25,7 @@ const MC = {
   bargeV: 5.6, bargeD: [20, 30],
   stompR: 3.4, stompD: 56, stompAt: .42, /* it steps in to stomp someone lying up to this far in front */
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
-  slamD: 42, throwV: 13, throwD: 16,
+  slamD: 42, throwV: 13, throwLow: -.6, throwD: 16,
   scarf: SCARF_SAVE,                /* the chance a scarf saves someone from the teeth at the head or neck (scarfSave; 39b-gear, shown in the Protection stat) */
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
   /* life refills all the way, but only after half a minute with no new wound, and slowly (a whole life in 4 minutes,
@@ -191,7 +191,8 @@ function stompTarget(m) {
     const P = h.rig && h.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
     const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > MC.stompR + (lowBody(h) ? 0 : .6) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
     if (!monCanTouch(m, h)) continue;
-    const cs = r < 1.1 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r, s = (1 - cs) * 5 + r * .3;
+    /* (right at its feet, to a side or behind: a stomp shoves them round it, and it struck at the air in front of it) */
+    const c0 = (v[0] * f[0] + v[2] * f[2]) / max(r, .01), cs = r < 1.35 ? max(c0, .6) : c0, s = (1 - cs) * 5 + r * .3;
     if (lowBody(h)) { if (cs > .35 && s < bs) { bs = s; best = h } }
     else if (cs > .62 && s < st) st = s;
   }
@@ -274,7 +275,7 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = K.stop;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   /* (an AI creature does not always kill with it: 50c-left) */
-  if (dmg >= H.life && leftSpare(m, H)) { dmg = max(0, H.life - rnd(12, 26)); kn = max(kn, 1) }
+  if (dmg >= H.life && (waySpare(m, H, how)/* 46f */ || leftSpare(m, H))) { dmg = max(0, H.life - rnd(12, 26)); kn = max(kn, 1) }
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
   H.life -= dmg; const bl = bloodOn(H, how, dmg, dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, b: bl, id: m.id, h: H.id});
@@ -400,8 +401,8 @@ function grabStep(m, a) {
   const at = a.low ? .5 : .36;
   const H = a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
   /* never through a wall (its hands stop at it) */
-  /* a body: its hands get hold of a part, wrench it and let it drop (88o) */
-  if (H && !alive(H)) { if (a.t < at) return; a.hit = 1; const [q] = [bodyMid(H)]; if (canStrike(m, H) && dist2(q, m.pos) < MC.grabReach + .4 && monCanTouch(m, H)) bodyWrench(m, H); else emit('snd', {n: 'whoosh', p: m.pos, v: 1}); return }
+  /* a body: it takes hold of it like of anybody (46g); what is not whole, or an AI over the dead, it wrenches at and lets drop (88o) */
+  if (H && !alive(H)) { if (a.t < at) return; a.hit = 1; const q = bodyMid(H); if ((a.bod || canStrike(m, H)) && dist2(q, m.pos) < MC.grabReach + .4 && monCanTouch(m, H)) { if (bodyWhole(H) && (a.bod || !m.ai || m.human)) bodySeize(m, H); else bodyWrench(m, H) } else emit('snd', {n: 'whoosh', p: m.pos, v: 1}); return }
   const near = H && alive(H) && H.state != 'held' && H.state != 'pinned' && !(H.grabT > G.t) && monCanTouch(m, H);
   if (!m.ground && a.t > .1 && near && dist(add(H.pos, [0, .9, 0]), add(m.pos, [0, 1.6, 0])) < MA.grabAir * (snapMul(m, H) > 1 ? 1.12 : 1)) { a.hit = 1; monSeize(m, H); return }
   if (a.t < at || !m.ground && a.t < .6) return;
@@ -412,16 +413,18 @@ function grabStep(m, a) {
   emit('snd', {n: 'whoosh', p: m.pos, v: 1});
 }
 function monSeize(m, H) {
-  cancelAct(H); H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
+  H.gs = heldSide(m, H); H.grabT0 = G.t; m.vd = null; m.fnT = 0;/* how they were: 46f */
+  cancelAct(H); H.lad = null; H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
   setState(H, 'held'); H.grabP = [...H.pos]; m.vic = H.id; m.kv = null; m.fatal = false; m.ht = 0;
-  setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
+  setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5, gs: H.gs}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
   H.scrN = 0; scream(H, 1); emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 /* someone a creature has lifted and is holding (state 'hold', not a kill): after the first half second of the lift
    their chest is held where its hands are, firmly (41-ragdoll ragStep); the rest of the body hangs and kicks */
 function heldFirm(e, t) {
-  if (e.state != 'held' || e.by == null || !(t > .45)) return false;
-  const m = G.ents.find(x => x.id === e.by); return !!m && m.state == 'hold';
+  if (e.an && swung(e)) return true;
+  if (e.state != 'held' && !e.anH || e.by == null || !(t > .45)) return false;
+  const m = G.ents.find(x => x.id === e.by); return !!m && (m.state == 'hold' && (e.state == 'held' || m.st > .7)/* (a body: once it is up off the ground, 46g) */ || !!endOf(m) && !endOf(m).lie);
 }
 /* where its hands hold someone: between them (the rig's real hands), else in front of its chest */
 function holdPoint(m) {
@@ -451,38 +454,50 @@ function monWallHold(m) {
 }
 /* the person in its hands is where its hands are: chest between them, feet hanging */
 function holdPlace(m, v) {
-  monWallHold(m);
+  if (!(m.anim && m.anim.dash)) monWallHold(m);
   const c = holdPoint(m), h = sizeOf(v);
   if (fightDrag(m, v)) return;   // (by a leg, along the ground: 46e)
   v.pos = [c[0], c[1] - 1.22 * h, c[2]]; v.yaw = m.yaw + PI; v.vel = [m.vel[0], m.vel[1], m.vel[2]]; v.ground = false;
 }
 function monHoldStep(m, I, dt) {
   const v = G.ents.find(x => x.id == m.vic);
-  if (!v || !alive(v) || v.state != 'held') { monRelease(m, v, 'drop'); return }
+  /* (somebody who dies in its hands stays in them: 46g) */
+  const dead = v && v.state == 'dead'; if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null/* (back to life somewhere else, 55 respawnH: they are not the ones in its hands) */ : v, 'drop'); return }
+  if (dead) { v.by = m.id; bodyLimp(m, v) }
   m.ht = (m.ht || 0) + dt;
   const a = m.anim, free = !a || a.n == 'lift';
   if (free && m.ht > .3) {
-    if (I.atk) { m.anim = {n: 'slam', t: 0, len: 1.1}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+    const fin = I.grab || I.use && !m.usedE && jOk(m, 'finish');
+    if (I.atk) { const D = dashAt(m)/* a trunk or a wall right there: into it (46f) */; m.anim = {n: 'slam', t: 0, len: 1.1, ...(D ? {dash: D.p, dw: D.how} : {})}; m.fnT = 0; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
     else if (I.thr) { m.anim = {n: 'mthrow', t: 0, len: 1.0}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
-    else if (I.grab || I.use && !m.usedE && jOk(m, 'finish')) { m.usedE = 1; monFinish(m, v); return }
-    else if (I.g) { monRelease(m, v, 'drop'); return }
+    else if (I.g || dead && I.jump) { monRelease(m, v, 'drop'); return }
+    /* a body: once more, by whatever is nearest */
+    else if (dead) { if (fin && !(m.bwT > G.t)) { m.usedE = 1; m.bwT = G.t + .8; bodyWrench(m, v) } }
+    /* tapped, or held down: two ways to finish them (46f). An AI has made up its mind */
+    else if (fin || m.fnT > 0) {
+      if (!(m.fnT > 0)) { m.fnT = G.t; m.fnB = 0; m.usedE = 1 } if (!m.fnB && G.t - m.fnT <= .28 && !(I.gh || I.use)) m.fnB = 1; const big = m.fnB != 1 && G.t - m.fnT > .28;
+      if (big || m.ai && !m.human || m.kvWant != null || !(I.gh || I.use)) { if (v.gs != 'l' || m.ht > .75/* (up off the ground first) */ || m.kvWant != null) { m.fnT = 0; monFinish(m, v, big); return } }
+    }
   }
   /* it walks (slowly) with them; a slam or throw roots it */
   let wx = I.mx, wz = I.mz; const wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl }
   const busy = a && (a.n == 'slam' || a.n == 'mthrow');
   const sp = busy ? 0 : (I.run ? MC.holdRun : MC.holdWalk) * (1 - .45 * clamp(m.stag));
-  if (busy) { if (m.at) turnTo(m, aimYaw(m), 10, 8, dt); else m.yaw = dampA(m.yaw, m.look, 6, dt) }
+  if (busy) { if (a.dash) m.yaw = dampA(m.yaw, atan2(a.dash[0] - m.pos[0], a.dash[2] - m.pos[2]), 12, dt); else if (m.at) turnTo(m, aimYaw(m), 10, 8, dt); else m.yaw = dampA(m.yaw, m.look, 6, dt) }
   else if (wl > .1) m.yaw = dampA(m.yaw, hypot(m.vel[0], m.vel[2]) > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), 5, dt);
   else if (abs(wrapA(m.look - m.yaw)) > .6) m.yaw = dampA(m.yaw, m.look, 4, dt);
-  moveBody(m, wx, wz, sp, m.ground ? 6 : .8, dt); m.landed = 0; monWallBody(m);
+  if (busy && a.dash) { const f = dirOf(m.yaw), s = dashGo(m, a); m.vel[0] = f[0] * s; m.vel[2] = f[2] * s; moveBody(m, f[0] * (s < 0 ? -1 : 1), f[2] * (s < 0 ? -1 : 1), abs(s), 30, dt) }
+  else moveBody(m, wx, wz, sp, m.ground ? 6 : .8, dt);
+  m.landed = 0; monWallBody(m);
   footsteps(m, dt);
-  holdPlace(m, v);
+  if (!dead) holdPlace(m, v); else if (!(a && a.dash)) monWallHold(m);
   if (a && a.n == 'slam' && !a.hit && a.t >= .5) { a.hit = 1; monRelease(m, v, 'slam') }
   else if (a && a.n == 'mthrow' && !a.hit && a.t >= .42) { a.hit = 1; monRelease(m, v, 'throw') }
 }
 /* the grip opens: dropped, slammed, thrown, or they wriggled free. The anim (slam, throw) plays on to its end */
 function monRelease(m, v, how) {
-  const f = dirOf(m.yaw);
+  if (v && v.state == 'dead') { bodyRelease(m, v, how); return }/* 46g */
+  const f = dirOf(m.yaw); m.fnT = 0;
   if (m.state == 'hold') setState(m, 'ok');
   m.vic = null; m.cd = how == 'free' ? 1.2 : .3; m.ht = 0;
   if (how == 'drop' || how == 'free') m.anim = null;
@@ -491,15 +506,16 @@ function monRelease(m, v, how) {
   setState(v, 'down'); v.deadDir = 1; v.ground = false; v.st = 0;
   if (how == 'throw') {
     /* a player's throw: onto the dot, as far as it can throw a body */
-    const d = m.at ? throwDir(add(v.pos, [0, 1, 0]), m.at, MC.throwV * (1 - .08 * bodyOf(v.ap).b), 3, 0).d : aimDir(m), up = clamp(d[1], -.1, .55);
+    const d = m.at ? throwDir(add(v.pos, [0, 1, 0]), m.at, MC.throwV * (1 - .08 * bodyOf(v.ap).b), 3, 0).d : aimDir(m), up = clamp(d[1], MC.throwLow, .55);
     /* from the hands to the spot it looks at (the first trunk or wall there), not beside it by as much as the hands are off its middle */
     const o = [m.pos[0], v.pos[1] + 1, m.pos[2]], h0 = norm([d[0], 0, d[2]]), hit = rayTree(o, madd(o, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
     const h = m.at ? norm([m.at[0] - v.pos[0], 0, m.at[2] - v.pos[2]]) : norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
-    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h;
+    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h; v.ovT = G.t + 7; v.ovBy = m.id;/* over an edge: 46f */
     emit('fling', {id: v.id, v: v.vel}); emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'whoosh', p: v.pos, v: 1});
     v.life -= MC.throwD * monBlow(m); v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
     if (v.life <= 0) killH(v, 'thrown');
-  } else if (how == 'slam') {
+  } else if (how == 'slam' && m.anim && m.anim.dash) dashHit(m, v, m.anim);
+  else if (how == 'slam') {
     v.vel = [f[0] * 1.5, -7, f[2] * 1.5]; v.fallK = [f[0], -1, f[2]];
     emit('fling', {id: v.id, v: v.vel});
     const g = add(m.pos, [f[0] * 1.7, 0, f[2] * 1.7]); g[1] = surf(g[0], g[2], m.pos[1] + .5);
@@ -518,7 +534,7 @@ function monRelease(m, v, how) {
 function thrownStep(m, dt) {
   for (const h of hunters()) {
     if (!(h.flyT > 0) || h.flyBy != m.id) continue;
-    h.flyT -= dt; if (!alive(h)) { h.flyT = 0; continue }
+    h.flyT -= dt; if (!alive(h)) { if (h.flyA) bodyFly(m, h, dt);/* 46g */ else h.flyT = 0; continue }
     if (thrownImpact(m, h, dt)) continue;
     /* it flies where it was thrown: a brush against the creature's own arm on the way out does not send it off to the side */
     const R = h.rig && h.rig.rag, H = h.flyH; if (R && H) { let u = 0, n = 0; for (const k in R.p) { u += (R.p[k][0] - R.o[k][0]) * H[2] - (R.p[k][2] - R.o[k][2]) * H[0]; n++ } u /= n; for (const k in R.p) { R.o[k][0] += u * H[2]; R.o[k][2] -= u * H[0] } }
@@ -558,9 +574,9 @@ function thrownImpact(m, h, dt) {
    creature. The weight it brings: a step, more at a run, most from a leap. What is under it decides the rest:
    the head, the chest, a limb (it breaks at a run or from a leap). Bodies already dead are only pushed down. */
 function trample(m) {
-  m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */
+  m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */ if (m.topY != null) leapLands(m);/* 46f */
   const R = m.rig, W = R && R.w; if (!R || !R.ft || !W || !W.baL) return;
-  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
+  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'slam'/* (who it has just driven down lies under its own feet: once is enough) */ || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
   const was = m.ftWas || (m.ftWas = [0, 0, 0, 0]);
   const v = hypot(m.vel[0], m.vel[2]), run = smooth(2, 7, v);
   const leap = G.t - (m.landT ?? -9) < .3 ? clamp((m.landV || 0) / 9) : 0;
@@ -576,7 +592,7 @@ function trample(m) {
     const force = (.45 + .55 * run + 1.1 * leap) * (foot ? 1 : .7);
     for (const h of G.ents) {
       if (h.mon || h.state == 'held' || h.state == 'pinned' || !(h.state == 'down' || h.state == 'crawl' || h.prone || h.state == 'dead')) continue;
-      if (dist2(h.pos, m.pos) > 9) continue;
+      if (dist2(h.pos, m.pos) > 9 || h.tmp > G.t && isShrike(m)) continue;   // (whom it has just come down on has had its weight: 46f)
       const P = h.rig && h.rig.w; if (!P || !P.hea) continue;
       const hit = footOn(sole, h, P); if (!hit) continue;
       emit('stomp', {id: h.id, p: hit.at, f: min(1.2, .35 + .5 * force), m: m.id});
@@ -590,6 +606,7 @@ function trample(m) {
    its body; a few m/s of correction, no more) to land with its feet on them. The landing itself is then a footfall
    on the body (trample, with the leap's weight). Called each frame in the air (40-sim, after monHome). */
 function monPounce(m, dt) {
+  if (!m.ground) m.topY = max(m.topY ?? -1e9, m.pos[1]);
   if (m.ground || m.state != 'ok' || !(m.leapT > 0) || m.vel[1] > 6) return;
   const g = 20, y0 = m.pos[1], vy = m.vel[1];
   /* when and where it will come down (ground taken at its feet) */
@@ -656,12 +673,13 @@ const isMonHow = how => how in MON_DIE || /^mb_/.test(how);
 
 /* finishing them: the gnarly moves (40-sim killStep), from the hold. A neck snap with the head in its jaws (kv 0) or
    torn in two (kv 1); the parts stay in its hands. */
-function monFinish(m, v) {
+function monFinish(m, v, big) {
+  const w = wayEnd(m, v, big), E = ENDS[w], o = END_OLD[w];/* 46f */
   const kv = m.kvWant != null ? m.kvWant : random() < .5 ? 0 : 1;
-  m.kv = mfOf(m, 'kill').mv ? m.kvWant == null ? (random() < .65 ? 2 : 0) : kv ? 2 : 0 : kv == 2 ? 1 : kv; m.fatal = false; m.kp = [...v.pos];
+  m.kv = mfOf(m, 'kill').mv ? m.kvWant == null ? (random() < .65 ? 2 : 0) : kv ? 2 : 0 : kv == 2 ? 1 : kv; m.fatal = false; m.kp = [...v.pos]; if (E) m.kv = E.kv; else if (o != null) m.kv = o;
   /* carried well away from where it took them: that is a death of its own */
   v.taken = v.grabP && hypot(v.pos[0] - v.grabP[0], v.pos[2] - v.grabP[2]) > 25 ? 1 : 0;
-  setState(m, 'kill'); m.anim = {n: 'kill', t: 0, len: 3.7, sp: monKillSpeed(m, v)}; m.vel = [0, 0, 0];
+  setState(m, 'kill'); m.anim = {n: 'kill', t: 0, len: E ? E.len : 3.7, sp: monKillSpeed(m, v), ...(E ? {way: w} : {})}; m.vel = [0, 0, 0];
   v.anim = null; v.deadDir = -1; m.ate = G.t;
   emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }

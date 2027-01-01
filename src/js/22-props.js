@@ -368,6 +368,7 @@ function buildProps(R, land, sites) {
   houseProps(R, sites, put, free, slope);   /* the farmhouses' furniture and yard (22f) */
   farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
   if (XS.on) denseProps(R, sites, put, free, slope);   /* yards and what stands about by itself (20c) */
+  if (STAND.v) siloPads(sites);
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
     for (let i = 0; i < tries; i++) {
@@ -429,12 +430,13 @@ function buildProps(R, land, sites) {
   /* old crates, a long walk from the start (40b) */
   gunCrates(R, spot, sites, free, slope);
   if (FLD.on) fieldProps(put, free);   /* bales, fences, scarecrows (20b) */
+  if (STAND.v) standAll(sites);   /* everything on its ground: 22g */
   /* heights, grids */
   for (const p of PROPS) {
     if (p.y == null) propLay(p);
-    if (p.k == 'gcrate') p.y = crateY(p);
+    if (p.k == 'gcrate' && !STAND.v) p.y = crateY(p);
     p.q = p.k == 'carFlip' ? m3q(m3m(rotYXZ(p.yaw, 0, 0), rotYXZ(0, 0, PI))) : qY(p.yaw);
-    if (LAID.has(p.k) && (p.gu || p.gw)) p.q = p.k == 'carFlip' ? qMul(qMul(qY(p.yaw), qLean(p.gu, p.gw)), [0, 0, 1, 0]) : qMul(p.q, qLean(p.gu, p.gw));
+    if (STAND_LAID(p.k) && (p.gu || p.gw)) p.q = p.k == 'carFlip' ? qMul(qMul(qY(p.yaw), qLean(p.gu, p.gw)), [0, 0, 1, 0]) : qMul(p.q, qLean(p.gu, p.gw));
     if (p.off) continue;   /* (a panel across a drop: a gap in the fence) */
     const T = PT[p.k], rr = max(T.r, T.clear || 0) + 1.2;
     for (let i = floor((p.x - rr) / FG); i <= floor((p.x + rr) / FG); i++) for (let j = floor((p.z - rr) / FG); j <= floor((p.z + rr) / FG); j++) {

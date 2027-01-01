@@ -206,7 +206,7 @@ Rig.prototype.climbHands = function (dt) {
     const H = G[S] || (G[S] = {g: q.ang, lo: min(q.out, .05)}), far = max(q.out, 0), cap = 4.5 / (q.r + far) * (1 + 12 * far) * dt;
     H.g = wrapA(H.g + clamp((q.out < .05 ? (q.ang > 0 ? q.ang : .8) - H.g : wrapA(q.ang - H.g)) * (1 - exp(-25 * dt)), -cap, cap)); H.lo = min(.05, H.lo + 3.5 * dt);
     let t = add(wr, sub(CF.grip(q.a, H.g, sg, max(q.out, H.lo)).p, ha)), pole = sub(el, mix3(sh, wr, .5));
-    if (this.pale) {
+    if (this.pale || this.wings) {
       /* arms as long as these never fold right up: a hand that has to pass the shoulder goes by on the outside of it, and the
          elbow turns after it at the speed an elbow can */
       const o = sub(t, sh), D = len(o), r0 = .34 * (this.l[0] + this.l[1]), out = [cos(this.yaw0 ?? 0) * sg, 0, -sin(this.yaw0 ?? 0) * sg];
@@ -221,7 +221,8 @@ Rig.prototype.climbHands = function (dt) {
     } else if (abs(wrapA(H.g - q.ang)) < 1e-3 && q.out >= H.lo) continue;
     const [e2, w2] = ik(sh, t, dist(sh, el), dist(el, wr), pole), d = sub(w2, wr);
     turn(b, rotTo(norm(sub(el, sh)), norm(sub(e2, sh))), sh, sh); turn(b + 1, rotTo(norm(sub(wr, el)), norm(sub(w2, e2))), el, e2);
-    for (let q = -1; q < 15; q++) for (let i = 0, o = (q < 0 ? b + 2 : f + q) * 16 + 12; i < 3; i++) B[o + i] += d[i];   // the hand and its fingers go along
+    for (let q = -1, n = this.wings ? 2 : 15; q < n; q++) for (let i = 0, o = (q < 0 ? b + 2 : (this.wings ? sg > 0 ? SHRB.fL : SHRB.fR : f) + q) * 16 + 12; i < 3; i++) B[o + i] += d[i];   // the hand and its fingers go along
+    if (this.wings) for (const k in P) if (k[0] == 'w' && k[1] == (sg > 0 ? 0 : 1) && k.length == 4) P[k] = add(P[k], d);   // ... and the wing on it (11h)
     P['el' + S] = e2; P['wr' + S] = w2; P['ha' + S] = add(ha, d);
   }
 };

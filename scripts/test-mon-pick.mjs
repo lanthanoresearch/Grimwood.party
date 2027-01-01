@@ -1,6 +1,7 @@
 // Picking the monsters, on the page (owner message 341, docs/work/monster-picker.md): a host and two guests on the real
 // server, with a WebGL that draws nothing (lib-nav). The host picks who and which, the others see it at once and change
 // nothing; who may be drawn and who would rather not; the night itself; the next night; somebody leaves, the host leaves;
+// (with the monsters shown to everybody, SET.sec off: kept secret is test-mon-secret)
 // a page from before; what is saved; and that it fits on three screens.
 // Usage: node scripts/test-mon-pick.mjs [outDir]   Needs: node scripts/build.mjs; cd server && npm install
 import {mkdirSync, mkdtempSync} from 'node:fs'; import {join, resolve} from 'node:path'; import {tmpdir} from 'node:os'; import {spawn} from 'node:child_process'; import {navBoot} from './lib-nav.mjs';
@@ -19,14 +20,14 @@ const choose = async (g, i, k, name) => { await g.E(`$('mcLob').querySelectorAll
 const cards = g => g.J(`[...$('mcLob').querySelectorAll('.mcard')].map(c=>[...c.querySelectorAll('.mct,.mcn')].map(e=>e.textContent).join(' / '))`), could = g => g.J(`Object.fromEntries([...$('mcLob').querySelectorAll('.mcp')].map(b=>[b.querySelector('b').textContent,b.getAttribute('aria-pressed')+' '+b.querySelector('small').textContent]))`);
 try {
   const A = await player('Ada'), [B, C] = await Promise.all([player('Bram', {w: 360, h: 740, touch: true}), player('Cleo', {w: 844, h: 390, touch: true})]);
-  await A.until(`Net.kind=='online'`, 'the host is online'); await A.E(`hostGame(0);SET.mode='classic';SET.mon=1;SET.mk='b';SET.who='rand';SET.max=8;SET.fill=true;SET.wake=0;SET.role='e';LB.players[0].role='e';0`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a game with a code'); await A.E(`LB.stage=1;createLobbyNow();0`);
+  await A.until(`Net.kind=='online'`, 'the host is online'); await A.E(`hostGame(0);SET.mode='classic';SET.sec=false;SET.mon=1;SET.mk='b';SET.who='rand';SET.max=8;SET.fill=true;SET.wake=0;SET.role='e';LB.players[0].role='e';0`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a game with a code'); await A.E(`LB.stage=1;createLobbyNow();0`);
   const code = await A.E(`LB.code`); for (const g of [B, C]) { await g.until(`Net.kind=='online'`, g.name + ' is online'); await g.E(`SET.role='e';joinCode('${code}');0`) }
   await A.until(`LB.players.length==3`, 'both are in'); await C.until(`LB.players.length==3&&!$('lwho').hidden`, 'the guests see the lobby');
   /* one monster */
   await A.E(`$('lwho').click();0`); await C.E(`$('lwho').click();0`); ok(await A.E(`lobPopOn()`) == 'lobMon' && (await cards(A)).join() == 'The monster / Random person / The Beast', 'one monster: one card, called the monster', await cards(A));
   ok(Object.values(await could(A)).every(x => x == 'true '), 'everybody may be drawn to begin with', await could(A));
   const names = await choose(A, 0, 'who', 'Bram'); ok(names.join() == 'Random person,AI,Ada (you),Bram,Cleo', 'who: by chance, the AI, or anybody here', names);
-  const kinds = await choose(A, 0, 'kind', 'The Pale One'), table = await A.J(`MTYPES.map(t=>t.n)`); ok(kinds.join() == [...table, 'Random'].join(), 'which: every kind in the table, and random', kinds);
+  const kinds = await choose(A, 0, 'kind', 'The Pale One'), table = await A.J(`MTYPES.filter(t=>!t.soon).map(t=>t.n)`); ok(kinds.join() == [...table, 'Random'].join(), 'which: every finished kind in the table, and random', kinds);
   await C.until(`$('mcLob').textContent.includes('Bram')&&$('mcLob').textContent.includes('The Pale One')`, 'the others see it at once'); await B.until(`$('mcLob').textContent.includes('Bram (you)')&&monWill(LB.players.find(p=>p.id==Net.id))`, 'and Bram reads that it is them');
   ok(await C.E(`[...$('mcLob').querySelectorAll('button')].every(b=>b.disabled)&&(mcAskWho(0),!DLG.on)`), 'a guest changes nothing'); ok(await A.E(`castNight().setup.ents.filter(d=>d.mon).map(d=>d.name+d.mtype).join()`) == 'Bram1', 'the night has just that');
   /* two, one of them drawn; who could be */

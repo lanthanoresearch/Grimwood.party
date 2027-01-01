@@ -23,8 +23,8 @@ spear or bat. No guns, lights, roar, grab, bite, leap or climbing: those say "No
 tripped, only made to stumble.
 
 ## How it works
-`m.form` is the wish (0 itself, 1 a person), `m.fm` how far it has come, `m.dis` the look (an ordinary look, `skinLook`: a hunter dressed
-for the season, never near to anybody who is there, with a bare face; drawn anew each time).
+`m.form` is the wish (0 itself, 1 a person), `m.fm` how far it has come, `m.dis` the look (`skinLook`: always the same;
+it only gives the size, for it wears nothing and has nobody's likeness: skinwalker-body.md).
 `skinSelf(m)` is the creature seen as a person: a Proxy which keeps what only people have (`SKW_OWN`) and passes everything else to the
 monster. Everything written for people (hunterStep, camFor, readInput, melee, tracks, walls, water) works on it as it is. From fm .5 it is
 the body in use: `skinIs(m)`. `skinNow(e)` gives whichever body someone has; `skinMan(e)` the person or null; `monShown(m)` is false
@@ -36,8 +36,7 @@ Its results (blows, kills) are the monster's own: `skinBlow`, causes `sk_none`, 
 two words from the host. An older page does not know the kind: who plays on one is cast as the Beast (`mk` says how many kinds a page
 knows), and it sees somebody else's Skinwalker as a Beast.
 
-**Its own view** (88s-skin-view.js): the camera goes over from the creature's place to a person's; in the change it stands 2 m farther back
-and lower, as the body bends double; through its own eyes the view is in front of its hanging head.
+**Its own view** (88s-skin-view.js): the camera goes over from the creature's place to a person's; in the change it stands 1.3 m farther back; through its own eyes the view is in front of its hanging head.
 
 ## What gives it away, and what does not
 Nothing from afar: no name over it (and no false one), no mark, no eye glow, no breath, no faster heart, no hush of the animals, no
@@ -67,7 +66,7 @@ hands while it is a person: it becomes itself over them and goes on from there (
 **It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after. Its long arms slide
 out from under it (`flop`, 41), so that it lies flat within about 3 s and does not stay on its hands and knees.
 
-## Sounds (69q-skin-voice.js)
+## Sounds (69q-skin-voice.js; recordings since message 378: audio.md)
 `skroar` hollow roar, `skgrowl`, `skrattle` breath, `skhurt`, `skstep` and `skdrag` steps, `skturn` the change, `skpain` struck as a person, `skhum`.
 The game asks for the usual names; the file turns them into its own.
 

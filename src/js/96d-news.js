@@ -6,6 +6,26 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31u', date: '2026-12-31', title: 'More ways to die, and a monster from the sky', items: [
+    'Monsters kill in many more ways: into trees and walls, over cliffs, from above, and nine new finishing moves. Playing the monster, tap or hold Finish for a different ending.',
+    'Monsters pick up bodies, carry them, throw them and slam them. A thrown body knocks people over.',
+    'AI people no longer know where everything is. They have to look for it like you, read maps, and tell each other and you what they have seen. They climb towers, stands and silos to look round.',
+    'AI people leave the goals to you. They stand guard, come along, and lend a hand when you do your part.',
+    'The Skinwalker changes in a new way: its body twists straight into a person\'s. As a person it wears no clothes and looks as dead as the monster.',
+    'The Pale One sees by sound. Every noise shows what is around it for a while, and people who move give themselves away. It clicks as fast as you press.',
+    'A new monster: the Shrike. It flies, carries people off, or falls on them from above. Listen for its wings. Roofs and thick trees keep you safe.',
+    'When you set up a game you can keep it secret who the monsters are, and which kind. It is off until you turn it on.',
+    'Real sounds for the Pale One, the Skinwalker, rain on a roof and flares. New pictures on the buttons.',
+    'Fixed: birds that froze in the opening scene, and the message icon that lay on top of the others on the main menu.',
+    'The small picture on notifications matches the app icon now: the trees, the moon, and the eyes.',
+    'Lobbies with many people run lighter, so menus and settings should not freeze any more.',
+    'Aiming a shotgun is fixed: in first person the view zooms and the barrels line up with the dot, the last shell kicks properly, and loading while you hold Aim no longer throws the gun away.',
+    'The dead stay down. Bodies no longer float, fly up beside walls, or lie in impossible poses, and everyone sees them lying the same way.',
+    'Camps, silos, woodpiles and everything else stand properly on the ground, even on hills.',
+    'The Beast has a new jaw and neck. Its mouth no longer looks out of joint.',
+    'Your body and all your loadouts are the same on every device with your profile. Graphics, controls, sound and the rest stay as each device has them.',
+    'If your connection drops while you hold Talk, you can go on talking as soon as it is back.',
+  ]},
   {id: '2026-12-31s', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
     'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',
     'Hills, low ground and silos break it up, and sometimes nothing gets through. Pick one on the Belt page, or find one in houses, barns, cabins, camps and wrecks.',

@@ -14,7 +14,7 @@ const SND = {
   whoosh: ['whoosh', .4, 2.4, 1.3], mswing: ['lunge', 1.2, 5, 1.1], growl: ['growl', 1.5, 7, 1],
   roar: ['roar', 2.4, 16, .95], sense: ['sniff', .8, 5, 1.15], mdown: ['mhurt', 1.8, 10, 1],
   scream: ['scream', 1.5, 10, 1], shout: ['shout', .85, 6, 1.1], hurt: ['hurt', .95, 6, 1.1],
-  gasp: ['gasp', .5, 4, 1.2], pant: ['pant', .42, 3, 1.3], sob: ['sob', .55, 5, 1.15], grunt: ['grunt', .55, 4, 1.2],
+  gasp: ['gasp', .5, 4, 1.2], limp: ['br_out_c', .7, 3, 1.2], pant: ['pant', .42, 3, 1.3], sob: ['sob', .55, 5, 1.15], grunt: ['grunt', .55, 4, 1.2],
   rip: ['rip', 1.3, 5, 1.1], tear: ['rip', 1.5, 5, 1.1], crunch: ['crunch', 1.4, 5, 1.1], stab: ['stab', 1, 4, 1.15],
   thud: ['thud', .7, 4, 1.15], knock: ['knock', .9, 7, 1], clang: ['clang', .7, 5, 1.1], snap: ['snap', 1, 8, 1],
   creak: ['creak', .45, 3, 1.2], pick: ['pick', .35, 2, 1.4], cloth: ['cloth', .35, 2, 1.4],
@@ -36,7 +36,7 @@ const SND = {
    above the position (1.2 unless given); send: how much goes to the echo of the place; duck: how far the night draws back
    for it; echo: it comes back off cliffs; vo: a person's voice (_m or _f by their body) */
 const AU_SX = {
-  scream: { vo: 1, pri: 4, duck: .25, send: .6, echo: 1 }, shout: { vo: 1, pri: 3, send: .5 }, hurt: { vo: 1, pri: 3 }, gasp: { vo: 1 }, pant: { vo: 1, pri: 1 }, sob: { vo: 1 }, grunt: { vo: 1 }, yes: { vo: 1 }, no: { vo: 1 }, talk: { vo: 1 },
+  scream: { vo: 1, pri: 4, duck: .25, send: .6, echo: 1 }, shout: { vo: 1, pri: 3, send: .5 }, hurt: { vo: 1, pri: 3 }, gasp: { vo: 1 }, limp: { vo: 1, pri: 3 }, pant: { vo: 1, pri: 1 }, sob: { vo: 1 }, grunt: { vo: 1 }, yes: { vo: 1 }, no: { vo: 1 }, talk: { vo: 1 },
   growl: { bus: 'voice', pri: 4, h: 2.6, duck: .1, send: .5 }, roar: { bus: 'voice', pri: 5, h: 2.6, duck: .4, dh: 1.6, send: .7, echo: 1 },
   mswing: { bus: 'voice', pri: 3 }, sense: { bus: 'voice' }, sniff: { bus: 'voice' }, mdown: { bus: 'voice', pri: 4, duck: .2, send: .6, echo: 1 },
   mbreath: { bus: 'voice', h: 2.6 }, clicks: { bus: 'voice' }, mimic: { bus: 'voice', pri: 3, send: .5 },
@@ -189,5 +189,5 @@ function audioTick(dt, S_) {
   else { AU.hushed = 0; auAmbience(dt, ear, S_.mons, S_); auMusic(dt, ear, fwd, S_) }
   auBody(dt, G.me, S_.dread, S.fp); auMonsterSelf(dt, G.me);
   if (S_.live) auCreature(dt, ear, S_.mons);
-  auEmitEnd(); auMovers(dt); auFollows(dt); if (AU.tick % 64 == 0) auSweep();
+  auEmitEnd(); auMovers(dt); auFollows(dt); if (AU.tick % 64 == 0) { auSweep(); auRecMon() }
 }

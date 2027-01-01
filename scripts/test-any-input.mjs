@@ -177,7 +177,7 @@ if (PARTS.includes('tab')) {
   const g = await navBoot({w: 820, h: 1180, store: {name: 'Ada'}});
   await g.E(`Net.kind='online';Net.send=()=>{};S.tut=1;menuScene();openPlay();createGame(false);LB.stage=1;useCode('ABCD');lobbyUI();0`);
   await g.pad('Down'); await g.E(`$('bCopy').focus();0`); const seen = [];
-  for (let i = 0; i < 16; i++) { await g.pad('Down'); await g.p.waitForTimeout(330); seen.push(await g.E(`(e=>{const r=e.getBoundingClientRect(),s=e.closest('[data-part],section');return (e.id||(s?s.dataset.part||s.id||(s.querySelector('h3')||{}).textContent:'?'))+(r.bottom<20||r.top>innerHeight-20?' OUT OF SIGHT':'')})(document.activeElement)`)) }
+  for (let i = 0; i < 26; i++) { await g.pad('Down'); await g.p.waitForTimeout(330); seen.push(await g.E(`(e=>{const r=e.getBoundingClientRect(),s=e.closest('[data-part],section');return (e.id||(s?s.dataset.part||s.id||(s.querySelector('h3')||{}).textContent:'?'))+(r.bottom<20||r.top>innerHeight-20?' OUT OF SIGHT':'')})(document.activeElement)`)) }
   ok(['modesec', 'mapsec', 'monsec', 'bStage'].every(i => seen.some(x => x.startsWith(i))) && !seen.some(x => /OUT/.test(x)), 'tab: down from the code goes through the settings to Open lobby, always in sight: ' + [...new Set(seen)].join(', '));
   ok(await g.E(`!/Not set/.test($('vM').textContent)`), 'tab: the mic button never names a button that is not set');
   await g.close();

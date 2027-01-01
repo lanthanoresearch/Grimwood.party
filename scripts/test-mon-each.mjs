@@ -19,10 +19,10 @@ if (part.includes('1')) {
   g.ev(`window.__M=monsters();for(const e of G.ents)e.ai=null;window.__O=[];for(let i=0;i<400&&!__O.length;i++){const x=(i%20-10)*14,z=(floor(i/20)-10)*14,h=terrainH(x,z);if(spotOK(x,z,0,2)&&[4,8,12,16,20,24].every(d=>abs(terrainH(x,z+d)-h)<1.2&&spotOK(x,z+d,0,2)))__O=[x,z]}0`);
   const run = i => J(`(()=>{const m=__M[${i}],a=[...m.pos];m.pos=[__O[0],terrainH(__O[0],__O[1]),__O[1]];m.vel=[0,0,0];m.wv=[0,0];m.yaw=m.look=0;m.anim=null;m.stag=m.slow=0;const at=[];for(let k=0;k<75;k++){monsterStep(m,{...IDLE,mx:0,mz:1,run:1,yaw:0},1/30);at.push(hypot(m.vel[0],m.vel[2]))}m.pos=a;m.vel=[0,0,0];return max(...at)})()`);
   const hit = i => J(`(()=>{const h=hunters()[1];h.state='ok';h.life=100;h.dz=0;h.ai=null;monHitH(__M[${i}],h,20,[0,0,1],.3,'ram',[...h.pos]);const d=100-h.life;h.life=100;return d})()`);
-  /* how clever, seen in what it does: 45 m from somebody standing in a lit open place, how soon does it strike */
-  const hunt = i => J(`(()=>{let T=0;for(let n=0;n<5;n++){__seed(40+n);const m=__M[${i}],h=hunters()[1];for(const e of G.ents)if(e!==m&&e!==h){e.pos=[__O[0]+900,0,__O[1]+(e.id*3)];e.vel=[0,0,0]}
-    Object.assign(h,{state:'ok',life:1e5,pos:[__O[0],terrainH(__O[0],__O[1]),__O[1]],vel:[0,0,0]});h.lft=null;m.pos=[__O[0]+26,0,__O[1]+36];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.vel=[0,0,0];m.anim=null;m.cd=0;setState(m,'ok');m.ai=mkMonAI(0,m);m.ate=-99;const t0=G.t;let k=0;
-    for(;k<3600&&!(m.ate>t0);k++){G.t+=1/30;m.life=m.maxLife;const I=aiThink(m,1/30)||m.ai.I;monsterStep(m,I,1/30);h.pos=[__O[0],terrainH(__O[0],__O[1]),__O[1]];h.life=1e5;setState(h,'ok')}T+=k/30;m.ai=null;G.t=t0}return T/5})()`);
+  /* how clever, seen in what it does: 45 m from somebody standing in a lit open place, how soon does it strike; it looks a set way each time (left over from the run before, it was luck whether it ever noticed them) */
+  const hunt = i => J(`(()=>{let T=0;for(let n=0;n<14;n++){__seed(40+n);const m=__M[${i}],h=hunters()[1];for(const e of G.ents)if(e!==m&&e!==h){e.pos=[__O[0]+900,0,__O[1]+(e.id*3)];e.vel=[0,0,0]}
+    Object.assign(h,{state:'ok',life:1e5,pos:[__O[0],terrainH(__O[0],__O[1]),__O[1]],vel:[0,0,0]});h.lft=null;m.pos=[__O[0]+26,0,__O[1]+36];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.vel=[0,0,0];m.wv=[0,0];m.look=m.yaw=n*PI/7;m.anim=null;m.cd=0;setState(m,'ok');m.ai=mkMonAI(0,m);m.ate=-99;const t0=G.t;let k=0;
+    for(;k<1800&&!(m.ate>t0);k++){G.t+=1/30;m.life=m.maxLife;const I=aiThink(m,1/30)||m.ai.I;monsterStep(m,I,1/30);h.pos=[__O[0],terrainH(__O[0],__O[1]),__O[1]];h.life=1e5;setState(h,'ok')}T+=k/30;m.ai=null;G.t=t0}return T/14})()`);
   const N = J(`__M.map(m=>({life:m.maxLife,h:hardOf(m),s:monSen(m),mx:m.mx}))`), R = [0, 1, 2].map(run), D = [0, 1, 2].map(hit); let H = []; try { H = [0, 1].map(hunt) } catch (x) { H = [String(x)] }
   const f = v => +v.toFixed(2); console.log('     weak / ridiculous / as the game:  life ' + N.map(n => n.life).join(' / ') + '   run ' + R.map(f).join(' / ') + ' m/s   a blow of 20 ' + D.map(f).join(' / ') + '   clever ' + N.map(n => n.h).join(' / ') + '   seconds until it strikes ' + H.map(v => typeof v == 'number' ? f(v) : v).join(' / '));
   ok(N[0].life / N[2].life < .6 && N[1].life / N[2].life > 3.5, 'life: the weak one has much less, the ridiculous one much more', N); ok(N[2].mx === undefined && N[2].h == 1, 'the third is as the game has it');
@@ -53,7 +53,7 @@ if (part.includes('2')) {
   }
   try {
     const A = await player('Ada', {w: 1280, h: 720}), B = await player('Bram', {w: 390, h: 844, touch: true});
-    await A.until(`Net.kind=='online'`, 'the host is online'); await A.E(`hostGame(0);Object.assign(SET,{mode:'classic',mon:2,mk:'b',who:'ai',cast:null,max:8,fill:true,wake:0});lobbyUI();0`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a game with a code');
+    await A.until(`Net.kind=='online'`, 'the host is online'); await A.E(`hostGame(0);Object.assign(SET,{mode:'classic',sec:false,mon:2,mk:'b',who:'ai',cast:null,max:8,fill:true,wake:0});lobbyUI();0`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a game with a code');
     /* the card in the setup: one press */
     const card = (g, box, i) => g.J(`(()=>{const c=$('${box}').querySelectorAll('.mxc')[${i}];return {on:[...c.querySelectorAll('.mxs button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.textContent).join(),n:c.querySelector('.mxn').textContent,ro:c.querySelector('.mxs').hidden}})()`);
     let c = await card(A, 'mcSet', 0); ok(c.on == 'Same' && c.n == 'Same as the game', 'to begin with: the same as the game', c); ok(await A.E(`castNight().setup.ents.filter(d=>d.mon).every(d=>d.mx===undefined)&&!JSON.stringify(presetOf().cast).includes('"x"')`), 'and then nothing is sent or saved about it');

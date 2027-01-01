@@ -24,7 +24,7 @@ function aimDotEl() {
    where it will come down; let go to throw. A loaded gun in a hunter's hands aims down the sights instead, on every kind of control;
    an empty one is thrown like a stick, but never by a mere tap (owner message 252): that is only the dry click of an empty gun. */
 function throwAimDown() {
-  IN.thT = performance.now();
+  IN.thT = performance.now(); IN.thE = 0;
   const m = G.me; IN.thw = !!(m && alive(m) && (m.fh ? m.fh.k == 'flare' : m.tool && (m.mon || !(m.tool.ammo > 0)) || m.mon && m.state == 'hold'));
   /* the creature with empty hands: Aim is its grab (46c-monster-combat) */
   if (m && m.mon && alive(m) && !m.tool && m.state != 'hold' && m.state != 'kill') { IN.e.grab = 1; IN.d.grab = 1 }
@@ -129,7 +129,7 @@ function aimPoint(e) {
     /* someone in its hands: Aim throws them (46c monRelease) */
     if (e.state == 'hold') {
       if (!throwAiming(e)) return {p: U.p, who: null, far: 1};
-      const o = holdPoint(e), q = throwDir(add(o, [0, -.25, 0]), U.p, MC.throwV, 3, 0), up = clamp(q.d[1], -.1, .55), h = norm([U.p[0] - o[0], 0, U.p[2] - o[2]]), s = MC.throwV;
+      const o = holdPoint(e), q = throwDir(add(o, [0, -.25, 0]), U.p, MC.throwV, 3, 0), up = clamp(q.d[1], MC.throwLow, .55), h = norm([U.p[0] - o[0], 0, U.p[2] - o[2]]), s = MC.throwV;
       return thrown(o, h, [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)], .3, false, 0, [1, 0, 0], 0, q.ok);
     }
     /* claws or a club: the person it would lock on to, else what is in the middle of the screen */

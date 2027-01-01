@@ -9,7 +9,9 @@
    A place that is added is like any other (in REGL, S, its own walls, things, light), only that it is not one of the 150 m regions:
    it has numbers of its own (i from 100, so reg(i, j) finds it and the net can name it) and is looked up in a grid (sitesAt).
    The host marks the night (opt.dens, castNight 94). A night without the mark is made exactly as it always was: nothing here runs. */
-const DENS_V = 1, densOn = o => amtOn(o) && o.dens >= DENS_V && amtLv(o, 'nb') > 0;
+const DENS_V = 2/* 2: and everything stands on its ground (22g) */, densOn = o => amtOn(o) && o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
+/* which mark a page must know to make these woods */
+const densNeed = o => o && o.dens >= 2 ? o.dens : densOn(o) ? 1 : 0;
 /* at None, Few, Normal, Many, A lot.  b: metres to the nearest building, on average over the woods; p: to the nearest place of any kind;
    first: how far at most from the start to the first building; way: how far a trail goes from a new door; yard: how many of the buildings have others beside them, and up to how many; camps: how many camps are more than one tent;
    lone: things standing by themselves; lit: how many buildings have a lamp at the door; smoke: how many chimneys smoke */
@@ -30,9 +32,9 @@ const sitesAt = (x, z) => XS.g.get(xsKey(x, z)) || XS.NONE;
 /* the nearest place within R metres (R no more than 45: that is as far as the grid knows them) */
 function siteWithin(x, z, R) { let b = null; for (const r of sitesAt(x, z)) { const d = hypot(x - r.x, z - r.z); if (d < R && !r.gn) { R = d; b = r } } return b }
 /* the ground of each place is level, and eases into the land round it (20-world terrainH) */
-function siteH(x, z, h) { for (const r of sitesAt(x, z)) { if (r.gn) continue; const d = hypot(x - r.x, z - r.z), R = r.lR ?? r.R; if (d < R + 16) h = lerp(h, r.h, 1 - smooth(R, R + 16, d)) } return h }
+function siteH(x, z, h) { for (const r of sitesAt(x, z)) { if (r.gn) continue; const d = hypot(x - r.x, z - r.z), R = r.lR ?? r.R, B = r.B ?? 16; if (d < R + B) h = lerp(h, r.h, 1 - smooth(R, R + B, d)) } return h }
 /* can the slope from level ground (R metres round x,z, at height h) into the hillside still be walked up? Nobody runs into a bank that was not there */
-function siteWalk(x, z, h, R) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; let y0 = h, n0 = null; for (let m = max(0, R); m <= R + 16; m += 2) { const g = hFeat(x + sin(a) * m, z + cos(a) * m), y = lerp(g, h, 1 - smooth(R, R + 16, m)); if (n0 != null && abs(y - y0) > 1.4 && abs(y - y0) > abs(g - n0) * 1.05) return false; y0 = y; n0 = g } } return true }
+function siteWalk(x, z, h, R, B = 16) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; let y0 = h, n0 = null; for (let m = max(0, R); m <= R + B; m += 2) { const g = hFeat(x + sin(a) * m, z + cos(a) * m), y = lerp(g, h, 1 - smooth(R, R + B, m)); if (n0 != null && abs(y - y0) > 1.4 && abs(y - y0) > abs(g - n0) * 1.05) return false; y0 = y; n0 = g } } return true }
 /* no trees on the ground of an added place, nor on a green */
 function siteClear(x, z) { for (const r of sitesAt(x, z)) if (r.clr && hypot(x - r.x, z - r.z) + (r.clr < 12 ? 2.4 : 4) * n2(x / 16, z / 16) < r.clr) return true; return false }
 /* no rocks, logs or stumps on it */
@@ -46,12 +48,13 @@ function densePlaces(map, lv) {
   for (const r of S) {
     r.h = hFeat(r.x, r.z);
     /* on a ridge or a hillside: a little higher or lower, else (a lamp, a tent, a wreck) hardly any level ground, so that one can still walk past it */
-    if (!siteWalk(r.x, r.z, r.h, r.R)) {
+    if (!siteWalk(r.x, r.z, r.h, r.R)) if (STAND.v) siteSettle(r, S); else {
       let av = 0; for (let i = 0; i < 12; i++) av += hFeat(r.x + sin(i / 12 * TAU) * (r.R + 5), r.z + cos(i / 12 * TAU) * (r.R + 5)) / 12;
       const c = [[(r.h + av) / 2, r.R], [av, r.R], ...(HOUSE[r.t] ? [] : [[r.h, 0], [av, 0], [r.h, -16]])].find(c => siteWalk(r.x, r.z, ...c)); if (c) { r.h0 = r.h = c[0]; if (c[1] != r.R) r.lR = c[1] }
     }
     xsAdd(r);
   }
+  if (STAND.v) sitesApart(S);
   /* ---- the paths, for keeping off them and for finding the way to them ---- */
   const PC = 16, PG = new Map(), pk = (x, z) => floor(x / PC) * 65536 + floor(z / PC);
   const pAdd = (P, w) => { for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let k = 0; k < n; k++) { const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n), q = pk(x, z); let c = PG.get(q); if (!c) PG.set(q, c = []); c.push([x, z, w]) } } };
@@ -119,11 +122,13 @@ function densePlaces(map, lv) {
   /* ---- a trail from every new door to the nearest path (or to the next door): dry, not over a ditch or a drop, not through a wall ---- */
   const open_ = (x, z) => !waterSample(x, z, o, 0) && !S.some(s => abs(s.x - x) < 12 && abs(s.z - z) < 12 && hypot(s.x - x, s.z - z) < T[s.t].f - 1.6) && !((FGRID.get(fgk(x, z)) || XS.NONE).gu || XS.NONE).some(s => segD(s, x, z) < 5);
   const way = (a, b, amp) => { const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, ceil(l / 6)), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, ph = R() * 50, P = []; let y = null; for (let i = 0; i <= n; i++) { const t = i / n, w = sin(t * PI) * amp * l * n2(t * l / 45 + ph, 7), x = lerp(a[0], b[0], t) + nx * w, z = lerp(a[1], b[1], t) + nz * w, h = siteH(x, z, hFeat(x, z)); if (i && !open_(x, z) || y != null && abs(h - y) > l / n * .62) return null; y = h; P.push([x, z]) } return P };
-  for (const r of S) {
-    if (!r.xs || r.t == 'wreck' && R() < .5) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
-    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > 9) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0); if (P) break }
-    if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P) pAdd([a, [a[0] + .1, a[1]]], 0);
-  }
+  const lost = [], trail = (r, far) => {
+    const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], far || DENS.way[lv]).filter(q => !far || hypot(q[1][0] - a[0], q[1][1] - a[1]) > .5/* (its own door) */), seen = []; let P = null;
+    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (STAND.v ? 18 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0) || STAND.v && (way(a, p, .55) || way(a, p, .4)) || null;/* (round a slope that a place now has: 22g) */ if (P) break }
+    if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P && !far) { pAdd([a, [a[0] + .1, a[1]]], 0); if (HOUSE[r.t]) lost.push(r) }
+  };
+  for (const r of S) if (r.xs && !(r.t == 'wreck' && R() < .5)) trail(r);
+  if (STAND.v) for (const r of lost.slice()) trail(r, DENS.way[lv] * 1.6);   /* the few with none: from further away, and by the trails that are there now */
   /* ---- somebody lives there, or did until tonight: a lamp at the door, a fire in the stove ---- */
   for (const r of S) if (HOUSE[r.t]) { if (R() < DENS.lit[lv]) r.lamp = 1 + floor(R() * 3); if (r.t != 'barn' && R() < DENS.smoke[lv]) r.smk = 1 }
   for (const g of XS.green) { const L = g.L.filter(r => HOUSE[r.t]); if (L.length && !L.some(r => r.lamp)) L[floor(R() * L.length)].lamp = 2 }   /* a hamlet is never quite dark */

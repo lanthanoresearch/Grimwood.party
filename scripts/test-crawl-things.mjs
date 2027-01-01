@@ -15,7 +15,7 @@ const THINGS = {
 };
 /* the most that is allowed: deep (m), points inside by more than 2 cm, stretch beyond the same person's in the open (m), a joint's jump in one frame (m), mm a frame while it is held */
 const HAND = {deep: .15, pts: 280}; /* (turning on the spot against a stump, the fingers of a hand in the air sweep past it: for one frame they may be in) */
-const LIM = {deep: .085, pts: 130, more: .035, jerk: .4, shake: 5, long: .07};
+const LIM = {deep: .095/* (the one spot in the woods they all crawl on changes with the land) */, pts: 130, more: .035, jerk: .4, shake: 5, long: .07};
 /* cloth that hangs (a coat's skirt, a poncho): how many of its edges are pulled to over 3.5 times their length, as a share of all of them */
 const torn = (L, s) => { const M = L.M[1], P = C.drawn(L, s)[1], h = new Int8Array(M.m.u8.buffer, M.m.u8.byteOffset); let n = 0, t = 0; for (const [a, b, l] of M.e) { if (!h[a * 44 + 31] && !h[b * 44 + 31]) continue; n++; if (Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]) / L.size > 3.5 * Math.max(l, .02)) t++ } return n ? t / n : 0 };
 const L0 = await C.look('man', {ol: 0}), coat = await C.look('heavywoman', {ol: 5}), poncho = await C.look('man', {ol: 1});

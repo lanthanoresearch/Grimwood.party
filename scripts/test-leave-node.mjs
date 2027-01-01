@@ -82,7 +82,7 @@ E(`{const e=${ent('Mara')};e.seat=null;e.pos[1]+=1.1;e.ground=false;e.vel=[1.5,1
 ok(E(`(e=>Math.abs(e.pos[1]-surf(e.pos[0],e.pos[2],e.pos[1]+.3))<.05&&e.state=='ok')(${ent('Mara')})`), 'in mid-air: settles on the ground, on her feet', st('Mara'));
 /* on the ground */
 E(`{const e=${ent('Mara')};fall(e,'hit')}0`); quiet(12); ok(st('Mara').s == 'down', 'knocked down while frozen: stays lying there', st('Mara'));
-E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); live(people, 9, {mx: 1, mz: 0}); ok(st('Mara').s == 'ok', 'her player back: she gets up', st('Mara'));
+E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); for (let i = 0; i < 12 && st('Mara').s != 'ok'; i++) live(people, 2, {mx: 1, mz: 0}); /* (she may slip once or twice on the way up) */ ok(st('Mara').s == 'ok', 'her player back: she gets up', st('Mara'));
 /* swimming */
 { const w = J(`(()=>{for(let r=20;r<420;r+=6)for(let a=0;a<60;a++){const x=Math.cos(a/60*TAU)*r,z=Math.sin(a/60*TAU)*r,q=wQ(x,z);if(q&&q.d>2.2)return[x,z,q.L,q.spd]}return null})()`);
   if (w) {
@@ -204,6 +204,7 @@ night(); E('LB.kicked=null;0'); live(people, .4);
   bye('Mara'); const Q = J(`result('dawn')`).P.filter(p => p.n == 'Mara'); ok(Q.length == 1 && Q[0].how == 'left' && Q[0].sd == 35, 'gone again for good: one row, "Left the game"', Q); }
 /* a monster that leaves: every page knows it left (the soft fall) */
 night({mons: 2, fill: true}); live(people, .4);
+E(`G.setup.sec=0;0`);   // (kept secret, the list leaves it out: test-mon-secret)
 ok(J(`aiPeople().filter(a=>a.mon).map(a=>a.name)`).join() == 'The second monster', 'the AI monster\'s name is not cut short', J(`aiPeople().map(a=>a.name)`));
 bye('Rook'); ok(E(`JSON.parse(JSON.stringify(packEnt(${ent('Rook')}))).hw`) == 'left' && E(`packEnt(G.ents.find(e=>e.mon&&alive(e))).hw===undefined`), 'a monster\'s player leaving is told to every page as that');
 bye('Mara', 1); E(`kickDo({id:'',eid:${ent('Mara')}.id,name:'Mara',pid:'a222222'})`); ok(E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`) == 'Removed', 'removed by the host: the list says so', E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`));

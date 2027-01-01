@@ -162,6 +162,7 @@ async function buildCharacters(tick) {
   await tick('Waking something else', .85);
   await beastBuild();   // 19a-gorilla.js
   { const had = paleP; await had; MS.pale = 0; paleP = null; if (had) await paleBuild() }   // 19-monster.js: the Pale One, when something shows it
+  { const had = shrP; await had; MS.shr = 0; shrP = null; if (had) await shrikeBuild() }   // 19t: the Shrike, the same
   { const had = skinP; await had; MS.skin = 0; skinP = null; if (had || MS.skinW) await skinBuild() }   // 19w: the Skinwalker, the same
 }
 
@@ -203,7 +204,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});
-    if (e.mon) { if (isPale(e)) { if (MS.pale) withFur(P, K, e, F => drawMonster(e, F, main, d)); else paleBuild() } else if (isSkin(e)) { if (MS.skin) drawSkinwalker(P, K, e, main, d); else skinBuild() } else drawBeast(e, P, K, main, d); continue }
+    if (e.mon) { if (isPale(e)) { if (MS.pale) withFur(P, K, e, F => drawMonster(e, F, main, d)); else paleBuild() } else if (isSkin(e)) { if (MS.skin) drawSkinwalker(P, K, e, main, d); else skinBuild() } else if (isShrike(e)) drawShrike(P, K, e, main, d); else drawBeast(e, P, K, main, d); continue }
     const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;

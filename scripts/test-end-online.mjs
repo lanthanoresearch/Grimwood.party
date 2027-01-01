@@ -37,7 +37,7 @@ await T('touchStart', [170, 270]); await T('touchMove', [180, 240]); await E(`op
 ok(await until(`G.phase=='rise'`, 300), 'the night ends by itself'); await wait(1500); await E(`RISE.t=max(RISE.t,RISEL-2);0`);
 ok(await until(`G.phase=='res'&&!$('end').hidden&&!!EN.V`, 300), 'the results open'); await T('touchEnd');
 ok(await E(`$('how').hidden`), 'How to play, open as the night ended, does not lie over them'); await E(`$('how').hidden=true;0`);
-ok(await E(`!$('chDock').hidden&&$('end').contains($('chDock'))`), 'with the chat buttons of an online game');
+ok(await until(`!$('chDock').hidden&&$('end').contains($('chDock'))`, 30), 'with the chat buttons of an online game');   // (they come with their own tick, a moment after the results)
 const V = async () => JSON.parse(await E(`JSON.stringify([EN.V.k/EN.V0.k,EN.V.X(0),EN.V.Y(0),$('tbl').scrollTop,EN.mode])`));
 /* what a finger meets: every button, the first name, and all over the map */
 const hits = () => E(`(()=>{const o=[],P=(x,y)=>document.elementFromPoint(x,y),n=e=>e?e.id||e.className:'none';

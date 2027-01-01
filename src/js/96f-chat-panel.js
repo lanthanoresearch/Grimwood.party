@@ -15,7 +15,6 @@ Object.assign(IC, {
   spk: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   spkx: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
   flag: '<path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/>',
-  walkie: '<path d="M7 8.500h10v12.500H7zM9.500 8.500V2.500M14 8.500V6.500h1.500v2M10 11.500h4M10 14.500h4M10 17.500h4"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   send: '<path d="M4 12 20 4l-5 16-3.5-6.5z"/><path d="m11.5 13.5 8.5-9.5"/>',
   hush: '<path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M3 3l18 18"/>'});
@@ -282,7 +281,7 @@ function chpVoice(B) {
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : '')), far = !!(P && P.wk > .5);   // (far off, over the walkie-talkie)
-  const st = !VC.live ? '' : P && vReach(P) ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (far ? '' : P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
+  const st = !VC.live ? '' : monVeil() && (vs.on || vs.no) && (vEnt(id) || {}).mon ? 'Out of earshot'/* (no voice line to a monster: 'Voice off' would say who it is, 94n) */ : P && vReach(P) ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (far ? '' : P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
   const n = el('div', 'chprn'); n.append(frName(el('b', null, w.name), w.fc), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   if (far) { const i = el('i', 'chwk'); i.setAttribute('role', 'img'); i.setAttribute('aria-label', 'Over the walkie-talkie'); i.title = 'Over the walkie-talkie'; i.innerHTML = svg('walkie'); n.lastChild.prepend(i) }
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
@@ -343,7 +342,7 @@ function chatButtons() {
   D.hidden = panel || busy || !$('load').hidden || chatMon() || !(menus && game || onMenu);
   if (!D.hidden) {
     /* where the dock goes on this screen */
-    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), null] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
+    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), null] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : /* on the main menu it is one of the small tools in the corner, before the others, so that none of them moves (owner message 380) */[$('bShare').parentNode, $('bShare')];
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }
@@ -468,7 +467,7 @@ async function vTest() {
   audioInit(); const c = AU.ctx; if (!c || !window.MediaRecorder) { toast('This browser cannot record a test.', 4); return }
   let st; try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}) } catch (e) { toast(vMicWhy(e), 6); return }
   VC.test = true; drawSet();
-  const src = c.createMediaStreamSource(st), dst = c.createMediaStreamDestination();
+  const src = c.createMediaStreamSource(st), dst = vDst(c);
   let m = null, l = null;
   try { await vWorklet(c); m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m);
     /* (as loud as the others get it: 96d-voice-level) */
@@ -476,7 +475,7 @@ async function vTest() {
   const rec = new MediaRecorder(dst.stream), parts = [];
   rec.ondataavailable = e => parts.push(e.data);
   rec.onstop = () => {
-    for (const t of st.getTracks()) t.stop(); try { src.disconnect(); m && m.disconnect(); if (l) { l.disconnect(); l.port.postMessage({end: 1}) } } catch (e) {}
+    for (const t of st.getTracks()) t.stop(); try { src.disconnect(); if (m) { m.disconnect(); m.port.postMessage({end: 1}) } if (l) { l.disconnect(); l.port.postMessage({end: 1}) } } catch (e) {} vDstOff(dst);
     const a = new Audio(URL.createObjectURL(new Blob(parts, {type: rec.mimeType}))); a.volume = Math.min(1, vVol()); a.play().catch(() => {});
     a.onended = () => { VC.test = false; if (!$('set').hidden) drawSet() };
     setTimeout(() => { VC.test = false; if (!$('set').hidden) drawSet() }, 4500);
