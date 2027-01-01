@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01e', date: '2027-01-01', title: 'A dome over the world', items: [
+    'A dome of clear glass stands over the whole world. It starts at the edge and rises more than six hundred metres in the middle.',
+    'From the woods you cannot see it. Walk up to the edge and it is there: colors run through it, small stars sit in it, and the sky beyond shows through.',
+    'Nobody gets out and nothing gets in. People, monsters and everything you throw or shoot stop at it, and it rings and ripples where they touch it.',
+    'The stars and the clouds are on the dome. Fly up with the Shrike and they come closer and closer. The moon is still far outside.',
+    'The Shrike can fly all the way up to the glass.',
+    'Only the helicopter glides through it, in rings of light, and then it is gone.',
+    'Nobody can fall off the world any more. The awards for that are gone; there is a new one for touching the dome.'
+  ]},
   {id: '2027-01-01d', date: '2027-01-01', title: 'Deep wells, and holding on', items: [
     'Wells are real holes now, deep and dark. Fall all the way down and you are dead.',
     'When a monster smashes a well, an open pit stays in the ground for the rest of the night.',

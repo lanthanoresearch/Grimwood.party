@@ -164,7 +164,7 @@ const ACH = [];
 
   /* --- Exploration --- */
   A('e_rim', 'expl', 'The End of the World', 'Reach the rim where the world drops away.', 'rim');
-  A('e_dome', 'expl', 'Touch the Sky', 'Touch the dome that holds the world.', 'rim');
+  A('e_dome', 'expl', 'Touch the Sky', 'Walk or fly up to the dome over the world and touch it.', 'rim');
   A('e_rim4', 'expl', 'Circumnavigator', 'Reach the rim to the north, east, south and west.', 'compass', {c: 'rims', n: 4});
   A('e_far', 'expl', 'Far From Home', 'Get {d:800} from where you started the night.', 'map');
   A('e_maps', 'expl', 'Well Travelled', 'Play a night on every kind of map.', 'map', {c: 'maps', n: 5});
