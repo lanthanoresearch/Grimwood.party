@@ -1468,3 +1468,9 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **475.** (Jan 1, about 1:50 PM CT)
 > Make sur etheres at least a way to find legendary guns. Its never been found once
+
+**476.** (Jan 1, about 2:40 PM Central)
+> And make sure that you can kill animals too. With whatever you have, be it gun or melee weapon (if you ever got close enough). Just make sure that they can die
+
+**477.** (Jan 1, about 2:55 PM Central; for the same update as the caves, the rifle and the moon)
+> make sure that the deer noise and stuff sounds good. Right now it's like a thud or something. It's off-putting. There doesn't need to be a crap ton of work input into them, but there should be like a injured, dead, and alive. So like if they just get injured, they can keep going. If they're dead, they're just obviously dead. And if they're completely okay, they're still just fine. They can run off and stuff, but the monster should be able to kill them. Stuff like that. And fix the flying monster. Because right now, if there's somebody way down below the canopy, it'll say, press this to fly down anyway. It's like it's a cheat that lets you see where people are without actually looking. And then just make sure that everything in this update gets in there. It should be good. And a dead body is a dead body. It shouldn't be like a weightless ragdoll, but it should also be a physical object that can be moved around. It should not just become frozen in space or whatever. And the monster can still pick it up and carry it and drop it and stuff. Like, that only goes away after they've been dead for a minute or two or whatever, and their body starts to visibly cool. Then it's like, okay, no more picking up and dropping. That's no point at this point. Just make sure the whole thing's really good. I want you to quality check, test, and quantity check, if that makes any sense.
