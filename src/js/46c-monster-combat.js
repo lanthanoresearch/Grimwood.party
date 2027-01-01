@@ -224,8 +224,9 @@ function swipeBearing(a, t) {
   const s = a.arm ? -1 : 1, A = s * 1.3, B = -s * .95, p = a.dir > 0 ? A : B, q = a.dir > 0 ? B : A;
   return t < .38 ? lerp(p, 0, smooth(.24, .38, t)) : lerp(0, q, smooth(.38, .53, t));
 }
-/* whoever runs is easily thrown: a claw that takes them fully has them off their feet and flying, whichever monster's it is (owner message 424) */
-const runKn = (H, full, kn) => full && H.state == 'ok' && hypot(H.vel[0], H.vel[2]) > 2.8 ? max(kn, 1.15) : kn;
+/* whoever runs is easily thrown: any claw that catches them has them off their feet, one that takes them fully sends them flying, whichever
+   monster's it is; and so has the next one whoever still reels from the last (owner messages 424, 426) */
+const runKn = (H, full, kn) => H.state == 'ok' && (hypot(H.vel[0], H.vel[2]) > 1.9 || (H.stum || 0) > .35) ? max(kn, full ? 1.15 : .95) : kn;
 /* this frame's slice of the arc: every hunter it passes through gets hit, once per swing */
 function swipeStep(m, a) {
   if (a.t < mfOf(m, 'claw').from || a.t > .58) return;
@@ -273,7 +274,7 @@ function swipeStep(m, a) {
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at, 1, bloodOf(how)) } return }
   dmg *= mtOf(m).hit * monBlow(m); if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
-  const K = mfOf(m, 'hit');
+  const K = mfOf(m, 'hit'), F = mtOf(m).fling || 1;
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = K.stop;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   /* (an AI creature does not always kill with it: 50c-left) */
@@ -284,15 +285,15 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   emit('snd', {n: K.snd[dmg > 34 ? 1 : 0], p: at, v: K.v});
   /* a hard blow tears a scream out of them; a lighter one a cry (46d-screams) */
   if (!((dmg > 26 || kn >= .95) && H.life > 0 && random() < .7 && scream(H))) emit('snd', {n: 'hurt', p: H.pos, id: H.id});
-  if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5), .3, dir[2] * (1 + kn * 1.5)]; H.vel = add(mul(dir, 2 + kn * 2.5), [0, 1 + kn, 0]); killH(H, how); return }
+  if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5) * F, .3, dir[2] * (1 + kn * 1.5) * F]; H.vel = add(mul(dir, (2 + kn * 2.5) * F), [0, 1 + kn, 0]); killH(H, how); return }
   H.dz = min(1.5, max(H.dz || 0, dmg / 34 * (.45 + injuryOf(H))));
   if (H.state == 'ok' && canStand(H)) {
     /* a real shove: the body goes the way it was hit, off its feet if the blow is big enough */
     if (kn >= .95 || !jolt(H, kn * .9, dir)) {
-      if (kn >= .95) { fall(H, 'hit'); H.vel = add(mul(dir, 2.2 + kn * 2.6), [0, .8 + kn * 1.3, 0]); H.ground = false }
+      if (kn >= .95) { fall(H, 'hit'); H.vel = add(mul(dir, (2.2 + kn * 2.6) * F), [0, (.8 + kn * 1.3) * lerp(1, F, .5), 0]); H.ground = false }
       else { /* it breaks their stride: a blow from behind never helps them away (owner message 424) */ H.vel = add(mul(H.vel, .3), mul(dir, 2.4 * kn)); H.stum = max(H.stum || 0, .7 + .6 * kn) }
     }
-    if (H.state == 'down') H.fallK = [dir[0] * (1 + kn * 1.6), .25 + .35 * kn, dir[2] * (1 + kn * 1.6)];
+    if (H.state == 'down') H.fallK = [dir[0] * (1 + kn * 1.6) * F, .25 + .35 * kn, dir[2] * (1 + kn * 1.6) * F];
   } else if (H.state == 'crawl' && kn > .7) { setState(H, 'down'); H.deadDir = 1; H.fallK = mul(dir, 1.5) }
   if (H.ai) { H.ai.fear = min(1, (H.ai.fear || 0) + .25) }
 }

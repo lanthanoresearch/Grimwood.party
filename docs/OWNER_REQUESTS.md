@@ -1248,3 +1248,11 @@ missing above. They are newer than message 54 or were sent between the numbered 
 > The monsters are still powerful. Beats is the strongest and throws and hits the hardest making people fly the farthest. Everything else has its own strength levels and stuff. But each one (apart from sw in human form) can throw/knock people off their feet.
 > Makebsure the human can call and 'roar" too. But it says stuff like who's there and creepy stuff.
 > Sounds should all be legit sounds. The Rian on roofs and other computer generated sounds sound off.
+
+**426.** (Jan 1, about 1:20 AM Central)
+
+> Each monster is different, but they all have an feeling of power. Some more than others, especially the beast, but all way out do a human. Even the human form sw can throw people a few feet and hit harder than a person. Just not the full form strength.
+
+**427.** (Jan 1, about 1:25 AM Central)
+
+> And organize the way monster settings are. I should have the full customization I want. So I can even chose random monsters and pick random out of which I select (at least 2). And make sure the menus are easy to navigate. And put stuff in popups as needed
