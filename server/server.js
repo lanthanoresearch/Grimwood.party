@@ -21,6 +21,7 @@ import {makeSocial} from './social.js';
 import {makeChat, loadTitles} from './chat.js';
 import {makeDoors} from './doors.js';
 import {makeBoots} from './boots.js';
+import {makeLine} from './line.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = normalize(process.env.GAME_ROOT || join(HERE, '..'));
@@ -156,7 +157,7 @@ function enter(ws, r) {
 }
 function leave(ws, code, quiet) {
   const r = rooms.get(code); if (!r || !r.socks.has(ws)) return r;
-  r.socks.delete(ws); ws.rooms.delete(code);
+  r.socks.delete(ws); ws.rooms.delete(code); LINE.drop(ws);
   if (!ws.rooms.size) { active--; freed(); }
   if (r.host === ws) { r.host = null; r.hacc = ws.acc; }   // (hacc: whose game it is while its host is away for a moment)
   if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else { rooms.delete(code); if (CHAT) CHAT.roomGone(code); } }
@@ -177,6 +178,7 @@ function migrate(r, old, live) {
     if (next) break;
   }
   if (!next) return false;
+  LINE.before(next, null);   // (it goes on from the newest there is)
   r.host = next; r.key = null; r.closed = 0; r.since = Date.now();   // (the new host's page gets HOST_SILENT from now to speak)
   // the shown host changes at once (the new host's own 'lob' follows and says the same)
   if (r.meta) { r.meta.host = (r.names && r.names.get(next.id)) || r.meta.host; r.meta.hfc = SOC ? SOC.fcOf(next) : undefined; }
@@ -342,7 +344,7 @@ wss.on('connection', (ws, req) => {
   ws.ip = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ra) && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : ra;
   ws.id = null; ws.rooms = new Set(); ws.alive = true; ws.acc = null; ws.tokens = 400; ws.last = Date.now(); ws.resv = 0;
   if (ws._socket && ws._socket.setNoDelay) ws._socket.setNoDelay(true);   // no Nagle: send every packet at once
-  ws.on('pong', () => { ws.alive = true; });
+  ws.on('pong', () => { ws.alive = true; }); LINE.ask(ws, undefined, 1);   // (how long this line takes, while nothing waits)
   if (BUILD) send(ws, {t: 'ver', from: 'server', build: BUILD});
   ws.on('message', (data, binary) => {
     if (binary) return;
@@ -537,7 +539,7 @@ wss.on('connection', (ws, req) => {
       }
       return;
     }
-    relay(r, ws, m, out);
+    try { relay(r, ws, m, out); } catch (e) { for (const c of r.socks) LINE.drop(c); log('relay', code, m.t, e && e.message); }
   });
   // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1, so their
   // person freezes where it is until they come back (a 'bye' without drop is someone leaving: their person dies). A host that vanishes gets HOST_GRACE to come back, then hands over.
@@ -559,78 +561,23 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('error', () => {});
 });
-// A player whose link cannot keep up (a phone on a weak signal) would otherwise get every snapshot late, later and later:
-// they queue here and the player falls further and further behind the night. Snapshots ('s') are only ever the newest
-// state, so while a line is behind, new ones are not queued for it but put together into one that says it all, and that
-// goes the moment the line is free again: nobody is ever further behind than their line is slow.
-// How much waits cannot be read off the socket: the system's own buffers and the web server in front take megabytes before
-// bufferedAmount sees anything, which on a weak line is half a minute of game (owner message 482: night vision came on 20 to
-// 30 s after the tap). A ping goes behind everything that waits, and every browser answers it by itself: one is always on its
-// way after a snapshot, and while its answer is overdue the line is behind. Once it was, it gets one at a time, each only when
-// the one before has arrived (slow), until some in a row came through quickly (more of them each time that proved too soon).
-// Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
-const SLOW_BUF = 48 << 10, LINE_LATE = 180, LINE_MIN = 250, LINE_OK = 120, LINE_V = 150;
-function lineBehind(c, now) {
-  const F = c.flow; if (!F) return false;
-  return c.bufferedAmount > SLOW_BUF || F.out > 0 && (F.slow || now - F.out > Math.max(LINE_MIN, F.best + LINE_LATE) && lineSlow(F, now));
-}
-function lineSlow(F, now) { F.need = now - F.ok < 30e3 ? Math.min(160, F.need * 2) : 5; F.good = 0; return F.slow = true; }
-function lineAsk(c, now) {
-  let F = c.flow;
-  if (!F) {
-    F = c.flow = {out: 0, n: 0, best: 400, hold: null, held: 0, slow: false, good: 0, need: 5, ok: 0};
-    c.on('pong', d => {
-      if (!F.out || String(d) !== 'f' + F.n) return;
-      const t = Date.now(), rtt = t - F.out; F.out = 0; F.best = Math.min(rtt, F.best + (F.slow ? 0 : 2)); F.good = rtt < F.best + LINE_OK ? F.good + 1 : 0; if (F.slow && F.good >= F.need) { F.slow = false; F.ok = t; }
-      if (c.readyState !== 1 || c.bufferedAmount > SLOW_BUF) return;
-      if (F.ins && F.ins.size) { for (const h of F.ins.values()) send(c, h); F.ins.clear(); lineAsk(c, t); }
-      if (F.hold) { const h = F.hold; F.hold = null; send(c, h); lineAsk(c, t); }
-    });
-  }
-  if (!F.out) { F.out = now; try { c.ping('f' + ++F.n); } catch (e) { F.out = 0; } }
-}
-// two snapshots as one: what changed in either, the newer one wins; f: the first one in it (the page then knows nothing is
-// missing). Times that run on by themselves are carried on to the newer moment
-function snapJoin(P, m) {
-  const dt = (+m.gt || 0) - (+P.gt || 0), by = new Map();
-  for (const e of P.E) {
-    if (!e || typeof e !== 'object') continue; by.set(e.i, e); if (!(dt > 0 && dt < 5)) continue;
-    if (typeof e.st === 'number') e.st += dt; if (e.a && typeof e.a.t === 'number') e.a = {...e.a, t: e.a.t + dt}; if (typeof e.ia === 'number') e.ia += dt * 1000;
-  }
-  if (m.k) { P.E = m.E.map(e => ({...e})); P.k = 1; }
-  else for (const e of m.E) { if (!e || typeof e !== 'object') continue; const o = by.get(e.i); if (o) Object.assign(o, e); else { const c = {...e}; P.E.push(c); by.set(e.i, c); } }
-  if (Array.isArray(m.D) && m.D.length) { const D = new Map([...(Array.isArray(P.D) ? P.D : []), ...m.D].filter(Array.isArray).map(d => [d[0], d])); P.D = [...D.values()]; }
-  if (Array.isArray(m.V) && m.V.length) { P.V = [...(Array.isArray(P.V) ? P.V : []), ...m.V]; if (P.V.length > LINE_V) { let over = P.V.length - LINE_V; P.V = P.V.filter(e => !(over > 0 && e && (e.type === 'snd' || e.type === 'burst') && over--)); } }
-  P.gt = m.gt; P.n = m.n; return P;
-}
-// what the players do, on its way to a host whose line is behind: one message of each waits, and the newest goes into it. A
-// button pressed in an older one is in it still (72-netsync nsSendIn: only buttons are left out when they are not pressed)
-function inTo(c, from, m, raw) {
-  const now = Date.now(), F = c.flow; if (!m.I || typeof m.I !== 'object' || !from) return send(c, raw);
-  if (!lineBehind(c, now)) { const h = F && F.ins && F.ins.get(from.id); if (h) { F.ins.delete(from.id); m = JSON.parse(raw); m.I = {...h.I, ...m.I}; send(c, m); } else send(c, raw); return lineAsk(c, now); }
-  const o = JSON.parse(raw), I = F.ins || (F.ins = new Map()), h = I.get(from.id); if (h && h.eid === o.eid) o.I = {...h.I, ...o.I}; I.set(from.id, o);
-}
-function snapTo(c, m, raw) {
-  if (c.readyState !== 1) return; const now = Date.now(), F = c.flow, behind = lineBehind(c, now);
-  if (!Array.isArray(m.E)) { if (!behind) send(c, raw); return; }
-  if (!behind && !(F && F.hold)) { send(c, raw); lineAsk(c, now); return; }
-  F.held++; if (F.hold) snapJoin(F.hold, m); else { F.hold = JSON.parse(typeof raw === 'string' ? raw : JSON.stringify(m)); F.hold.f = m.n; }
-  if (!behind) { const h = F.hold; F.hold = null; send(c, h); lineAsk(c, now); }
-}
+// how each line is kept from falling behind: line.js. What only says how things are right now may pass what waits, all else keeps its place
+const LINE = makeLine({send, log}), PASS = new Set(['s', 'in', 'rtc', 'ice', 'pose', 'vs', 'vr', 'chat', 'phl', 'peek', 'kf']);
 function relay(r, from, m, raw) {
+  const order = c => { if (!PASS.has(m.t)) { if (c === r.host) { if (from) LINE.before(c, from.id); } else LINE.before(c, null); } };
   if (m.t === 'told' && !m.to) return;   // (which monster somebody is to be: for them alone)
   // what somebody would like to be is between them and the host
   if (!m.to && (m.t === 'role' || m.t === 'join' || m.t === 'back')) {
-    if (r.host && r.host !== from) send(r.host, raw);
+    if (r.host && r.host !== from) { order(r.host); send(r.host, raw); }
     if (m.t !== 'role') { const o = JSON.stringify({...m, role: undefined, pw: undefined, ask: undefined}); for (const c of r.socks) if (c !== from && c !== r.host) send(c, o); }
     return;
   }
-  if (m.to) { for (const c of r.socks) if (c.id === m.to) { if (m.t === 'in' && c === r.host) inTo(c, from, m, raw); else send(c, raw); return; } return; }
+  if (m.to) { for (const c of r.socks) if (c.id === m.to) { if (m.t === 'in' && c === r.host && from) return LINE.inTo(c, from, m, raw); order(c); return send(c, raw); } return; }
   const snap = m.t === 's';
-  for (const c of r.socks) if (c !== from) { if (snap) snapTo(c, m, raw); else send(c, raw); }
+  for (const c of r.socks) if (c !== from) { if (snap) LINE.snapTo(c, m, raw); else { order(c); send(c, raw); } }
 }
 // drop dead connections; tell everyone how many people are around (and the line where they stand)
-setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} } }, 15000);
+setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; LINE.ask(ws, undefined, 1); } }, 15000);
 setInterval(() => {
   let g = 0; for (const r of rooms.values()) if (r.playing && r.socks.size) g++;
   const O = {t: 'who', from: 'server', n: wss.clients.size, g, open: openList().filter(r => !r.pub).length, act: active, cap: SITE_MAX, line: line.length, pub: pubPeople(), at: Date.now(), pg: pubGoing()}, who = JSON.stringify(O);
