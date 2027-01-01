@@ -1276,3 +1276,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 > Clicks shouldnt show the map for as long as they do, they should sound sharper? And they should still stack up for a bit of time, but not as long and you can go completely quiet, no auto clicks, but you won't be able to see. 
 >
 > Update
+
+**433.** (Jan 1, about 2:10 AM Central)
+
+> Make sure that the monsters, whenever they're sleeping, they're like curled up on the ground or they're laying down in the sleeping position and stuff like that. And they can't physically rotate. You can rotate around them in third person or whatever. And you can view what they see in first person, but you really aren't awake.

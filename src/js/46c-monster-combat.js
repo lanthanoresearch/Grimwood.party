@@ -183,16 +183,17 @@ function monAttack(m, I) {
   monSwipe(m);
 }
 const lowBody = h => h.state == 'down' || h.state == 'dead' || h.state == 'crawl' || !!h.prone;
-/* someone on the ground at its feet, roughly where it looks, and nobody standing it is aiming at more directly */
+/* someone on the ground at its feet, roughly where it looks, and nobody standing it is aiming at more directly.
+   Somebody who stands right in front of it goes before whoever lies between them (a body too: nothing says it is one), unless it looks down */
 function stompTarget(m) {
   const f = dirOf(aimYaw(m)); let best = null, bs = 1e9, st = 1e9;
   for (const h of hunters()) {
     if (!canStrike(m, h) || h.state == 'held' || h.state == 'pinned' || h.kst && alive(h)) continue;
-    const P = h.rig && h.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
-    const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > MC.stompR + (lowBody(h) ? 0 : .6) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
+    const P = h.rig && h.rig.w, c = P && P.pel && lowBody(h) ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
+    const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > (lowBody(h) ? MC.stompR : max(MC.stompR + .6, 2.6)) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
     if (!monCanTouch(m, h)) continue;
     /* (right at its feet, to a side or behind: a stomp shoves them round it, and it struck at the air in front of it) */
-    const c0 = (v[0] * f[0] + v[2] * f[2]) / max(r, .01), cs = r < 1.35 ? max(c0, .6) : c0, s = (1 - cs) * 5 + r * .3;
+    const c0 = (v[0] * f[0] + v[2] * f[2]) / max(r, .01), cs = r < 1.35 ? max(c0, .6) : c0, s = lowBody(h) ? (1 - cs) * 5 + r * .3 : (1 - c0) * 5 + r * .1 - .25 + smooth(.35, .7, -(m.pitch || 0));
     if (lowBody(h)) { if (cs > .35 && s < bs) { bs = s; best = h } }
     else if (cs > .62 && s < st) st = s;
   }
