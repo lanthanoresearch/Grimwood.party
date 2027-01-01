@@ -1,7 +1,7 @@
 /* ===== The search helicopter (owner messages 158, 159, 225 to 230 and 383; docs/work/rescue.md) =====
    One a night, and only when there is a way out by air (a 'reach' stage with esc: Escape, the end of some Objectives). It is there from
    early on and nobody calls it: it goes round the flares with its searchlight, comes down over them and looks, flies off over the
-   forest for half a minute or more, comes back to these or to other flares. So it and its light show where the flares are.
+   forest for half a minute or more, and comes back. There is one place with flares (owner message 403). So it and its light show where the flares are.
    Reaching the flares is not yet a way out: people wait there until it comes and SEES them (heliSees: in its light, in the light of the
    flares or with a light of their own, with open sky over them). It sees people a little way off from the flares too. Then it lets
    the rope down and takes them, one after another, HC.seats at a time; while it sees more of them coming it waits. With
@@ -28,22 +28,6 @@ const HC = {
 const HR = {walk: 1.25, hold: 2.05, in: .85, up: h => clamp(h / 4.1, 4, 6.6)};
 
 /* ---------- the places ---------- */
-/* n more places like the first one (p0), r0 to r1 metres from the middle, well apart from it and each other: open ground first,
-   no river on the way if that can be. Seeded by themselves, so the plan of the night stays what it was */
-function heliSpots(seed, p0, r0, r1, n) {
-  const rnd = rng(codeSeed(String(seed) + 'heli')), L = [p0], a0 = atan2(p0[2], p0[0]);
-  for (let i = 1; i <= n; i++) {
-    let best = null, bs = -1e9;
-    for (let t = 0, k = 0; t < 70 && k < 12; t++) {
-      const a = a0 + i * TAU / (n + 1) + (rnd() - .5) * 1.3, r = lerp(r0, r1, rnd()), x = cos(a) * r, z = sin(a) * r;
-      if (!spotOK(x, z) || L.some(p => hypot(p[0] - x, p[2] - z) < r0 * .7)) continue; k++;
-      let s = (dryLine(0, 0, x, z) ? 9 : 0) - t * .04; solids(x, z, 24, c => { for (const q of c.trees) { const d = hypot(q.x - x, q.z - z); s -= max(0, 9 - d) * .55 + max(0, 24 - d) * q.H * .005 } });
-      if (s > bs) { bs = s; best = [x, terrainH(x, z), z] }
-    }
-    if (best) L.push(best);   // (a small wood may have room for fewer)
-  }
-  return L.slice(1);
-}
 /* what the helicopter needs to know about a place (worked out once): f where the rope comes down, y how high it hovers */
 function heliSite(x) {
   if (x.hs) return x.hs;
@@ -74,7 +58,7 @@ function heliFloor(x, z) {
 /* ---------- where it is ---------- */
 /* the stage it belongs to, with its places: only while there is a way out by air */
 const heliStage = () => { const S = G.md && G.mp ? curStage() : null; return S && S.k == 'reach' && S.esc && heliNight(G.setup) ? S : null };
-const heliPlace = (i, h = G.md && G.md.hl) => { const S = heliStage(), x = S && (i == 9 ? h && h.at && heliBeside(h.at) : S.T[i]); return x ? heliSite(x) : null };
+const heliPlace = (i, h = G.md && G.md.hl) => { const S = heliStage(), x = S && (i == 9 ? h && h.at && heliBeside(h.at) : S.T[i] || S.T[i < 0 ? -1 : 0]/* (a night from when there were up to three) */); return x ? heliSite(x) : null };
 /* a place beside the flares, where somebody stands (kept: it is asked for all the time) */
 const HBES = new Map();
 function heliBeside(at) { const k = G.setup.seed + '|' + at[0] + '|' + at[1]; let x = HBES.get(k); if (!x) { if (HBES.size > 20) HBES.clear(); HBES.set(k, x = {p: [at[0], terrainH(at[0], at[1]), at[1]]}) } return x }
@@ -95,9 +79,9 @@ function heliOver(h) { const p = heliPlace(h.i, h), y = h.yb || 0, c = cos(y), s
 /* how high at time t: over the woods, and low over a place when it is slow there. Along a leg it is smoothed over the seconds
    before and after, so that a ridge under it is flown over and not jumped over */
 function heliY(h, t) {
-  const W = h.k == 'fly' ? min(1.6, t - h.t, h.t + h.T - t) : 0, S = heliStage(); let sum = 0, n = 0;
+  const go = h.k == 'fly', W = go ? min(1.6, hypot(...h.va) > 3 ? 9 : t - h.t, h.i < 0 ? 9 : h.t + h.T - t) : 0/* (past the ends of a leg that others follow: straight on) */, S = heliStage(); let sum = 0, n = 0;
   for (let q = W > .02 ? -3 : 0; q <= (W > .02 ? 3 : 0); q++) {
-    const [x, z, vx, vz] = heliXZ(h, t + q / 3 * W), sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z);
+    const T_ = t + q / 3 * W, over = go ? T_ - clamp(T_, h.t, h.t + h.T) : 0, [x0, z0, vx, vz] = heliXZ(h, T_), x = x0 + vx * over, z = z0 + vz * over, sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z);
     if (sl > 0) for (const T of h.at ? [...S.T, heliBeside(h.at)] : S.T) { const p = heliSite(T), d = hypot(x - p.f[0], z - p.f[2]); if (d < 74) y = lerp(y, min(y, heliNear(p, d)), sl * (1 - smooth(38, 74, d))) }
     y = lerp(y, -260, smooth(WR + 380, WR + HC.far - 80, hypot(x, z)));   // (out over the edge it goes down behind the world)
     const w = 4 - abs(q); sum += y * w; n += w;
@@ -117,7 +101,12 @@ function heliPose(t, h) {
   /* (the way it goes, over a second and a half: a tight turn at low speed swings it round, it does not flick it) */
   const W = h.k == 'fly' ? min(1.5, t - h.t, h.t + h.T - t) : 0, g0 = W > .05 ? heliXZ(h, t - W) : null, g1 = g0 && heliXZ(h, t + W), gx = g0 ? (g1[0] - g0[0]) / (2 * W) : vx, gz = g0 ? (g1[1] - g0[1]) / (2 * W) : vz, gs = hypot(gx, gz);
   /* (it points where it goes; slow, it turns to how it stands at the end) */
-  const u = h.k == 'fly' ? clamp((t - h.t) / h.T) : 1, y1 = h.k == 'fly' ? h.ya + wrapA(h.yb - h.ya) * smooth(.15, .85, u) : h.yb, q = smooth(1, 30, gs), yaw = (y1 || 0) + wrapA(atan2(gx, gz) - (y1 || 0)) * (h.k == 'look' ? 1 : q);
+  const q = smooth(1, 30, gs); let yaw = h.k == 'look' ? atan2(gx, gz) : h.yb || 0;
+  if (h.k == 'fly') {
+    /* (all of its angles counted from the way the leg goes as a whole: so it never turns the other way round all at once) */
+    const D = atan2(h.b[0] - h.a[0], h.b[1] - h.a[1]), A = y => D + wrapA(y - D), by = (y, v) => { if (hypot(v[0], v[1]) < 3) return A(y); const w = A(atan2(v[0], v[1])); return w + wrapA(y - w) };
+    const y0 = by(h.ya, h.va), y1 = lerp(y0, by(h.yb, h.vb), smooth(.15, .85, clamp((t - h.t) / h.T))); yaw = lerp(y0, lerp(y1, A(atan2(gx, gz)), q), smooth(0, 1.2, t - h.t));   // (a new leg begins the way it pointed)
+  }
   const ax = (b[2] - a[2]) / (2 * E), az = (b[3] - a[3]) / (2 * E), c = cos(yaw), s = sin(yaw), f = ax * s + az * c, l = ax * c - az * s;
   const n = hov, bob = [sin(t * .9) * .22 * n, sin(t * 1.27 + 1) * .2 * n, sin(t * .73 + 2) * .22 * n];
   const p = [x + bob[0], heliY(h, t) + bob[1], z + bob[2]];
@@ -240,7 +229,7 @@ function heliGo(h, b, vb, sp, o) {
 }
 function heliLook(h, i) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), a = atan2(from[1] - s.f[2], from[0] - s.f[0]), w = random() < .5 ? -1 : 1, a0 = a + w * 1.1;   // onto the ring along its side
-  h.lv[i] = r2(G.t); h.rm = random() < .5 ? 1 : 2; heliGo(h, [s.f[0] + cos(a0) * HC.ring, s.f[2] + sin(a0) * HC.ring], [-sin(a0) * HC.ring * HC.turn * w, cos(a0) * HC.ring * HC.turn * w], h.k == 'off' ? 64 : HC.fast, {i, w, a0});
+  h.lv[i] = r2(G.t); h.rm = 3 + (random() < .5 ? 1 : 0);   /* (one goes by as it leaves the flares: two or three over the forest before it is back; there is only one place to look) */ heliGo(h, [s.f[0] + cos(a0) * HC.ring, s.f[2] + sin(a0) * HC.ring], [-sin(a0) * HC.ring * HC.turn * w, cos(a0) * HC.ring * HC.turn * w], h.k == 'off' ? 64 : HC.fast, {i, w, a0});
 }
 function heliCome(h, i, quiet) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), d = hypot(s.f[0] - from[0], s.f[2] - from[1]), yb = d > 4 ? atan2(s.f[0] - from[0], s.f[2] - from[1]) : h.yb || 0, o = {i, go: 1, yb, sn: quiet ? 0 : 1};
@@ -254,7 +243,9 @@ function heliRoam(h) {
     const a = random() * TAU, r = lerp(.15, .8, random()) * WR, q = [cos(a) * r, sin(a) * r], d = hypot(q[0] - x, q[1] - z), far = hypot(n[0] - q[0], n[2] - q[1]);
     const s = -max(0, 330 - d) - max(0, d - 640) - max(0, 200 - far) - max(0, far - 800) * .5 + (v > 3 ? 160 * min(.3, ((q[0] - x) * vx + (q[1] - z) * vz) / (d * v)) : 0) + random() * 60; if (s > bs) { bs = s; b = q }
   }
-  const u = norm([n[0] - b[0], 0, n[2] - b[1]]); heliGo(h, b, [u[0] * 24, u[2] * 24], 32, {i: -1});
+  /* (the flares lie behind it as a rule: it comes round in a wide turn and never stops to turn on the spot) */
+  const u = norm([n[0] - b[0], 0, n[2] - b[1]]), l = norm([b[0] - x, 0, b[1] - z]), k = u[0] * l[0] + u[2] * l[2], w = k > .2 ? u : norm(add(mul(norm(sub(u, mul(l, k - .001))), 1), mul(l, .25)));
+  heliGo(h, b, [w[0] * 24, w[2] * 24], 32, {i: -1});
 }
 /* with people aboard: straight out over the edge that is nearest ahead of it, and far beyond */
 function heliAway(h) { const p = heliXZ(h, G.t), b = heliFar(atan2(p[1], p[0]) + (random() - .5) * .9), u = norm([b[0] - p[0], 0, b[1] - p[1]]), sp = 62; heliGo(h, b, [u[0] * sp, u[2] * sp], sp, {i: -1}) }

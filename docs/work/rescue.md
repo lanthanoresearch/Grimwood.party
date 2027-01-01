@@ -37,7 +37,7 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - While it sees more of them coming (nearer than a moment ago, within 65 m) it waits, 75 s at most. Four at a time, one every 2.7 s, 7 to 10 s each. With anybody aboard it flies 1250 m out over the edge of the world and
   goes down 260 m below it before it is gone; it is back about 100 s later.
 - One person alone, at any of the flares, from any moment on, 90 times over five lands: on the rope after 55 s as a rule, 5 to 118 s. Ten nights of AI people with one monster: nine escapes, somebody dead in seven of them, all dead in one.
-- Escape has up to three flare places (the first one is where it always was); Objectives that end by air have one. On the rope both hands are free (what they held falls down there). Whoever is hit on it falls.
+- Escape has one flare place (owner message 403; it had up to three for an evening), where it always was; so have Objectives that end by air. On the rope both hands are free (what they held falls down there). Whoever is hit on it falls.
   The noise tells what hunts them where the people under it stand.
 - `54i-heli-look.js`: the model, the lamps, the searchlight, the blurred rotors, the wind (its own two shader programs: two draws for the hull and rotor, up to three for tail rotor, beam and rope).
 - `54j-heli-ride.js`: your own pick-up seen from outside, Skip, "You made it out.", then the others. `63d-audio-heli.js`: two loops made by the sound lab, near and far.

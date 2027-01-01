@@ -112,7 +112,7 @@ function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
   const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say: esc && !heliNight(s) ? 'Red flares are burning out in the woods. Reach them and you are out.' : say});
-  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning in a few places ' + w + '. A helicopter is searching for you: wait at the flares until it sees you.', 1, null, r1)); /* more places, one helicopter for all of them (54h) */if (heliNight(s)) S[0].T.push(...heliSpots(s.seed, S[0].T[0].p, r0, r1, 2).map(p => tk('reach', p, 'the flares'))) }
+  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning ' + w + '. A helicopter is searching for you: wait at the flares until it sees you.', 1, null, r1)); /* (one place, the owner's message 403: it was up to three) */ }
   if (id == 'obj' && s.goals && s.pcs) S.push(pcPlan(s, rnd, P));
   else if (id == 'obj') {   /* (a host from before 55f) */
     /* as many objectives as were chosen: single jobs first, then the longer one that ends with the way out */

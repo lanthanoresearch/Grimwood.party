@@ -1,6 +1,6 @@
 // The search helicopter (54h-heli, 54j-heli-ride; owner messages 159, 227, 230, 383), in Node, without a browser:
-// - over several woods and lands: the flare places are dry, open and apart; it is there from early on, goes round every one of them, comes down over
-//   them and flies off over the forest between; it never comes near a tree, a building or the ground, never jumps, and there is only one;
+// - over several woods and lands: there is one place with flares, dry and open; it is there from early on, goes round it, comes down over
+//   it and flies off over the forest between; it never comes near a tree, a building or the ground, never jumps, and there is only one;
 // - it takes only whom it sees: not under a roof, in the dark beside the flares or under a thick crown; with a light a little way off, yes;
 // - whoever waits at any of the flares, alone and from any moment on, is found in good time: a night can always be won;
 // - it waits while it sees more coming, takes four at a time, flies far out and goes down behind the world before it is gone, and comes back;
@@ -21,8 +21,7 @@ const part = async (n, f) => { if (only == n) await f() };
 const flight = (seed, land, far) => {
   const S = night(seed, land, {far});
   const p = S.json(`curStage().T.map(t=>{const s=heliSite(t);return {p:t.p,dry:waterAt(s.f[0],s.f[2])==null&&!structAt(s.f[0],s.f[2]),h:s.y-s.f[1],d:dist2(t.p,s.f)}})`);
-  let near = 1e9; p.forEach((a, i) => p.forEach((b, j) => { if (j > i) near = Math.min(near, Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])) }));
-  ok(p.length >= 2 && p.every(q => q.dry && q.d < 5) && near > 100, `${seed}: ${p.length} places, dry, ${Math.round(near)} m or more apart, it hovers ${p.map(q => Math.round(q.h)).join(', ')} m up`);
+  ok(p.length == 1 && p.every(q => q.dry && q.d < 5), `${seed}: one place with flares, dry, it hovers ${p.map(q => Math.round(q.h)).join(', ')} m up`);
   /* 25 minutes of it; in the second half somebody is seen there now and then and it flies off with them (they stay: only the flight is looked at) */
   const r = S.json(`(()=>{const o={tree:99,gnd:99,v:0,a:0,k:{},turn:0,lk:{},first:0,gap:0,gone:[],in:0};let L=null,Lv=null,last=0;const me=hunters()[0];escape=()=>{};
     for(let i=0;i<15000;i++){G.t+=.1;const j=i>7500&&floor(G.t/130)%2?floor(G.t/130)%curStage().T.length:-1,f=j>=0&&heliSite(curStage().T[j]).f;me.state='ok';me.pos=f?[f[0]+2,f[1],f[2]]:[0,terrainH(0,0),0];heliStep(.1);const h=G.md.hl,H=heliAt(G.t);o.k[h.k]=(o.k[h.k]||0)+1;
@@ -33,7 +32,7 @@ const flight = (seed, land, far) => {
     return o})()`);
   ok(r.tree > .3 && r.gnd > 8, `${seed}: always clear of the trees (${r.tree.toFixed(1)} m) and the ground (${r.gnd.toFixed(1)} m)`);
   ok(r.v < 100 && r.a < 95 && r.turn < 3.2, `${seed}: it never jumps: at most ${r.v.toFixed(0)} m/s, changing by ${r.a.toFixed(0)} m/s2, turning ${r.turn.toFixed(1)} rad/s`);
-  ok(r.first < 75 && Object.keys(r.lk).length >= p.length && r.gap < 150, `${seed}: over the first flares after ${r.first.toFixed(0)} s, then over every one of them, away for ${r.gap.toFixed(0)} s at most`, JSON.stringify(r.k));
+  ok(r.first < 75 && Object.keys(r.lk).length >= p.length && r.gap < 150, `${seed}: over the flares after ${r.first.toFixed(0)} s, and over them again and again, away for ${r.gap.toFixed(0)} s at most`, JSON.stringify(r.k));
   ok(r.gone.length > 0 && r.gone.every(q => q[0] > 1100 && q[1] < -200), `${seed}: with somebody aboard it is gone only ${Math.round(Math.min(...r.gone.map(q => q[0])))} m from the nearest edge of the world and ${-Math.round(Math.max(...r.gone.map(q => q[1])))} m below it`);
 };
 await part(0, () => { flight('HELA', 0, 1); flight('HELB', 1, 2); flight('HELE', 4, 1) });
@@ -43,7 +42,7 @@ await part(1, () => { flight('HELC', 2, 3); flight('HELD', 3, 2) });
 await part(2, () => {
   const W = []; let lost = 0;
   for (const [seed, land, far] of [['HWA', 0, 1], ['HWB', 1, 2], ['HWC', 2, 4], ['HWD', 3, 3], ['HWE', 4, 2]]) { const S = night(seed, land, {far}), n = S.json('curStage().T.length');
-    for (let i = 0; i < n; i++) for (let k = 0; k < 6; k++) { const w = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${k * 500};setState(me,'ok');me.life=100;me.lt=me.fh=null;me.pos=[0,terrainH(0,0),0];const from=G.t+${100 + k * 61 + i * 23};while(G.t<from){G.t+=.1;heliStep(.1)}const f=heliSite(curStage().T[${i}]).f;me.pos=[f[0]+3,f[1],f[2]+1];while(G.t<from+400&&!G.md.hl.up.length){G.t+=.1;heliStep(.1)}return G.t-from})()`); W.push(w); if (w > 399) lost++ } }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 18; k++) { const w = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${k * 500};setState(me,'ok');me.life=100;me.lt=me.fh=null;me.pos=[0,terrainH(0,0),0];const from=G.t+${100 + k * 61 + i * 23};while(G.t<from){G.t+=.1;heliStep(.1)}const f=heliSite(curStage().T[${i}]).f;me.pos=[f[0]+3,f[1],f[2]+1];while(G.t<from+400&&!G.md.hl.up.length){G.t+=.1;heliStep(.1)}return G.t-from})()`); W.push(w); if (w > 399) lost++ } }
   W.sort((a, b) => a - b); ok(!lost && W[W.length - 1] < 170, `one person alone at any of the flares, ${W.length} times: on the rope after ${W[W.length >> 1].toFixed(0)} s as a rule, ${W[0].toFixed(0)} at the least and ${W[W.length - 1].toFixed(0)} at the most`);
   ok(W[W.length >> 1] > 25, 'and as a rule not at once'); });
 
@@ -100,6 +99,7 @@ await part(4, () => {
   const r = S.json(`(()=>{const w=JSON.parse(JSON.stringify(modeWire())),h=heliTold(w.hl),t=G.t,o=[];for(let k=0;k<20;k++){const a=heliAt(t+k*.1),b=heliPose(t+k*.1,h);o.push(dist(a.p,b.p));for(const x of G.md.hl.up){const y=h.up.find(q=>q[0]==x[0]);o.push(dist(heliRise(x,t+k*.1).p,heliRise(y,t+k*.1,h).p))}}
     /* the next host has only what was sent */const keep=G.md;G.md={};modeApply(w);const n=G.md.hl.up.length;for(let i=0;i<900&&hunters().some(e=>!e.out)&&!G.winner;i++)__frame(1/30,{});return {far:Math.max(...o),n,size:JSON.stringify(w.hl).length,out:hunters().filter(e=>e.out).length,w:G.winner}})()`);
   ok(r.far < .02, `a guest sees it and those on the rope where the host does (${(r.far * 1000).toFixed(1)} mm apart, ${r.size} bytes)`); ok(r.n == 2 && r.out == 3 && r.w == 'esc', 'the host leaves in the middle: the next one draws them all up', JSON.stringify(r));
+  ok(S.json(`(()=>{const o=G.md;G.md={};modeApply({...modeWire(),st:0,d:{}});const h={k:'look',t:G.t,T:9,i:2,i0:1,rm:1,lv:[1,2,3],up:[],ab:[],q:[[2,G.t,G.t]],n:0,rs:0,r:0,a:heliFar(1),va:[0,0],b:[90,90],vb:[1,1],w:1,a0:1};G.md.hl=h;for(const e of hunters())e.out=0;G.winner=null;for(let i=0;i<900;i++){G.t+=.1;heliStep(.1);const H=heliAt(G.t);if(H&&!H.p.every(isFinite))return false}G.md=o;return true})()`), 'a night kept from when there were three places goes on with the one');
   ok(S.json(`[null,{},{k:1},{k:'fly'},'x'].every(h=>!heliTold(h))&&modeApply({st:0,hl:'x'})===undefined&&G.md.hl===null`), 'a broken message leaves no broken helicopter');
 });
 /* ---------- the clock runs out while somebody hangs there ---------- */

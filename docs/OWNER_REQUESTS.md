@@ -1150,3 +1150,11 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **402.** (Dec 31, about 9:44 PM Central)
 
 > Make sure that if you even fly at full speed (sprinting) into the ground, it hurts and your dazed or something. Flying is powerful, but you have to have control or you'll get hurt. In sprint you'll fly in whatever direction your pointed, if thats down its down, if your hovering, you can look in any direction, and if your flying slow you can look around and decend.
+
+**403.** (Dec 31, after 10 PM Central)
+
+> Make escape only have 1 flare zone. Not more than that. And improve the end aminations at some point
+
+**404.** (Dec 31, about 10:15 PM Central)
+
+> And make sure that the flying monster can't hurt the helicopter. The wind makes it lose control, the blades kill it, the rope makes it lose control for a bit. And the people need to be safe. Ai can just stay away, but there need to be safe guards of some kind for players. And make sure that monsters can still rip a person down from the rope if their in rang. And if the flying monster does make contact with the player, then the player can fall off. Physics, not set things. And fix the size of the helicopter. The player seems huge and the person just glitches into it.
