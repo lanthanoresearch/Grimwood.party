@@ -167,13 +167,13 @@ function finFlown(R) {
   const yaw = SUNWAY + .16, F = finFlight(s.f, yaw, sp, d2 + 1, 0, 5), z = On.length == 1 ? [.62] : [.29, .95, -.37]; let H = null, T = 0;
   const ride = {d: d2, foc: {pos: s.f}, air: 1,
     cam(t, u, dt) {
-      H = F(t); T = t; finHeli(H, {dim: 1.6, day: .8, cab: 1.6, sky: 1 - smooth(.3, .6, u)});
+      H = F(t); T = t; finHeli(H, {dim: 1.6, day: .8, cab: 1.6, sky: 1 - smooth(.24, .40, u)});
       On.forEach((e, i) => { const q = i < 3 ? [HC.cab.sill - .2, HC.cab.floor, z[i]] : [HC.cab.sx, HC.cab.floor, HC.cab.z[2]];
         Object.assign(e, {state: 'ok', pos: heliW(H, q), yaw: H.yaw + PI / 2, look: H.yaw + PI / 2, pitch: 0, ground: true, crouch: false, prone: false, hng: 0, seat: null, tool: null, lt: null, fh: null, kst: 0, vel: [0, 0, 0]}); e.hfig = i < 3 ? () => heliSill(e, H, z[i], T) : () => heliBench(e, H, 2, T);
         refreshHold(e); try { e.rig.update(e, 1e-3, surf) } catch (x) { } e.vel = mul(H.v, .28) });   // (their clothes and hair in the wind of it)
       this.foc.pos = On.length ? On[0].pos : H.p;
       /* beside them first, as from another one that flies along, slowly nearer; then it falls back and up behind it, the whole forest under it and the sun ahead */
-      const n = smooth(0, .34, u), q = smooth(.28, .97, u), o = [lerp(lerp(5.0, 4.3, n), 12.5, q), lerp(lerp(.35, -.05, n), 5.2, q), lerp(lerp(3.0, 1.7, n), -25, q)], k = 1 - .6 * q, P = add(heliW({p: H.p, R: rotYXZ(yaw, 0, 0)}, o), [.06 * k * sin(t * 1.3), .07 * k * sin(t * .9 + 1), .06 * k * sin(t * 1.1 + 2)]), a = heliW(H, [lerp(.9, 0, q), lerp(-.42, .1, q), lerp(.29, -1.4, q)]); P[1] = max(P[1], heliFloor(P[0], P[2]) - 4);
+      const n = smooth(0, .34, u), q = smooth(.28, .97, u), o = [lerp(lerp(5.0, 4.3, n), 12.5, q), lerp(lerp(.35, -.05, n), 5.2, q), lerp(lerp(3.0, 1.7, n), -25, q)], k = 1 - .6 * q, P = add(heliW({p: H.p, R: rotYXZ(yaw, 0, 0)}, o), [.06 * k * sin(t * 1.3), .07 * k * sin(t * .9 + 1), .06 * k * sin(t * 1.1 + 2)]), a = heliW(H, [lerp(.9, 0, q), lerp(-.80, .1, q)/* (the words come under them) */, lerp(.29, -1.4, q)]); P[1] = max(P[1], heliFloor(P[0], P[2]) - 4);
       return {cam: P, aim: a, fov: lerp(lerp(.44, .38, n), .50, q)};
     },
     end() { finUp(On) }};

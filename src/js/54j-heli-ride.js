@@ -132,7 +132,7 @@ function rideSide(f, y0, hk, up_, smoke) {
     const y = y0 + k * TAU / 20, o = [sin(y), 0, cos(y)], c = madd(a, o, 5.4); c[1] = max(terrainH(c[0], c[2]) + .8, a[1] - .1);
     const r = sweep(a, c, .25), v = r > .98 ? sweep(c, add(c, [0, up_, 0]), .4) * up_ : 0, s1 = r > .98 ? sweep(c, add(f, [0, 8, 0]), .1) + sweep(c, add(f, [0, 15, 0]), .1) : 0;
     /* on the open side of the rope, away from the helicopter; the flares and their smoke not in between */
-    let s = r * 6 + v / up_ * 5 + s1 * 1.5 - abs(wrapA(y - y0)) * .2 + 1.6 * (o[0] * hk[0] + o[2] * hk[1]) - max(0, o[0] * smoke[0] + o[2] * smoke[1]) * 2 - (structAt(c[0], c[2]) ? 3 : 0);
+    let s = r * 6 + v / up_ * 5 + s1 * 1.5 - abs(wrapA(y - y0)) * .2 + 3.4 * (o[0] * hk[0] + o[2] * hk[1]) - max(0, o[0] * smoke[0] + o[2] * smoke[1]) * 2 - (structAt(c[0], c[2]) ? 3 : 0);
     for (const e of G.ents) if (e !== G.me && !e.out && alive(e)) { const d = hypot(e.pos[0] - c[0], e.pos[2] - c[2]); if (d < 1.6) s -= 3 }
     if (s > bs) { bs = s; best = y; up = v; RV.len = max(1.2, r * 5.4 - .1) }
   }
@@ -163,7 +163,6 @@ function heliView(dt) {
   const far = dist(s, cam); const door = smooth(2.5, .3, RV.top + 2.4 - up - 1)/* (they are at the door, and in) */; RV.fov = lerp(lerp(.52, .41, me.out ? 1 : door), .30, smooth(7.5, 34, far));
   for (const q of G.ents) q.fpv = 0; CAMV.hide = null; CAMV.nearR = 2.4; OC.on = 0; if (!me.out) CAMV.see = {p: [...s, 1.7], k: [.4, 0, RV.f[1] + .3], lie: null, meter: 0};   // (the branches between part)
   const others = specList().some(e => e !== me && !e.mon && alive(e)); skipBtn(!me.out && !RV.skip && T0 - RV.t0 > .8/* (a button that was down already does not skip it) */ && (solo() || others) && !paused, () => { if (G.host && solo()) heliHurry(me); else RV.skip = 1 });
-  if (me.out) CAMV.who = me.id;   // (it is still you one sees: nobody else's name under it, 92d)
   const fade = me.out && !last ? smooth(RV.end, RV.end - .6, G.t) : smooth(0, .3, T0 - RV.t0) * .7 + .3;
   return {cam, D: RV.D, fov: RV.fov, fade};
 }
