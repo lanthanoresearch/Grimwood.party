@@ -86,7 +86,7 @@ function flareFire(e) {
   e.pk.fg--; e.cd = FLG.cd; e.rl = 0; e.fgT = fgN(e) ? 0 : 1.6; e.anim = {n: 'shot', t: 0, len: .5}; if (!e.at) e.yaw = e.look; e.aim = true;
   const o = add(e.pos, [0, e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]), s = .012 + shakeAim(e) * .6, a = norm(add(aimFrom(e, o), [(random() - .5) * s, (random() - .5) * s, (random() - .5) * s]));
   /* out of the barrel, to where the eye aims; with the barrel in a wall, from the eye */
-  const W = e.rig && e.rig.w, i = okL(e, 1) ? 'R' : 'L', H = W && W['ha' + i]; let p = madd(o, a, .6);
+  const W = e.rig && e.rig.w, i = workI(e) ? 'R' : 'L', H = W && W['ha' + i]; let p = madd(o, a, .6);
   if (H && dist(H, o) < 1.4) { const q = madd(H, a, .3), v = sub(q, o), l = len(v), w = l > .05 ? solidRay(o, mul(v, 1 / l), l) : null; if (w == null || w > l) p = q }
   const d = norm(sub(madd(o, a, 45), p));
   flareLaunch(p, d, e.id); flareNews(e.pos, 'fgun', 420);

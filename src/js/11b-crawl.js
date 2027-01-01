@@ -199,7 +199,7 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
   }
   /* a jab or a shot from the ground: that arm goes forward off the elbow */
   const a = e.anim;
-  if (a && (a.n == 'stab' || a.n == 'shot') && i == (a.w ?? 1) && ok) {
+  if (a && (a.n == 'stab' || a.n == 'shot') && i == (a.w ?? handI(e)) && ok) {
     const q = a.n == 'shot' ? 1 : smooth(0, .3, a.t / a.len) * smooth(1, .55, a.t / a.len), d = a.n == 'shot' ? aimDir(e) : fw;
     const j = add(sh, add(mul(d, a.n == 'shot' ? .5 : .62), mul(lf, sg * .05)));
     j[1] = max(j[1], gy(j[0], j[2]) + .1);

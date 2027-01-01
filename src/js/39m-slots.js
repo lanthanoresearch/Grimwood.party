@@ -181,7 +181,7 @@ function slotKeys(e, I) {
 /* the reach over the shoulder or down to the hip; the thing changes half way through it (40-sim useStep). c 0: the back */
 function slotStart(e, c) {
   if (!slotsFree(e) || !(c ? beltPlan(e, c) : backPlan(e))) return false;
-  e.act = {k: 'swap', c, sl: c ? 'belt' : 'back', t: 0, len: c ? SLOT_T.belt : SLOT_T.back, w: okL(e, 1) ? 1 : 0}; e.aim = false;
+  e.act = {k: 'swap', c, sl: c ? 'belt' : 'back', t: 0, len: c ? SLOT_T.belt : SLOT_T.back, w: workI(e)}; e.aim = false;
   emit('snd', {n: 'cloth', p: e.pos, id: e.id, v: .6}); return true;
 }
 /* something done with the hands that slows the legs and holds the body where it is turned: all but this reach (40-sim, 40b-aim-turn) */

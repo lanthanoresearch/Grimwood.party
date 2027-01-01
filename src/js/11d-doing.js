@@ -58,7 +58,7 @@ Rig.prototype.doing = function (e, dt, yaw, gy) {
   if (K) {
     if (D.fresh) { D.it = D.task = null; D.r0 = random() }
     const role = i => (h[i] || {}).r, tool = [0, 1].findIndex(i => role(i) == 'tool'), fr = i => e.limb && okL(e, i) && role(i) != 'light';
-    const m = tool >= 0 ? tool : fr(1) ? 1 : fr(0) ? 0 : okL(e, 1) ? 1 : 0;
+    const m = tool >= 0 ? tool : [handI(e), 1 - handI(e)].find(fr) ?? workI(e);
     D.mm = m; const C = {e, D, R: this, P, k, u: D.u, t: D.t, len: D.len || 1, c: this.clk, y: e.pos[1], m, o: 1 - m, free: [fr(0), fr(1)], light: [0, 1].findIndex(i => role(i) == 'light' && okL(e, i)), gy, lie, g: e.useP ? [...e.useP] : null, use: u, act: a, fw: [sin(yaw), 0, cos(yaw)], lf: [cos(yaw), 0, -sin(yaw)]};
     /* the work's own frame: f from the person to it, l to their left of that */
     C.at = p => { const v = [p[0] - e.pos[0], 0, p[2] - e.pos[2]], l = len(v); C.g = p; C.f = l > .12 ? mul(v, 1 / l) : C.fw; C.l = [C.f[2], 0, -C.f[0]]; return C };
@@ -371,7 +371,7 @@ DOK.pitch = C => {
 /* picked up: down to it with the legs, the hand open on the way and closed on it, and up again (the thing is in the hand from 45 % on) */
 DOK.take = C => {
   const {u, act: a, e, D} = C, H = e.hold || []; /* the hand that is free for it, when the other has a tool in it */
-  if (D.fresh || D.ih == null) { D.ih = a.w ?? 1; const j = 1 - D.ih; if (H[D.ih] && H[D.ih].r == 'tool' && okL(e, j) && (!H[j] || H[j].r == 'off')) D.ih = j }
+  if (D.fresh || D.ih == null) { D.ih = a.w ?? handI(e); const j = 1 - D.ih; if (H[D.ih] && H[D.ih].r == 'tool' && okL(e, j) && (!H[j] || H[j].r == 'off')) D.ih = j }
   const i = D.ih, y = (a.y ?? .2), h = [null, null], w = smooth(0, .42, u) * smooth(1, .60, u), s = sgOf(i), j = 1 - i, P = C.P; if (!C.g) return null;
   h[i] = {p: add(C.g, [0, .02 + .25 * smooth(.5, 1, u), 0]), w: w > .985 ? 1 : w, d: C.dir(-s * .25, y < .75 ? -.75 : -.2, .7), pm: y < .75 ? C.dir(-s * .3, -.7, -.5) : C.dir(-s * .4, -.8, 0), q: 60};
   /* the other hand on the knee, if it has nothing to hold */ const kn = P[j ? 'knR' : 'knL']; if (kn && y < .5 && !(e.hold || [])[j] && okL(e, j)) h[j] = {p: add(kn, [0, .09, 0]), w: w * .9, d: C.dir(0, -.5, .8), pm: [0, -1, 0], f: .35};
@@ -381,20 +381,20 @@ DOK.take = C => {
 };
 /* let go of: held out low and put down, not dropped from the chest */
 DOK.drop = C => {
-  const {u, act: a} = C, i = a.w ?? 1, s = sgOf(i), P = C.P, h = [null, null], w = smooth(0, .42, u) * lerp(1, .2, smooth(.6, 1, u)); if (!P.pel) return null;
+  const {u, act: a} = C, i = a.w ?? handI(C.e), s = sgOf(i), P = C.P, h = [null, null], w = smooth(0, .42, u) * lerp(1, .2, smooth(.6, 1, u)); if (!P.pel) return null;
   C.at(add(C.e.pos, add(mul(C.fw, .34), add(mul(C.lf, s * .24), [0, .50, 0])))); h[i] = {p: C.g, w, keep: 1, q: 60}; return {h, foc: C.g, look: add(C.g, [0, -.4, .1]), st: 'stoop', quick: 1, ho: .80, sf: .06, bw: smooth(0, .44, u) * smooth(1, .56, u)};
 };
 /* handed over: both reach and look each other in the eye */
-DOK.give = C => { const {u, act: a, k, e} = C; if (!a.p) return null; const i = a.w ?? 1, p = mul(a.p, 1 / k), w = smooth(0, .42, u) * smooth(1, .62, u), h = [null, null]; C.at(p); h[i] = {p: add(p, mul(C.f, -.03)), w, keep: a.k == 'give', d: a.k == 'give' ? null : C.dir(0, .15, 1), pm: C.dir(-sgOf(i), .4, 0), f: a.k == 'recv' ? u < .42 ? .08 : .9 : null, q: 40}; if (((e.hold || [])[i] || {}).k == 'torch') { /* (a flame stays upright from hand to hand) */ h[i].n = C.dir(0, 1, .22); h[i].keep = 1; h[i].d = h[i].pm = null; h[i].f = null } return {h, foc: p, look: add(p, add(mul(C.f, .5), [0, .3, 0])), st: 'stand', quick: 1, sf: .12, bw: smooth(0, .42, u) * smooth(1, .58, u)} };
+DOK.give = C => { const {u, act: a, k, e} = C; if (!a.p) return null; const i = a.w ?? handI(e), p = mul(a.p, 1 / k), w = smooth(0, .42, u) * smooth(1, .62, u), h = [null, null]; C.at(p); h[i] = {p: add(p, mul(C.f, -.03)), w, keep: a.k == 'give', d: a.k == 'give' ? null : C.dir(0, .15, 1), pm: C.dir(-sgOf(i), .4, 0), f: a.k == 'recv' ? u < .42 ? .08 : .9 : null, q: 40}; if (((e.hold || [])[i] || {}).k == 'torch') { /* (a flame stays upright from hand to hand) */ h[i].n = C.dir(0, 1, .22); h[i].keep = 1; h[i].d = h[i].pm = null; h[i].f = null } return {h, foc: p, look: add(p, add(mul(C.f, .5), [0, .3, 0])), st: 'stand', quick: 1, sf: .12, bw: smooth(0, .42, u) * smooth(1, .58, u)} };
 DOK.recv = DOK.give;
 /* a torch put out: its head pressed into the ground and turned */
 DOK.snuff = C => {
-  const {u, act: a, c, y} = C, i = a.w ?? 0, s = sgOf(i), h = [null, null], q = smooth(0, .36, u), w = smooth(0, .3, u) * smooth(1, .72, u), b = add(C.e.pos, add(mul(C.fw, .62), mul(C.lf, s * .20))); b[1] = C.gy(b[0], b[2]); C.at(b);
+  const {u, act: a, c, y} = C, i = a.w ?? 1 - handI(C.e), s = sgOf(i), h = [null, null], q = smooth(0, .36, u), w = smooth(0, .3, u) * smooth(1, .72, u), b = add(C.e.pos, add(mul(C.fw, .62), mul(C.lf, s * .20))); b[1] = C.gy(b[0], b[2]); C.at(b);
   const tw = .018 * sin(c * 15) * doBell(.34, .72, u); h[i] = {p: C.A(tw, .035 + .30 * (1 - q), tw * .6), n: C.dir(-s * .16, -.92, .42), tip: 1, keep: 1, w}; return {h, foc: C.A(0, .40, -.14), look: b, st: 'stoop', quick: 1, w: 12, bw: smooth(0, .34, u) * smooth(1, .70, u)};
 };
 /* over the shoulder, or down to the belt (39m): the trunk turns after the hand */
 DOK.swap = C => {
-  const {u, act: a, P} = C, i = a.w ?? 1, s = sgOf(i), bk = a.sl == 'back', w = bk ? smooth(0, .30, u) * smooth(1, .70, u) : smooth(0, .42, u) * smooth(1, .6, u), h = [null, null], sh = P[i ? 'shR' : 'shL']; if (!P.che || !P.Rc) return null;
+  const {u, act: a, P} = C, i = a.w ?? handI(C.e), s = sgOf(i), bk = a.sl == 'back', w = bk ? smooth(0, .30, u) * smooth(1, .70, u) : smooth(0, .42, u) * smooth(1, .6, u), h = [null, null], sh = P[i ? 'shR' : 'shL']; if (!P.che || !P.Rc) return null;
   /* over the shoulder by way of the outside: past the joint, never through it, or the elbow flings about */ let p = add(P.che, m3v(P.Rc, slotReach(a.sl, s))); if (bk) p = mix3(add(sh, m3v(P.Rc, [s * .30, .10, .06])), p, smooth(.12, .42, u) * smooth(.88, .58, u));
   C.D.tw = smooth(0, .42, u) * smooth(1, .6, u) * (bk ? .16 : -.14) * s; h[i] = {p, w, el: norm(m3v(P.Rc, bk ? [s * .9, -.3, .5] : [s * .9, -.2, -.5])), q: 70, keep: 1, bare: 1}; return {h, arms: 1, look: bk ? 0 : add(P.pel, add(mul(C.fw, .3), mul(C.lf, s * .35)))};
 };
@@ -407,7 +407,7 @@ DOK.load = C => {
   return {h, arms: 1, look: m};
 };
 /* goggles pushed up or drawn down; a helmet or goggles put on with both hands */
-DOK.gog = C => { const {u, P, e} = C, i = [C.m, C.o].find(q => C.free[q] && !(e.hold || [])[q]) ?? (C.free[1] ? 1 : 0), s = sgOf(i), h = [null, null], w = smooth(0, .4, u) * smooth(1, .66, u); if (!P.hea || !P.Rh || !okL(e, i)) return null; const up = D => D.ge && D.ge.up, y = lerp(up(C.D) ? .05 : .16, up(C.D) ? .16 : .06, smooth(.35, .65, u)); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .115, y, .155])), w, el: norm(add(mul(C.lf, s), [0, -.55, 0])), d: norm(m3v(P.Rh, [-s * .85, .35, -.2])), pm: m3v(P.Rh, [0, 0, -1]), f: .4, keep: (e.hold || [])[i] ? 1 : 0, q: 60}; return {h, arms: 1, look: 0} };
+DOK.gog = C => { const {u, P, e} = C, i = [C.m, C.o].find(q => C.free[q] && !(e.hold || [])[q]) ?? (C.free[handI(e)] ? handI(e) : 1 - handI(e)), s = sgOf(i), h = [null, null], w = smooth(0, .4, u) * smooth(1, .66, u); if (!P.hea || !P.Rh || !okL(e, i)) return null; const up = D => D.ge && D.ge.up, y = lerp(up(C.D) ? .05 : .16, up(C.D) ? .16 : .06, smooth(.35, .65, u)); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .115, y, .155])), w, el: norm(add(mul(C.lf, s), [0, -.55, 0])), d: norm(m3v(P.Rh, [-s * .85, .35, -.2])), pm: m3v(P.Rh, [0, 0, -1]), f: .4, keep: (e.hold || [])[i] ? 1 : 0, q: 60}; return {h, arms: 1, look: 0} };
 DOK.helm = C => { const {u, P, e} = C, h = [null, null], w = smooth(0, .35, u) * smooth(1, .7, u); if (!P.hea || !P.Rh) return null; for (let i = 0; i < 2; i++) if (okL(e, i) && !(e.hold || [])[i]) { const s = sgOf(i); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .135, lerp(.24, .12, smooth(.3, .6, u)), .04])), w, d: norm(m3v(P.Rh, [-s * .3, .9, .1])), pm: m3v(P.Rh, [-s, 0, 0]), f: .3, q: 60} } return {h, arms: 1, look: 0} };
 /* a hand flare struck: held out, its cap drawn across the end */
 DOK.strike = C => { const {u, P, e} = C, H = e.hold || [], i = H.findIndex(q => q && q.r == 'tool'); if (i < 0 || !P.che) return null; const j = 1 - i, s = sgOf(i), h = [null, null], g = add(P.che, add(mul(C.fw, .42), add(mul(C.lf, s * .10), [0, -.02, 0]))), w = smooth(0, .22, u) * smooth(1, .7, u), n = norm(add(mul(C.lf, -s * .35), add(mul(C.fw, .7), [0, .55, 0]))); h[i] = {p: g, n, keep: 1, w}; if (okL(e, j) && !H[j]) h[j] = {p: add(madd(g, n, .16), add(mul(C.lf, -s * lerp(.03, .16, smooth(.35, .55, u))), [0, .03 + .06 * smooth(.35, .55, u), 0])), d: norm(add(mul(C.lf, s), mul(C.fw, .4))), f: .85, w}; return {h, arms: 1, look: g} };
@@ -441,9 +441,9 @@ function doProps(e, props) {
   const R = e.rig, D = R.DO, P = R.w; if (!D || !P) return; const k = D.sc || 1, u = e.use;
   if (u && (D.k == 'treat' || D.k == 'self') && D.tie && D.on) {
     const T = D.tie; doBand(props, T.L, k, T.kind, T);
-    if (T.kind == 'med' && D.u < .88 && D.u > .3) { const i = R.DO.H[1].on && okL(e, 1) ? 1 : 0, q = P[i ? 'haR' : 'haL']; if (q) props.push({m: 'doRoll', p: q, q: m3q(basisZ(T.L.ax, T.L.x)), s: [1, 1, 1].map(v => v * (1.05 - .4 * D.u)), ts: 1}) }
+    if (T.kind == 'med' && D.u < .88 && D.u > .3) { const m = handI(e), i = R.DO.H[m].on && okL(e, m) ? m : 1 - m, q = P[i ? 'haR' : 'haL']; if (q) props.push({m: 'doRoll', p: q, q: m3q(basisZ(T.L.ax, T.L.x)), s: [1, 1, 1].map(v => v * (1.05 - .4 * D.u)), ts: 1}) }
   }
-  if (u && u.k == 'mode' && D.on && D.task) { const i = tool_(e.hold) ? handOfSlot(e, 'tool') : D.H[1].on ? 1 : 0, s = i ? 'R' : 'L', q = P['ha' + s], g = P['gr' + s]; if (q && g && D.H[i].w > .6 && D.H[i].n) { if (D.task.k == 'fix' && D.wr) props.push({m: 'doWrench', p: q, q: dirQ(g), ts: 1}); else if (D.task.k == 'call' && !D.task.eng && D.mic) props.push({m: 'doMic', p: q, q: dirQ(g), ts: 1}) } }
+  if (u && u.k == 'mode' && D.on && D.task) { const i = tool_(e.hold) ? handOfSlot(e, 'tool') : D.H[handI(e)].on ? handI(e) : 1 - handI(e), s = i ? 'R' : 'L', q = P['ha' + s], g = P['gr' + s]; if (q && g && D.H[i].w > .6 && D.H[i].n) { if (D.task.k == 'fix' && D.wr) props.push({m: 'doWrench', p: q, q: dirQ(g), ts: 1}); else if (D.task.k == 'call' && !D.task.eng && D.mic) props.push({m: 'doMic', p: q, q: dirQ(g), ts: 1}) } }
   /* a piece on its way into the helicopter's canister */
   if (u && u.k == 'mode' && D.on && D.task && D.task.k == 'can' && D.bxC) { const p = P[D.bxC > 1 ? 'haR' : 'haL']; if (p) { pcMeshes(); props.push({m: 'pcCase', p: add(p, [0, .012, 0]), q: qY(e.yaw), s: [PC_SC, PC_SC, PC_SC], ts: 1}) } }
   doBands(e, props);
@@ -459,6 +459,6 @@ function doBands(e, props) {
 }
 /* what was in the hand lies beside the knee while both hands are busy: [where, how it is turned] on the way from the hand (85) */
 function doLaid(e, p, q) {
-  const D = e.rig.DO; if (!D || !(D.lay > 0) || D.k == 'mkfire') return null; const k = D.sc || 1, y = e.yaw, s = -1; if (!D.lp0 || D.lay < .03) { const x = e.pos[0] + (cos(y) * s * .40 - sin(y) * .05) * k, z = e.pos[2] + (-sin(y) * s * .40 - cos(y) * .05) * k; D.lp0 = [x, surf(x, z, e.pos[1] + .5) + .03, z]; D.lq0 = dirQ(norm([sin(y + .5), 0, cos(y + .5)])) }
+  const D = e.rig.DO; if (!D || !(D.lay > 0) || D.k == 'mkfire') return null; const k = D.sc || 1, y = e.yaw, s = handI(e) ? -1 : 1 /* (on the side of the hand it was in) */; if (!D.lp0 || D.lay < .03) { const x = e.pos[0] + (cos(y) * s * .40 - sin(y) * .05) * k, z = e.pos[2] + (-sin(y) * s * .40 - cos(y) * .05) * k; D.lp0 = [x, surf(x, z, e.pos[1] + .5) + .03, z]; D.lq0 = dirQ(norm([sin(y + .5), 0, cos(y + .5)])) }
   const w = smooth(0, 1, D.lay); let b = D.lq0; if (q[0] * b[0] + q[1] * b[1] + q[2] * b[2] + q[3] * b[3] < 0) b = b.map(v => -v); const r = q.map((v, i) => lerp(v, b[i], w)), l = hypot(...r) || 1; return [add(mix3(p, D.lp0, w), [0, .10 * sin(PI * w), 0]), r.map(v => v / l)];
 }

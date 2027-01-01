@@ -36,8 +36,8 @@ function wkLay(any) {
    each coat adds; its top leans back with the chest and it is turned a little outward */
 const WKP = {x: .104, y: 1.368, z: .146, ol: [0, .012, .014, .007, .009, .010, .013, .007, .015], s: .86};
 function walkieProps(e, props) {
-  if (!wkOn(e) || !MS.walkie) return; const ap = apOn(e) || AP0, b = buildOf(ap), n = norm([.20, .38, 1]), up = norm([-.04, 1, -.38]);
-  const c = [WKP.x * (1 + .10 * max(0, b)), WKP.y, WKP.z + (b > 0 ? .021 : .031) * b + (ap.ol ? WKP.ol[ap.ol] - .006 * min(0, b) : 0)]; props.push({m: 'walkie', ...boneAt(e, 2, c, n, up), s: [WKP.s, WKP.s, WKP.s], ts: 1});
+  if (!wkOn(e) || !MS.walkie) return; const ap = apOn(e) || AP0, b = buildOf(ap), L = handI(e) ? 1 : -1 /* (away from the hand they work with) */, n = norm([.20 * L, .38, 1]), up = norm([-.04 * L, 1, -.38]);
+  const c = [L * WKP.x * (1 + .10 * max(0, b)), WKP.y, WKP.z + (b > 0 ? .021 : .031) * b + (ap.ol ? WKP.ol[ap.ol] - .006 * min(0, b) : 0)]; props.push({m: 'walkie', ...boneAt(e, 2, c, n, up), s: [WKP.s, WKP.s, WKP.s], ts: 1});
 }
 /* its middle at the back of its case, the front along z, up along y: a black case with a grille, a small window, a knob, a short aerial,
    the key on its side and the clip behind */
