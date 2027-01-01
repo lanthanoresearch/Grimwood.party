@@ -20,6 +20,11 @@ The Skinwalker has its own notes: skinwalker.md. The flying one (four-monsters.m
 All numbers: `MTYPES` in 39b-monsters.js. Everything else (blows, grabs, kills, doors, fire, sleep, no dodging of bullets, no word that
 somebody died) is shared code, so a rule changed for one is changed for both.
 
+**Asleep** (owner message 433; 42e-mon-sleep.js, 88v-sleep-view.js). While a night keeps a monster asleep (`sleepsNow`) it lies curled up on
+its side, each kind in its own way (`MSLEEP`), breathes, and does not turn with its player's view. From behind, the view goes round it; in
+first person it looks out from where the head lies, a little way to each side, under heavy lids (`#lids`). It gets up in about 1.7 s
+(`sleepUp`), and being struck wakes it. Test: scripts/test-monster-sleep.mjs.
+
 **The kind** is `m.mtype` (1 = the Pale One; missing = the Beast, so older pages and saved nights still work). `m.kind` is the ground
 under a body, never this. `rigFor(e)` makes the right bones. It travels in the setup's `ents`, the full state, the kept night and the results.
 

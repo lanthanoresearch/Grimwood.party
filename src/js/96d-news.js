@@ -6,6 +6,16 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01c', date: '2027-01-01', title: 'Monster settings, and real sounds', items: [
+    'Monster settings are in order. One level for all monsters: Weak, Normal, Tough or Ridiculous. Flip the switch to give each monster its own, and open Details to set every part of it.',
+    'Random monsters can be picked from just the ones you choose, two or more.',
+    'Monsters no longer bounce and tumble off things they run into. They stagger, or fall where they are.',
+    'A normal jump ends on a monster\'s feet, also a bit further down. Only a really high fall hurts it.',
+    'A monster jumps the way it walks or runs, not toward the dot. The dot is where its attack goes.',
+    'Sleeping monsters lie curled up on the ground and cannot turn. You can look around them, or look through their half-closed eyes.',
+    'Rain on roofs, the helicopter and every sound of the Shrike are real recordings now.',
+    'As a person, the Skinwalker can call out: hello? Who\'s there? Use its roar button.'
+  ]},
   {id: '2027-01-01b', date: '2027-01-01', title: 'Monsters with real power', items: [
     'Every monster hits with real power: whoever runs and is struck goes flying. The Beast hits hardest and throws farthest. Each of the others has its own strength.',
     'Even looking like a person, the Skinwalker hits harder than anybody and throws people a few feet.',
