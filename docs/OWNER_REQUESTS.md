@@ -1158,3 +1158,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **404.** (Dec 31, about 10:15 PM Central)
 
 > And make sure that the flying monster can't hurt the helicopter. The wind makes it lose control, the blades kill it, the rope makes it lose control for a bit. And the people need to be safe. Ai can just stay away, but there need to be safe guards of some kind for players. And make sure that monsters can still rip a person down from the rope if their in rang. And if the flying monster does make contact with the player, then the player can fall off. Physics, not set things. And fix the size of the helicopter. The player seems huge and the person just glitches into it.
+
+**405.** (Dec 31, about 10:35 PM Central)
+
+> Make sure it will fly off if it gets full and then come back a minute or so later. It should be legit, it can be fast. And the helicopter blade wing should be realistic and effect rhe flight of the monster so its a lot harder to fly ajs hurt the playeds on the rope. Not impossible, but very hard.

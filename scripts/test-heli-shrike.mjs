@@ -1,9 +1,9 @@
 // The Shrike and the helicopter (54k-heli-air, owner message 404), in Node: its wind takes the wings out of hand, its blades kill, its
 // hull is solid, its rope tangles for a moment, and nothing of it changes the helicopter; who hangs on the rope is knocked off by a
 // body that hits harder than they hold, and not by a brush; any monster can tear down who is in reach; an AI keeps away.
-// Usage: node scripts/test-heli-shrike.mjs [part=air,rope,reach,ai]
+// Usage: node scripts/test-heli-shrike.mjs [part=air,rope,reach,ai,hard,away]
 import {nodeSim} from './lib-node-sim.mjs';
-const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'air,rope,reach,ai').split(','), P = k => PART.includes(k);
+const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'air,rope,reach,ai,hard,away').split(','), P = k => PART.includes(k);
 let bad = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (x !== undefined ? '   ' + JSON.stringify(x) : '')); if (!c) bad++ };
 const night = (kind, o = {}) => { const S = nodeSim({seed: 'HELP', land: 1, ai: 0, rand: 5, hunters: 2, monsters: 1, ...o}); S.ev(`G.setup.mode='reach';G.setup.flares=1;modeStart(G.setup);for(const h of hunters())h.ai=null;
   window.__f=heliSite(curStage().T[0]).f;window.__y=heliSite(curStage().T[0]).y;
@@ -49,5 +49,16 @@ if (P('ai')) {
   const S = night(3, {hunters: 3}); S.ev(`__m.ai=mkMonAI(__m.id);for(const h of hunters()){h.pos=[__f[0]+2+h.id,__f[1],__f[2]+2];h.pos[1]=terrainH(h.pos[0],h.pos[2])}__fly(add(__f,[60,20,30]),[0,0,0]);0`);
   const r = S.json(`(()=>{let d=1e9,dn=0,air=0,tn=0;for(let i=0;i<60*150&&alive(__m);i++){if(i%600==0)for(const h of hunters()){h.life=100;h.out=0;if(h.state!='ok'&&h.state!='held')setState(h,'ok')}if(!G.md.hl||i%2400==0)__hov();__frame(1/60,{});const H=heliAt(G.t);if(H&&wingOf(__m).air){air++;d=min(d,dist(add(__m.pos,[0,1.3,0]),__hub()));}tn+=wingOf(__m).tan}return{d,air,tn,dead:!alive(__m),hl:G.md.hl.k}})()`);
   ok(!r.dead && r.d > S.json('heliDims().R') + 3 && r.air > 600, 'an AI keeps clear of it for two and a half minutes', r);
+}
+/* how often a player who steers all the time, and one who knows how far the wind throws them, hit somebody on the rope: very seldom, not never (message 405) */
+if (P('hard')) {
+  const S = night(3); S.ev('__hov();0'); const n = 20, go = (y, up) => S.json(`(()=>{let hit=0;for(let j=0;j<${n};j++){G.t+=.37;const e=__hang(${y}),a=j*2.4,c=add(e.pos,[0,1,0]);__fly(add(c,[sin(a)*26,4+${up}*.5,cos(a)*26]),[0,0,0]);for(let i=0;i<170;i++){__freeze(e);const p=add(__m.pos,[0,flyMid,0]),t=add(e.pos,[0,1+${up}*smooth(26,3,dist2(p,e.pos)),0]),d=norm(sub(t,p));__step({fd:d,run:1,fl:1,yaw:atan2(d[0],d[2]),pitch:asin(d[1])});if(!heliUp(e)){hit++;break}if(!alive(__m)||i>60&&dist(p,e.pos)>30)break}}return hit})()`);
+  const plain = [8, 14, 20].map(y => go(y, 0)), best = [8, 14, 20].map(y => Math.max(...[2, 4, 6, 8].map(u => go(y, u))));
+  ok(plain.reduce((a, b) => a + b) <= 3, 'straight at somebody on the rope through the wind: hardly ever', plain.map(v => v + ' of ' + n)); ok(Math.max(...best) >= 1 && Math.max(...best) <= n * .35, 'with the best aim: now and then, very hard', best.map(v => v + ' of ' + n));
+}
+/* full, it leaves, and is back over the flares with its rope after about a minute for those who are still there (message 405) */
+if (P('away')) {
+  const S = night(0, {hunters: 7}); const r = S.json(`(()=>{G.len=1e9;__m.pos[0]+=300;__hov();const h0=G.md.hl;hunters().forEach((e,j)=>{e.own='p'+e.id;const a=j*.9;e.pos=[__f[0]+sin(a)*4,0,__f[2]+cos(a)*4];e.pos[1]=terrainH(e.pos[0],e.pos[2])});hunters().slice(0,4).forEach(e=>{h0.ab.push(e.id);escape(e)});let go=0,back=0;const t0=G.t;for(let i=0;i<30*140&&!back;i++){simStep(1/30,{});for(const e of hunters()){e.life=100;if(e.state!='ok')setState(e,'ok')}const h=G.md.hl;if(!go&&h.k=='fly')go=G.t-t0;if(go&&h.k=='hover'&&h.rs)back=G.t-t0}return{go,back,n:hunters().filter(e=>!e.out).length,w:G.winner||null}})()`);
+  ok(r.go > 0 && r.go < 8 && r.back - r.go > 45 && r.back - r.go < 85 && r.n == 3, 'full, it flies off, and is back for the others after about a minute', r);
 }
 console.log(bad ? bad + ' failed' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

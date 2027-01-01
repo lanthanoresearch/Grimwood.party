@@ -48,7 +48,7 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 ## The Shrike and the helicopter (54k-heli-air, owner message 404)
 - Nothing a monster does changes the helicopter. Its blades kill a Shrike, its hull is solid (at speed a crash), its rope winds round a
   wing: out of hand for 1.4 s (wing bit `tan`), falling meanwhile.
-- Its wind (`heliGust`) takes up to 80 % of a Shrike's will under and just over the blades and throws it down and about; a fall on
+- Its wind (`heliGust`) takes up to 80 % (`HAIR.hold`) of a Shrike's will under and just over the blades and throws it down and about; a fall on
   somebody through it breaks up. That is the safeguard against players: no rule that forbids anything, only air.
 - Somebody on the rope who is struck by its body at more than 2.6 m/s (1.4 with one arm) is knocked off and falls with what is left of
   the blow; a jerk on the rope goes along it. Who is going in at the door is out of reach.
