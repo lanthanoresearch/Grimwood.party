@@ -1277,6 +1277,18 @@ missing above. They are newer than message 54 or were sent between the numbered 
 >
 > Update
 
-**433.** (Jan 1, about 2:10 AM Central)
+**433.** (Jan 1, about 2 AM Central)
 
 > Make sure that the monsters, whenever they're sleeping, they're like curled up on the ground or they're laying down in the sleeping position and stuff like that. And they can't physically rotate. You can rotate around them in third person or whatever. And you can view what they see in first person, but you really aren't awake.
+
+**434.** (Jan 1, about 2 AM Central)
+
+> And then also, go ahead and fix monsters. Like, they ragdoll against stuff, they don't just fall, they like bounce off and do really unrealistic things.
+
+**435.** (Jan 1, about 2 AM Central)
+
+> And also fix the monsters jumping, and then even just a normal jump where they land, but maybe it's a little bit farther down, like they're still ragdolling and stuff. They should get damage from high jumps, but not like a fairly normal jump that feels like it should be normal.
+
+**436.** (Jan 1, about 2 AM Central)
+
+> make sure when you jump or whatever, it's in alignment with how you're walking and which direction you're walking, and you're not jumping toward the center of your screen or the dot or whatever. The dot is where your attack is, but you should be able to run and jump, and it should feel natural and stuff like that.

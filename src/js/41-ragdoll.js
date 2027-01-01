@@ -169,6 +169,8 @@ Rig.prototype.ragStart = function (e) {
   }
   /* a foot was caught (42b tripK): which way they go down on their face */
   if (!M && abs(kick[1] - TRIP.down) < .005) { const l = hypot(kick[0], kick[2]); if (l > .3) r.face = [kick[0] / l, kick[2] / l] }
+  /* a creature goes over its own feet and comes down flat on its front (owner message 434): only one that is flung the other way lands on its back */
+  if (M && e.state == 'down') { const l = hypot(kick[0], kick[2]), f = l > .3 ? [kick[0] / l, kick[2] / l] : [sin(e.yaw || 0), cos(e.yaw || 0)]; if (f[0] * sin(e.yaw || 0) + f[1] * cos(e.yaw || 0) > -.3) r.face = f }
   const rest = (a, b) => a == 'top' || b == 'top' ? (b == 'hea' || a == 'hea' ? (M ? .26 : .2) : dist(J[a == 'top' ? b : a], add(J.hea, [0, M ? .26 : .2, 0]))) : dist(J[a], J[b]);
   /* c: [a, b, rest, stiffness, min fraction, max fraction] */
   const c = (a, b, s = 1, lo = 1, hi = 1) => r.c.push([a, b, rest(a, b), s, lo, hi]);
@@ -273,7 +275,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* falling: hands go out to meet the ground. Down: curl up, protect the head; more dazed, more slack */
     const air = r.hit < .25 && r.t < 1.2;
     /* held up off the ground the body is not curling up on the floor: it hangs, legs down, and kicks */
-    REL = grab && e.state == 'held' ? PS.restRel : r.face ? r.t < .55 ? PS.braceRel : PS.proneRel /* flat on the face, not balled up */ : air ? PS.braceRel : PS.curlRel;
+    REL = grab && e.state == 'held' ? PS.restRel : r.face ? r.t < .55 ? PS.braceRel : PS.proneRel /* flat on the face, not balled up */ : air ? PS.braceRel : M ? PS.restRel /* (a creature balled up like a person stood on its head, its long legs in the air) */ : PS.curlRel;
     tone = air ? .05 : (r.t < 1.2 ? .045 : .028) * (1 - .55 * dz) * (1 - .3 * hurt);
     if (grab) tone *= .35;
     /* falling off something: arms wheel, legs kick, a hand catches at it (42c-tumble) */

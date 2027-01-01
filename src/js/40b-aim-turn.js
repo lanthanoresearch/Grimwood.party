@@ -103,11 +103,9 @@ function throwHow(e) {
 function throwAim(e) { const h = throwHow(e); return e.at ? throwDir(h.o, e.at, h.sp, h.up, h.st) : {d: aimDir(e), ok: true} }
 
 /* ---------- the creature ---------- */
-/* a loaded leap: past this charge it has gathered itself for the dot. A quick hop goes the way it walks */
-const LEAP_AIM = .5;
 /* which way it faces when no blow steers it: the way it goes; the dot while a leap is loaded or a blow falls */
 function monYaw(m, want, wx, wz, look, dt) {
-  const v = hypot(m.vel[0], m.vel[2]), load = m.at && m.ground && m.charge > .2 && !m.anim;
+  const v = hypot(m.vel[0], m.vel[2]), load = m.at && m.ground && m.charge > .2 && !m.anim && !want;
   if (want && !m.anim && !load) m.yaw = dampA(m.yaw, v > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), v > 1 ? 6 : 3, dt);
   else if (load) turnTo(m, aimYaw(m), 9, 7.5, dt);
   else monTurn(m, m.anim ? aimYaw(m) : look, dt);
@@ -119,10 +117,18 @@ function monBlowTurn(m, a, dt) {
 }
 /* how much longer a blow at someone behind it takes, for the turn (its charge is timed: 46-monster-play monLunge) */
 const turnExtra = (m, hd) => m.at ? clamp((abs(wrapA(hd - m.yaw)) - 1.2) / TURN.monMax, 0, .2) : 0;
-/* the way a leap goes */
+/* the way a leap goes: on the way it is going (owner message 436), the dot is for its blows. Running, half of it is where its weight is going already and
+   half where its player steers; standing still, the way its body faces */
 function leapDir(m, want, wx, wz, look) {
-  if (m.at && m.charge > LEAP_AIM) { const y = aimYaw(m); return [sin(y), 0, cos(y)] }
-  return want ? norm([wx, 0, wz]) : [sin(look), 0, cos(look)];
+  const v = hypot(m.vel[0], m.vel[2]), y = m.at ? m.yaw : look;
+  if (!want) return v > 2.5 ? [m.vel[0] / v, 0, m.vel[2] / v] : [sin(y), 0, cos(y)];
+  const w = norm([wx, 0, wz]); if (v < 2.5) return w;
+  const q = add(mul(m.vel, 1 / v), w); return hypot(q[0], q[2]) < .5 ? w : norm([q[0], 0, q[2]]);
+}
+/* how fast it goes over the ground in a leap loaded to c: never slower than it was running. A tap of Jump standing still is a jump on the spot, and the
+   longer it loads, the further it carries */
+function leapRun(m, want, c, lp) {
+  const v = hypot(m.vel[0], m.vel[2]), s = (5 + 11 * c) * lp; return max(m.at && !want && v < 1.5 ? 16 * clamp((c - .35) / .65) * lp : s, min(v, 13));
 }
 
 /* ---------- letting it be ----------

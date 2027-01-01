@@ -731,7 +731,7 @@ function scarfSave(m, v) {
 
 /* ---------- leaping onto a trunk ---------- */
 /* in the air, holding Jump (or Act): it catches a trunk it meets head-on enough; met at the wrong angle (skimming it
-   too side-on, or too fast across it) it hits it, flops off and ragdolls for a moment. v0 is the velocity before this
+   too side-on, or too fast across it) it knocks against it and comes down. v0 is the velocity before this
    frame's move (the bark has already taken some of it). Never latches from further than about touching. */
 function monTreeCatch(m, I, v0) {
   if (m.ground && !I.jumpHeld) return;
@@ -753,17 +753,18 @@ function monTreeCatch(m, I, v0) {
     if (!m.ground && into > .16 && s > 5.5) monFlop(m, n, s, into);
   }
 }
+/* it runs or flies into something that stands fast (n: towards it, s: how fast, into: how square). That much weight does not bounce: what went into the
+   thing is gone, what went along it carries on, and it comes down on its feet where it is, shaken, and the faster the longer (owner message 434) */
 function monFlop(m, n, s, into) {
   if (m.state != 'ok' || m.flopT > G.t) return;
-  m.flopT = G.t + 2;
-  const hv = [m.vel[0], 0, m.vel[2]], vn = hv[0] * n[0] + hv[2] * n[2], tg = sub(hv, mul(n, vn));
-  /* the side-on part carries it on round the trunk, the part into it bounces it off */
-  m.vel = [tg[0] * .5 - n[0] * 2.4, max(m.vel[1], 1.2), tg[2] * .5 - n[2] * 2.4];
-  m.anim = null; m.charge = 0; m.fallK = [tg[0] * .12 - n[0] * 1.8, .35, tg[2] * .12 - n[2] * 1.8];
-  m.downT = .95 + .35 * clamp((s - 6) / 8); setState(m, 'down'); m.deadDir = 1;
+  m.flopT = G.t + .8;
+  const hv = [m.vel[0], 0, m.vel[2]], vn = max(0, hv[0] * n[0] + hv[2] * n[2]), tg = sub(hv, mul(n, vn)), u = clamp((s * into - 5) / 12);
+  m.vel = [tg[0] * (1 - .45 * u), min(m.vel[1], 1), tg[2] * (1 - .45 * u)];
+  m.anim = null; m.charge = 0; m.stag = max(m.stag || 0, .25 + .5 * u); m.land = max(m.land || 0, .3 + .5 * u);
   /* only a really fast impact costs it anything */
-  if (s > 12) { m.life = max(1, m.life - (s - 12) * 3); m.hitT = G.t }
-  emit('snd', {n: 'land', p: m.pos, v: 1}); emit('snd', {n: 'knock', p: add(m.pos, n), v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
+  const hard = s * into;
+  if (hard > 13) { m.life = max(1, m.life - (hard - 13) * 4); m.hitT = G.t }
+  emit('snd', {n: 'land', p: m.pos, v: .5 + .5 * u}); emit('snd', {n: 'knock', p: add(m.pos, n), v: .5 + .5 * u}); if (u > .3) emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 
 /* ---------- each frame ---------- */

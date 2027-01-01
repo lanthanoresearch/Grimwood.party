@@ -183,7 +183,7 @@ function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
   const w = G.setup.wake > 0 ? (monsters().length > 1 ? ' They wake in ' : ' It wakes in ') + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
   clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
-  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : goalOf(me), 4.5); return }
+  if (me.mon) { say(G.setup.wake > 0 ? 'You are asleep. You can look around, but not move.' : goalOf(me), 4.5); return }
   say(goalOf(me) + w, 5);
 }
 /* what this game is about for whoever you are, in one line: said at the start, and always there in the pause screen */
@@ -213,7 +213,9 @@ function modeStep(dt) {
     let up = G.t >= G.setup.wake;
     /* it wakes early when a player comes near it (about 10-20 feet) */
     if (!up) for (const m of monsters()) if (alive(m)) for (const h of hunters()) if (alive(h) && !h.away && !h.left && dist2(h.pos, m.pos) < WAKE_NEAR) { up = true; break }
-    if (up) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
+    /* nor does it sleep on when it is struck */
+    if (!up) up = monsters().some(m => m.hitT > 0 && G.t - m.hitT < 1);
+    if (up) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) { sleepUp(m); emit('snd', {n: 'roar', p: m.pos, id: m.id}) } }
   }
   fenced('knowing', knowStep);   // what everybody has seen and been told (55h)
   if (coldOn()) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
