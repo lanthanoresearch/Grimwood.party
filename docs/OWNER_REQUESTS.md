@@ -1441,3 +1441,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **468.** (Jan 1, 12:20 PM Central)
 
 > Okay, I definitely don't like that. Release them as they can. So like the DOM, because that's a glitch or an issue, release that as soon as possible. Anything else that's a glitch or an issue, release as soon as possible. Anything that's additional can be wait and grouped into one update.
+
+**469.** (Jan 1, 12:30 PM Central)
+
+> the way that AI should be at pretty much everything is, if you're playing really good, they should play worse. If you're playing bad, then, like, they should match your level, kinda. So, like, if you're playing bad, they're not going ahead and tanking everything and completing it all for you and making the game suck. Obviously, it gets a lot more complicated when there's a bunch of players in there, and it's not just you, but the AI should be average. They shouldn't be better. If anything, they should be worse than the players who are playing. So average to worse. That's the way it should work.

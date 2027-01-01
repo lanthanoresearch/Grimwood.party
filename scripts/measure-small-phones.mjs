@@ -1,6 +1,6 @@
 // Every menu on small phones, upright and sideways, with normal and with large text: no words cut off, lying over each
 // other, off the screen or smaller than 12 px, nothing to press hard against the edge or under something else.
-// The real page with real layout (lib-nav: no WebGL pictures). Usage: node scripts/test-small-phones.mjs [sizes=320x568,...]
+// The real page with real layout (lib-nav: no WebGL pictures). Usage: node scripts/measure-small-phones.mjs [sizes=320x568,...]
 // [txt=1,2] [only=menu,end] [out=dir: a picture of each] [all=1: says every fault, not the first few of a kind]
 import {navBoot} from './lib-nav.mjs';
 import {SCREENS, RESET} from './lib-screens.mjs';

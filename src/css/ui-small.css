@@ -1,5 +1,5 @@
 /* ===== The small phones, upright (320 to 430 px wide): what was cut off, hidden or hard against the edge there =====
-   Nothing here changes what a screen is or does; scripts/test-small-phones.mjs looks at every one of them. Letters are never
+   Nothing here changes what a screen is or does; scripts/measure-small-phones.mjs looks at every one of them. Letters are never
    under 12 px on a phone (--fs-xs in main.css). */
 /* the heading of a page is never cut by the buttons beside it: its letters give way (90a-one-line) */
 @media (max-width:430px) and (max-aspect-ratio:4/5){

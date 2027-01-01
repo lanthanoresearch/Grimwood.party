@@ -4,7 +4,7 @@
    While somebody real is in the woods as one of the hunted, AI people know of a job (55h) and still leave it: they tell, stand guard
    by whoever works, light it, and look round. They do a part of it themselves when
    - a player did a part of this one already, or is at one of its places working, or players do their part of the night, or are out looking for it
-     (HELP.far: not those who stand where the night began). Never more parts than the players did, plus one;
+     (HELP.far: not those who stand where the night began). Never more parts than the players did (469), but one to begin with;
    - a player has stood at it for some seconds with nothing in hand (HELP.near);
    - a player they follow brought them there;
    - it has been left for minutes: that is their own doing, slow, and at most a third of the night's goals.
@@ -41,7 +41,7 @@ function helpMay(e, S, x, i) {
     /* (the few who go by themselves in the end) */
     const A = hunters().filter(h => h.ai); return open > HELP_T.out && A.filter(h => h.out).length < floor(A.length / 3);
   }
-  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai <= HELP.me || (HELP.mT > 0 || HELP.far > 150) && HELP.aT <= HELP.mT) return true;
+  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai < max(1, HELP.me) || (HELP.mT > 0 || HELP.far > 150) && HELP.aT < max(1, HELP.mT)) return true;
   if ((HELP.near.get(i) || 0) >= HELP_T.near) return true;
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && (S.T.length > 1 || (HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7) }
   if (HELP.ownSt === HELP.st) return true;

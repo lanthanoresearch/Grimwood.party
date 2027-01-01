@@ -1,7 +1,7 @@
 /* ===== AI hunters with guns, in Hunt: hands and nerves like people (docs/work/balance.md) =====
    Four of them with full revolvers won every Normal hunt. Measured: caught by it, they fired into its face a third of a second later,
    every time, which alone took half of its life; outside its hands they hardly missed, a shot every .75 s from the first moment they
-   saw it; and each of them looked for it alone, 40 m from the next. So, for AI people in Hunt only:
+   saw it; and each of them looked for it alone, 40 m from the next. So, for AI people:
    - what they see they first have to take in, then the gun comes up, and it wanders: more when they are scared, moving, or it comes at
      them, less once they have had it in their sights for a while. A shot kicks, and the next one takes a moment;
    - in its hands it is all arms and legs at first; some of them never get the gun up at all;
@@ -10,22 +10,26 @@
    Nothing about the guns, the creature or a player is changed. */
 const NERVE = {
   see: [.55, .75],        // seconds to take in that it is there: at least, and up to so much more
-  gap: [1.0, 1.0],         // from one shot to the next, the same way
-  wob: .10,               // how far the aim wanders off (radians), calm and standing
-  fear: .07, run: .05, rush: .07,
+  gap: [.95, .95],         // from one shot to the next, the same way
+  wob: .085,              // how far the aim wanders off (radians), calm and standing
+  fear: .06, run: .045, rush: .055,
   grip: [.8, 1.3],        // in its hands: before the gun could come up
   shoot: [.25, .4, .6],   // how many of them manage to, by their wits
 };
 const nerveOn = e => !!modeOf().howl && !e.human && !e.mon;
+/* AI people are average at best, and never better than whoever plays (owner message 469): one who has hurt the monster more than the
+   players have on average shoots worse and slower from then on, the more the worse, until the players have caught up. 1: as they are.
+   This and the aim itself hold in every mode; the grip, the empty gun and the group are for Hunt */
+const nerveOver = e => { const R = realOnes(hunters()); return R.length ? 1 + 1.4 * clamp(((e.sd || 0) - R.reduce((n, h) => n + (h.sd || 0), 0) / R.length - 60) / 240) : 1 };
 const gunLoaded = e => !!e.tool && !!GUNS[e.tool.k] && e.tool.ammo > 0;
 const gunEmpty = e => !!e.tool && !!GUNS[e.tool.k] && !(e.tool.ammo > 0);
 /* roughly normal, -3..3 */
 const nerveG = () => (r01() + r01() + r01() + r01() - 2) * 1.73;
 { const f = humAI; humAI = (e, A, I, dt) => {
-  f(e, A, I, dt); if (!alive(e) || !nerveOn(e)) return;
-  if (e.state == 'held' || e.state == 'pinned') nerveHeld(e, A, I);
+  f(e, A, I, dt); if (!alive(e) || e.human || e.mon) return; const H = nerveOn(e);
+  if (e.state == 'held' || e.state == 'pinned') { if (H) nerveHeld(e, A, I) }
   else if (gunLoaded(e) && e.tool.k != 'lmg' && (I.aim || I.atk) && A.threat) nerveAim(e, A, I, dt);
-  else if (gunEmpty(e) && A.why == 'fight' && e.state == 'ok') nerveEmpty(e, A, I);
+  else if (H && gunEmpty(e) && A.why == 'fight' && e.state == 'ok') nerveEmpty(e, A, I);
 } }
 /* caught: kicking and twisting. The gun goes off in there only when they have got it up, and once */
 function nerveHeld(e, A, I) {
@@ -41,14 +45,14 @@ function nerveAim(e, A, I, dt) {
   const rush = m && sp > 4 && (v[0] * (e.pos[0] - m.pos[0]) + v[2] * (e.pos[2] - m.pos[2])) / sp / max(d, 1) > .7;
   if (G.t > n.nx) {
     n.nx = G.t + .3 + .4 * r01();
-    const s = (NERVE.wob + NERVE.fear * A.fear + NERVE.run * (mv ? 1 : 0) + NERVE.rush * (rush ? 1 : 0) + NERVE.run * min(1, sp / 8)) * [1.35, 1, .7][c] * lerp(1, .6, clamp((G.t - n.on) / 3.5)) * lerp(1.5, 1, clamp(d / 8));
+    const s = (NERVE.wob + NERVE.fear * A.fear + NERVE.run * (mv ? 1 : 0) + NERVE.rush * (rush ? 1 : 0) + NERVE.run * min(1, sp / 8)) * [1.35, 1, .7][c] * lerp(1, .6, clamp((G.t - n.on) / 3.5)) * nerveOver(e) * lerp(1.5, 1, clamp(d / 8));
     n.X = nerveG() * s; n.Y = nerveG() * s * .6;
   }
   const k = 1 - exp(-5 * dt); n.x += (n.X - n.x) * k; n.y += (n.Y - n.y) * k; A.wy += n.x; A.wp += n.y;
   /* it is right in front of them all of a sudden: some of them falter */
   if (d < 6 && !n.fl) { n.fl = 1; if (r01() < .3 + .4 * A.fear - .25 * A.brave) n.go = max(n.go, G.t + .5 + .6 * r01()) } else if (d > 9) n.fl = 0;
   const on = abs(wrapA(A.wy - I.yaw)) + abs(A.wp - I.pitch) < .09; I.atk = 0;
-  if (on && G.t > n.go && e.cd <= 0 && A.threat.see && G.t - A.threat.t < .5) { I.atk = 1; n.go = G.t + NERVE.gap[0] + NERVE.gap[1] * r01() + .4 * A.fear; n.Y += .05; n.y += .03; n.nx = G.t + .35 }
+  if (on && G.t > n.go && e.cd <= 0 && A.threat.see && G.t - A.threat.t < .5) { I.atk = 1; n.go = G.t + (NERVE.gap[0] + NERVE.gap[1] * r01()) * nerveOver(e) + .4 * A.fear; n.Y += .05; n.y += .03; n.nx = G.t + .35 }
 }
 /* an empty gun: not at it with the butt, but back to somebody whose gun is loaded (or simply away), facing it */
 function nerveEmpty(e, A, I) {

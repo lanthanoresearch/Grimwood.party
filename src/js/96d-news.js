@@ -9,6 +9,7 @@ const NEWS = [
   {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
     'Steep rock can no longer be walked up like a stair. Use Jump where there is a ledge within reach, and you climb it with your hands.',
     'In Hunt, AI people with guns no longer win nearly every time. They get scared, they miss, and in its hands they often never get the gun up.',
+    'AI people are average at best, and never better than you: they do no more of the work than the players, and who has hurt the monster more than you did starts to miss.',
     'Hits stop at walls: no fist, blade or claw reaches anybody through them.',
     'With a helping hand you are up much faster than alone.',
     'AI people watch where they walk and no longer go over steep edges by themselves.',
