@@ -46,7 +46,7 @@ function meFrom(me) {
    time of their own (95a-same-look). Controls, graphics, sound and the rest stay as this device has them (owner messages 149, 394) */
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
-  if (me.ap && !me.lo) { ME.ap = cleanAp(me.ap); if (typeof lookAdopt == 'function') lookAdopt(); ME.lks = lookSig() }
+  if (me.ap && !me.lo) { ME.ap = cleanAp(handKeep(me.ap)); if (typeof lookAdopt == 'function') lookAdopt(); ME.lks = lookSig() }
   if (me.set && typeof me.set == 'object') for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k];
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   /* messages with friends on or off is the account's too: the server tells friends they are closed (server/chat.js) */

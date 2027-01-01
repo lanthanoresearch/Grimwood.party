@@ -22,7 +22,7 @@ const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S
 /* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
    character screen, never lost in silence (93-customize wantFeats) */
 {const a=store.get('ap',null);if(a&&store.get('apw',null)==null)store.set('apw',a)}
-const PERSON_KEYS=new Set(['h','b','wi','sx','sk','hair','hc','beard',...(typeof FEAT!='undefined'?FEAT.map(f=>f[0]):[])]);
+const PERSON_KEYS=new Set(['lh','h','b','wi','sx','sk','hair','hc','beard',...(typeof FEAT!='undefined'?FEAT.map(f=>f[0]):[])]);
 function splitAp(ap){const a=outAp(ap)||{},p={},l={};for(const k in a)(PERSON_KEYS.has(k)?p:l)[k]=a[k];return {p,l}}
 function joinAp(p,l){return cleanAp({...p,...l})}
 const _bootAp=cleanAp(store.get('ap',null)||randAp());
@@ -107,6 +107,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
  p.textContent='';p.dataset.tab=setTab;const sv=f=>v=>{f(v);saveAll()};
  if(setTab=='game'){p.append(
   realRow(sv),/* before every switch that shows something: 86f-realistic */
+  segCtl('Hand you use',[[false,'Right-handed'],[true,'Left-handed']],lefty(),handSet),/* 80e */
   segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),(S.fp?'You see through your eyes.':'You see your whole body.')+' Change it in a night with the view button.'),
   ...(S.fp?[]:[['zoomp','','How far behind you the camera is. 100% is normal. Aiming always looks the same.'],['zoomm',' as a monster','The same, while you play a monster.']].map(([k,n,h])=>sldCtl('Camera distance'+n,...ZOOM,.05,zoomOf(k),sv(v=>S[k]=v),x=>round(x*100)+'%',h))),
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),

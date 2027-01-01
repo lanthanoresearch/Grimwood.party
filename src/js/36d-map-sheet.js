@@ -48,7 +48,7 @@ function mapRise(R, e, dt) {
   const own = !!(e.fpv && CAMV.eo), t = e.tool && e.tool.k == 'map' ? e.tool : null, S = R.mpS || (R.mpS = {g: 0, ph: (e.id || 0) * 1.7, L: t ? t.wet || 0 : 0, W: t ? t.wet || 0 : 0, st: t ? t.stn || 0 : 0, sd: t ? hsh(t.id | 0, 5, 9) * 6 : 0, y: IN.yaw, ly: 0, w: 0, b: 0, one: 0, hs: []});
   const g0 = mapAir(e), g = 1 - exp(-.95 * g0); S.g = damp(S.g, g, 5, dt); S.ph += dt * (3.6 + 15 * S.g); S.g0 = g0;
   if (t) { S.W = damp(S.W, t.wet || 0, 1.6, dt); S.st = max(S.W, t.stn || 0); S.L = smooth(.12, 1, S.W); S.id = t.id }
-  S.tall = own && (CAMV.hx || .74) < (CAMV.hy || .74); const h = e.hold || [], lamp = [0, 1].map(i => !!(h[i] && h[i].r == 'light')), ok_ = i => !e.limb || okL(e, i), i1 = lamp[1] || !ok_(1) ? 0 : 1, one = lamp[0] || lamp[1] || !ok_(0) || !ok_(1);   // (the other hand has a light in it, or that arm is broken or gone)
+  S.tall = own && (CAMV.hx || .74) < (CAMV.hy || .74); const h = e.hold || [], lamp = [0, 1].map(i => !!(h[i] && h[i].r == 'light')), ok_ = i => !e.limb || okL(e, i), m_ = handI(e), i1 = lamp[m_] || !ok_(m_) ? 1 - m_ : m_, one = lamp[0] || lamp[1] || !ok_(0) || !ok_(1);   // (the other hand has a light in it, or that arm is broken or gone)
  
   S.one = damp(S.one, one ? 1 : 0, 10, dt); S.hs = one ? [mapHoldAt(i1, S.tall, 1)] : [mapHoldAt(0, S.tall), mapHoldAt(1, S.tall)];
   /* first up and out of its fold, then drawn open by both hands */

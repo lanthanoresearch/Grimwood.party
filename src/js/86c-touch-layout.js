@@ -259,11 +259,11 @@ addEventListener('resize', () => { if (!$('edit').hidden) drawEdit() });
 /* ---------- Settings, Controls, Touch ---------- */
 function drawTouchSet(p, sv) {
   const x = (k, n) => togCtl(n, S.x[k], sv(v => { S.x[k] = v; buildTouch() }));
-  p.append(segCtl('Layout', Object.entries(TLY).map(([k, v]) => [k, v[0]]), S.tly, sv(v => { S.tly = v; Object.assign(S, JSON.parse(JSON.stringify(TLY[v][1]))); S.posU = {...S.pos}; buildTouch() }), 'Ready-made button layouts. Left-handed puts the stick on the right.'),
+  p.append(segCtl('Layout', Object.entries(TLY).map(([k, v]) => [k, v[0]]), S.tly, sv(v => { S.tly = v; Object.assign(S, JSON.parse(JSON.stringify(TLY[v][1]))); if (lefty() && v != 'std') S.swap = true; /* (80e: for a left-handed person they are all mirrored but the standard one) */ S.posU = {...S.pos}; buildTouch() }), 'Ready-made button layouts. ' + (lefty() ? 'Standard puts the stick on the left, the others on the right.' : 'Left-handed puts the stick on the right.')),
     btnCtl('Buttons', 'Move and resize', () => openEdit(), 'Drag each button where your thumbs want it. Tap one to change only its size. Upright and sideways each have their own places.'),
     ...ctlEvery('touch'));
   ctlRest(p, 'touch', [
-    togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), ['You see the ring under your left thumb.', 'The ring is hidden. It works the same.']),
+    togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), [`You see the ring under your ${S.swap ? 'right' : 'left'} thumb.`, 'The ring is hidden. It works the same.']),
     sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.')]); ctlBack(p, 'touch');
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   /* a button that lives behind the More button has no separate switch of its own (one place, never both) */

@@ -38,5 +38,5 @@ const armWants = (e, it) => arms(e) > 0 && e.state == 'ok' && armSum(it.a || ARM
 const armCanOff = e => armOn(e) && !e.mon && !e.tool && !e.lt && !e.fh && !e.wt && !e.act && !e.use && e.state == 'ok' && !e.wsw && !(G.t - (e.wkHt || -9) < 1.5);
 function armOff(e) {
   if (!armOn(e) || e.act || e.use || e.state != 'ok' || e.wsw) return;
-  e.act = {k: 'drop', sl: 'amr', t: 0, len: 1.9, w: okL(e, 1) ? 1 : 0}; emit('snd', {n: 'cloth', p: e.pos, id: e.id});
+  e.act = {k: 'drop', sl: 'amr', t: 0, len: 1.9, w: workI(e)}; emit('snd', {n: 'cloth', p: e.pos, id: e.id});
 }

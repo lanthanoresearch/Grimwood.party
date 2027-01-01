@@ -493,7 +493,7 @@ function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one with the
    tool, which is put away first (phAway; a long gun with it); never the one with the light. -1: no hand for it */
 function phHand(e) {
-  const h = e.hold || [], has = r => [1, 0].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
+  const h = e.hold || [], m = handI(e), has = r => [m, 1 - m].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
   return has('') ?? has('tool') ?? has('off') ?? -1;
 }
 /* is that hand free: no map held open, and what it held put away (11-rig: rig.phD 0 in the hand, 1 at the belt) */
