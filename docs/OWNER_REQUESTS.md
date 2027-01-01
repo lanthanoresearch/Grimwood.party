@@ -1349,7 +1349,7 @@ Then, here:
 
 (This takes the place of 445: the flying monster stays inside the dome.)
 
-**448.** (Jan 1, about 7:00 AM Central)
+**448.** (Jan 1, about 6:20 AM Central)
 
 > Isolated people in groups less than three scream.
 > The ai can, but if you walk with a monster it shouldnt auto go around a well, you can put a foot in if you want. Make sure that the helicopter doesn't open a hole, but like glides through the dome. Or something.
@@ -1357,15 +1357,15 @@ Then, here:
 > The dome should be the clouds and stuff to and all whether should come from it still and no trees should ever be within a metre of touching it at least.
 > It should be cool, consistent and fun. And the sun and moon should almost look like they are still way outside the dome. But the stars and clouds are on the dome and stuff.
 
-**449.** (Jan 1, about 7:10 AM Central)
+**449.** (Jan 1, about 6:25 AM Central)
 
 > Fix everything else and release it. Then release dome last.
 > And is there any other fix/update I wanted that I told you about but didn't get yet?
 
-**450.** (Jan 1, about 7:20 AM Central)
+**450.** (Jan 1, about 6:25 AM Central)
 
 > In large groups of players, a person or two can randomly scream, bit usually not and more successful in few numbers
 
-**451.** (Jan 1, about 7:30 AM Central)
+**451.** (Jan 1, about 6:30 AM Central)
 
 > Make sure you save the current update or the latest update before the dome sp we can go back if we have to.
