@@ -150,6 +150,7 @@ try {
   await A.E(`frClose(true)`);
 
   log('--- 6. Bram joins again');
+  await A.E(`SET.fill=false;0`);   /* (while bots fill the empty places nobody joins during a night) */
   await B.E(`openPlay();playView('join');joinCode('${code}')`);
   await B.until(`G.phase=='play'&&G.me&&G.me.id!=${bram}&&alive(G.me)`, 'Bram is in as a new person', 120000);
   ok(await B.E(`(e=>e&&e.state=='dead'&&e.name=='Bram')(G.ents.find(e=>e.id==${bram}))`), 'his old body lies there on his page too');
