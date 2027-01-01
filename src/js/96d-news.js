@@ -13,7 +13,8 @@ const NEWS = [
     'Now and then you come upon rock in the woods: a cave that goes back a little way, an arch, a table of rock, a narrow cleft, or slabs you can walk up from behind.',
     'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
     'They are on the map, and no tree grows out of a cliff any more.',
-    'Where people start: together as before, spread out, or super spread out. It is in Game setup.'
+    'Where people start: together as before, spread out, or super spread out. It is in Advanced options.',
+    'Left-handed? There is a setting for it: everything you hold is in your other hand.'
   ]},
   {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
     'Steep rock can no longer be walked up like a stair. Use Jump where there is a ledge within reach, and you climb it with your hands.',
