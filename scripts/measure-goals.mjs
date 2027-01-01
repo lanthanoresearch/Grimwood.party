@@ -1,6 +1,6 @@
 // Who does the goals of a night, how soon, and who wins: with a player who does nothing, one who plays well, or none at all
 // (owner messages 164 and 289; docs/work/kills-helpers.md part 2, docs/work/balance.md). Whole nights in Node.
-//   node scripts/measure-goals.mjs [modes=obj,reach,hunt,roam] [who=idle,good,none] [seeds=1,2,3] [hard=1] [n=5] [secs=900] [mon=1] [root=<another tree of the game>] [js=<changed for a comparison>] [v=1]
+//   node scripts/measure-goals.mjs [modes=obj,reach,hunt,roam] [who=idle,good,none] [seeds=1,2,3] [hard=1] [comp=1: 0 clueless, 1 decent, 2 capable] [n=5] [secs=900] [mon=1] [root=<another tree of the game>] [js=<changed for a comparison>] [v=1]
 //   who: idle stands where the night began; good knows every place, goes straight there and does the work, wastes no time on finds once armed, fights and runs as the AI does but dodges half of what would hit;
 //        none: everybody is played by the AI (as with a person as the monster, who here is the AI too)
 import {join} from 'node:path';
@@ -24,7 +24,7 @@ const NM = ['Easy', 'Normal', 'Hard', 'Brutal'], SECS = +arg('secs', 900), med =
 for (const mode of L('modes', 'obj,reach,hunt')) for (const hard of L('hard', '1')) for (const who of L('who', 'idle,good,none')) {
   const R = [];
   for (const seed of L('seeds', '1,2,3')) {
-    const t0 = Date.now(), S = nodeNight({role: 'h', seed: 'GOAL' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${+seed * 77})};SET.fill=true;SET.max=${+arg('n', 5) + +arg('mon', 1)};SET.mon=${arg('mon', 1)};SET.mode='${mode}';SET.len=20;SET.wake=0;SET.goals=${arg('goals', 4)};SET.flares=2;SET.mk='b';Object.assign(SET.opt,{hard:${hard}})`});
+    const t0 = Date.now(), S = nodeNight({role: 'h', seed: 'GOAL' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${+seed * 77})};SET.opt.comp=${arg('comp', 1)};SET.fill=true;SET.max=${+arg('n', 5) + +arg('mon', 1)};SET.mon=${arg('mon', 1)};SET.mode='${mode}';SET.len=20;SET.wake=0;SET.goals=${arg('goals', 4)};SET.flares=2;SET.mk='b';Object.assign(SET.opt,{hard:${hard}})`});
     S.E(PLAYER); if (arg('js', '')) S.E(arg('js', '') + ';0');
     const r = JSON.parse(S.E(`(()=>{let s=${seed}*7919+${hard};Math.random=()=>(s=(s*16807)%2147483647)/2147483647;__P.arm('${who}');const m=monsters()[0],N=hunters().length;let mine=0,ld=null,me0=null;
       const g0=G.mp.S.filter(isGoal).length;let ml=m?m.life:0,low=1;

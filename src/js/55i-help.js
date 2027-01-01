@@ -4,14 +4,15 @@
    While somebody real is in the woods as one of the hunted, AI people know of a job (55h) and still leave it: they tell, stand guard
    by whoever works, light it, and look round. They do a part of it themselves when
    - a player did a part of this one already, or is at one of its places working, or players do their part of the night, or are out looking for it
-     (HELP.far: not those who stand where the night began). Never more parts than the players did, plus one;
+     (HELP.far: not those who stand where the night began). How many: helpUpTo;
    - a player has stood at it for some seconds with nothing in hand (HELP.near);
    - a player they follow brought them there;
    - it has been left for minutes: that is their own doing, slow, and at most a third of the night's goals.
    Escape: who has found the flares comes and tells, or waits near them, and goes out with the players, or when it is after them there.
    Nobody real left in the woods: they carry on by themselves, slowly, so that the night still ends. A person as the monster, or nobody
    real at all: they do what the night asks as well as they can.
-   The last of the monster's life takes a player too: helpMon. */
+   The last of the monster's life takes a player too: helpMon.
+   All this unless they are set to Capable: then they do what the night asks as well as they can. */
 const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, go: -1, far: 0, mT: 0, aT: 0, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map(), ownI: -1, la: 0};
 const HELP_T = {near: 6, left: [170, 240, 330, 430], third: 3, gone: [110, 150, 190, 230], out: 240};
 const realOnes = H => H.filter(h => !h.ai && h.own && !h.away && !h.left);
@@ -27,11 +28,15 @@ function helpStep(H) {
 }
 /* somebody did a part (55-modes modeDo, modeStep) */
 function helpDid(h) { if (HELP.md !== G.md) return; const k = h && !h.ai; if (pcS()) { HELP.t0 = HELP.la = G.t; HELP.ownI = -1 } k ? HELP.mT++ : HELP.aT++; if (HELP.st === G.md.st) k ? HELP.me++ : HELP.ai++ }
+/* How much AI people do beside the players goes by what they are set to (owner messages 469, 470; compOf):
+   Clueless: worse than the players, half of what they did and nothing by themselves; Decent: average, as much as they did and no more;
+   Capable: good at it, they go and do what has to be done without waiting for anybody */
+const helpUpTo = n => compOf() ? max(1, n) : n >> 1, helpFree = () => compOf() > 1;
 /* how many of the night's goals they may do all by themselves with players in it */
-const helpShare = () => modeId() == 'roam' ? 1e9 : floor(goalsOf() / HELP_T.third);
+const helpShare = () => compOf() < 1 ? 0 : modeId() == 'roam' ? 1e9 : floor(goalsOf() / HELP_T.third);
 /* may AI person e do task i of stage S now? */
 function helpMay(e, S, x, i) {
-  if (!HELP.any) return true;
+  if (!HELP.any || helpFree() && HELP.in) return true;
   if (S.k == 'jobs') return pcMay(e, S, x, i);
   const open = G.t - (HELP.gone > HELP.t0 && HELP.gone || HELP.t0);
   if (!HELP.in) return open > HELP_T.gone[hardOf()] || S.k == 'reach' && S.esc || S.k == 'board';
@@ -41,7 +46,7 @@ function helpMay(e, S, x, i) {
     /* (the few who go by themselves in the end) */
     const A = hunters().filter(h => h.ai); return open > HELP_T.out && A.filter(h => h.out).length < floor(A.length / 3);
   }
-  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai <= HELP.me || (HELP.mT > 0 || HELP.far > 150) && HELP.aT <= HELP.mT) return true;
+  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai < helpUpTo(HELP.me) || (HELP.mT > 0 || HELP.far > 150) && HELP.aT < helpUpTo(HELP.mT)) return true;
   if ((HELP.near.get(i) || 0) >= HELP_T.near) return true;
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && (S.T.length > 1 || (HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7) }
   if (HELP.ownSt === HELP.st) return true;
@@ -60,7 +65,7 @@ function helpGuard(e, A, I, face) {
    it cornered, they do little more than keep it busy. Nobody real in the woods: they fight for themselves */
 const HELP_LAST = 1 / 3;
 function helpMon(m, src) {
-  if (!src || src.mon || !src.ai || HELP.md !== G.md || !HELP.any || !HELP.in) return 1;
+  if (!src || src.mon || !src.ai || HELP.md !== G.md || !HELP.any || !HELP.in || helpFree()) return 1;
   return lerp(.06, 1, smooth(HELP_LAST, HELP_LAST + .12, m.life / m.maxLife));
 }
 /* a cold camp that is one of the night's jobs: not lit in passing by those who may not do it */

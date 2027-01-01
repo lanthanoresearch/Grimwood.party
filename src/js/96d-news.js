@@ -6,17 +6,29 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2027-01-01h', date: '2027-01-01', title: 'Caves and rocks', items: [
-    'Now and then you come upon rock in the woods: a cave that goes back a little way, an arch, a table of rock, a narrow cleft, or slabs you can walk up from behind.',
-    'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
-    'You no longer walk straight up steep rock. Where there is a ledge in reach, press Jump and you climb it with your hands.',
-    'They are on the map, and no tree grows out of a cliff any more.',
-  ]},
-  {id: '2027-01-01g', date: '2027-01-01', title: 'A rifle, and a moon that moves', items: [
+  {id: '2027-01-01h', date: '2027-01-01', title: 'Caves, a rifle and a moving moon', items: [
     'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Aim and you look through its scope: three times nearer, with a dot. Night vision works through it. Pick it in your loadout, or find one.',
     'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',
     'Toward the end it gets light in the east, and the sun comes up through the trees.',
-    'Taking out your phone, you put away the map or what that hand holds first.',
+    'Now and then you come upon rock in the woods: a cave that goes back a little way, an arch, a table of rock, a narrow cleft, or slabs you can walk up from behind.',
+    'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
+    'They are on the map, and no tree grows out of a cliff any more.',
+    'Where people start: together as before, spread out, or super spread out. It is in Game setup.'
+  ]},
+  {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
+    'Steep rock can no longer be walked up like a stair. Use Jump where there is a ledge within reach, and you climb it with your hands.',
+    'In Hunt, AI people with guns no longer win nearly every time. They get scared, they miss, and in its hands they often never get the gun up.',
+    'AI people are as good as you set them. Clueless: worse than you. Decent: average, and never more than the players do. Capable: really good, they go and get things done.',
+    'Hits stop at walls: no fist, blade or claw reaches anybody through them.',
+    'With a helping hand you are up much faster than alone.',
+    'AI people watch where they walk and no longer go over steep edges by themselves.',
+    'AI people who are cold or in the dark make a fire if they have what it takes.',
+    'Bodies lie and move better.',
+    'The phone comes up after the map or what you hold is put away.',
+    'A small stutter twice a second on phones during a night is gone.',
+    'A quick tap on a thing always picks it up, also when the phone stutters or the connection is slow.',
+    'Goggles no longer go on over a gas mask, a hockey mask or a sack.',
+    'On small phones nothing is cut off any more, and no words are tiny.'
   ]},
   {id: '2027-01-01f', date: '2027-01-01', title: 'The dome, much better', items: [
     'The glass is the same everywhere now, from the ground to the very top. The sky beyond it is always there: from deep in the woods you only see the night, and the closer you come, the more of it shines through, whatever the weather.',

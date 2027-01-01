@@ -52,9 +52,11 @@ function cutCam(dt) {
   const C0 = mix3([6.2, h, 2.4], [4.6, h - .15, 1.5], smooth(0, 9, t)), D0 = norm(rotY([-1, sin(HZ) + .045 - .02 * smooth(0, 8, t), -.02 - .03 * sin(t * .2)], L.az * .35));
   let fov = lerp(.30, .46, smooth(0, 9.5, t)), cam = C0, D = D0, fade = 1;
   const k = smooth(9.2, CUTL, t);
-  if (me && !me.mon) { IN.yaw = -PI / 2; IN.pitch = -.05; const [c, d] = camFor(me, .1); cam = mix3(C0, c, k); D = norm(mix3(D0, d, k)); fov = lerp(fov, .66, k) }
+  /* (people who start apart, 55j, open their eyes at their own place, as a monster does) */
+  const apart = me && !me.mon && sprOf() > 0;
+  if (me && !me.mon && !apart) { IN.yaw = -PI / 2; IN.pitch = -.05; const [c, d] = camFor(me, .1); cam = mix3(C0, c, k); D = norm(mix3(D0, d, k)); fov = lerp(fov, .66, k) }
   else if (me) {
-    if (t > 11) { if (!CAMV.mj) { CAMV.mj = 1; IN.yaw = atan2(-me.pos[0], -me.pos[2]); IN.pitch = -.05 } [cam, D] = camFor(me, .1); fov = .7 }
+    if (t > 11) { if (!CAMV.mj) { CAMV.mj = 1; if (apart) fenced('apart', sprStart); IN.yaw = apart ? me.look : atan2(-me.pos[0], -me.pos[2]); IN.pitch = -.05 } [cam, D] = camFor(me, .1); fov = .7 }
     fade = t < 11 ? smooth(11, 10, t) : smooth(11, 12.5, t);
   }
   fade *= smooth(0, 1.4, t);

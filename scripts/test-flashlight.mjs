@@ -13,7 +13,7 @@ S.ev(`window.__cam=dt=>{const e=G.me;IN.yaw=e.look;IN.pitch=e.pitch||0;const [c,
 const give = (k, tool = '') => S.ev(`{const e=G.me;e.vel=[0,0,0];e.pitch=0;e.lt=${k ? `{id:72,k:'${k}',fuel:300,lit:1}` : 'null'};e.tool=${tool || 'null'};refreshHold(e);torchLevel()}0`);
 const lv = n => S.ev(`TQ.lv=${n};0`), at = () => S.json('__at(G.me)');
 /* fw: walk the way you look */
-const run = (n, I = {}) => { if (I.fw) { const y = S.json('G.me.look'); I = {...I, mx: Math.sin(y), mz: Math.cos(y)} } I = {...I, fp: S.json('S.fp?1:0')}; let j = 0, off = 0, last = null; for (let i = 0; i < n; i++) { S.step(1, I); S.ev('__cam(1/30);0'); const q = at(), p = S.json('G.me.pos'), h = q.h.map((x, a) => x - p[a]); if (last) j = Math.max(j, Math.hypot(...h.map((x, a) => x - last[a]))); last = h; off = Math.max(off, q.off) } return {j, off} };
+const run = (n, I = {}) => { if (I.fw) { const y = S.json('G.me.look'); I = {...I, mx: Math.sin(y), mz: Math.cos(y)} } I = {...I, fp: S.json('S.fp?1:0')}; let j = 0, off = 0, last = null, air = 0; for (let i = 0; i < n; i++) { S.step(1, I); S.ev('__cam(1/30);0'); const q = at(), p = S.json('G.me.pos'), h = q.h.map((x, a) => x - p[a]); air = S.ev('!G.me.ground') ? 10 : air - 1;   /* (coming down off a rock the arms give, and that is not what is asked here) */ if (last && air <= 0) j = Math.max(j, Math.hypot(...h.map((x, a) => x - last[a]))); last = h; off = Math.max(off, q.off) } return {j, off} };
 const W = ['low', 'side', 'raised'];
 for (const fp of [false, true]) for (const [who, h] of [['average', 1], ['shortest', .827], ['tallest', 1.173]]) {
   const n0 = `${fp ? 'own eyes' : 'outside'}, ${who}`; S.ev(`S.fp=${fp};G.me.ap={...G.me.ap,h:${h}};0`); give('flash'); const r = [];

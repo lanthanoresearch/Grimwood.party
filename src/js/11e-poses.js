@@ -159,7 +159,7 @@ Rig.prototype.poseStep = function (e, dt, v, gy) {
   if (id != X.id || X.key != (e.psx && e.psx.key)) { if (id != X.id) X.t = 0; X.id = id; X.key = e.psx && e.psx.key; X.sw = 1 }
   X.t += dt * (.92 + .16 * (e.psx && e.psx.r || 0)); X.k = damp(X.k, id ? 1 : 0, 6, dt); X.gy = gy;   // (everybody at a pace of their own)
   if (X.ap !== e.ap) { X.ap = e.ap; const b = typeof buildOf == 'function' && e.ap ? buildOf(e.ap) : 0, ol = e.ap ? e.ap.ol | 0 : 0; X.lo = ol == 1 || ol == 6; X.bB = max(0, b) * .045 + (e.ap && e.ap.sx > .5 ? .012 : 0) + (HIPOL[ol] || 0) + (ol == 1 || ol == 6 ? .03 : 0); X.bF = hipR(0, b, ol) - HIPR[0]; X.bS = hipR(PI / 2, b, ol) - HIPR[6] }
-  const H = e.hold || [], busy = i => H[i] && H[i].r != 'off'; m = handI(e), o = 1 - m; X.G = !busy(m) && (busy(o) || (e.psx && e.psx.r || 0) < .6) ? m : !busy(o) ? o : m; X.T = H[1] && H[1].r == 'tool' ? 1 : 0; X.H = busy(m) ? m : o; X.kd = H[X.H] ? H[X.H].k : '';
+  const H = e.hold || [], busy = i => H[i] && H[i].r != 'off', m = handI(e), o = 1 - m; X.G = !busy(m) && (busy(o) || (e.psx && e.psx.r || 0) < .6) ? m : !busy(o) ? o : m; X.T = H[1] && H[1].r == 'tool' ? 1 : 0; X.H = busy(m) ? m : o; X.kd = H[X.H] ? H[X.H].k : '';
   const D = POSES[id], C = D && this.P.Rc ? this.poseCtx(e, X, X.G) : null, b = C ? D.b(C) : {}; X.sit = D && D.seat; if (C) this.poseStand(X, b, C, dt);
   /* the body follows softly: it sets off and arrives with ease, quicker once it is in the pose (what sways or dances is kept up with) */
   for (const n of PXB) { const t = b[n] || 0, V = X.v || (X.v = {}); if (this.first) { X.b[n] = t; V[n] = 0; continue }
