@@ -47,6 +47,13 @@ function treeCutIs(c) {
   const T = treesOf(), k = c.i + '_' + c.j; if (T.fell.has(k)) return; let o = T.cut.get(k); if (!o) { const t = treeAt(c.i, c.j); if (!t) return; T.cut.set(k, o = {t, a: c.a, d: 0}) }
   o.a = c.a; o.d = c.d; o.at = G.t; o.x = c.x; o.n = 1; const ch = chunks.get(floor(o.t.x / CH) * 4096 + floor(o.t.z / CH)); if (ch) for (const t of ch.trees) if (t.i == c.i && t.j == c.j) t.cu = o;
 }
+/* a trunk is in the way of a blow: whoever stands behind it is not struck. With an axe or a machete the tree is meant, too, when the
+   blow points more at it than at them: two people at one trunk do not cut each other down. (The dot asks the same: 87-aim-dot) */
+{ const f = meleePick; meleePick = (e, W) => {
+  const H = f(e, W); if (!H || H.mon || e.mon) return H; const t = treeFront(e, W.r * reachOf(e) - .75); if (!t) return H;
+  const a = aimYaw(e), x = H.pos[0] - e.pos[0], z = H.pos[2] - e.pos[2], r = hypot(x, z) || 1, X = t.x - e.pos[0], Z = t.z - e.pos[2], l = hypot(X, Z) || 1; if (l >= r) return H;
+  return abs(x * Z - z * X) / r < t.r + .1 || (W === WPN.axe || W === WPN.machete) && (X * sin(a) + Z * cos(a)) / l >= (x * sin(a) + z * cos(a)) / r ? null : H;
+} }
 /* an axe or a machete that meets nobody goes into the wood */
 { const f = melee; melee = e => {
   const k = e.tool && e.tool.k; if (G.host && (k == 'axe' || k == 'machete') && !e.anim.jab) { const t = treeFront(e, WPN[k].r * reachOf(e) - .75), N = t ? null : snagFront(e, 1.6); if ((t || N) && !meleePick(e, WPN[k])) {
@@ -128,6 +135,8 @@ function treeHits(F, P, t) {
   const d = [sin(F.y), cos(F.y)], L = treeLine(F, P.th, P.o), O = add(F.B, P.o), al = L.map(q => (q[0][0] - O[0]) * d[0] + (q[0][2] - O[2]) * d[1]); F.hit = F.hit || new Set();
   /* whoever climbs in it comes down with it */
   if (t > .5) for (const m of G.ents) if (m.mon && m.state == 'tree' && m.tree && !m.tree.wl && abs(m.tree.x - F.t.x) < .02 && abs(m.tree.z - F.t.z) < .02) { const h = m.pos[1] - F.t.y; setState(m, 'ok'); m.ground = false; m.noLatch = 1.5; m.vel = [d[0] * min(6, h * .5), 1, d[1] * min(6, h * .5)]; m.wv = [m.vel[0], m.vel[2]]; m.trF = {h, by: F.by, t: G.t + 5}; F.hit.add(m.id); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+  /* one that sits on its top takes wing (53g) */
+  if (t > .5) for (const m of G.ents) if (m.mon && alive(m) && isShrike(m) && m.sit && wingOf(m).perch == 1 && abs(m.sit[0] - F.t.x) < .02 && abs(m.sit[2] - F.t.z) < .02) { m.sit = null; flyOff(m); F.hit.add(m.id); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
   while (F.thin && F.thin.length && F.deep < 4) { const [s, q] = F.thin[0]; let y = 1e9; for (let i = 1; i < L.length; i++) if (al[i] >= s) { y = L[i][0][1]; break } if (y > q.y + q.H * .62) break; F.thin.shift(); treeFell(q, F.y + (random() - .5) * .3, max(.6, P.w * .8), F.by, 0, F.deep + 1) }
   if (F.t0 + F.Tn - G.t < .12 && !F.brk) { F.brk = 1; treeSmash(F) }
   if (P.th < .45) return; const T_ = TREES[F.t.sp], cw = (T_.dead ? .8 : T_.f ? 1.6 : (T_.w || 2) * .45) * F.t.s;
@@ -196,7 +205,7 @@ function snagHurt(N, q) { if (N.st) return; N.pu = (N.pu || 0) + q; N.cd = r2(mi
 /* ---------- into the rest of the game ---------- */
 const treesPack = () => { const T = TREEF; return T.of !== PROPS ? [] : [...[...T.cut.values()].map(c => [c.t.i, c.t.j, c.a, c.d]), ...[...T.fell.values()].map(F => [F.t.i, F.t.j, F.y, F.t0, F.h, F.w0, F.l || 0, F.st == 3 ? 1 : 0, r2(F.ca)])] };
 function treesUnpack(L) {
-  for (const q of L || []) { if (q.length < 6) treeCutIs({i: q[0], j: q[1], a: q[2], d: q[3]}); else { const [i, j, y, t, h, w, l, x, ca] = q; if (treesOf().fell.has(i + '_' + j)) continue; treeCutIs({i, j, a: ca, d: .9}); treeGoes({i, j, y, t, h, w, l}); if (x) treeClean({i, j}) } }
+  for (const q of L || []) { if (q.length < 6) treeCutIs({i: q[0], j: q[1], a: q[2], d: q[3]}); else { const [i, j, y, t, h, w, l, x, ca] = q; if (treesOf().fell.has(i + '_' + j)) { if (x) treeClean({i, j}); continue } treeCutIs({i, j, a: ca, d: .9}); treeGoes({i, j, y, t, h, w, l}); if (x) treeClean({i, j}) } }
 }
 { const f = spansPack; spansPack = () => { const o = f(), L = treesPack(), N = NATS.filter(N => N.k == 'snag' && !N.st && N.cd).map(N => [N.id, N.cd]); if (L.length || N.length) { if (o[4] === undefined) o[4] = 0; o[5] = L; if (N.length) o[6] = N } return o } }
 { const f = spansUnpack; spansUnpack = X => { f(X); treesUnpack(X && X[5]); for (const [i, c] of X && X[6] || []) if (NATS[i]) NATS[i].cd = NATS[i].pu = c } }

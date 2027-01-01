@@ -21,7 +21,7 @@ const MODES = {
   classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half the people are gone.'},
   night: {n: 'Survive the night', t: 'Until morning', d: 'Survive until dawn, or kill it. Killing it ends the night unless the host lets it come back. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
-  reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
+  reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Wait there until the helicopter sees you and picks you up. Nobody joins once it starts.', own: 'flares', late: 0},
   obj: {n: 'Objectives', t: 'Get every piece', d: 'A lost station\'s recorder is in pieces, one under each blue smoke. Get them all, in any order, and the night is won.', own: 'goals', late: 1, lateT: 'Until the last piece.'},
   roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, re: 10, monRe: 40, pub: 1},
 };
@@ -105,12 +105,14 @@ function openFar(rnd, minR, from = null, maxR = clamp(WR * .5, 280, 560)) {
 }
 const tk = (k, p, nm, o = {}) => ({k, p, nm, ...o});
 const placeTk = (k, r, o) => tk(k, taskAt(r), PLACE_NM[r.t] || 'there', {ri: [r.i, r.j], ...o});
+/* the helicopter (54h) comes only where every page knows it: an older page in the game, or an older host, and the flares are the way out by themselves as they were */
+const heliNight = s => !(s && s.opt && s.opt.dens >= 1 && s.opt.dens < 3);
 /* the plan for this night: stages of tasks (all done, or 'need' of them, moves on) */
 function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
-  const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say});
-  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning in a few places ' + w + '. A helicopter is searching for you: wait at the flares until it sees you.', 1, null, r1)); /* more places, one helicopter for all of them (54h) */S[0].T.push(...heliSpots(s.seed, S[0].T[0].p, r0, r1, 2).map(p => tk('reach', p, 'the flares'))) }
+  const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say: esc && !heliNight(s) ? 'Red flares are burning out in the woods. Reach them and you are out.' : say});
+  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning in a few places ' + w + '. A helicopter is searching for you: wait at the flares until it sees you.', 1, null, r1)); /* more places, one helicopter for all of them (54h) */if (heliNight(s)) S[0].T.push(...heliSpots(s.seed, S[0].T[0].p, r0, r1, 2).map(p => tk('reach', p, 'the flares'))) }
   if (id == 'obj' && s.goals && s.pcs) S.push(pcPlan(s, rnd, P));
   else if (id == 'obj') {   /* (a host from before 55f) */
     /* as many objectives as were chosen: single jobs first, then the longer one that ends with the way out */
@@ -226,9 +228,9 @@ function modeStep(dt) {
   if (S.k == 'jobs') { pcStep(S); return }
   let ch = 0;
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; helpDid(ent(r.litBy)); modeSend({e: 'done', i}) } });
-  if (S.k == 'reach' && !S.esc)/* (a way out: the helicopter takes them, 54h) */ for (const h of hunters()) {
+  if (S.k == 'reach' && !(S.esc && heliNight(G.setup)))/* (a way out: the helicopter takes them, 54h) */ for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held') continue;
-    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; helpDid(h); modeSend({e: 'done', i, by: h.id}) } } });
+    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; helpDid(h); modeSend({e: 'done', i, by: h.id}) } if (S.esc) escape(h) } });
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
   if ((S.k == 'wait' || S.k == 'board') && G.t >= D.wt) {

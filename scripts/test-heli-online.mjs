@@ -30,10 +30,11 @@ await A.E(`G.me.pos[0]+=30;G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);0`);
 ok(await B.until(`!!heliUp(G.me)`, 150), 'the guest takes the rope');
 const at = async P => P.J(`{t:G.t,hl:heliWire(G.md.hl),p:heliAt(G.t).p}`), a = await at(A), g = await at(B); const same = await B.J(`(()=>{const h=heliTold(${JSON.stringify(a.hl)}),q=heliPose(${g.t},h);return dist(q.p,${JSON.stringify(g.p)})})()`);
 ok(same < .05 && Math.abs(a.t - g.t) < 1, 'both see it in the same place', `${(same * 100).toFixed(1)} cm, clocks ${(a.t - g.t).toFixed(2)} s apart`);
-await B.E(`IN.d.fwd=1;0`); await wait(2200);
+await B.E(`IN.d.fwd=1;0`); await wait(2200); await B.until(`G.me.pos[1]-heliSite(curStage().T[0]).f[1]>.85&&!$('bSkip').hidden`, 8);
 const v = await B.J(`{up:G.me.pos[1]-heliSite(curStage().T[0]).f[1],hng:G.me.hng,cine:document.body.classList.contains('cine'),rv:RV.id===G.me.id,cam:dist(CAMV.pos,G.me.pos),skip:!$('bSkip').hidden,paused:!!paused,L:specList().length,side:hypot(G.me.pos[0]-heliSite(curStage().T[0]).f[0],G.me.pos[2]-heliSite(curStage().T[0]).f[2])}`);
 ok(v.hng == 1 && v.up > .8 && v.side < 1.5, 'and is drawn up, whatever they press', JSON.stringify(v)); ok(v.rv && v.cine && v.cam > 2 && v.cam < 14, 'seen from outside, with no buttons over it'); ok(v.skip, 'with somebody left to watch it can be skipped');
 await B.E(`$('bSkip').click();0`); await wait(250); ok(await B.E(`!heliView(.01)&&RV.skip==1&&$('bSkip').hidden`), 'skipped: they watch the others at once');
+{ const q = await B.J(`{left:rideLeft(),who:CAMV.who,me:G.me.id,out:!!G.me.out,gone:document.body.classList.contains('gone'),w:watching(),L:specList().some(e=>e===G.me),d:dist(CAMV.pos,(G.ents.find(e=>e.id==CAMV.who)||G.me).pos)}`); ok(q.out || q.left && q.w && q.gone && !q.L && q.who !== q.me && q.d < 16, 'though not up yet: the camera is at somebody else, no buttons of their own, a tap goes on to the next', JSON.stringify(q)) }
 /* the host goes */
 await A.p.close(); ok(await B.until(`G.host&&!waiting`, 300), 'the host leaves: the guest has the night'); ok(await B.until(`!!G.me.out`, 200), 'and is out at the end of the rope');
 await B.E(`for(const h of hunters())if(h!==G.me&&!h.out)killH(h,'claw');0`); ok(await B.until(`G.winner=='esc'`, 200), 'the night ends as an escape', await B.E('G.winner'));

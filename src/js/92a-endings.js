@@ -8,6 +8,7 @@
    Each scene gets the night's result R and returns its shots, or null. */
 const FINALES = {
   dawn: finMorning,     // people lived to see the morning: what hunted them goes, then they stand in the first light
+  set: finMorning,      // every piece found (55f): the same
   time: finGone,        // the hunt is over and it lives: it goes, unharmed
   people: finKilled,    // it is dead: round the last one that fell, the living about it
   monster: finTaken,    // everybody is dead: over the last of them, then it goes
@@ -72,8 +73,10 @@ function finMorning(R) {
   const a = finLight([q], q, D * .48, 1.35), b = finLight(H.subj, null, D * .52, 1.6); b.t0 = 2.4; b.begin = () => { q.pos = [q.pos[0], q.pos[1] - 500, q.pos[2]] }; return [a, b];
 }
 /* a creature that ended the night up a tree, in a house or in the water stands on open ground near there in the film */
+/* (a Shrike in the air or on a tree top is put on the ground with its wings folded) */
+function finFold(m) { const w = isShrike(m) && wingOf(m); if (!w || !w.air && !w.perch) return false; shrikeSet(m, {air: 0, dive: 0, ld: 0, perch: 0}); w.k = 0; m.sit = null; return true }
 function finOut(m) {
-  if (m.state != 'tree' && !structAt(m.pos[0], m.pos[2]) && waterAt(m.pos[0], m.pos[2]) == null && !rimOver(m.pos) && rimDist(m.pos[0], m.pos[2]) < -14) return true;
+  const up = finFold(m); if (!up && m.state != 'tree' && !structAt(m.pos[0], m.pos[2]) && waterAt(m.pos[0], m.pos[2]) == null && !rimOver(m.pos) && rimDist(m.pos[0], m.pos[2]) < -14) return true;
   for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 5 + i * .7, x = m.pos[0] + cos(a) * r, z = m.pos[2] + sin(a) * r; if (rimDist(x, z) < -20 && spotOK(x, z, 0, 1.6)) { m.pos = [x, terrainH(x, z), z]; m.state = 'ok'; m.anim = null; m.vic = null; m.ground = true; m.rig.first = 1; return true } }
   return false;
 }

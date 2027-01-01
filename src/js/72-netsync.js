@@ -39,6 +39,7 @@ function nsWire(e) {
   const o = packEnt(e);
   /* copies: the rules change limbs, wounds and what is carried in place, and what was sent last (nsDiff) must not change with them */
   for (const k in o) if (o[k] && typeof o[k] == 'object') o[k] = Array.isArray(o[k]) ? o[k].slice() : {...o[k]};
+  if (o.ar && o.ar.a) o.ar.a = o.ar.a.slice();   // (the plates of a suit: 88q)
   if (o.v) o.v = o.v.map(r1);
   if (o.en != null) o.en = round(o.en);
   if (o.f != null) o.f = r1(o.f);

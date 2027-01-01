@@ -7,7 +7,9 @@ function roofOpen(r, u, w) { const W = wallOf(r); return !!(W && W.rf && W.rf.so
 function roofRect(t, n, t0, t1) { const s = n & 1 ? 1 : -1, b = ROOF_BAY[t][n - 200 >> 1]; return s > 0 ? [b[0], b[1], t0, t1] : [-b[1], -b[0], t0, t1] }
 /* everybody: open from now on */
 function roofDo(r, n, t0, t1, dx, dz, v, old) {
-  if (!ROOF_BAY[r.t][n - 200 >> 1]) return false; smashList(); const M = wallsOf(), key = wallKey(r); let W = M.get(key); if (!W) M.set(key, W = {r, holes: [], dm: {}, g: null}); if (W.holes.some(h => h.n == n && t0 < h.t1 && t1 > h.t0 && abs(t0 - h.t0) < .3)) return false;
+  /* (a place that is coming down gets no more holes: in the list they would stand after its fall, and whoever joins later has no such roof any more) */
+  { const W0 = wallOf(r); if (!ROOF_BAY[r.t] || !ROOF_BAY[r.t][n - 200 >> 1] || W0 && W0.fall) return false }
+  smashList(); const M = wallsOf(), key = wallKey(r); let W = M.get(key); if (!W) M.set(key, W = {r, holes: [], dm: {}, g: null}); if (W.holes.some(h => h.n == n && t0 < h.t1 && t1 > h.t0 && abs(t0 - h.t0) < .3)) return false;
   const q = roofRect(r.t, n, t0, t1), hole = {n, t0, t1, d: [dx, dz], v, lv: []}; (W.rf = W.rf || []).push(q); W.holes.push(hole); wallHeap(W, hole, (q[0] + q[1]) / 2, (t0 + t1) / 2, roofLine(HOUSE[r.t], (q[0] + q[1]) / 2), old); return true;
 }
 /* the picture: everything above the walls inside that piece of roof comes out, boards torn where its edge meets them */

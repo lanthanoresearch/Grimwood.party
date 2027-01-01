@@ -89,7 +89,7 @@ function pcPlan(s, rnd, P) {
 /* where the fallen ones lie, into S.T (after every change, on every page) */
 function pcSync() {
   const S = pcS(), D = G.md; if (!S || !D) return; pcArr(D);
-  for (let i = 0; i < S.n; i++) { const c = D.d[i] && D.cs[i], x = S.T[S.n + i]; D.d[i] = D.d[i] ? 1 : 0; D.d[S.n + i] = c ? 0 : 1; if (c && (x.p[0] !== c[0] || x.p[2] !== c[2])) { x.p = [c[0], c[1], c[2]]; x.sg = x.p } }
+  for (let i = 0; i < S.n; i++) { const c = D.d[i] && D.cs[i], x = S.T[S.n + i]; D.d[i] = D.d[i] ? 1 : 0; D.d[S.n + i] = c ? 0 : 1; if (c && (x.p[0] !== c[0] || x.p[1] !== c[1] || x.p[2] !== c[2])) { x.p = [c[0], c[1], c[2]]; x.sg = x.p } }
 }
 
 /* ---------- doing them (host; the prompts on every page) ---------- */

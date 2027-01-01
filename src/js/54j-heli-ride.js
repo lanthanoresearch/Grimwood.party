@@ -14,6 +14,8 @@ function ropeArm(R, e, i, sg, sh, t, pole, grip, fw, lf) {
 const heliHigh = e => { const x = heliUp(e), r = x && heliRise(x, G.t); return !!(r && r.u > .45) };
 /* your own ride is on the screen: no buttons over it (85: body.cine) */
 const heliOwn = () => { const me = G.me; return !!(me && !me.mon && RV.id === me.id && RV.md === G.md && G.phase == 'play' && !RV.skip && (me.hng != null && heliUp(me) || RV.end > G.t)) };
+/* you skipped your own ride and the others are on the screen, though you are not up yet (85 draw, specList, useDown; 86 hud; 92d watching) */
+const rideLeft = () => { const me = G.me; return !!(me && !me.mon && RV.left && RV.skip && RV.id === me.id && RV.md === G.md && G.phase == 'play' && !me.out && !G.winner && heliUp(me)) };
 /* the best side to see it from: room for the camera at the foot of the rope and straight up from there, nothing before them */
 function rideSide(f, y0, hk, up_, smoke) {
   const a = add(f, [0, 1.2, 0]); let best = y0, bs = -1e9, up = 0;
@@ -43,14 +45,15 @@ function heliView(dt) {
   if (me.out && !RV.said && G.t > RV.t1 + .3) { RV.said = 1; if (!G.winner) say('You made it out.', 5) }
   const H = heliAt(G.t), last = G.winner || !specList().length;
   if (me.out && (RV.skip || G.t > RV.end) && !last) { if (!RV.left) { RV.left = 1; OC.on = 0; OC.who = null; CAMV.bp = null; OC.blink = .35 } return null }
-  RV.left = 0; if (RV.skip && !me.out) return null;
+  if (RV.skip && !me.out && specList().some(e => e !== me && !e.mon && alive(e))) { if (!RV.left) { RV.left = 1; OC.on = 0; OC.who = null; CAMV.bp = null; OC.blink = .35 } return null }
+  RV.left = 0;
   /* up with them, as far as there is room between the branches, and looking up after them from there */
   const s = me.out ? H ? heliW(H, [.8, -.4, .2]) : add(RV.cam || RV.base, RV.D ? mul(RV.D, 20) : [0, 10, 5]) : add(me.pos, [0, 1.15 + .5 * smooth(0, 3, me.pos[1] - RV.f[1]), 0]), up = me.pos[1] - RV.f[1];
   if (!me.out) RV.dy = damp(RV.dy, clamp(up - .25, 0, max(0, RV.free - .8)), 5, dt);
   const cam = add(RV.base, [0, RV.dy, 0]), D = norm(sub(s, cam)); RV.D = RV.D && RV.cam ? norm(mix3(RV.D, D, 1 - exp(-7 * dt))) : D; RV.cam = cam;
   const far = dist(s, cam); RV.fov = lerp(.52, .30, smooth(6, 34, far));
   for (const q of G.ents) q.fpv = 0; CAMV.hide = null; CAMV.nearR = 2.4; OC.on = 0; if (!me.out) CAMV.see = {p: [...s, 1.7], k: [.4, 0, RV.f[1] + .3], lie: null, meter: 0};   // (the branches between part)
-  const others = specList().some(e => e !== me && !e.mon && alive(e)); skipBtn(!me.out && (solo() || others) && !paused, () => { if (G.host && solo()) heliHurry(me); else RV.skip = 1 });
+  const others = specList().some(e => e !== me && !e.mon && alive(e)); skipBtn(!me.out && !RV.skip && T0 - RV.t0 > .8/* (a button that was down already does not skip it) */ && (solo() || others) && !paused, () => { if (G.host && solo()) heliHurry(me); else RV.skip = 1 });
   const fade = me.out && !last ? smooth(RV.end, RV.end - .6, G.t) : smooth(0, .3, T0 - RV.t0) * .7 + .3;
   return {cam, D: RV.D, fov: RV.fov, fade};
 }

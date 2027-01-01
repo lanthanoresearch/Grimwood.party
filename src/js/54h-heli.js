@@ -73,7 +73,7 @@ function heliFloor(x, z) {
 
 /* ---------- where it is ---------- */
 /* the stage it belongs to, with its places: only while there is a way out by air */
-const heliStage = () => { const S = G.md && G.mp ? curStage() : null; return S && S.k == 'reach' && S.esc ? S : null };
+const heliStage = () => { const S = G.md && G.mp ? curStage() : null; return S && S.k == 'reach' && S.esc && heliNight(G.setup) ? S : null };
 const heliPlace = (i, h = G.md && G.md.hl) => { const S = heliStage(), x = S && (i == 9 ? h && h.at && heliBeside(h.at) : S.T[i]); return x ? heliSite(x) : null };
 /* a place beside the flares, where somebody stands (kept: it is asked for all the time) */
 const HBES = new Map();

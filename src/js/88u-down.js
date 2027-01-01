@@ -88,6 +88,10 @@ function downHits(D) {
 /* things that lay in it end up on top of the heap, where one can find them (host, when it has come to rest) */
 function downLoot(D) {
   const {r} = D, B = HOUSE[D.k]; for (const it of G.items) if (it.p && !it.fly && downIn(D, it.p, .6)) { const s = surf(it.p[0], it.p[2], it.p[1] + 9); it.p = [it.p[0], s + .25, it.p[2]]; it.lean = 0; it.v = [(random() - .5) * .4, 0, (random() - .5) * .4]; it.w = 1; it.thr = 0; launchItem(it, 0) }
+  /* and a piece of the night's work that somebody dropped up there (55f) */
+  const S = pcS(), M = G.md; if (!S || !M || !M.cs) return; let n = 0;
+  for (let i = 0; i < S.n; i++) { const c = M.d[i] && M.cs[i]; if (c && downIn(D, c, .6)) { M.cs[i] = [r2(c[0]), r2(surf(c[0], c[2], r.h + 3)), r2(c[2])]; n = 1 } }
+  if (n) { pcSync(); modeSend({e: 'pcd', L: []}) }
 }
 /* how high the heap lies at (u, w) of the place's own frame: nothing outside it. The same for every one of its kind and variant */
 function ruinH(k, v, u, w) {

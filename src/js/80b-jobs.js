@@ -44,7 +44,7 @@ const JOBS = [
   {id: 'give', of: 'act', fix: 1, r: 'h', s: 'Hand it over', n: 'Give a teammate what they ask you for', w: 'Only while they ask.'},
   {id: 'task', of: 'act', fix: 1, r: 'h', s: 'The night\'s jobs', n: 'Do what the night asks for', w: 'In the ways to play that have things to do.'},
   {id: 'branch', of: 'act', own: 'oBranch', r: 'h', s: 'Break a branch', n: 'Break a branch off a tree', w: 'When nothing else is near.'},
-  {id: 'over', of: 'act', own: 'oOver', r: 'h', s: 'Climb over', n: 'Climb over a fence', w: 'Running into one takes you over it too.'},
+  {id: 'over', of: 'act', own: 'oOver', r: 'h', s: 'Climb over', n: 'Climb over a fence or onto a car', w: 'Running into a fence takes you over it too.'},
   {id: 'sit', of: 'act', own: 'oSit', r: 'h', s: 'Sit down', n: 'Sit down by a fire or on a bench', w: 'When nothing else is near.'},
   {id: 'tent', of: 'act', own: 'oTent', r: 'h', s: 'Put up a tent', n: 'Put a fallen tent back up', w: 'Hold it beside one.'},
   {id: 'decoy', of: 'act', own: 'oDecoy', r: 'h', s: 'Set up a decoy', n: 'Set up a heat decoy', w: 'Hold it with one off your belt in your hands, or beside one that is half done.'},
