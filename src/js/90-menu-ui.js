@@ -35,7 +35,7 @@ function setQuality(v){store.set('q',v);reloadIn()}
    the browser gives the graphics back, and goes straight back into the night. Meanwhile a night hosted here goes on
    for the others (the timer below runs it, as for a hidden tab). */
 const GLX={lost:0};
-function glLost(){GLX.lost=1;running=false;lateCover.on=false;$('load').classList.remove('join');$('load').hidden=false;$('bar').hidden=true;$('lt').textContent='The graphics driver reset. The game reloads as soon as it is back.';$('ldR').hidden=false;freePtr();lifeMute()}
+function glLost(){GLX.lost=1;BEAT.lost=1;fenced('beat',beatNow);running=false;lateCover.on=false;$('load').classList.remove('join');$('load').hidden=false;$('bar').hidden=true;$('lt').textContent='The graphics driver reset. The game reloads as soon as it is back.';$('ldR').hidden=false;freePtr();lifeMute()}
 $('ldR').onclick=()=>reloadIn();
 /* --- match --- */
 /* the world from the game's options: the map (opt.map: Deep Forest, Woodland, Meadows, Mixed, Farmland) and how many
@@ -63,7 +63,7 @@ function toMenu(lost){document.body.classList.remove('cine');if(Net.room)Net.sen
 setInterval(()=>{if((document.hidden||GLX.lost)&&G.host&&(G.phase=='play'||G.phase=='cut'))for(let i=0;i<20;i++)logic(.05)},1000);
 async function boot(){picLoad();/* (before the big files) */const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
  let gpu='';try{const g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)+'';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
- const big=/nvidia|geforce|rtx|radeon (rx|pro)|apple m\d/i.test(gpu);/* the quality to build with: Settings, Graphics (97-graphics) */gfxBoot(big);
+ const big=/nvidia|geforce|rtx|radeon (rx|pro)|apple m\d/i.test(gpu);/* the quality to build with: Settings, Graphics (97-graphics) */gfxBoot(big);beatStart(gpu);
  if(!initGL($('c'))){$('lt').textContent='This browser cannot run the game. It needs WebGL 2.';return}
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();glLost()});$('c').addEventListener('webglcontextrestored',()=>reloadIn());
  try{reseed(7);await tick('Painting bark, leaves and stone',0);await buildAssets(tick);Net.init();/* tests that need no sound skip the sound bank (its synthesis is the biggest memory user while it runs) */if(!window.__NOAUDIO)labStart();/* you stand on the menu in your clothes from the first moment on (14d dressed); a slow phone does not wait for them for ever */if(!window.__T||window.__KITLAZY)for(const t0=performance.now();!dressed(wornAp(ME.ap))&&performance.now()-t0<6000;){kitPump(40);await tick('Getting dressed',.98)}menuScene();$('load').hidden=true;show(AGE.v?'menu':'warn');menuSync();const auto=store.get('auto',0);store.del('auto');if(window.__T)return;running=true;last=performance.now();requestAnimationFrame(frame);if(auto&&resumable())setTimeout(()=>$('bBack2').onclick(),Net.kind=='tabs'?50:900)}catch(e){console.error(e);$('lt').textContent='Something went wrong while loading: '+String(e.message||e).slice(0,160)}}
