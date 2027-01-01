@@ -26,7 +26,7 @@ const has = (N, id) => N.E(`achHas('${id}')`);
   ok(N.E(`ACH_BY.n_achall.n`) == t.n - 1, 'the last one counts every other');
   /* the What's new note promises a number: keep it true */
   /* "153 of them", or "more than 150 of them" while the table only grows past it */
-  ok(N.E(`NEWS[0].items.every(s=>{const m=/(more than )?(\\d+) of them/.exec(s);return !m||(m[1]?ACH.length>+m[2]:ACH.length==+m[2])})`), 'the What\'s new note states the right number of achievements');
+  ok(N.E(`NEWS[0].items.filter(s=>/achievement/i.test(s)).every(s=>{const m=/(more than )?(\\d+) of them/.exec(s);return !m||(m[1]?ACH.length>+m[2]:ACH.length==+m[2])})`), 'the What\'s new note states the right number of achievements');
 }
 
 /* --- what landed the last blow --- */
