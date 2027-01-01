@@ -163,7 +163,7 @@ function skyMind(e, A, I, dt) {
   /* it falls on them: aside, those who are quick enough, at the last moment */
   if (!up && w.dive && d < 9 && m.pos[1] - e.pos[1] > 0) { if (A.dvN != m.dvY) { A.dvN = m.dvY; A.dvG = r01() < [.35, .55, .75][k] * (e.tired ? .5 : 1) ? (r01() < .5 ? 1 : -1) : 0; A.dvW = .6 + .45 * r01() } if (A.dvG && dist(m.pos, e.pos) < 30 * A.dvW + 3) { clear(); const a = atan2(m.pos[0] - e.pos[0], m.pos[2] - e.pos[2]) + A.dvG * PI / 2; I.mx = sin(a); I.mz = cos(a); I.run = 1; A.why = 'jump'; return } }
   const gun = e.tool && e.tool.ammo > 0;
-  if (gun && seen && dist(m.pos, e.pos) < (e.tool.k == 'shotgun' ? 13 : 26) && !e.use) {
+  if (gun && seen && dist(m.pos, e.pos) < aiShot(e, 13, 26) && !e.use) {
     clear(); if (!(A.jtT > G.t)) {/* a thing in the night sky is hard to hit, the more so far off and fast */ A.jtT = G.t + .45; const j = (.25 + .035 * dist(m.pos, e.pos) + .07 * len(m.vel)) * [1.5, 1, .65][k]; A.jt = [0, 0, 0].map(() => (r01() + r01() - 1) * 2 * j) }
     const q = add(madd(m.pos, m.vel, .1), A.jt), [a, b] = lookAt(e, q, 1.3); A.wy = a; A.wp = clamp(b, -.7, 1.35); A.snap = 1; A.why = 'fight'; I.aim = 1; const err = abs(wrapA(A.wy - I.yaw)) + abs(A.wp - I.pitch); A.at = err < .09 ? (A.at || 0) + dt : 0; if (A.at > (.22 + A.fear * .25) * [1.7, 1, .6][k]) { I.atk = 1; A.at = 0 } if (cov) return;
   }

@@ -45,7 +45,7 @@ function beltProps(e, P, props) {
   if (p.rv > 0 || p.sg > 0) hang('ammo', {m: p.sg > 0 ? 'shells' : 'rounds', s: .9});
 }
 /* the main weapon while something else has the hands: from the belt, or the phone (96h) */
-const waitsOn = e => e.fh || e.rig.phK > .5 && e.tool ? e.tool : e.wt;
+const waitsOn = e => e.fh || e.rig.phD > .9 && e.tool ? e.tool : e.wt;
 /* across the back, flat on it: over the left shoulder, and a second one over the right */
 const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, rifle: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
 function backProps(e, props) {

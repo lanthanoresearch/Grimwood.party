@@ -4,6 +4,8 @@
    lie about like the others (rrounds). Fire: 40-sim; the dot: 87 */
 const gunKit = i => i == 4 ? 'rifle' : START_KIT[4 + i];   // the gun behind a loadout's hp
 const gunFar = e => { const t = !e.mon && inHand(e); return t && t.k == 'rifle' && t.ammo > 0 ? GUN_R.rifle : 70 };
+/* how near AI people let it come before they shoot: a shotgun's, a rifle's and everything else's distance (they see it in the dark no further than you) */
+const aiShot = (e, s, o) => e.tool.k == 'shotgun' ? s : e.tool.k == 'rifle' ? o * 1.8 : o;
 /* SCP.k: 0 the gun down .. 1 the eye at the glass. on: the picture is the one in the glass. z: how much smaller an angle it covers */
 const SCP = {k: 0, on: 0, z: 1, el: null, id: null};
 const scopeCan = e => !!e && e === G.me && !e.mon && !!e.aim && alive(e) && (e.state == 'ok' || e.state == 'crawl') && !e.fh && !e.use && !e.act && !mapUp(e) && (t => !!t && t.k == 'rifle' && (t.ammo > 0 || e.anim && e.anim.n == 'shot'))(inHand(e));

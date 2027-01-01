@@ -51,7 +51,7 @@ function lookoutAI(e, A, I, face) {
   if (O.up) {
     if (silo && (dist2(top, e.pos) > .8 || e.pos[1] < on.y + SILO.H - .6)) { go(e, I, top, age < 6 ? 1 : 0, .5); A.wy = atan2(I.mx, I.mz); return true }
     /* it is down there: a shot if they have one, else low and quiet */
-    if (m && age < 4 && td < 30) { face(m.pos, gun ? monMid(m, 1.8) : 1.4); if (gun && th.see && td < (e.tool.k == 'shotgun' ? 13 : 26)) { I.aim = 1; if (abs(wrapA(A.wy - I.yaw)) + abs(A.wp - I.pitch) < .06 && !inWay(e)) I.atk = 1 } else if (here && e.tool) I.atk = 1; else I.crouch = 1; return true }
+    if (m && age < 4 && td < (gun && e.tool.k == 'rifle' ? 48 : 30)) { face(m.pos, gun ? monMid(m, 1.8) : 1.4); if (gun && th.see && td < aiShot(e, 13, 26)) { I.aim = 1; if (abs(wrapA(A.wy - I.yaw)) + abs(A.wp - I.pitch) < .06 && !inWay(e)) I.atk = 1 } else if (here && e.tool) I.atk = 1; else I.crouch = 1; return true }
     /* round: outwards, all the way, a little at a time; on a tower also along the walkway */
     const k = floor((G.t - O.t0) / 3.2); if (O.k !== k) { O.k = k; O.a = (O.a ?? atan2(on.s, on.c)) + 1.15 } A.wy = O.a + sin(A.clk * .9) * .3; A.wp = .04 + .06 * sin(A.clk * .6);
     if (on.k == 'tower') highRing(e, I, on, O.a); return true;

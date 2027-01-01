@@ -379,7 +379,7 @@ function phSide() { PH.fp = !!S.fp; PH.hand = G.me ? phHand(G.me) : 1; PH.lsd = 
 /* your own hand i has the phone in it, seen through your own eyes: nothing else is held there (11-rig, 85 heldProps) */
 /* is this you? By id: the rig poses anyone not of average height through a scaled copy (11-rig update), never G.me itself */
 const phIsMe = e => !!G.me && e.id === G.me.id;
-const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.st != 'down' && PH.hand == i;
+const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.hand == i && (PH.st != 'down' ? phFree(e) : PH.slide < .5);
 function phWake() {
   const R = $('ph');
   if (R.hidden) phSide();
@@ -407,7 +407,9 @@ function phFrame(now) {
   const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
   if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
   PH.geo = g; if (PH.tt != g.tt) { PH.tt = g.tt; $('phB').classList.toggle('tt', !!g.tt); $('phB').classList.toggle('low', g.tt == 2); const L = $('phL'); L.scrollTop = L.scrollHeight }
-  const want = PH.st == 'down' ? 1 : 0;
+  /* the map, or what that hand holds, goes away first: then it comes up (owner msg 457). You can type meanwhile */
+  PH.wt = PH.st == 'down' ? 0 : was0 || PH.slide < .9 ? 9 : (PH.wt || 0) + dt;
+  const wait = PH.st != 'down' && PH.wt < 1.6 && !!me0 && !phFree(me0), want = PH.st == 'down' || wait ? 1 : 0;
   const yaw = IN.yaw, pit = IN.pitch;
   let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;
   const kx = clamp(-dy / Math.max(dt, .008) * 9, -60, 60), ky = clamp(dp / Math.max(dt, .008) * 9, -40, 40);
@@ -450,7 +452,7 @@ function phFrame(now) {
   if (PH.st != 'down' && Math.abs(g.s - (PH.fitS || 0)) > .01) { PH.fitS = g.s; phFit() }   // (another size of screen: the words break elsewhere)
   if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && PH.slide < .9) }
   /* lit: held up (2, the body raises it, 11-rig) or on its way down (1) */
-  phLit(PH.slide < .6 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);
+  phLit(PH.slide < .6 || wait || PH.st != 'down' && PH.wt < .3 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);
   PH.raf = requestAnimationFrame(phFrame);
 }
 /* on a touch screen the buttons the phone lies over are put aside while it is out (the stick and the rest stay) */
@@ -488,11 +490,22 @@ function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performa
    see you do it, and in third person so do you: your figure takes it out while the big handset floats up beside it with
    no hand of its own (owner msgs 117, 119, 130) */
 function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
-/* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
-   thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
+/* the hand it is in: an empty one first (what you carry stays where it is), then the one with the
+   tool, which is put away first (phAway; a long gun with it); never the one with the light. -1: no hand for it */
 function phHand(e) {
   const h = e.hold || [], has = r => [1, 0].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
-  return has('') ?? has('off') ?? has('tool') ?? -1;
+  return has('') ?? has('tool') ?? has('off') ?? -1;
+}
+/* is that hand free: no map held open, and what it held put away (11-rig: rig.phD 0 in the hand, 1 at the belt) */
+function phFree(e) {
+  const R = e.rig; if (!R || e.state != 'ok' || e.prone) return true;
+  if (mapUp(e) || (R.mpK || 0) > .05) return false;
+  const i = phHand(e), h = i < 0 ? null : (e.hold || [])[i]; return !h || h.r != 'tool' || (R.phD || 0) > .97;
+}
+function phAway(R, e, dt) {
+  R.phU = e.state == 'ok' && !e.prone && typeof phUpOn == 'function' && phUpOn(e);
+  const i = phHand(e), h = i < 0 ? null : (e.hold || [])[i], on = R.phU && h && h.r == 'tool';
+  R.phD = clamp((R.phD || 0) + (on ? dt / .36 : (R.phK || 0) > .2 ? 0 : -dt / .36));
 }
 /* the phone itself in that hand, for everyone to see (85 heldProps): a small dark handset, its screen to the face */
 function phProp(e, props, P) {
@@ -520,7 +533,7 @@ setInterval(() => {
   if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
   for (const e of G.ents) {
-    if (!phLitOn(e)) { PHG.delete(e.id); continue }
+    if (!phLitOn(e) || e.rig && !phFree(e)) { PHG.delete(e.id); continue }
     const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
     /* the screen faces the eyes of whoever holds it: the glow leaves the screen that way, lighting their face and
        what is in front of it; from behind the phone no screen light is seen (always on, never a setting) */
