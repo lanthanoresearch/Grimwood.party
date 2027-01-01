@@ -23,7 +23,7 @@ E(`globalThis.__land=(code,o,all)=>{chunks.clear();tiles.clear();GONE.clear();re
 const OLD = [['OLD1', {map: 0, nb: 4, nw: 4, na: 4, nm: 4, ng: 4, nl: 4, loot: 1, fg: true}], ['OLD2', {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, loot: 1, fg: true}], ['OLD3', {map: 2, nb: 3, nw: 1, na: 2, nm: 3, ng: 4, nl: 2}], ['OLD4', {map: 4, nb: 4, nw: 3, na: 3, nm: 3, ng: 3, nl: 3, loot: 1}], ['OLD5', {map: 3, nb: 0, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, loot: 1}], ['OLD6', {map: 2, obj: 3, amt: 3, ammo: 3}], ['DUSK7', {}]];
 const sums = OLD.map(([c, o]) => { E(`__land('${c}',${JSON.stringify(o)},1)`); return J('__sum()').join(' ') });
 if (process.argv[2] == 'sums') { console.log(JSON.stringify(sums)); process.exit(0) }
-const WAS = ['441 1685 379 1518523845', '441 897 271 -850908221', '441 934 436 -1789085630', '441 1140 1457 -211313502', '441 865 125 485361040', '441 980 299 2012494546', '441 912 253 -1981181944'];
+/* (new sums on Jan 1: the marksman rifle lies among the loot, 39c; the land itself is the same) */ const WAS = ['441 1685 379 -1377043974', '441 897 271 923646910', '441 934 436 474753885', '441 1140 1457 -1696338911', '441 865 125 485361040', '441 985 299 -1628182349', '441 919 253 1052771940'];
 OLD.forEach(([c, o], i) => ok(sums[i] == WAS[i], `without the mark, ${c} on ${LAND[o.map ?? 1]}: the wood it always was (${sums[i]})`));
 
 /* ---- with it ---- */
