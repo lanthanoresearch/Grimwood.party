@@ -548,6 +548,13 @@ function pushLobby() {
   Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...secRow(p), po: p.id == Net.id ? lobPo() : poseN(p.po), st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), mk: LB.mk || undefined, pids: night ? G.pids : undefined, mid: night ? G.setup.mid : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
   secSend(lobCfgAll());
 }
+/* somebody in the lobby changed something: told and shown at once; what follows within a tenth of a second goes together in one
+   more. (Each change draws the list anew here and on every page it is told to: a page that sent them without end stopped the timers of all the others for seconds) */
+function lobSoon() {
+  const go = () => { lobSoon.at = performance.now(); pushLobby(); if (LB.host && G.phase == 'menu') lobbyUI() };
+  if (lobSoon.t) return; if (!(performance.now() - lobSoon.at < 120)) return go();
+  lobSoon.t = setTimeout(() => { lobSoon.t = 0; go() }, 120);
+}
 /* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
 const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
@@ -860,13 +867,13 @@ Object.assign(Net.on, {
       const out = m.why == 'kicked' || m.why == 'booted', c = m.code || Net.room; toMenu(1); if (out) { store.del('party'); if (m.from == 'server') gameRemoved(c) }
       toast(out ? WHY[m.why] : 'That night is over.', out ? 5 : 3) }
   },
-  role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); pushLobby(); lobbyUI() } },
+  role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); lobSoon() } },
   load(m) {
     const p = LB.players.find(p => p.id == m.from);
     if (!LB.host || !p) return;   // (on the results too: the public game goes straight into the next night)
     if (m.ap && typeof m.ap == 'object') p.ap = cleanAp(m.ap);
     const nm = limitText(cleanName(m.load || ''), TITLE_MAX); if (nm) p.load = nm; else delete p.load;
-    pushLobby(); if (G.phase == 'menu') lobbyUI();
+    lobSoon();
   },
   cd(m) {
     if (LB.host || !LB.in || LB.hold || G.phase != 'menu') return;

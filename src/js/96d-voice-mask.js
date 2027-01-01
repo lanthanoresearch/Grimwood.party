@@ -205,19 +205,19 @@ function voiceMaskWorklet() {
       super(o);
       this.mode = (o && o.processorOptions && o.processorOptions.mode) || 'off'; this.core = null;
       /* {mode}: change the voice; {q}: say how it is going (the speaker's pitch, how far it is moved; for tests) */
-      if (this.port) this.port.onmessage = e => { const d = e.data || {}, c = this.core; if (d.mode) this.mode = d.mode; if (d.q) this.port.postMessage({mode: this.mode, f0: c ? c.f0 : 0, n: c ? c.f0s.length : 0, ratio: c ? c.ratio : 1, blocks: this.blocks, cores: this.cores}) };
+      if (this.port) this.port.onmessage = e => { const d = e.data || {}, c = this.core; if (d.end) this.off = true; if (d.mode) this.mode = d.mode; if (d.q) this.port.postMessage({mode: this.mode, f0: c ? c.f0 : 0, n: c ? c.f0s.length : 0, ratio: c ? c.ratio : 1, blocks: this.blocks, cores: this.cores}) };
       this.blocks = 0; this.cores = 0;
     }
     process(inputs, outputs) {
       const inp = inputs[0] && inputs[0][0], out = outputs[0] && outputs[0][0];
-      if (!out) return true;
+      if (!out) return !this.off;
       this.blocks++;
       /* no microphone: silence, and the next one starts clean (the speaker's pitch is remembered) */
-      if (!inp) { out.fill(0); this.gone = true; return true }
-      if (!CORE[this.mode]) { out.set(inp); if (this.core) this.core = null; return true }
+      if (!inp) { out.fill(0); this.gone = true; return !this.off }
+      if (!CORE[this.mode]) { out.set(inp); if (this.core) this.core = null; return !this.off }
       if (!this.core || this.gone || this.core.mode != this.mode) { this.core = new CORE[this.mode](this.mode, this.core); this.cores++; this.gone = false }
       this.core.run(inp, out);
-      return true;
+      return !this.off;
     }
   }
   if (typeof registerProcessor == 'function') registerProcessor('gw-mask', GWMask);
