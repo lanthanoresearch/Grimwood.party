@@ -16,7 +16,7 @@ const HAIR = {
   keep: 15,                       // how far off the blades an AI stays
 };
 /* its sizes in its own frame: the blades (centre, radius), the small ones, boxes of the hull [half width, bottom, top, front, back] */
-const heliDims = () => HC.dims || (HC.dims = {hub: [0, HC.mast, 0], R: HC.rotor, tail: HC.tail.slice(0, 3), r: HC.tail[3], box: [[HC.hull[0], HC.hull[1], HC.hull[2], HC.hull[3], -3.9], [.5, 0, 1.0, -3.9, HC.hull[4] + .7]]});   // (the cabin with its skids, and the tail boom)
+const heliDims = () => HC.dims || (HC.dims = {hub: [0, HC.mast, 0], R: HC.rotor, tail: HC.tail.slice(0, 3), r: HC.tail[3], box: [[...HC.hull.slice(0, 4), -3.2], [.35, .2, 1.5, -3.2, HC.hull[4] + .6]]});
 const heliBack = (H, p) => { const d = sub(p, H.p); return [0, 1, 2].map(i => { const a = m3v(H.R, [i == 0, i == 1, i == 2].map(Number)); return dot(d, a) / dot(a, a) }) };
 /* the wind at p: {v, k: how much of its will that takes, 0 to 1}, or null */
 function heliGust(p, H) {
@@ -58,6 +58,12 @@ function heliChop(m, H, hub) {
   for (const n of ['rip', 'crunch', 'crackb']) emit('snd', {n, p, v: 1}); emit('blood', {p, r: 1.6}); hurtMon(m, 1e6, null, 'blades', 1.5);
   m.ground = false; m.vel = add(add(mul(t, 11), mul(r, 5)), H.v); m.fallK = [...m.vel]; m.fallY = m.pos[1];
 }
+/* dead in the air it falls as anything does, on the way it was going, and not straight down at a walk */
+function deadDrop(m, p0, dt) {
+  if (m.drp === 0 || m.wL != null) return; if (!m.drp) { if (p0[1] - surf(p0[0], p0[2], p0[1] + .3) < .6) { m.drp = 0; return } m.drp = [clamp(m.vel[0], -14, 14), clamp(m.vel[1], -14, 6), clamp(m.vel[2], -14, 14)] }
+  const v = m.drp; v[1] = max(-30, v[1] - 20 * dt); v[0] *= exp(-.25 * dt); v[2] *= exp(-.25 * dt); const c = collide([p0[0] + v[0] * dt, p0[1], p0[2] + v[2] * dt], .6), s = surf(c[0], c[2], p0[1] + .3), y = p0[1] + v[1] * dt;
+  m.pos = [c[0], max(s, y), c[2]]; m.vel = [...v]; if (y <= s) { m.drp = 0; m.vel = [0, 0, 0]; emit('snd', {n: 'land', p: m.pos, v: 1, id: m.id}) }
+}
 function heliMeet(m, p0, dt) {
   const H = heliAt(G.t), h = G.md && G.md.hl; if (!H || dist(H.p, m.pos) > 60 && h.k != 'hover' || dist2(H.p, m.pos) > 60) return;
   const D = heliDims(), H0 = heliAt(G.t - dt) || H, a = add(p0, [0, flyMid, 0]), b = add(m.pos, [0, flyMid, 0]), q0 = heliBack(H0, a), q1 = heliBack(H, b), n = clamp(ceil(dist(q0, q1) / .25), 1, 60), R = HAIR.body, w = wingOf(m), hub = heliW(H, D.hub);
@@ -83,7 +89,7 @@ function heliMeet(m, p0, dt) {
 { const f = monsterStep; monsterStep = (m, I, dt) => {
   if (!isShrike(m)) return f(m, I, dt); const w = wingOf(m), p0 = [...m.pos], was = alive(m);
   if (w.tan && (!w.air || G.t > (m.tanT || 0) || !was)) shrikeSet(m, {tan: 0});
-  f(m, I, dt); if (!was || !alive(m) || !(w.air || w.hit)) return; heliMeet(m, p0, dt);
+  f(m, I, dt); if (!alive(m)) { deadDrop(m, p0, dt); return } if (!was || !alive(m) || !(w.air || w.hit)) return; heliMeet(m, p0, dt);
   /* (out of hand all the way down) */
   if (w.tan && w.air && m.pos[1] - flyFloor(m.pos) < .25) { const v = [...m.vel]; flyCrash(m, max(7, len(v)), v) }
 } }

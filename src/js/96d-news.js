@@ -9,9 +9,12 @@ const NEWS = [
   {id: '2027-01-01', date: '2027-01-01', title: 'The Shrike flies for real', items: [
     'Playing the Shrike, you fly where you look: no more buttons for up and down. Its ability beats its wings, to climb and go faster. Attack dives at your dot.',
     'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',
+    'The Shrike looks far more frightening: a bare hooked skull with rows of teeth, a starved black body and torn wings.',
+    'Every monster played by the computer hunts in its own way: the Beast lies in wait behind trunks, the Pale One circles, the Skinwalker comes as a person, the Shrike looks where it flies. They also search inside houses.',
     'Settings has a camera distance, one for people and one for monsters.',
     'A random monster can leave out the ones you do not want. Look under Random when you set up a game.',
     'Escape has one place with flares. The helicopter takes four people at once, flies off, and is back about a minute later.',
+    'The helicopter is black, and as big as a real one. You climb in at the door and sit down inside.',
     'A Shrike cannot hurt the helicopter: its wind throws it about, the rope tangles it and the blades kill it. Anybody on the rope can still be knocked off or pulled down.'
   ]},
   {id: '2026-12-31v', date: '2026-12-31', title: 'The helicopter, falling trees, and Realistic mode', items: [
