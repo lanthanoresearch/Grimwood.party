@@ -1162,3 +1162,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **405.** (Dec 31, about 10:35 PM Central)
 
 > Make sure it will fly off if it gets full and then come back a minute or so later. It should be legit, it can be fast. And the helicopter blade wing should be realistic and effect rhe flight of the monster so its a lot harder to fly ajs hurt the playeds on the rope. Not impossible, but very hard.
+
+**406.** (Dec 31, about 10:40 PM Central)
+
+> Maks sure the helicopter look more black and war style. No guns, but black and cool.looking. you can grab a model if you need. And make sure the animations get in and work and are right.
