@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '1b0449e0bd56', CACHE = 'grimwood-' + VERSION;
+const VERSION = '2c77814ff3bd', CACHE = 'grimwood-' + VERSION;
 // the recordings (under six megabytes) stay from one version of the game to the next: their address ends in their own checksum
 const SOUND = 'grimwood-sound', isSound = u => u.pathname.startsWith('/assets/audio/') && u.search;
 // so do the other files of the game (models, pictures): kept with the checksum of what is in them (HASH, from scripts/build.mjs), so
