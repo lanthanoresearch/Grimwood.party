@@ -112,7 +112,7 @@ function nsClean(I) {
 }
 function nsInput(e, m, I) {
   nsClean(I);
-  if (!(m.lt >= LOOT_V)) lootTell();   // an older page: it filled the woods its own way (39c-loot)
+  if (!(m.lt >= LOOT_V)) lootTell(+m.lt || 0);   // an older page: it filled the woods its own way (39c-loot)
   e.vt = isFinite(m.vt) ? clamp(+m.vt, G.t - NS_BACK, G.t) : null;
   const c = +m.c;
   if (!isFinite(c)) { nsUseIn(e, I, m.q); return }   // an older page: as it comes

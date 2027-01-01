@@ -81,6 +81,10 @@ ok(E(`__a==${sig}&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'the same s
   lootTell();const D=JSON.parse(JSON.stringify([...G.dirty].map(([i,v])=>[i,v&&itWire(v)]))),bytes=JSON.stringify(D).length;G.dirty.clear();lootTell();const again=G.dirty.size;
   __fill({...o,loot:undefined});const was=JSON.stringify(G.items.map(i=>[i.id,i.k,itWire(i).p]).sort());for(const[i,v]of D)putItem(i,v);const now=JSON.stringify(G.items.map(i=>[i.id,i.k,itWire(i).p]).sort());return JSON.stringify({same:now==h,diff:was!=h,bytes,again})})()`));
   ok(r.same && r.diff && !r.again, `a guest on an older page is told once (${(r.bytes / 1024).toFixed(0)} KB) and then has exactly the host's things`) }
+/* mark 3 has more ammunition; a page that knows mark 2 fills it its own way (here: as a night marked 2) and is told just as well */
+{ const r = JSON.parse(E(`(()=>{const o=${JSON.stringify(N(2, {map: 3, dens: 4, loot: 3}))},n=k=>ITEMS.filter(i=>i.k==k).length,sig=()=>JSON.stringify(G.items.map(i=>[i.id,i.k,itWire(i).p]).sort());__fill({...o,loot:2});const a=[n('rounds'),n('shells'),n('rrounds')];__fill(o);const b=[n('rounds'),n('shells'),n('rrounds')];
+  G.setup={...G.setup,opt:o};G.dirty.clear();G.lootT=0;const h=sig();lootTell(2);const D=JSON.parse(JSON.stringify([...G.dirty].map(([i,v])=>[i,v&&itWire(v)])));G.dirty.clear();__fill({...o,loot:2});const was=sig();for(const[i,v]of D)putItem(i,v);return JSON.stringify({a,b,same:sig()==h,diff:was!=h})})()`));
+  ok(r.b.every((v, i) => v > r.a[i]) && r.b[2] > r.a[2] * 1.4, `more ammunition, most of all for the rifle (${r.a.join('/')} -> ${r.b.join('/')})`); ok(r.same && r.diff, 'and a guest whose page knows only the mark before has exactly the host\'s things') }
 
 /* a table full of things: the one you look at is offered, and a torch on the floor to the side does not come before it */
 { const r = JSON.parse(E(`(()=>{const e=G.me,q=e.pos,I0=G.items,y=e.pos[1];e.look=0;e.tool=null;e.lt={id:9,k:'torch',lit:1,fuel:200};const at=(id,k,a,d,o)=>({id:LOOT_ID+id,k,p:[q[0]+sin(a)*d,y+.7,q[2]+cos(a)*d],yaw:0,...o});

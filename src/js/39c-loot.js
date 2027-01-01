@@ -10,7 +10,7 @@
    All of it comes from the seed, the same on every page, so nothing of it is ever sent. The host marks the night's setup
    (opt.loot, castNight): a night of a host on an older page has no mark and is filled the way that page fills it. A guest on an
    older page is told the things once (lootTell). */
-const LOOT_V = 2/* 2: maps too (36d mapLoot) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
+const LOOT_V = 3/* 2: maps too (36d mapLoot); 3: more ammunition (LOOT_AM) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
 const LGK = ['nw', 'na', 'nm', 'ng', 'nl'];
 /* things at a place of this kind, at Few, Normal, Many and A lot. wild: in the whole of the woods */
 const LOOT_N = {
@@ -28,17 +28,18 @@ const LOOT_N2 = {
   wild: [12, 45, 130, 380],
 };
 let LOOT_T = LOOT_N;
-/* what a place's things are: weapons, ammunition, medical, gear, lights. (Ammunition came up by half when there was a third kind of gun to feed:
-   owner message 487) */
+/* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1). From mark 3 on there is LOOT_AM times as much
+   ammunition on top, since there is a third kind of gun to feed, and more of it is the rifle's (owner message 487) */
+let LOOT_AM = 1;
 const LOOT_G = {
-  house: [.21, .275, .23, .13, .24], cabin: [.21, .275, .23, .13, .24], barn: [.41, .261, .12, .10, .19],
-  camp: [.21, .29, .20, .13, .26], wreck: [.20, .334, .21, .12, .24], lamp: [.14, .203, .26, .12, .34], silo: [.75, .145, .05, .05, .05], farm: [.45, .145, .15, .1, .2],
-  0: [.14, .189, .26, .13, .34], wild: [.13, .116, .29, .14, .36],
+  house: [.21, .19, .23, .13, .24], cabin: [.21, .19, .23, .13, .24], barn: [.41, .18, .12, .10, .19],
+  camp: [.21, .20, .20, .13, .26], wreck: [.20, .23, .21, .12, .24], lamp: [.14, .14, .26, .12, .34], silo: [.75, .1, .05, .05, .05], farm: [.45, .1, .15, .1, .2],
+  0: [.14, .13, .26, .13, .34], wild: [.13, .08, .29, .14, .36],
 };
 /* of each group: how often each kind (a thing of its own kind's number as near as can be, counted over all the woods), and
    where it rather lies */
 const LOOT_K = {
-  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: 1.1, fshell: .45}, nm: {tq: 1.1, med: 1},
+  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: .8/* (1.1 from mark 3 on: lootItems) */, fshell: .45}, nm: {tq: 1.1, med: 1},
   ng: {decoy: 6, helm: 2.6, nvg: .7, thg: .7}, nl: {torch: 1.25, flash: 1, flare: .75},
 };
 const LOOT_LIKE = {barn: {fork: .7, machete: .4, axe: .3, shells: .3, knife: -.4, bat: -.4}, house: {knife: .7, bat: .5, shotgun: .4, med: .2, flash: .2, fork: -1.2, spear: -1.2}, cabin: {rifle: .5, rrounds: .4, axe: .5, knife: .4, machete: .3, shells: .2, fork: -.8, spear: -.4}, wreck: {bat: .5, bar: .5, flare: .5, revolver: .3, flash: .4, fork: -2, spear: -2}, car: {bar: .6, bat: .4, flare: .5, flash: .4, fork: -2, spear: -2},
@@ -114,13 +115,13 @@ function lootLay(k, x, z, yaw) {
 }
 
 function lootItems(o) {
-  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N;
+  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N; LOOT_AM = o.loot >= 3 ? 1.45 : 1; LOOT_K.na.rrounds = o.loot >= 3 ? 1.1 : .8;
   const its = o.items || {}, off = k => its[k] === false || (k == 'flare' || k == 'fshell') && (o.fg == null || k == 'fshell' && !fgOn(o)) || o.guns === false && (GUNS[k] || AMMO_FOR[k]), KS = LGK.map(g => Object.keys(LOOT_K[g]).filter(k => !off(k))), LV = LGK.map((g, i) => KS[i].length ? amtLv(o, g) : 0), full = amtLv(o, 'na') > 0;
   /* (the old gun crates keep what 40b laid in them: all of it, or at Few now and then something) */
   const crate = i => LGK.some((g, j) => LOOT_K[g][i.k] && LV[j] && (LV[j] > 1 || hsh(i.id, 5, 889) < .3)) && GCRATES.some(c => hypot(c.x - i.p[0], c.z - i.p[2]) < .8);
   ITEMS = ITEMS.filter(i => !LGK.some(g => LOOT_K[g][i.k]) || crate(i)); let id = LOOT_ID;
   const put = (k, q, on) => { id++; ITEMS.push({id, k, ...q, ...(k == 'torch' ? {fuel: 300, lit: 0} : k == 'flare' ? {fuel: HFL.T, lit: 0} : k == 'fshell' ? {n: 1} : AMMO_FOR[k] ? {n: AMMO_N[k][2]} : GUNS[k] ? {ammo: full ? GUNS[k].cap : 0} : {})}); lootMark(q.p[0], q.p[2], on) };
-  const want = (t, G_ = LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] : 0);
+  const want = (t, G_ = LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] * (g == 1 ? LOOT_AM : 1) : 0);
 
   /* every place: [kind of place (how much), spots, its own frame (to the world, turned, height), a number of its own] */
   const L_ = {};
@@ -185,7 +186,7 @@ function lootSet(P, s, k, h, n) {
 
 /* ---- out in the woods ---- */
 function lootWild(o, LV, KS, put) {
-  const N = LV.map((lv, g) => lv ? floor(LOOT_G.wild[g] * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
+  const N = LV.map((lv, g) => lv ? floor(LOOT_G.wild[g] * (g == 1 ? LOOT_AM : 1) * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
   if (!all.length) return;
   const pick = (g, n) => { const D = LOOT_K[LGK[g]], w = k => D[k] * (GUNS[k] ? .45 : k == 'nvg' ? .4 : 1), s = KS[g].reduce((a, k) => a + w(k), 0); let v = hsh(n, 9, 893) * s; for (const k of KS[g]) if ((v -= w(k)) <= 0) return k; return KS[g][0] };
   const ok = (x, z) => !structAt(x, z) && lootFree(x, z) && !lootAt(x, z, 5) && !spNear(x, z, .4) && !natNear(x, z, .4) && !ROCKC.some(C => hypot(C.x - x, C.z - z) < C.r + 3), Tr = TRAILS.filter(T => T.pts.length > 1), late = [];
@@ -229,8 +230,10 @@ function itemsFor(o) {
 }
 /* host: somebody plays from an older page (their inputs do not say otherwise, 72 nsTag), which filled the woods its own way. It is told
    once, with the next snapshot, what is not there and all that is; the others hear it too and nothing changes for them */
-function lootTell() {
+function lootTell(lt) {
   if (!LOOT_B || !G.setup || G.lootT === G.setup) return; G.lootT = G.setup;
+  /* (one that knows the places but fills them by an older mark: its numbers run on from the same first one, so whatever is past ours is not there) */
+  if (lt >= 1) { let n = LOOT_ID; for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) { G.dirty.set(i.id, i); n = max(n, i.id) } const here = new Set(G.items.map(i => i.id)); for (let i = LOOT_ID + 1; i < n + 250; i++) if (!here.has(i)) G.dirty.set(i, null); return }
   const now = ITEMS, o = G.setup.opt; ITEMS = [...LOOT_B]; amountItems(o); flareItems({...o, loot: 0}); const was = ITEMS; ITEMS = now;
   const here = new Set(G.items.map(i => i.id)); for (const i of was) if (!here.has(i.id)) G.dirty.set(i.id, null);
   for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) G.dirty.set(i.id, i);
