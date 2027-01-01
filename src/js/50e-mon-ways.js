@@ -15,7 +15,7 @@ const MWAY = {
   heavy: [1, .3, .7, 0],      // how much each likes to throw rocks at a group first: the Beast by strength, the Pale One rather comes from above
   /* how long each rests between two attacks, times 50-ai's sc [Easy .. Brutal]: this makes the four about equally dangerous. The Pale One, quick and with
      the best ears, killed nearly everybody on normal nights, the Skinwalker nobody on easy ones. (The Shrike on foot; in the air: 53h SKA.rest) */
-  pace: [[1, 1.1, 2, 1], [1.2, 1.7, 3, 1], [.6, .85, 1.1, 1], [1, 1, 1, 1]]
+  pace: [[1, 1.1, 3, 1], [1.2, 1.7, 4, 1], [.6, .85, 1.3, 1], [1, 1, 1, 1]]
 };
 /* closer to somebody it knows of, far off: true, this step is done */
 function wayNear(m, A, I, K, tp, d) {
