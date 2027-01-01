@@ -62,7 +62,7 @@ function clingStep(e, I, dt) {
   } else C.up = min(1, C.up + dt / CLG.up * two * (e.tired || e.en < 12 ? .7 : 1));
   if (old < .45 && C.up >= .45) emit('snd', {n: 'cloth', p: C.e, id: e.id, v: .6});
   clingPut(e); e.vel = [0, 0, 0]; e.wv = [0, 0]; e.walk = 0; e.ground = true; e.crouch = false; e.prone = false; e.yaw = dampA(e.yaw, atan2(-C.n[0], -C.n[2]), 12, dt);
-  if (C.up >= 1) { e.clg = null; e.pos = [...C.b]; e.sf = undefined; e.getup = .25; e.land = .25; emit('snd', {n: 'step', p: e.pos, id: e.id, v: .7}) }
+  if (C.up >= 1) { e.clg = null; e.pos = [...C.b]; e.clS = [...C.b]; e.sf = undefined; e.getup = .25; e.land = .25; emit('snd', {n: 'step', p: e.pos, id: e.id, v: .7}) }
   return true;
 }
 /* where the feet are: the place everybody's page has, and what hits them goes by */

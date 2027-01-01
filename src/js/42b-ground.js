@@ -180,7 +180,9 @@ function slideStep(e, dt) {
 function slopeMove(e, wx, wz, spd, dt) {
   if (!e.ground || e.wsw || e.state == 'tree' || e.seat || e.state == 'dead') { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); return [wx, wz, spd] }
   /* up on a log or a deck, the ground far below has no say (a bank under it slid people off a log they walked along) */
-  if (e.pos[1] - terrainH(e.pos[0], e.pos[2]) > .3) { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); e.slid = 0; if (e.sv) e.sv = [0, 0]; return [wx, wz, spd] }
+  /* (nor has the drop behind somebody who has just climbed up over an edge: they stand where they came up, 45c) */
+  const C = e.clS; if (C && hypot(e.pos[0] - C[0], e.pos[2] - C[2]) > 1.3) e.clS = null;
+  if (e.clS || e.pos[1] - terrainH(e.pos[0], e.pos[2]) > .3) { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); e.slid = 0; if (e.sv) e.sv = [0, 0]; return [wx, wz, spd] }
   const L = e.mon ? SLOPE.m : SLOPE.h, [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz);
   let ux = gx, uz = gz;
   e.slope = g;
