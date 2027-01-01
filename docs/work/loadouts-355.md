@@ -5,10 +5,10 @@ Paused on Jan 1. So far only reading and measuring: **no game code is changed ye
 ## Part 1, loadouts that come on by themselves: was already built
 `src/js/93e-auto-loadout.js`, paper auto-loadout.md. Read through: seasons and modes, a mode before a season, one loadout for each (it moves and
 says so), picked by hand stays, a shared one does not carry it, and it goes with the account (80-settings lookAll, server/social.js lookIn).
-- `test-auto-loadout` passes. `test-auto-loadout-ui` was stopped by the pause: no failure seen up to there, but it is not a pass.
+- `test-auto-loadout` passes, and `test-auto-loadout-ui` passes for side, up and desk. Nobody has looked at its pictures yet.
 
 Open:
-- [ ] Run `test-auto-loadout-ui` to the end for side, up and desk, and look at its pictures (shots=dir).
+- [ ] Look at the pictures of `test-auto-loadout-ui` (shots=dir).
 - [ ] The row is called "Comes on by itself"; the order says "Use by itself".
 - [ ] Check by test that nothing switches once the night has begun, and that controller and keyboard reach every button.
 - [ ] auto-loadout.md still says an account does not take the loadouts along. It does since message 394.
@@ -31,4 +31,4 @@ A plan, nothing of it tried:
 - [ ] test-slots was written for the present rule and has to be rewritten with it; words in setup and Customize; slots.md, gear-rules.md, waiting.md; news.
 - Weight is done already (waiting.md: about 25 % slower with everything, less for strong people).
 
-Before any change `test-slots orders=400` passed. Of the other tests on the list none was run.
+Before any change `test-slots orders=400` passed. Of the order's list of tests only that one was run.
