@@ -3,9 +3,9 @@
    and while it is not sure it says so, from so many to so many. Whoever is badly hurt, dragged down or taken hold of makes it unsure as
    well, also when they get away; so a count that turns unsure proves nothing. A few seconds after it happened the low end goes down, and
    within half a minute it is settled: one fewer, or as before. Then it is one plain number again. Whoever is dead or out of it themselves,
-   and only watches, sees the real one. Each page works it out for itself from what it knows anyway. */
-const ROUGH = {key: null, at: -1, P: new Map()}, ROUGH_T = {from: [2, 7], dead: [14, 28], fine: [11, 24]};
-const roughIn = e => alive(e) && !e.out && !e.left, roughR = ([a, b]) => lerp(a, b, Math.random());
+   and only watches, sees the real one. The people are sure of each other sooner than a monster is (owner message 484): within about 11 seconds. Each page works it out for itself from what it knows anyway. */
+const ROUGH = {key: null, at: -1, P: new Map()}, ROUGH_T = {from: [2, 7], dead: [14, 28], fine: [11, 24], own: .4};
+const roughIn = e => alive(e) && !e.out && !e.left, roughR = ([a, b]) => lerp(a, b, Math.random()) * (G.me && !G.me.mon ? ROUGH_T.own : 1);
 function roughTick() {
   const k = G.setup, D = ROUGH; if (!k || G.phase != 'play') { D.key = null; return } const first = D.key !== k || G.t < D.at - 2; if (first) { D.key = k; D.P.clear() } D.at = G.t;
   for (const h of hunters()) {

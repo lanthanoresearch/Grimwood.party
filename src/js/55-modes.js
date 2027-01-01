@@ -489,7 +489,7 @@ function modeNote(t, s = 5) { say(t, min(s, 6)) }
 function modeHud(dt) {
   let o = $('mobj');
   const me = G.me, M = modeOf(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md), st = !live ? '' : me.out ? 'out' : !alive(me) && comingBack(me) ? 'dead' : '';
-  if (paused && G.phase == 'play' && (modeHud.p = (modeHud.p || 0) + dt) > .5) { modeHud.p = 0; pauseInfo() }
+  if (paused && G.phase == 'play' && (modeHud.p = (modeHud.p || 0) + dt) > (ROUGH.g ? .07 : .5)/* (the count of people glitches: 88x) */) { modeHud.p = 0; pauseInfo() }
   if (!o) {
     if (!st) return;
     o = document.createElement('div'); o.id = 'mobj';

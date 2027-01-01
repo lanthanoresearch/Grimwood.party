@@ -1492,3 +1492,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **483.** (Jan 1, about 3:18 PM Central; the count of people alive, 480)
 > One correction. For the number of people alive, can you have it where it's like a number that's a bit glitchy or something? And if it would say roughly 7 to 10, instead it glitches between 7, 9, 8, 10, 7, 10, 9, 8, 7, 9, 8, 10. And it just glitches back and forth randomly. And then as the time goes on or whatever, it starts focusing down until it does land on that one number and stops looking as pixelated and glitched or something. I don't know. It's an idea.
+
+**484.** (Jan 1, about 3:27 PM Central; the count of people alive, 480 and 483)
+> Make sure players get the same counter, so they don't know exactly how many players are left, but it should narrow down for them faster.
