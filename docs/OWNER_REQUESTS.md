@@ -1133,3 +1133,16 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **398.** (Dec 31, about 8:17 PM Central)
 
 > Also, make sure the notification logo is like the app icon. Its got the tree and stuff. And matches.
+
+**399.** (Dec 31, about 9:12 PM Central)
+
+> The flying monster should not have buttons for up and down, it should fly in the direction you look or pull. So you can smoothly go up down stuff like that. In the air, attack makes him dive toward the ground toward the dot y0u aim with. The the ability button makes him flap his wings, if you aim toward the sky, he can fly, but he doesn't like luch per se? It should just be natural, and smooth. And it feels like the camera is zoomed out more? Make sure its the same as normal. And then add a setting in settings that lets you adjust the zoom from your character in 3rd person veiw for people and the monsters. And make sure you can pick random monster to be in the game setup, but exclude a couple, or whatever, so you can do random, but if you don't want one, that works. And the wings should flap slower? I don't know why, but it seems to fast and less scary.
+
+**400.** (Dec 31, about 9:25 PM Central)
+
+> I like how you pretty much hover, and slowly fly in whatever direction until you sprint. And hitting trees should have you wipe out. Not just hitt9ng a wall, physics. If somrthing stops you from flapping, then you fall. And falls can do damage. A fall where you land on your feet shouldnt. So like a dive where you smash down on your feet.
+> And the monster doesn't look scary enough.
+
+**401.** (Dec 31, about 9:26 PM Central)
+
+> And make sure that ai is good for each monster.

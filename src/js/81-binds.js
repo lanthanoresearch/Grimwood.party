@@ -207,7 +207,7 @@ function actOn(a, dev, tok) {
     case 'jump': if (/down|crawl/.test(me.state) && !jobHere('getup')) break; IN.e.jump = 1; IN.d.jump = 1; break;
     case 'run': runDown(); break;   // stops aiming first (47b)
     /* on a controller every press is a step, at once (47, owner message 284); the monster crouches and stands */
-    case 'crouch': if (dev != 'pad') crDown(); else if (flying(me)) IN.d.crouch = 1; /* (down, as long as it is held: 88t) */ else if (me.mon) IN.cr = !IN.cr; else crStep(); break;
+    case 'crouch': if (dev != 'pad') crDown(); else if (me.mon) IN.cr = !IN.cr; else crStep(); break;
     /* straight down to lying flat, or back up */
     case 'prone': stanceSet(IN.st == 2 ? 0 : 2); break;
     case 'use': IN.touchUse = 0; useDown(); break;
@@ -222,7 +222,7 @@ function actOn(a, dev, tok) {
     case 'gogg': IN.e.q = 1; break;
     case 'flare': beltDown(dev); break;
     case 'sback': IN.e.sb = 1; break;
-    case 'sight': IN.e.q = 1; break;
+    case 'sight': IN.e.q = 1; IN.d.sight = 1;/* (kept down, the Shrike beats its wings again and again: 88t) */ break;
     case 'grab': if (me.state == 'hold' && !jobHere('finish')) break; IN.e.grab = 1; IN.d.grab = 1; break;
     case 'roar': IN.e.roar = 1; break;
     case 'view': S.fp = !S.fp; saveAll(); break;

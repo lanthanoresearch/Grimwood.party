@@ -13,7 +13,7 @@ Object.assign(MON_DIE, {sky: 'Crushed from the sky', dropped: 'Dropped from the 
 /* ---------- the fall ---------- */
 /* who it would fall on: under its dot, else nearest to where it looks, with nothing in between; steep enough to be a fall */
 function diveAim(m) {
-  const o = add(m.pos, [0, flyMid, 0]), d = m.at ? norm(sub(m.at, m.aimO || o)) : aimDir(m), O = m.at && m.aimO || o; let b = null, bs = .2;
+  const o = add(m.pos, [0, flyMid, 0]), d = m.at ? norm(sub(m.at, m.aimO || o)) : aimDir(m), O = m.at && m.aimO || o; let b = null, bs = .14;
   for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue; const c = add(h.pos, [0, .9, 0]), y = m.pos[1] - h.pos[1]; if (y < MTYPES[3].fly.crush[0] || dist2(h.pos, m.pos) > y * 1.5 + 1) continue;
     const v = sub(c, O), a = acos(clamp(dot(norm(v), d), -1, 1)), s = a - 1.1 / max(4, len(v)); if (s < bs && flyClear(o, c)) { bs = s; b = h }
@@ -23,8 +23,8 @@ function diveAim(m) {
 /* I.on: whom (an AI says so itself) */
 function diveAt(m, I) {
   const w = wingOf(m), h = m.pos[1] - flyFloor(m.pos), H = I.on != null ? G.ents.find(x => x.id == I.on) : diveAim(m); if (!H && h < MTYPES[3].fly.crush[0]) return false;
-  /* nobody there: where it looks, never flatter than a fall */
-  let p = null; if (!H) { const f = m.at ? sub(m.at, m.pos) : mul(aimDir(m), 60), l = hypot(f[0], f[2]) || 1, r = min(l, h * 1.2); p = [m.pos[0] + f[0] / l * r, 0, m.pos[2] + f[2] / l * r]; p[1] = terrainH(p[0], p[2]) }
+  /* nobody there: down to its dot (owner message 399), never flatter than one in three */
+  let p = null; if (!H && m.at && m.pos[1] - m.at[1] > 1 && dist2(m.at, m.pos) < h * 3) p = [...m.at]; else if (!H) { const f = m.at ? sub(m.at, m.pos) : mul(aimDir(m), 60), l = hypot(f[0], f[2]) || 1, r = min(l, h * 3); p = [m.pos[0] + f[0] / l * r, 0, m.pos[2] + f[2] / l * r]; p[1] = terrainH(p[0], p[2]) }
   m.anim = null; m.dvY = m.pos[1]; m.dvP = p; m.dvD = null; m.dvF = 0; shrikeSet(m, {dive: 1, ld: 0, from: round(H ? m.pos[1] - H.pos[1] : h), at: H ? H.id : null}); emit('snd', {n: 'growl', p: m.pos, id: m.id, v: 1}); return true;
 }
 function flyDive(m, dt) {
@@ -41,7 +41,7 @@ function flyDive(m, dt) {
   /* a fence, a rock or a car beside them does not save them, and it does not hang over one either: it is down */
   if (!near && !r.floor && r.hit && stuck) { const e = H && dist2(H.pos, m.pos); if (H && alive(H) && e < 2.1 && abs(m.pos[1] - H.pos[1]) < 2 && monCanTouch(m, H)) { const k = min(1, .8 / max(e, .1)); m.pos[0] = lerp(H.pos[0], m.pos[0], k); m.pos[2] = lerp(H.pos[2], m.pos[2], k); near = true } else low = m.pos[1] - flyFloor(m.pos) < 1.8 ? 1 : 0 }
   if (r.floor || near || low) { const h = m.dvY - (near ? H.pos[1] : m.pos[1]); m.vel = mul(m.vel, .12); if (near) m.pos[1] = max(surf(m.pos[0], m.pos[2], H.pos[1] + .6), min(m.pos[1], H.pos[1] + .5));
-    flyDown(m); if (deepAt(m.pos)) m.ground = false; if (crushUnder(m, max(h, F.crush[0]))) m.cd = .55; else flyMissed(m); return }
+    flyDown(m); if (deepAt(m.pos)) m.ground = false; if (crushUnder(m, max(h, F.crush[0]))) m.cd = .55; else if (H) flyMissed(m); else m.cd = .5;/* (on the ground because it wanted to be there) */ return }
   /* a tree or a wall, not one it only brushes past: it hangs in it for a moment, and nobody is hurt */
   if ((r.hit || r.crown) && stuck || m.dvF > 4) { m.vel = [0, 1, 0]; m.stag = max(m.stag, .6); m.cd = 1.3; shrikeSet(m, {dive: 0, at: null}); emit('snd', {n: 'crackb', p: m.pos, v: .8}); emit('snd', {n: 'rustle', p: m.pos, v: 1}) }
 }
@@ -93,7 +93,7 @@ function airHold(m, I, dt) {
   m.ht = (m.ht || 0) + dt; m.hold0 = m.hold0 || 0; const w = wingOf(m); m.airH = (m.airH || 0) + dt;
   if (m.ht > .5 && (I.atk || I.thr || I.grab || I.g || I.use) || m.airH > K.t) { flyDrop(m, v); return }
   flyTurn(m, dt); const r = flyMove(m, I, dt, {run: K.run, up: K.up, down: 4, high: K.high}); if (!dead) holdPlace(m, v);
-  if (r.floor && (I.crouch || w.ld) && !deepAt(m.pos)) flyDown(m);
+  if (r.floor && r.down && !deepAt(m.pos)) flyDown(m);
 }
 function flyDrop(m, v) { const f = [m.vel[0], 0, m.vel[2]]; m.airH = 0; monRelease(m, v, 'drop'); m.cd = .8;
   /* a body goes on the way it was going, and is a weight to whoever stands under it (46g bodyFly) */

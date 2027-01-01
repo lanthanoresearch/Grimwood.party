@@ -55,6 +55,24 @@ if (P('fly')) {
   const r = J(`(()=>{const m=__s,[x,z]=__O,R=[];__at(m,x,z);m.wing=null;__drive(m,3,()=>({}));m.anim={n:'swipe',t:0,len:.6,tg:null};__drive(m,3,()=>({}));R.push(m.anim&&m.anim.n);__drive(m,1,()=>({q:1}));R.push(wingOf(m).air);__drive(m,28,()=>({}));R.push(wingOf(m).air);__drive(m,30,()=>({}));R.push(wingOf(m).air,wingOf(m).ld);return R})()`);
   ok(r[0] && !r[1] && r[2] && r[3] && !r[4], 'its button pressed in the middle of a blow takes it off right after, once', r);
 }
+/* as its player flies it (owner message 399): where they look, no up or down to press; the ability beats its wings */
+if (P('fly')) {
+  const r = J(`(()=>{const m=__s,[x,z]=__O,R={},go=(n,I)=>{let j=0;__drive(m,n,i=>{const o=typeof I=='function'?I(i):I,v=m.vel;if(R.v0)R.jolt=max(R.jolt||0,hypot(m.vel[0]-R.v0[0],m.vel[1]-R.v0[1],m.vel[2]-R.v0[2]));R.v0=[...v];return{ad:[0,0,1],...o}})},put=h=>{__air(m,x,z,h);R.v0=null};
+   put(15);go(60,{fd:[0,0,1],run:1});R.level=[__h(m),m.vel[2]];const p=[...m.pos];go(60,{fd:[0,0,0]});R.stop=[dist(p,m.pos),len(m.vel)];
+   put(12);go(45,{fd:[0,.5,.866],run:1});R.up=[__h(m),m.vel[1]];put(12);go(45,{fd:[0,.5,.866],run:1,fl:1});R.beat=[__h(m),m.vel[1],wingOf(m).fl,packEnt(m).wg];
+   put(12);go(30,{fd:[0,0,0],fl:1,ad:[0,.7,.71]});R.lift=[__h(m),m.vel[2]];put(30);R.jolt=0;go(40,{fd:[0,-.7,.71],run:1});R.dn=[__h(m),-m.vel[1],wingOf(m).hard];R.j=R.jolt;
+   put(8);let t=0;while(wingOf(m).air&&t++<200)go(1,{fd:[0,-.6,.8]});R.land=[t/30,m.state,m.life/m.maxLife,wingOf(m).stun];
+   put(4);go(90,{fd:[0,-.2,.98]});R.low=[__h(m),wingOf(m).air];
+   __at(m,x,z);m.wing=null;go(1,{q:1,fd:0});go(30,{fd:[0,0,0]});R.off=[wingOf(m).air,__h(m)];
+   put(20);const at=[x+3,terrainH(x+3,z+25),z+25];go(1,{fd:[0,0,0],atk:1,at});const dv=wingOf(m).dive;t=0;while(wingOf(m).air&&t++<90)go(1,{fd:[0,0,0]});R.dive=[dv,dist2(at,m.pos),t/30,wingOf(m).stun];
+   put(30);go(1,{fd:[0,0,0],atk:1,at:[x,terrainH(x,z+8),z+8]});go(12,{fd:[0,0,0]});go(1,{fd:[0,0,0],q:1});go(40,{fd:[0,.3,.95],fl:1});R.out=[wingOf(m).air,wingOf(m).dive,__h(m),m.vel[1]];
+   let b=0;put(15);const n=wingOf(m).n;go(300,{fd:[0,0,0]});R.hover=(wingOf(m).n-n)/10;put(10);const n2=wingOf(m).n;go(150,{fd:[0,.3,.95],fl:1});R.work=(wingOf(m).n-n2)/5;return R})()`);
+  ok(Math.abs(r.level[0] - 15) < 3 && Math.abs(r.level[1] - 10.7) < .5, 'its player looks level: it flies level, at full speed', r.level); ok(r.stop[0] > 1.5 && r.stop[0] < 6 && r.stop[1] < .3, 'let go, it swings out softly and hangs there', r.stop);
+  ok(r.up[0] > 15 && r.up[1] > 2.5 && r.up[1] < 5.6, 'looking up it climbs', r.up); ok(r.beat[0] > r.up[0] + 2 && r.beat[1] > r.up[1] + 1 && r.beat[2] && r.beat[3] & 128, 'and beating its wings it climbs faster', r.beat); ok(r.lift[0] > 13.5 && r.lift[1] > 1, 'a beat alone takes it up, where it looks', r.lift);
+  ok(r.dn[0] < 22 && r.dn[1] > 6 && r.dn[2] < .2 && r.j < 1.6, 'looking down it glides down, without a jolt', [r.dn, r.j]); ok(r.land[0] < 3 && r.land[1] == 'ok' && r.land[2] == 1 && !r.land[3], 'flown into the ground it lands', r.land); ok(r.low[0] > .5 && r.low[1], 'looking a little down it only skims over it', r.low);
+  ok(r.off[0] && r.off[1] > 1 && r.off[1] < 7, 'its button takes it off', r.off); ok(r.dive[0] && r.dive[1] < 2.5 && r.dive[2] < 2 && !r.dive[3], 'attack dives to the very dot, and it stands there', r.dive); ok(r.out[0] && !r.out[1] && r.out[2] > 5, 'its wings bring it out of a dive', r.out);
+  ok(r.hover > .6 && r.hover < 1.05 && r.work > .8 && r.work < 1.3, 'its wings beat slowly, about once a second', [r.hover, r.work]);
+}
 if (P('cover')) {
   /* over the wood, everywhere: never inside a trunk or a crown, never through the ground, never stuck */
   const r = J(`(()=>{const m=__s;let bad=0,in_=0,stuck=0,n=0,a=1;const o=[];for(let k=0;k<14;k++){const x=(k*97)%600-300,z=(k*173)%600-300;__air(m,x,z,24);let y=k;for(let i=0;i<7;i++){const p=[...m.pos];y+=1.3;__drive(m,30,j=>({mx:Math.sin(y),mz:Math.cos(y),yaw:y,run:1,crouch:i%3==1,jumpHeld:i%3==2}));if(!wingOf(m).air)__drive(m,20,j=>({q:j==0,jumpHeld:1}));n++;if(m.pos[1]<terrainH(m.pos[0],m.pos[2])-.1)bad++;const c=[m.pos[0],m.pos[1]+1.3,m.pos[2]];if(wingOf(m).air&&crownPush([...c],.2))in_++;if(dist(p,m.pos)<.6){stuck++;if(stuck>3)a=0}if(flyRoofed(m.pos)&&wingOf(m).air)bad++;if(!m.pos.every(isFinite))bad+=100}}return{bad,in_,stuck,n}})()`);

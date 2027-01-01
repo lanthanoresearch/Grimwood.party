@@ -9,7 +9,8 @@
      does. It gives off hardly any heat in either shape (heat), and its sight is its plain one, better than the others' and
      always the same. Close by, nobody takes it for a person (docs/work/skinwalker.md).
    3 The Shrike: thin, with long folded wings. The weakest of them, and it flies (53g-shrike-fly, docs/work/shrike.md): as it likes and as
-     long as it likes. fly: its numbers in the air, in metres and seconds: run and walk how fast it goes there, up and down how fast it
+     long as it likes. fly: its numbers in the air, in metres and seconds: run and walk how fast it goes there (glide without
+     running, for its player; beat what its wings add, soar how fast they lift it at most), up and down how fast it
      rises and sinks, drift how far it goes on after letting go, off and land how long taking off and landing take, high how far over the
      ground it gets, dive how fast it falls on somebody, crush from what height that hurts and from what height it is death, miss how long
      it lies there when nobody was under it.
@@ -26,7 +27,7 @@ const MTYPES = [
   {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
   {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15},
   {k: 'f', n: 'The Shrike', s: 'Flies', life: 450 / 700, run: 7.1 / 8.6, walk: .95, leap: .9, climb: 1, hit: .7, stag: 1.5, hear: 1, see: 1.6,
-    fly: {run: 10.7, walk: 5.5, up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 20], miss: 1.6,
+    fly: {run: 10.7, walk: 5.5, glide: 7.5, beat: 2.3, soar: 8.5, up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 20], miss: 1.6,
       hurt: [34, 88], hit: 1.1, struck: 50, carry: {run: 5.2, up: 3, high: 8, t: 7}}}
 ];
 /* the kinds that may be drawn by chance, by number, up to the last one that everybody's page knows */
