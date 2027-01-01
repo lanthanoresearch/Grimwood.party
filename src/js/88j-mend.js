@@ -8,7 +8,7 @@
    - a body whose bones are lost is built anew at once, in the same frame (the dead go on lying);
    - a view that is lost is worked out afresh, and until then the last good one stays. */
 const fin = v => v - v === 0, fin3 = p => !!p && fin(p[0] + p[1] + p[2]);
-function mendEnt(e) {
+function mendEnt(e) {/* (however it was thrown) */const q_=e.vel&&hypot(e.vel[0],e.vel[1],e.vel[2]);if(q_>TERMINAL)e.vel=q_<1e9?mul(e.vel,TERMINAL/q_):[0,0,0];
   if (!Array.isArray(e.pos)) return;
   if (fin3(e.pos) && !nowhere(e.pos[0], e.pos[2])) { const o = e.okP || (e.okP = [0, 0, 0]); o[0] = e.pos[0]; o[1] = e.pos[1]; o[2] = e.pos[2] }
   else { oops('lost place', Error((e.mon ? 'monster ' : 'person ') + e.state)); e.pos = e.okP ? [...e.okP] : [0, terrainH(0, 0), 0]; e.vel = [0, 0, 0]; e.nsO = [0, 0, 0]; e.nsT = null }

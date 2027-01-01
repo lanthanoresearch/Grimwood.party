@@ -14,7 +14,7 @@
      rs, r  since when the rope goes down, up again (0: it does not);  ab  who is aboard;  n  how many it has taken in all
      up     who is on the rope: [id, since, x, z] (where they stood);  q  where people wait: [place, since, last seen there]
      dp     1: the drop-offs of Objectives (owner message 412, 55f): it goes round those five places and nowhere else, looks only for people who have pieces,
-            and lets a box down for them (bx: how many pieces are in it) instead of taking people up
+            and lets a canister down for them (bx: how many pieces are in it) instead of taking people up
    Nothing here draws or sounds: 54i-heli-look, 54j-heli-ride (being picked up), 63d-audio-heli. */
 const HC = {
   seats: 4, near: 9,             // people it takes at once, how near the rope they must stand (metres)
@@ -124,13 +124,37 @@ function heliPose(t, h) {
 }
 /* its own frame to the world */
 const heliW = (H, o) => add(H.p, m3v(H.R, o));
-/* how long the rope takes to come down at place p: a box is let down fast */
+/* how long the rope takes to come down at place p: a canister is let down fast */
 const heliRopeT = (h, p) => h.dp ? clamp((p.y - p.f[1]) / 11, 1.8, 3.6) : HC.rope;
+/* What strikes the rope sets it swinging (owner messages 415, 416). h.kk has the last few blows, [when, x, z, how far it is yanked up]; from them and
+   the clock alone every page works out the same swing. It is worked out and not simulated: it begins softly, can never go further than most and up
+   (metres) however hard or often it is struck, and always hangs still again within end seconds. */
+const ROPE = {w: 1.7, c: 2.2, end: 9, amp: .42, most: 4, up: 4, still: .6};
+function heliSway(h, t) {
+  let x = 0, z = 0, y = 0; if (h.kk) for (const [t0, vx, vz, l] of h.kk) {
+    const q = t - t0; if (!(q > 0 && q < ROPE.end)) continue; const a = exp(-q / ROPE.c) * sin(ROPE.w * q) * smooth(ROPE.end, ROPE.end - 2.5, q), T = 1.5 + .4 * l; x += vx * a; z += vz * a; if (q < T) y += l * sin(PI * q / T) ** 2 }
+  if (!x && !z && !y) return null; const k = ROPE.most / hypot(ROPE.most, x, z); let f = 1;
+  /* (whoever takes hold of it at the bottom holds it still until they are well off the ground) */
+  for (const u of h.up) { const q = t - u[1]; f *= 1 - smooth(HR.walk - .15, HR.hold - .1, q) * (1 - smooth(HR.hold, HR.hold + 3, q)) }
+  return [x * k * f, y * ROPE.up / hypot(ROPE.up, y) * f, z * k * f];
+}
+/* does it hang still enough to take hold of: how wide it still swings, not where it is just now */
+function heliStill(h, t = G.t) { let w = 0; for (const [t0, vx, vz, l] of h.kk || []) { const q = t - t0; if (!(q > -.1 && q < ROPE.end)) continue; w += hypot(vx, vz) * exp(-max(0, q) / ROPE.c) * smooth(ROPE.end, ROPE.end - 2.5, q); if (l > .35 && q < 1.5 + .4 * l) return false } return w < ROPE.still }
+/* struck with v (m/s) at the part at of its length (0 under the hoist, 1 the end), by the host. false: it is too soon after the last blow */
+function heliKick(v, at, lift = 1) {
+  const h = G.md && G.md.hl, s = hypot(v[0], v[2]); if (!h || h.k != 'hover' || !h.rs || h.r || s < .5) return false;
+  const L = (h.kk || []).filter(k => G.t - k[0] < ROPE.end && k[0] <= G.t + .1); if (L.length > 2 || L.some(k => G.t - k[0] < .8)) return false;
+  const a = ROPE.amp * min(1, 11 / s) * (.35 + .65 * at); h.kk = [...L, [r2(G.t), r2(v[0] * a), r2(v[2] * a), r2(clamp((s - 4) * .4, 0, 3.6) * at * lift * (h.up.length ? .3 : 1))]]; modeSend({e: 'heli'}); return true;
+}
 /* how far down the rope is (0 up in the cabin .. 1 on the ground) and where its ends are */
+/* a canister at the end of it (Objectives) hangs free, its bottom about hang over the ground: slowly up and down, as the helicopter does (at times one has to kneel for it, or to wait a moment); after
+   a yank it sinks lower than that for a moment (55f PCAN, pcTin) */
+const canAt = (h, t) => { let y = PCAN.hang + PCAN.len + .40 * sin(t * .31) + .22 * sin(t * .83 + 1); for (const [t0, , , l] of h.kk || []) { const T = 1.5 + .4 * l, q = t - t0 - T; if (q > 0 && q < 1.8) y -= min(.30 * l, .95) * sin(PI * q / 1.8) ** 2 } return [.13 * sin(t * .8), y, .11 * sin(t * .66 + 2)] };
 function heliRope(t, h = G.md && G.md.hl, H = heliAt(t, h)) {
   if (!H || h.k != 'hover' || !h.rs) return null; const p = heliPlace(h.i, h); if (!p) return null;
-  const top = heliW(H, HC.hook), q = smooth(0, 1, (t - h.rs) / heliRopeT(h, p)) * (h.r ? 1 - smooth(0, 1, (t - h.r) / 3) : 1), y = lerp(top[1], p.f[1] + .02, q);
-  return {top, foot: [lerp(top[0], p.f[0], q), y, lerp(top[2], p.f[2], q)], q};
+  const top = heliW(H, HC.hook), q = smooth(0, 1, (t - h.rs) / heliRopeT(h, p)) * (h.r ? 1 - smooth(0, 1, (t - h.r) / 3) : 1), c = h.dp ? canAt(h, t) : [0, .02, 0], y = lerp(top[1], p.f[1] + c[1], q);
+  const foot = [lerp(top[0], p.f[0] + c[0], q), y, lerp(top[2], p.f[2] + c[2], q)], w = h.kk && heliSway(h, t); if (!w && !(h.dp && h.kk)) return {top, foot, q};
+  if (w) for (let i = 0; i < 3; i++) foot[i] += w[i] * q; foot[1] = min(max(foot[1], lerp(top[1], terrainH(foot[0], foot[2]) + .02 + (h.dp ? PCAN.len : 0), q)), top[1]); return {top, foot, q, w};
 }
 
 /* ---------- somebody on the rope ---------- */
@@ -147,7 +171,7 @@ function heliRise(x, t, h = G.md && G.md.hl) {
   const e = G.ents.find(e => e.id === x[0]), sz = e ? sizeOf(e) : 1, f = s.f, hh = max(6, s.y - 1.1 - f[1]), Tu = HR.up(hh), T = HR.hold + Tu + HR.in, q = t - x[1], w = smooth(0, HR.walk, q), k = clamp((q - HR.hold) / Tu), u = k < .25 ? k * k * 8 / 3 : k > .75 ? 1 - (1 - k) ** 2 * 8 / 3 : (k - .125) * 4 / 3;   // (it takes them up gently and brings them gently to a stop at the door)
   const yaw = H.yaw - PI / 2, from = [x[2], 0, x[3]], d = hypot(f[0] - from[0], f[2] - from[2]);
   /* they stand .27 m behind the rope and look at it; once off the ground they turn slowly with it, and face the door when they are up */
-  const top = R.top[1] - HC.hook[1] + heliHung(sz), y0 = f[1], y = lerp(y0, top, u), v = clamp((y - y0) / max(1, R.top[1] - y0)), rx = lerp(f[0], R.top[0], v), rz = lerp(f[2], R.top[2], v);
+  const top = R.top[1] - HC.hook[1] + heliHung(sz), y0 = f[1], y_ = lerp(y0, top, u), v = clamp((y_ - y0) / max(1, R.top[1] - y0)), W = R.w && q > HR.hold ? mul(R.w, 1 - v) : [0, 0, 0]/* (it swings, and they with it) */, y = y_ + W[1], rx = lerp(f[0], R.top[0], v) + W[0], rz = lerp(f[2], R.top[2], v) + W[2];
   let yw = d > .5 ? yaw + wrapA(atan2(f[0] - from[0], f[2] - from[2]) - yaw) * (1 - smooth(.7, 1, w)) : yaw; const sp = sin(k * PI) ** 2; yw += sp * .9 * sin(q * .8 + x[0]);
   const hx = rx - sin(yw) * .27, hz = rz - cos(yw) * .27, sway = sp * .10;
   let p = [lerp(from[0], hx, w) + sin(q * 1.7) * sway, w < 1 ? surf(lerp(from[0], hx, w), lerp(from[2], hz, w), y0 + .6) : y, lerp(from[2], hz, w) + cos(q * 1.4) * sway];
@@ -210,7 +234,7 @@ function heliStep(dt) {
   const D = G.md, S = heliStage(); if (!S) { if (D.hl) D.hl = null; return }
   const h = D.hl || (D.hl = {...(S.dp ? {dp: 1} : {}), k: 'off', t: G.t, T: 2 + random() * 5, i: -1, i0: -1, rm: 0, lv: S.T.map(() => -1e3), up: [], ab: [], q: [], n: 0, rs: 0, r: 0, a: heliFar(random() * TAU), va: [0, 0], b: null, vb: [0, 0]});
   if (!(h.lk > G.t) || h.lk > G.t + 1) { h.lk = G.t + .25; const to = heliWatch(h, S); if (to != null) return heliCome(h, to) }
-  if (h.k == 'hover') return heliHover(h, S);
+  if (h.k == 'hover') { heliTouch(h, dt); return heliHover(h, S) }
   if (G.t < h.t + h.T) return;
   /* what it was doing is done */
   if (h.k == 'fly' && h.go) return heliSet(h, {k: 'hover', t: h.t + h.T, T: 8 + random() * 5, rs: h.sn ? G.t + (h.dp ? .5 : HC.settle) : 0, r: 0, go: 0, sn: 0});
@@ -291,7 +315,7 @@ function heliRoam(h) {
 }
 /* with people aboard: straight out over the edge that is nearest ahead of it, and far beyond */
 function heliAway(h) { const p = heliXZ(h, G.t), b = heliFar(atan2(p[1], p[0]) + (random() - .5) * .9), u = norm([b[0] - p[0], 0, b[1] - p[1]]), sp = HC.away; heliGo(h, b, [u[0] * sp, u[2] * sp], sp, {i: -1}) }
-/* over a drop-off with the box down: for who has pieces and is there or comes, not for ever; then up with it and on to the next */
+/* over a drop-off with the canister down: for who has pieces and is there or comes, not for ever; then up with it and on to the next */
 const heliLoads = (s, R) => hunters().filter(e => heliCan(e) && dist2(e.pos, s.f) < R && pcLoad(e).length);
 function heliDrop(h, S) {
   const s = heliPlace(h.i), next = () => { h.bx = 0; heliLook(h, heliNext(h, S, 1)) };
@@ -299,7 +323,7 @@ function heliDrop(h, S) {
   if (h.r) { if (G.t - h.r > 3.1) next(); return }
   if (G.t < h.rs + heliRopeT(h, s)) { h.last = G.t; return }
   const L = heliLoads(s, 30), near = L.some(e => dist2(e.pos, s.f) < 6), come = L.some(e => { const d = dist2(e.pos, s.f), q = (h.nr ||= {})[e.id]; if (!q || G.t - q[0] > 2.5 || G.t < q[0]) h.nr[e.id] = [G.t, d]; return q && q[1] - d > .8 });
-  if (near || come) h.cm = G.t; if (G.t - max(h.last || 0, h.cm || 0) > (h.bx ? 1.6 : 4) || G.t - h.rs > 40) heliSet(h, {t: h.t, r: G.t});
+  if (near || come || h.kk && !heliStill(h)/* (struck: it hangs still first) */) h.cm = G.t; if (G.t - max(h.last || 0, h.cm || 0) > (h.bx ? 1.6 : 4) || G.t - h.rs > (L.some(e => e.use && e.use.k == 'mode') ? 60 : 40)) heliSet(h, {t: h.t, r: G.t});
 }
 function heliHover(h, S) {
   if (h.dp) return heliDrop(h, S);
@@ -314,6 +338,7 @@ function heliHover(h, S) {
   if (G.t < h.rs + HC.rope) { h.last = G.t; return }
   /* the next one takes the rope: who stands nearest to it */
   const s = heliPlace(h.i), f = s.f, W = heliWho(h.i).sort((a, b) => dist2(a.pos, f) - dist2(b.pos, f)), room = HC.seats - h.ab.length - h.up.length;
+  if (h.kk && !heliStill(h) && G.t - h.rs < 75) { h.cm = G.t; return }   // (struck: nobody takes hold of it until it hangs still)
   if (W.length && room > 0) {
     if (h.up.length && G.t - h.up[h.up.length - 1][1] < HC.gap) return;
     const e = W[0]; cancelAct(e); e.act = e.anim = null; e.seat = e.ov = e.lad = null; for (const k of ['fh', 'tool', 'lt']) if (e[k]) dropItem(e, k);   // both hands for the rope

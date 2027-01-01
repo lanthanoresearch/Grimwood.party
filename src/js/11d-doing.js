@@ -23,7 +23,7 @@ const doU = e => { const D = e.rig && e.rig.DO, u = e.use; return D && u && D.k 
 /* with what a wound is tied: the time it takes says so (40-sim, 39d) */
 const doTie = u => u.k == 'treat' ? u.len < 3 ? 'tq' : u.len < 3.8 ? 'med' : 'own' : [['tq', TIE_T.tq], ['med', TIE_T.med], ['own', TIE_T.own]].map(q => [q[0], min(abs(u.len - q[1]), abs(u.len - q[1] * 2.35))]).sort((a, b) => a[1] - b[1])[0][0];
 /* the task of the night's mode at this place (55-modes) */
-function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { if (x.k == 'piece' || x.dp) continue; const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } } catch (x) {} return b }
+function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { if (x.k == 'piece' || x.dp) continue; const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } const B = pcAir() && G.md.hl && G.md.hl.k == 'hover' && heliPlace(G.md.hl.i); if (B && dist2(B.f, p) < 2) return {k: 'can'} } catch (x) {} return b }
 
 /* ---------- small things nobody has to wait for: seen from what changed on the person ----------
    A gun loaded, goggles pushed up or down, a helmet put on, a flare struck, something put away at the belt. */
@@ -334,6 +334,14 @@ DOK.mode = C => {
   const {c, u, m, o, D, t} = C, A = C.A, T = D.task || (D.task = doTask(mul(C.g, C.k)) || {k: 'search'}); if (T.k == 'fire') return DOK.kindle(C); const sm = sgOf(m), so = sgOf(o), th = T.p && tkOf(T); if (th) C.at([C.g[0], th.y / C.k, C.g[2]]); /* (on top of the thing that stands there: 55h) */ let M, O, foc = A(0, .05, -.10), look = A(0, 0, .02), lay = 1;
   if (T.k == 'search') { /* one hand moves things aside while the other goes in after what is under them */
     const v = t * .85 + D.r0, z = floor(v), q = v - z, s = z & 1 ? 1 : -1, r = i => hsh(z, i, 77) - .5, H = (i, sg, f0) => { const w = (f0 + q) % 1, up = doBell(0, 1, w), n = r(i), n1 = hsh(z + 1, i, 77) - .5, x = lerp(n, n1, smooth(.1, .9, q)); return {p: A(sg * (.13 + .06 * up) + x * .12, .045 + .10 * up, -.05 + .10 * lerp(r(i + 2), hsh(z + 1, i + 2, 77) - .5, smooth(.1, .9, q))), d: C.dir(-sg * .25, -.45 + .35 * up, .85), pm: C.dir(-sg * (.3 + .3 * up), -1, 0), f: up > .5 ? .7 : .25} }; M = H(1, sm, 0); O = H(5, so, .5);
+  } else if (T.k == 'can') { /* the helicopter's canister: one hand steadies it, the other pulls its bottom down by the handle, puts the pieces on that one after the other, and pushes it shut (55f pcBoxShow draws it as far out as D.op says) */
+    const len = C.e.use && C.e.use.len || 2.1, n = clamp(Math.round((len - PC_IN[0]) / PC_IN[1]), 1, 4), s = u * len, v = clamp((s - .75) / PC_IN[1], 0, n), j = min(floor(v), n - 1), q = v - j, B = pcTin(), L = D.inB || (D.inB = []), k = C.k; if (D.fresh) { L.length = 0; D.op = 0; D.stn = 0 } if (B) C.at(mul(B.bot, 1 / k));
+    const e0 = .75 + n * PC_IN[1], op = smooth(.34, .70, s) * (1 - smooth(e0 + .22, len - .05, s)), H = PCAN.tray / k, P = C.P, put = s > .75 && s < e0, y = -H * op, hd = A(0, y - .045, -.02), g0 = C.g[1] - C.y; D.op = op; if (!D.stn) D.stn = g0 > .8 ? 1 : 2;
+    const bel = P.pel ? add(P.pel, add(mul(C.fw, .20), add(mul(C.lf, sm * .20), [0, .06, 0]))) : hd, c = pcSlot(j), sl = A(c[0] / k, y + c[1] / k + .05, -.07), w = smooth(.12, .48, q) * smooth(1, .80, q), sh = smooth(e0, e0 + .2, s);
+    if (put && (q > .62 ? L.length <= j : L.length < j) || s >= e0 && L.length < n) { const a = P[sm > 0 ? 'haL' : 'haR']; L.push({t: T0, p: put && a || null}) } D.bxC = put && L.length <= j && q > .05 ? m + 1 : 0;
+    /* (from the handle to the belt, to and fro, and to the handle again) */ const pz = put ? mix3(j || q > .12 ? bel : mix3(hd, bel, q / .12), sl, w) : s >= e0 ? mix3(bel, hd, sh) : hd; M = put ? {p: pz, d: C.dir(-sm * .25, -.1 - .4 * (1 - w), .9), pm: C.dir(-sm * .5, -.8, 0), f: .62, q: 30} : {p: pz, d: C.dir(-sm * .2, .15, .95), pm: [0, 1, 0], f: op > .02 && s < .75 || sh > .5 ? .8 : .45, q: 30};
+    const yo = clamp(1.38 - g0, .10, .42); O = {p: A(so * (PCAN.r / k + .015), yo, -.05), d: C.dir(-so * .25, .25, .9), pm: C.dir(-so, 0, .15), f: .22};
+    /* standing, or on a knee when it hangs low */ return {h: doTwo(C, M, O), foc: A(0, D.stn < 2 ? .12 : 0, -.10), look: A(0, y * .5, 0), lay: 1, w: 7, st: D.stn < 2 ? 'stand' : 'kneel'};
   } else if (T.k == 'fix' && /valve/.test(T.w || '')) { /* both hands on the wheel: round with it, back, round again. The wheel goes with them (55h) */
     const v = t * .62, z = floor(v), q = v - z, on = smooth(.08, .60, q), bk = smooth(.70, .97, q), a = -.55 + 1.1 * (on - bk), up = .035 * sin(PI * smooth(.62, 1, q)); if (th) T.wv = -1.1 * (z + on);
     const R = s => ({p: A(s * .13 * cos(a), .012 + up, s * .13 * sin(a)), n: C.dir(-sin(a), 0, cos(a)), r: .0115, f: up > .008 ? .45 : .94}); M = R(sm); O = R(so); foc = A(0, .03, -.06);
@@ -436,6 +444,8 @@ function doProps(e, props) {
     if (T.kind == 'med' && D.u < .88 && D.u > .3) { const i = R.DO.H[1].on && okL(e, 1) ? 1 : 0, q = P[i ? 'haR' : 'haL']; if (q) props.push({m: 'doRoll', p: q, q: m3q(basisZ(T.L.ax, T.L.x)), s: [1, 1, 1].map(v => v * (1.05 - .4 * D.u)), ts: 1}) }
   }
   if (u && u.k == 'mode' && D.on && D.task) { const i = tool_(e.hold) ? handOfSlot(e, 'tool') : D.H[1].on ? 1 : 0, s = i ? 'R' : 'L', q = P['ha' + s], g = P['gr' + s]; if (q && g && D.H[i].w > .6 && D.H[i].n) { if (D.task.k == 'fix' && D.wr) props.push({m: 'doWrench', p: q, q: dirQ(g), ts: 1}); else if (D.task.k == 'call' && !D.task.eng && D.mic) props.push({m: 'doMic', p: q, q: dirQ(g), ts: 1}) } }
+  /* a piece on its way into the helicopter's canister */
+  if (u && u.k == 'mode' && D.on && D.task && D.task.k == 'can' && D.bxC) { const p = P[D.bxC > 1 ? 'haR' : 'haL']; if (p) { pcMeshes(); props.push({m: 'pcCase', p: add(p, [0, .012, 0]), q: qY(e.yaw), s: [PC_SC, PC_SC, PC_SC], ts: 1}) } }
   doBands(e, props);
 }
 /* what was tied stays on until it is torn open again, on the dead too. e.bnd: for each limb what it is tied with (40-sim doUse, goes with the person: 70-net) */

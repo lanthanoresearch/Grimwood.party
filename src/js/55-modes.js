@@ -22,7 +22,7 @@ const MODES = {
   night: {n: 'Survive the night', t: 'Until morning', d: 'Survive until dawn, or kill it. Killing it ends the night unless the host lets it come back. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Wait there until the helicopter sees you and picks you up. Nobody joins once it starts.', own: 'flares', late: 0},
-  obj: {n: 'Objectives', t: 'Get every piece', d: 'A lost station\'s recorder is in pieces, one under each blue smoke. Get them all, in any order, and the night is won.', own: 'goals', late: 1, lateT: 'Until the last piece.'},
+  obj: {n: 'Objectives', t: 'Deliver every piece', d: 'A lost station\'s recorder is in pieces, one under each blue smoke. Bring them all to red flares, where a helicopter lets a canister down for them.', own: 'goals', late: 1, lateT: 'Until the last piece.'},
   roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, re: 10, monRe: 40, pub: 1},
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
@@ -644,7 +644,7 @@ function modeLine(R) {
 }
 /* added to the night's result (40-sim) */
 function modeResult(out) {
-  const D = G.md || {}; out.md = {m: modeId(), sc: D.sc || 0, st: D.st || 0, len: G.inf ? 0 : G.len, last: G.setup && G.setup.last, gn: G.setup && G.setup.goals ? goalsOf() : 0, gd: goalsDone(), pc: pcS() ? 1 : undefined};
+  const D = G.md || {}; out.md = {m: modeId(), sc: D.sc || 0, st: D.st || 0, len: G.inf ? 0 : G.len, last: G.setup && G.setup.last, gn: G.setup && G.setup.goals ? goalsOf() : 0, gd: goalsDone(), pc: pcS() ? pcAir() ? 2 : 1 : undefined};
   if (G.inf) out.len = 0;
   for (const p of out.P) {
     const h = G.ents.find(x => x.id == p.id); if (!h) continue;

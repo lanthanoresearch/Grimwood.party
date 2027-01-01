@@ -17,7 +17,7 @@ const MODES = J('MODE_LIST'), noise = () => J(`__ev.filter(x=>/roar|howl|wake|mr
 /* do what the mode asks for, by hand: each job, then to the way out */
 const work = () => { for (let c = 0; c < 40 && !E('G.winner'); c++) {
   const k = E(`curStage()?curStage().k:''`); if (!k) break;
-  E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='jobs')for(let i=0;i<S.n;i++)modeDo(me,{i});else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board')for(const h of hunters())if(alive(h)){h.pos=[...S.T[0].p];h.pos[1]=surf(h.pos[0],h.pos[2],500)}})()`);
+  E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='jobs'){for(let i=0;i<S.n;i++)modeDo(me,{i});const f=heliSite(pcAir().T[1]).f;G.md.hl={dp:1,k:'hover',t:G.t-9,T:60,i:1,i0:-1,rm:0,lv:[0,0,0,0,0],up:[],ab:[],q:[],n:0,rs:G.t-8,r:0,sn:0,a:[f[0],f[2]],va:[0,0],b:[f[0],f[2]],vb:[0,0],yb:0,last:G.t};me.pos=[f[0]+.7,f[1],f[2]];for(let k=0;k<80&&pcWhy(me,pcBox());k++)G.t+=.25;const x=interact(me);if(x&&x.bx)modeDo(me,x)}else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board')for(const h of hunters())if(alive(h)){h.pos=[...S.T[0].p];h.pos[1]=surf(h.pos[0],h.pos[2],500)}})()`);
   if (E('!!heliStage()')) E(heliTakes()); run(.3, 1); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2, 1); E('G.t=G.md.wt+.01'); run(.2, 1) }
 } };
 

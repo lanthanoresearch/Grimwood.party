@@ -24,14 +24,14 @@ function modesUI(c, al) {
   $('modeD').textContent = (!setMon(c) && M.d0 || M.d) + (setLives(c) == 1 ? '' : ' ' + LIVES_SAY[setLives(c)]);   // (55e)
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
-  $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); $('tMonBack').setAttribute('aria-pressed', id == 'night' && !!c.monBack);
+  $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); tog('tMonBack', id == 'night' && !!c.monBack);
   for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)
   { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const bots = !!c.fill && !c.pub, lateOff = !M.late || bots, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
-  $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
+  $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Not while bots fill the empty places.' : !lateOn(c) ? 'Nobody joins once the night is on.' : M.lateT || '';
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';

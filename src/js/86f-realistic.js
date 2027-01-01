@@ -143,8 +143,8 @@ function realOver(r) {
   for (const b of [r, ...r.querySelectorAll('button')]) if (b.tagName == 'BUTTON') { b.setAttribute('aria-disabled', 'true'); b.onclick = () => {} }
   return r;
 }
-const realRow = sv => togCtl('Realistic mode', S.realistic, sv(v => S.realistic = v), 'Nothing on your screen while you play. Pause to see what you carry.');
-const realRows = sv => [realOver(togCtl('Show what you can pick up', S.pick, sv(v => S.pick = v), 'Shows when you can pick up, climb or use something.')),
-  realOver(togCtl('Things you can pick up light up', S.glow, sv(v => S.glow = v), 'Something near you that you can take brightens softly for a moment.')),
-  realOver(togCtl('Show what you take in your hands', S.grab, sv(v => S.grab = v), 'Its name and picture for a moment, when you take or swap something.')),
-  realOver(togCtl('Show what is on your belt', S.kitw, sv(v => S.kitw = v), 'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'))];
+const realRow = sv => togCtl('Realistic mode', S.realistic, sv(v => S.realistic = v), ['Nothing on your screen while you play. Pause to see what you carry.', 'Your screen shows what you choose below.']);
+const realRows = sv => [realOver(togCtl('Show what you can pick up', S.pick, sv(v => S.pick = v), ['You see when you can pick up, climb or use something.', 'Nothing tells you when you can pick up, climb or use something.'])),
+  realOver(togCtl('Things you can pick up light up', S.glow, sv(v => S.glow = v), ['Something near you that you can take brightens softly for a moment.', 'Things you can take look like everything else.'])),
+  realOver(togCtl('Show what you take in your hands', S.grab, sv(v => S.grab = v), ['Its name and picture for a moment, when you take or swap something.', 'Nothing shows when you take or swap something.'])),
+  realOver(togCtl('Show what is on your belt', S.kitw, sv(v => S.kitw = v), ['In words in a corner: what you carry on your belt and your back.', 'You look down at yourself to see what you carry.']))];

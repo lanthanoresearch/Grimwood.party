@@ -1201,3 +1201,36 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > After all this. Work on hyperrealism. This should be update x. It can be worked on off and on, and you can pause it for any updates and stuff. It takes last priority.
 > Perfect lighting, great graphics. Perfect modles and animations. Go find whatever you need. Whatever prompts get the best realistic results.
+
+**415.** (Jan 1, about 1:10 AM Central, while the drop-offs were being tested)
+
+> Just to clarify, in case there was any confusion, the way the drop-offs should work is pretty much you grab all the pieces you want, you can carry as many of them as you want at a time, and then you have to go to a flare and wait for the helicopter to lower down the box for you to put them in. And there should be an animation for that. The cord should be physical, so like if an animal or something interacts with your thing, then it should interact and everything. It might get yanked way above your head or something. You might have to wait for it to come down before you can do anything. But pretty much everything should be physical. If you're climbing the rope and it hits the rope and it yanks it around, you might fall off because of that or something like that in the escape mode and stuff. So just realism.
+
+**416.** (Jan 1, about 1:15 AM Central, about the rope)
+
+> The rope shouldnt be buggy or do wierd physics things. It should react but not to insane
+
+**417.** (Jan 1, about 1:45 AM Central)
+
+> Make sure you test, quality check and everything. Your still at 86%
+
+**418.** (Jan 1, about 1:50 AM Central, about what the helicopter lowers in Objectives)
+
+> And the box should be a round canister you pull the bottom out of and insert your computer chips or whateveer and then close. And it only allows y0u to do it within certain hieghts. You can neel or stand but if its higher than you can reach or too close to the ground to open then you can't. Along with if its moving to fast.
+
+**419.** (Jan 1, about midnight Central)
+
+> Does the canister rock to and fro, not just staying directly up aks down looking wierd?
+
+**420.** (Jan 1, about midnight Central)
+
+> Make sure there's full physics for pretty much everything. If something hits you, you can go get knocked down or go flying, depending on how hard it hits you and stuff. There shouldn't ever be like infinite speed or anything unrealistic. Falling should speed up to realistic. Like everything should be realistic. So like if the canister gets knocked around or hits you really hard, like you can fall down or get thrown around and stuff. Ragdoll should be realistic, but not like floppy. It should be floppy, like just realistic. I think you've already got it pretty much covered.
+
+**421.** (Jan 1, 12:05 AM Central)
+
+> pretty much get everything done, quality check, actual test, make sure everything's good, and once everything is good, ship it as one update, and give me an estimate on when.
+
+**422.** (Jan 1, about 12:30 AM Central)
+
+> And then one other fix is the map at the end of the night still has X's and blood and stuff, but they readjust with scale. It needs to be more like the way it is at one scale, and then it looks like it's just drawn there. It doesn't scale differently or whatever when you zoom in and stuff. It should just be the same at any level. You zoom in, it gets bigger. You zoom out, it gets smaller.
+> And make sure everything is good. If theeres a toggle and text with it describing what it does in either mode. It should say what it does right in its current mode, then toggle it, it can describe the current toggled placement. That way you never try to cram in any "on: " or multiple descriptions

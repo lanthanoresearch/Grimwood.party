@@ -6,8 +6,8 @@
    - The work gives whoever did it the piece. They are small: nobody walks slower for them. Whoever dies or leaves the game lets
      theirs fall: they lie there and nothing marks the place; anybody picks them up. None is ever lost (pcRest).
    - Found is half of it (owner message 412): they have to be brought to one of five places with red flares, whichever. A helicopter
-     goes round those five and nowhere else (54h, 'dp'), and lowers a box where it sees somebody who has pieces; one or several go in at once.
-     Won the moment all of them are in the box. (S.air is the stage the helicopter knows; setup.pcs 2. With pcs 1, a host from before,
+     goes round those five and nowhere else (54h, 'dp'), and lowers a canister where it sees somebody who has pieces; one or several go in at once.
+     Won the moment all of them are in the canister. (S.air is the stage the helicopter knows; setup.pcs 2. With pcs 1, a host from before,
      it was won as soon as the living had them all, and blue smoke rose from the fallen ones.)
    - Each has a smoke can. It goes on smoking when the work is done, until somebody puts it out by hand at the can (PC_SM seconds).
      Only then can it be put out: else one person could hide all that is left from the others.
@@ -18,7 +18,7 @@
      dl[i] 1 the helicopter has it. After the pieces S.T has the five places with flares (k 'reach', dp 1), never done
    Everybody makes the same list from the night's seed. setup.pcs says that the host plays by these rules; without it (a host
    with the page from before) modePlan still makes the chain of stages it had. */
-const PC_SM = 2, PC_TAKE = .7;
+const PC_SM = 2, PC_TAKE = .7, PC_IN = [1.5, .65];   // (PC_IN: the canister opened and shut, and each piece. 11d DOK.mode counts them from it)
 /* one kind of work for every piece. k, w, t, loud: as any task (55-modes); at: the kinds of place it can be at ('' is out in the woods) */
 const PC_KIND = {
   find:   {k: 'search', t: 3, at: /^$|barn|cabin|house|wreck|camp/, pc: 'tape'},
@@ -93,7 +93,7 @@ function pcPlan(s, rnd, P) {
   }
   const T = J.map(j => { const {at, pc, ...o} = PC_KIND[j.j]; return {...o, j: j.j, pc: j.pc, w: j.j == 'take' ? 'take ' + PC_NM[j.pc] : o.w, p: j.p, sg: j.sg, ri: j.r ? [j.r.i, j.r.j] : null, nm: j.r ? PLACE_NM[j.r.t] || 'there' : 'the crate', jb: 1} });
   const S = {k: 'jobs', n, T: T.concat(T.map((x, i) => ({k: 'piece', i, pc: x.pc, p: [...x.p], sg: [...x.p], nm: PC_NM[x.pc]}))), need: 1e9, say: 'Do the work there and its piece is yours. Then put the smoke out by hand, or leave it.'};
-  if (s.pcs > 1 && heliNight(s)) { const A = pcDrops(rnd, J); S.T.push(...A); S.air = {k: 'reach', dp: 1, T: A}; S.say = 'Do the work there and its piece is yours. Bring it to any of the red flares: the helicopter lets a box down for it.' }
+  if (s.pcs > 1 && heliNight(s)) { const A = pcDrops(rnd, J); S.T.push(...A); S.air = {k: 'reach', dp: 1, T: A}; S.say = 'Do the work there and its piece is yours. Bring it to any of the red flares: the helicopter lets a canister down for it.' }
   return S;
 }
 /* the five places with flares: all round the map, open to the sky, away from the work and from each other */
@@ -121,7 +121,7 @@ function pcSync() {
 /* ---------- doing them (host; the prompts on every page) ---------- */
 function pcAct(e, S) {
   const D = G.md, near = (p, R) => { const d = dist2(p, e.pos); return d < R && abs(p[1] - e.pos[1]) < 2.2 ? d : 99 }; let b = null, bd = 9;
-  if (S.air) { const B = pcBox(), L = B && near(B.p, 2.4) < 9 ? pcLoad(e) : []; if (L.length) return {a: 'mode', i: 2 * S.n + B.i, bx: 1, p: add(B.p, [0, .45, 0]), t: .8 + .3 * min(L.length, 4), s: 'Hold to put in ' + (L.length == 1 ? PC_NM[S.T[L[0]].pc] : 'your ' + L.length + ' pieces')} }
+  if (S.air) { const B = pcBox(), L = B && dist2(B.p, e.pos) < PCAN.arm && !pcWhy(e, B) ? pcLoad(e) : []; if (L.length) return {a: 'mode', i: 2 * S.n + B.i, bx: 1, p: B.p, t: PC_IN[0] + PC_IN[1] * min(L.length, 4), s: 'Hold to put in ' + (L.length == 1 ? PC_NM[S.T[L[0]].pc] : 'your ' + L.length + ' pieces')} }
   for (let i = 0; i < S.T.length; i++) {
     if (D.d[i] || S.T[i].dp) continue; const x = S.T[i], d = near(x.p, x.k == 'piece' ? 1.9 : 2.3); if (d > bd) continue; bd = d;
     b = {a: 'mode', i, st: D.st, p: x.p, t: x.k == 'piece' ? PC_TAKE : x.k == 'fire' && e.lt && e.lt.k == 'torch' && e.lt.lit ? 2.4 : x.t, s: x.k == 'piece' ? 'Hold to pick up ' + PC_NM[x.pc] : 'Hold to ' + (x.w || 'search ' + x.nm)};
@@ -141,7 +141,7 @@ function pcDo(e, x) {
   const S = pcS(), D = G.md, T = S && S.T[x.i]; if (!T || G.winner) return;
   if (x.sm) { if (T.k == 'piece' || !D.d[x.i] || D.sm[x.i]) return; D.sm[x.i] = 1; emit('snd', {n: 'snuff', p: T.sg}); modeSend({e: 'smo', i: x.i, by: e.id}); return }
   if (D.d[x.i]) return;
-  if (T.dp) {   /* into the box: all they have */
+  if (T.dp) {   /* into the canister: all they have */
     const B = pcBox(), L = pcLoad(e); if (!B || !L.length || dist2(B.p, e.pos) > 3.4) return;
     for (const i of L) D.dl[i] = 1; const h = D.hl; h.bx = (h.bx || 0) + L.length; h.last = G.t; e.gd = (e.gd || 0) + 1; pcSync(); helpDid(e); emit('snd', {n: 'pick', p: B.p}); modeSend({e: 'pcv', L, by: e.id}); return }
   if (T.k == 'piece') { const i = T.i; D.cr[i] = e.id; D.cs[i] = null; pcSync(); emit('snd', {n: 'pick', p: e.pos}); modeSend({e: 'pct', i, by: e.id}); return }
@@ -149,8 +149,26 @@ function pcDo(e, x) {
   if (T.loud) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
   pcGot(x.i, e);
 }
-/* the box, where it stands open on the ground: {p, i which of the five places}, or null */
-function pcBox() { const h = G.md && G.md.hl; if (!h || h.k != 'hover' || !h.rs || h.r || h.i < 0 || !pcAir()) return null; const p = heliPlace(h.i); return p && G.t > h.rs + heliRopeT(h, p) - .1 ? {p: p.f, i: h.i} : null }
+/* The canister at the end of the cord (owner message 418): round, closed; its bottom pulls out downwards, pieces go in on it, and it is pushed shut again.
+   len, r: its size; hang: how far over the ground its bottom usually is; tray: how far that comes out; low: with less room under it, it does not open;
+   high: what somebody of middle height reaches, standing; fast: m/s it may move meanwhile; arm: how near one has to be */
+const PCAN = {len: .78, r: .16, hang: 1.0, tray: .27, low: .40, high: 1.75, fast: .9, arm: 1.2};
+/* at time t: {foot where the cord ends, n up along it, bot its bottom} */
+/* it rocks to and fro on its hook (owner message 419): a little all the time, more while it is let down or drawn up, hard after a blow and then less and less; and turns
+   slowly on the cord. [how far it leans along x and z, its turn]: from the clock alone, as the swing (54h heliSway) */
+function pcRock(t, h, q) {
+  const a = 1 + 2.2 * (1 - clamp(q)); let x = (.055 * sin(t * 1.9) + .022 * sin(t * 2.9 + 1)) * a, z = (.048 * sin(t * 1.67 + 2) + .02 * sin(t * 3.1)) * a, w = .55 * sin(t * .21) + .2 * sin(t * .5 + 1);
+  for (const [t0, vx, vz] of h.kk || []) { const k = t - t0; if (!(k > 0 && k < ROPE.end)) continue; const s = min(.13, .40 / (hypot(vx, vz) || 1)) * exp(-k / 2.4) * smooth(ROPE.end, ROPE.end - 2.5, k); x += vx * s * sin(3.4 * k); z += vz * s * sin(3.4 * k); w += .5 * s * (vx - vz) * sin(2.1 * k) }
+  return [x, z, w];
+}
+function pcTin(t = G.t, h = G.md && G.md.hl, Q = heliRope(t, h)) { if (!Q) return null; const r = pcRock(t, h, Q.q), u = norm(sub(Q.top, Q.foot)), n = norm([u[0] - r[0], max(.5, u[1]), u[2] - r[1]]); return {foot: Q.foot, n, w: r[2], bot: madd(Q.foot, n, -PCAN.len)} }
+/* where it hangs when it is down: {p its bottom, i which of the five places, b its height over the ground, v how fast it moves}, or null */
+function pcBox() {
+  const h = G.md && G.md.hl; if (!h || h.k != 'hover' || !h.rs || h.r || h.i < 0 || !pcAir()) return null; const p = heliPlace(h.i); if (!p || G.t <= h.rs + heliRopeT(h, p) - .1) return null;
+  const C = pcTin(), B = pcTin(G.t - .08), D = C.bot; return {p: D, i: h.i, b: D[1] - terrainH(D[0], D[2]), v: dist(D, B.bot) / .08};
+}
+/* why e cannot open it just now, or '' */
+const pcWhy = (e, B) => B.v > PCAN.fast ? 'The canister is swinging too fast to open.' : B.b < PCAN.low ? 'The canister is too close to the ground to open.' : B.p[1] - e.pos[1] > PCAN.high * sizeOf(e) ? 'The canister hangs too high. Wait for it to come down.' : '';
 /* the work at i is done: whoever did it has the piece (nobody there any more: it lies there) */
 function pcGot(i, e) {
   const D = G.md, S = pcS(); if (D.d[i]) return;
@@ -189,19 +207,19 @@ function pcHelpEnd(H) {
   let b = null, bd = 1e9; for (const x of T) for (const h of L) { const d = dist2(h.pos, x.p); if (d < bd) { bd = d; b = [h, x] } }
   if (b) { knowGuess(knowOf(b[0]), b[1], 60, 0); D.nud = G.t + 100 }
 }
-/* won: all of them are in the box (a host from before: the living have them) */
+/* won: all of them are in the canister (a host from before: the living have them) */
 const pcAll = () => { const n = pcN(); return n > 0 && (pcAir() ? pcIn() : pcHave()) == n };
 
 /* ---------- in words ---------- */
 const pcCount = () => (pcAir() ? pcIn() : pcHave()) + ' of ' + pcN();
 const pcGoal = mon => pcAir() ? mon ? 'They are after the pieces of a recorder, one under each blue smoke, and bring them to the red flares. Stop them.' : pcN() == 1 ? 'The last piece of the lost station\'s recorder is under the blue smoke. Get it and bring it to any red flares.' : 'The lost station\'s recorder is in ' + pcN() + ' pieces, one under each blue smoke. Bring them all to red flares, any of them.' : mon ? 'They are after the pieces of a recorder, one under each blue smoke. Stop them.' : 'The lost station\'s recorder is in ' + pcN() + ' pieces, one under each blue smoke. Get them all.';
-const pcHow = () => pcAir() ? 'Look for blue smoke. There is something to do there, and then a piece of the recorder is yours. Bring it to any of the five red flares and wait for the helicopter: it lets down a box for it. Bring one at a time or many at once. When all ' + (pcN() > 1 ? pcN() + ' ' : '') + 'are in, you have won. Whoever dies drops theirs, and no smoke shows where.' : 'Look for blue smoke. At each one there is something to do, and then a piece of the recorder is yours. In any order, and it helps to split up. When the living have all ' + pcN() + ', you have won. Whoever falls drops theirs: pick them up. A smoke burns on until somebody puts it out by hand.';
+const pcHow = () => pcAir() ? 'Look for blue smoke. There is something to do there, and then a piece of the recorder is yours. Bring it to any of the five red flares and wait for the helicopter: it lets down a canister. Pull its bottom out, put them in, and it closes. Bring one at a time or many at once. When all ' + (pcN() > 1 ? pcN() + ' ' : '') + 'are in, you have won. Whoever dies drops theirs, and no smoke shows where.' : 'Look for blue smoke. At each one there is something to do, and then a piece of the recorder is yours. In any order, and it helps to split up. When the living have all ' + pcN() + ', you have won. Whoever falls drops theirs: pick them up. A smoke burns on until somebody puts it out by hand.';
 function pcFx(ev) {
   const S = pcS(); if (!S) return;
   const me = G.me, by = ev.by && G.ents.find(h => h.id == ev.by), mine = !!by && by === me, who = mine ? 'You' : by ? cleanName(by.name) || 'Someone' : 'Someone', has = mine ? ' have ' : ' has ', nm = i => S.T[i] ? PC_NM[S.T[i].pc] : 'a piece', D = G.md;
   if (ev.e == 'smo') { (D.smT ||= {})[ev.i] = G.t; if (mine) say('The smoke is out.', 2.5); return }
   if (!me) return; const air = pcAir(), n = pcCount() + (air ? ' delivered.' : '.');
-  if (ev.e == 'pcv') { const L = ev.L || []; modeTone('done'); if (me.mon) { say('The helicopter has ' + n.replace(' delivered', ''), 3.5); return } const w = L.length == 1 ? nm(L[0]) : L.length + ' pieces'; say((mine ? 'You put ' : who + ' put ') + w + ' in the box. ' + n, 5); return }
+  if (ev.e == 'pcv') { const L = ev.L || []; modeTone('done'); if (me.mon) { say('The helicopter has ' + n.replace(' delivered', ''), 3.5); return } const w = L.length == 1 ? nm(L[0]) : L.length + ' pieces'; say((mine ? 'You put ' : who + ' put ') + w + ' in the canister. ' + n, 5); return }
   if (ev.e == 'pcd') { const L = ev.L || []; if (!L.length) return; const w = L.length == 1 ? nm(L[0]) : L.length == 2 ? nm(L[0]) + ' and ' + nm(L[1]) : L.length + ' pieces'; say(w[0].toUpperCase() + w.slice(1) + (L.length > 1 ? ' lie' : ' lies') + ' where ' + (mine ? 'you' : who) + ' fell' + (air ? '. No smoke marks it. ' : ', under blue smoke. ') + n, 6); return }
   if (ev.e == 'pcg') modeTone('done'); else modeTone('find', ev.i);
   if (me.mon) { say(air ? 'They have found a piece.' : 'They have ' + n, 3); return }
@@ -227,11 +245,11 @@ function pcList() {
 /* the results */
 const pcAllN = n => n == 1 ? 'The piece' : n == 2 ? 'Both pieces' : 'All ' + n + ' pieces';
 function pcEnd(R, line) {
-  const n = R.md.gn, g = R.md.gd, m = R.P.length, s = R.P.filter(p => p.ok).length;
+  const n = R.md.gn, g = R.md.gd, air = R.md.pc > 1, m = R.P.length, s = R.P.filter(p => p.ok).length;
   if (!line) return R.w == 'set' ? 'The recorder is whole' : R.w == 'lost' && s ? 'Pieces were still missing' : null;
   if (R.w == 'set') return pcAllN(n) + ' in ' + clk(R.t) + '. The station can be heard again' + (m > 1 && s < m ? ', by the ' + s + ' of ' + m + ' who lived.' : '.');
-  if (R.w == 'monster') return 'They found ' + g + ' of ' + n + ' pieces before ' + (R.M.length > 1 ? 'the monsters' : 'it') + ' got them all.';
-  if (R.w == 'lost') return (s ? 'Time was up with ' : 'Nobody was left, with ') + g + ' of ' + n + ' pieces found.';
+  if (R.w == 'monster') return (air ? 'They delivered ' : 'They found ') + g + ' of ' + n + ' pieces before ' + (R.M.length > 1 ? 'the monsters' : 'it') + ' got them all.';
+  if (R.w == 'lost') return (s ? 'Time was up with ' : 'Nobody was left, with ') + g + ' of ' + n + ' pieces ' + (air ? 'delivered.' : 'found.');
   return null;
 }
 
@@ -247,12 +265,12 @@ function pcMay(e, S, x, i) {
   if (G.t - HELP.t0 > HELP_T.left[hardOf()] && HELP.own < helpShare()) { HELP.own++; HELP.ownI = i; return true }
   return false;
 }
-/* what an AI person has on them they bring to the nearest flares they know of, and wait there for the box (modeAI). false: nothing to bring, or they know of none yet */
+/* what an AI person has on them they bring to the nearest flares they know of, and wait there for the canister (modeAI). false: nothing to bring, or they know of none yet */
 function pcBringAI(e, S, A, I, face, scan) {
   if (!S.air || !pcLoad(e).length) return false; const K = knowOf(e); let b = null, bd = 1e9;
   for (const x of S.air.T) { const q = K.T.get(kpK(x.p)), d = q ? dist2(q.p, e.pos) - (A.bri === x ? 60 : 0) : 1e9; if (d < bd) { bd = d; b = [x, q] } } if (!b) return false;
   const [x, q] = b, p = q.sure ? x.p : q.p, B = pcBox(), d = dist2(p, e.pos); A.bri = x; A.why = 'bring'; if (!q.sure) { knowMiss(K, x, e, .05); if (d < 5) { scan(); return true } }
-  if (B && S.air.T[B.i] === x && d < 60) { if (dist2(B.p, e.pos) > 1.5) go(e, I, B.p, e.en > 20, .9); else { face(B.p, .3); const u = interact(e); if (u && u.bx) I.use = e.usedE && !e.use ? 0 : 1 } return true }
+  if (B && S.air.T[B.i] === x && d < 60) { if (dist2(B.p, e.pos) > PCAN.arm - .15) go(e, I, B.p, e.en > 20, .7); else { face(B.p, .3); const u = interact(e); if (u && u.bx) I.use = e.usedE && !e.use ? 0 : 1 } return true }
   if (d > 6) go(e, I, p, d > 30 && e.en > 30, 3); else scan(); return true;
 }
 /* the smoke: whoever just did the work puts it out before they go on, unless something is after them; and one that somebody left
@@ -295,19 +313,29 @@ function pcMeshes() {
   for (const s of [-1, 1]) { box(m, [s * .124, Y, 0], [.005, .072, .089], I3, 26); box(m, [s * .07, Y + .01, .087], [.014, .016, .006], I3, 26) }
   box(m, [0, Y + .012, 0], [.127, .003, .087], I3, 26); box(m, [0, Y + .0695, -.01], [.07, .0012, .045], I3, L.BIRCH, {us: 2});
   m.tube([[-.045, Y, .088], [-.042, Y - .002, .118], [.042, Y - .002, .118], [.045, Y, .088]], [.006, .007, .007, .006], 6, 20, {ur: 1}); MS.pcCase = m.build();
-  /* the box the helicopter lets down: an open metal crate, orange at the corners, on four wires that meet at the rope's hook */
-  const b = new Mesh(), W = .46, D_ = .36, H_ = .42; box(b, [0, .025, 0], [W, .025, D_], I3, 26);
-  for (const s of [-1, 1]) { for (const y of [.12, .25, .38]) { box(b, [0, y, s * D_], [W, .035, .010], I3, L.PAINT, {us: 1.4}); box(b, [s * W, y, 0], [.010, .035, D_], I3, L.PAINT, {us: 1.4}) }
-    box(b, [0, H_ + .01, s * D_], [W + .02, .018, .018], I3, 26); box(b, [s * W, H_ + .01, 0], [.018, .018, D_ + .02], I3, 26);
-    for (const t of [-1, 1]) { box(b, [s * W, H_ / 2, t * D_], [.026, H_ / 2, .026], I3, 26); b.tube([[s * W, H_, t * D_], [s * .02, 1.28, t * .02]], [.006, .006], 5, 26, {ur: 1}) } }
-  b.tube([[0, 1.24, 0], [0, 1.31, 0], [0, 1.38, 0]], [.03, .045, .02], 8, 26, {ur: 1, cap: 26}); MS.pcBox = b.build();
+  /* the canister: a round steel tube, orange bands, a shackle on top for the cord; and its bottom with a handle under it, rods and a shelf for the pieces */
+  const b = new Mesh(), R = PCAN.r, N = 20, z0 = PCAN.len;
+  b.tube([[0, .012, 0], [0, .05, 0], [0, .56, 0], [0, .62, 0], [0, .66, 0]], [R, R, R, R * .86, R * .42], N, 26, {ur: 2, cap: 20});
+  for (const [y, t] of [[.05, .03], [.30, .045], [.52, .03]]) b.tube([[0, y - t, 0], [0, y, 0], [0, y + t, 0]], [R + .004, R + .006, R + .004], N, L.PAINT, {ur: 2});
+  for (const k of [0, 1, 2]) { const a = k * TAU / 3 + .5; box(b, [sin(a) * (R + .006), .30, cos(a) * (R + .006)], [.012, .24, .012], [cos(a), 0, -sin(a), 0, 1, 0, sin(a), 0, cos(a)], 26) }
+  b.tube([[-.04, .655, 0], [-.045, .71, 0], [-.02, .76, 0], [.02, .76, 0], [.045, .71, 0], [.04, .655, 0]], [.009, .009, .009, .009, .009, .009], 7, 26, {ur: 1}); b.tube([[0, .745, 0], [0, .79, 0], [0, .83, 0]], [.012, .022, .012], 8, 20, {ur: 1, cap: 20}); MS.pcCan = b.build();
+  const d = new Mesh(), H_ = PCAN.tray; d.tube([[0, -.022, 0], [0, -.012, 0], [0, .010, 0], [0, .014, 0]], [R * .95, R + .004, R + .004, R * .9], N, 26, {ur: 2, cap: 26}); d.tube([[0, H_ / 2 - .004, 0], [0, H_ / 2 + .004, 0]], [R * .86, R * .86], N, 20, {ur: 2, cap: 20});
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4; d.tube([[sin(a) * R * .8, .01, cos(a) * R * .8], [sin(a) * R * .8, H_, cos(a) * R * .8]], [.006, .006], 6, 26, {ur: 1}) }
+  d.tube([[-.055, -.018, 0], [-.05, -.055, 0], [.05, -.055, 0], [.055, -.018, 0]], [.008, .009, .009, .008], 7, L.PAINT, {ur: 1}); MS.pcTray = d.build();
 }
 const PC_DT = 1 / 60, PC_GONE = 24;   // (how long the last of the smoke goes on rising after it is put out)
-/* the box on its rope, with what is in it (drawn wherever the rope's end is: 54i) */
+/* the canister on its cord, its bottom as far out as whoever works at it has it, and what lies on that (drawn wherever the cord's end is: 54i) */
+const PC_SC = .42;   // (a piece out of its case, as it goes in: a palm wide)
+const pcSlot = k => [k % 2 ? .052 : -.052, .016 + (k % 4 > 1 ? PCAN.tray / 2 : 0), .01];
+let pcOut = 0, pcOutT = 0;
 function pcBoxShow(props, cam) {
   const V = HV.S, Q = V && V.rope, h = G.md && G.md.hl; if (!props || !Q || HV.film || !h || !h.dp || dist(Q.foot, cam) > 120) return; pcMeshes();
-  const y = h.yb || 0, q = qY(y), c = cos(y), s = sin(y), at = (u, v, w) => [Q.foot[0] + c * u + s * w, Q.foot[1] + v, Q.foot[2] - s * u + c * w]; props.push({m: 'pcBox', p: Q.foot, q, ts: 1});
-  for (let k = 0; k < min(h.bx || 0, 4); k++) props.push({m: 'pcCase', p: at(k % 2 ? .19 : -.19, .05 + (k > 1 ? .15 : 0), k % 2 ? .05 : -.06), q: qY(y + k * 1.2), ts: 1});
+  const C = pcTin(G.t, h, Q), n = C.n, a = acos(clamp(n[1], -1, 1)), l = hypot(n[0], n[2]) || 1, sn = sin(a / 2), q = qMul([n[2] / l * sn, 0, -n[0] / l * sn, cos(a / 2)], qY((h.yb || 0) + C.w)); let out = 0, L = null;
+  for (const e of G.ents) { const D = e.use && e.use.k == 'mode' && e.rig && e.rig.DO; if (D && D.on && D.task && D.task.k == 'can' && (D.op || 0) >= out) { out = D.op || 0; L = D.inB } }
+  const dt = clamp(T0 - pcOutT, 0, .1); pcOutT = T0; pcOut = out > pcOut ? out : damp(pcOut, out, 14, dt); if (pcOut < .003) pcOut = 0;
+  const base = madd(C.bot, n, -PCAN.tray * pcOut), at = k => add(base, qTurn(q, pcSlot(k))); props.push({m: 'pcCan', p: C.bot, q, ts: 1}, {m: 'pcTray', p: base, q, ts: 1}); if (!pcOut) return;
+  let k = 0; for (; k < min(h.bx || 0, 4); k++) props.push({m: 'pcCase', p: at(k), q: qMul(q, qY(k * .4)), s: [PC_SC, PC_SC, PC_SC], ts: 1});
+  for (const b of L || []) { const v = smooth(0, .14, T0 - b.t), s = at(k % 4); props.push({m: 'pcCase', p: b.p ? mix3(b.p, s, v) : s, q: qMul(q, qY(k * .4)), s: [PC_SC, PC_SC, PC_SC], ts: 1}); k++ }
 }
 function pcLights(S, cam, LC, parts, props, look) {
   if (S.air) pcBoxShow(props, cam);
