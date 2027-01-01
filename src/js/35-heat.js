@@ -102,12 +102,15 @@ void main(){
 
 /* how hot a body is: [head, torso, limbs, overall] */
 const HEATB = new WeakMap();
+/* how much of its warmth somebody dead still has: 1 at first, half after two minutes, next to nothing after seven. Heat sight and their
+   circle on the monster's map (86e) go by the same (owner message 446) */
+const bodyWarm = e => { const t = max(0, e.deadT || 0, e.deadAt != null ? G.t - e.deadAt : 0); return exp(-max(0, t - 20) / 140) };
 function heatVec(e) {
   let hd = 1, to = 1, li = 1, w = 1;
   if (e.gib) { if (!HEATB.has(e)) HEATB.set(e, T0); return [1, 1, 1, .62 * exp(-(T0 - HEATB.get(e)) / 70)] }
   if (e.of) e = e.of;/* a Skinwalker as a person is as cold as itself (53e) */
   if (e.mon) w = .95 * monHeat(e);
-  else if (e.state == 'dead') w = .82 * exp(-max(0, G.t - (e.deadAt ?? G.t)) / 75) + .04;
+  else if (e.state == 'dead') w = .82 * bodyWarm(e) + .04;
   if (!e.mon && typeof heatOf == 'function') {
     const r = heatOf(e);
     if (typeof r == 'number') hd = to = li = r;

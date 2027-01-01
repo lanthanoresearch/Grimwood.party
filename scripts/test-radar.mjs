@@ -28,6 +28,10 @@ await E(`__see([[0,-60,55],[100,20,1.5]])`); await pic('runner-out'); q = await 
 await E(`__see([[-60,60,40]],1);(()=>{const h=hunters()[0];h.state='dead';const e={...h,state:'ok',pos:[G.me.pos[0]+120,0,G.me.pos[2]-100],mz:null,fz:null,mg:null};radarKeep(h,e);G.ents[G.ents.indexOf(h)]=e;})();0`);
 const drawNow = `__x.setTransform(1,0,0,1,0,0);__x.clearRect(0,0,392,392);__x.save();__x.translate(196,196);{const me=G.me,k=182/270;radarPeople(__x,p=>[(p[0]-me.pos[0])*k,(p[2]-me.pos[2])*k],k,196)}__x.restore();0`;
 await E(drawNow); await pic('came-back'); ok((await J('__at(-60,60)'))[3] > 30, 'dead and back somewhere else: the circle where they died is still there'); await E(`G.t+=120;0`); await E(drawNow); ok((await J('__at(-60,60)'))[3] < 10, '  and gone a while later');
+/* the dead fade with the warmth of their body (owner message 446): nothing to see for a while, half after some minutes, then gone; one that is fading never makes a strong one stronger or cuts into it */
+{ const see = async (t, L) => { await E(`hunters().forEach(h=>{h.state='ok';h.mg=null;h.deadT=0;h.deadAt=null});{const h=hunters()[0];h.state='dead';h.deadT=${t};h.deadAt=G.t-${t}}__see(${L},1)`); return (await J('__at(0,-60)'))[3] }, A = '[[0,-60,50]]', v = []; for (const t of [0, 30, 120, 200, 300, 480]) v.push(await see(t, A));
+  ok(v[0] == one && v[1] > one * .9 && v[2] < one * .85 && v[2] > one * .4 && v[3] < v[2] && v[4] < one * .3 && v[5] == 0, `somebody dead fades slowly: ${v} (alive ${one})`);
+  const both = await see(200, '[[0,-60,50],[40,-60,50]]'), r = (await J(`(()=>{let m=0;for(let d=-3;d<=3;d+=.5)m=max(m,__at(50+d,-60)[3]);return m})()`)), far = (await J('__at(70,-60)'))[3]; await pic('fading'); ok(abs_(both - one) < 7 && abs_(far - one) < 7 && r < 100, `where it lies under somebody else's circle that one looks as always (${both}, ${far}; its line ${r})`); await E(`hunters().forEach(h=>h.state='ok');0`) }
 await E(`drawMap(G.me);0`); ok(!g.errs.length, 'the whole radar draws without a fault'); await g.close?.();
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);
 function abs_(v) { return Math.abs(v) }

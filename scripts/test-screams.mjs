@@ -28,7 +28,11 @@ const roarRate = async (d, group, build, n = 60) => g.E(`(()=>{const m=G.me,H=hu
   return c/${n}})()`);
 const r6 = await roarRate(6, 0, 0), r20 = await roarRate(20, 0, 0), r40 = await roarRate(40, 0, 0), r60 = await roarRate(60, 0, 0, 20);
 console.log(`roar, alone, average build: 6 m ${r6.toFixed(2)}, 20 m ${r20.toFixed(2)}, 40 m ${r40.toFixed(2)}, 60 m ${r60.toFixed(2)}`);
-ok(r6 > .55 && r6 > r20 && r20 > r40 && r60 == 0, 'roar screams fall off with distance and stop out of earshot');
+ok(r6 > .55 && r6 > r20 && r20 > r40 && r60 < r20, 'roar screams fall off with distance');
+/* (owner messages 448, 450) far off: who is alone often screams, in a big group one or two now and then */
+const far = await g.E(`(()=>{const m=G.me,H=hunters(),R=[];m.pos=[__O[0],terrainH(__O[0],__O[1]),__O[1]];for(const [n,d] of [[1,60],[2,60],[H.length,60],[H.length,12],[1,120]]){let c=0,top=0;for(let t=0;t<150;t++){H.forEach((o,i)=>{__put(o,i<n?d+i*.8:400+i*60,.3+i*.01);o.rfN=0;o.scrN=0;o.scrAt=null});monRoar(m);const k=H.slice(0,n).filter(o=>o.scrAt!=null).length;c+=k>0;top=max(top,k)}R.push([n,d,+(c/150).toFixed(2),top])}H.forEach(o=>{o.scrAt=null;o.rfN=0});return R})()`);
+console.log('a roar gets a scream (how many together, how far, how often, most at once):', JSON.stringify(far));
+ok(far[0][2] > .2 && far[1][2] > .2 && far[2][2] < far[0][2] * 1.3 && far[2][3] <= 2 && far[3][3] <= 2 && far[3][2] < .8, 'people alone or in pairs scream far off; of a big group two at the most, and mostly nobody');
 const g6 = await roarRate(6, 1, 0), h6 = await roarRate(6, 0, 1), l6 = await roarRate(6, 0, -1);
 console.log(`roar at 6 m: in a group ${g6.toFixed(2)}, alone heavy build ${h6.toFixed(2)}, alone light build ${l6.toFixed(2)}`);
 ok(g6 < r6 + .08, 'people together scream less than alone');

@@ -5,7 +5,7 @@ import { nodeNight } from './lib-node-sim.mjs';
 const seed = +process.argv[2] || 11; let bad = 0;
 for (const role of ['h', 'm']) {
   const N = nodeNight({ role, pre: 'SET.max=8;SET.mon=1', seed }), rows = [];
-  for (let i = 0; i < 20; i++) rows.push(JSON.parse(N.E(`(()=>{
+  for (let i = 0; i < 20; i++) rows.push(JSON.parse(N.E(`(()=>{clingTry=()=>false;/* (nobody catches the edge here: test-wells looks at that) */
     paused = false; const e = G.me, a = ${i} / 20 * TAU + .03, c = cos(a), s = sin(a);
     for (const q of G.ents) if (q !== e) { q.ai = null; q.pos = [0, terrainH(0, 0), 0] }
     /* out to the lip: the last ground before the drop */

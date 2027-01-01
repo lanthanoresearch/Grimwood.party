@@ -161,7 +161,7 @@ WIN.jobs = () => {
 function winKeep(m) { WIN.car = {v: new Float32Array(m.v), i: new Uint32Array(m.i), n: m.n}; return m }
 function winCar() { const m = new Mesh(), c = WIN.car; m.v = Array.from(c.v); m.i = Array.from(c.i); m.n = c.n; return m }
 /* the programs: handed over all at once, taken when the driver is done with them */
-WIN.progs = () => ({st: [SVS, SFS, WIN.A + ',WINTER'], stB: [SVS, SFS, 'BAKE,WINTER'], te: [TVS, TFS, 'WINTER'], wf: [WVS_FAR, WFS, 'WINTER'], wn: [WVS_NEAR, WFS, 'WINTER'], fall: [WFALLV, WFALLF, 'WINTER'], fn: [FSV, FNF, 'WINTER']});
+WIN.progs = () => ({st: [SVS, SFS, WIN.A + ',WINTER'], stB: [SVS, SFS, 'BAKE,WINTER'], te: [TVS, TFS, 'WINTER'], tp: [TVS, TFS, 'WINTER,PITS'], wf: [WVS_FAR, WFS, 'WINTER'], wn: [WVS_NEAR, WFS, 'WINTER'], fall: [WFALLV, WFALLF, 'WINTER'], fn: [FSV, FNF, 'WINTER']});
 /* winter is chosen somewhere (the setup, a lobby, a game about to start): begin */
 function winWant(n) { if (!gl || !MS.tree) return; const K = lookOf(n); if (!K) return; winSounds(); if (K.want) return; K.want = 1; K.L = K.jobs(); K.i = 0; WIN.busy = 1 }
 const winSounds = () => { if (!WIN.snd) { WIN.snd = 1; labStart(1) } };   // (footsteps in snow: 60-audio)

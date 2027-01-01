@@ -8,7 +8,7 @@ const arg = (k, d) => +((process.argv.find(a => a.startsWith(k + '=')) || '').sl
 const seed = +process.argv[2] || 5, n = arg('places', 4); let bad = 0;
 for (const [who, h] of [['short', .827], ['tall', 1.173]]) for (const [how, low] of [['eyes', 0], ['eyes', 2], ['behind', 0], ['behind', 2], ['watched', 0]]) {
   const N = nodeNight({ role: 'h', pre: `ME.ap={...AP0,h:${h}};LB.players[0].ap=ME.ap;SET.max=4;SET.mon=1`, seed });
-  const rows = JSON.parse(N.E(`(()=>{
+  const rows = JSON.parse(N.E(`(()=>{clingTry=()=>false;/* (nobody catches the edge here: test-wells looks at that) */
     canvas = { clientWidth: 1280, clientHeight: 720, style: {} }; paused = false; S.fp = ${how == 'eyes'}; const dt = 1 / 30, out = [];
     let e = G.me; ${how == 'watched' ? 'e=G.ents.find(q=>q!==G.me&&!q.mon);e.ap={...G.me.ap};' : ''}
     for (const q of G.ents) { q.ai = null; if (q !== e) q.pos = [0, terrainH(0, 0), 0] }

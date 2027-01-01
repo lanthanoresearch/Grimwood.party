@@ -42,7 +42,7 @@ function fallBlood(h, d) {
 function bloodDead(h, how) {
   const b = bloodOf(how), own = cutOpen(b), was = bleeding(h) ? .55 : 0, k = max(b, was);
   h.gore = own ? 1 : min(1, (h.gore || 0) + b);
-  if (/^(fell|over)$/.test(how) && rimOver(h.pos)) return;/* nothing has hit anybody in mid-air */
+  if (/^(fell|over)$/.test(how) && farDown(h.pos)) return;/* nothing has hit anybody in mid-air */
   if (own || was) emit('blood', {p: h.pos, r: 1.5 * k});
   /* from the nose or the mouth: beside the head, once it lies still (deadBlood) */
   else if (b > .02) { noseBleed(h, how == 'fell' || how == 'over' ? .4 : .5 + b); h.nosR = .06 + .7 * b }
@@ -50,7 +50,7 @@ function bloodDead(h, how) {
 /* each step of a dead person */
 function deadBlood(h) {
   if (!h.nosR || h.deadT < 2.4) return; const P = h.rig && h.rig.w, r = h.nosR; h.nosR = 0;
-  if (P && P.hea && !rimOver(h.pos)) emit('blood', {p: [P.hea[0], P.hea[1], P.hea[2]], r});
+  if (P && P.hea && !farDown(h.pos)) emit('blood', {p: [P.hea[0], P.hea[1], P.hea[2]], r});
 }
 /* how red the edges of the view go when it goes badly for you: only as red as you are bloody. Anything else darkens it */
 const bloodView = e => !e ? 0 : !e.mon && bleeding(e) ? 1 : !e.mon && (e.drown || (e.cold || 0) >= 1) ? 0 : clamp(((e.gore || 0) - .03) * 5);

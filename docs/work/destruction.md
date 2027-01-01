@@ -63,3 +63,9 @@ test-houses-fall. Pictures: `node scripts/shots-falling.mjs only=cut,fall,run,be
 - **Not built.** The silo stands whatever happens to its walls (its roof and stairs break). The computer's people do not use a felled tree as a
   bridge (natural logs and the dead trees over the water they do). A kept night looked at later shows its bodies, not the fallen trees or
   houses (nor did it show the holes before). The snow on a roof is gone from the first hole on, as before.
+
+## Wells, pits and holding on (owner messages 444, 447, 448)
+- `22h-wells.js`: a well is a hole 14 m deep (WELL). Broken it leaves a pit twice as wide, for the whole night. Nothing extra goes over the wire: the hole follows from the well being broken. `surf` knows the bottom; creatures stand over it (`surf.nh`), only their feet go in.
+- Creatures do not fit. An AI one walks round it; who plays one may put a foot in. Faster than 3.4 m/s with its middle over the pit it falls its length (`45c-cling.js`, moveBody).
+- `45c-cling.js`: holding on to an edge (wells, pits, the end of the world). CLG has all numbers. Goes over the wire in slot 12 of packCross.
+- Tests: test-wells (parts). Pictures: shots-wells.

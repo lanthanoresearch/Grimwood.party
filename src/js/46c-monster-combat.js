@@ -423,7 +423,7 @@ function grabStep(m, a) {
 }
 function monSeize(m, H) {
   H.gs = heldSide(m, H); H.grabT0 = G.t; m.vd = null; m.fnT = 0;/* how they were: 46f */
-  cancelAct(H); H.lad = null; H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
+  cancelAct(H); H.lad = null; H.clg = null; H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
   setState(H, 'held'); H.grabP = [...H.pos]; m.vic = H.id; m.kv = null; m.fatal = false; m.ht = 0;
   setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5, gs: H.gs}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
   H.scrN = 0; scream(H, 1); emit('snd', {n: 'growl', p: m.pos, id: m.id});
