@@ -1266,3 +1266,13 @@ missing above. They are newer than message 54 or were sent between the numbered 
 > Monsters hit harder with speed and movment. And they should crush a person with every step. It seems I can spin in circles, step on them a lot, but it won't count unless I'm running them over in a line of something. And the dot should still lock to a dead body for a while. So theres nothing that tells a monster that the persons dead. More realistic. It makes it where they either spend more time than they need to, or they leave one alive. And if you can't walk, don't have the getup button on screen. And make sure its all fun and realistic and good
 
 **430.** "Stats and update now too"
+
+**431.** (Jan 1, about 1:45 AM Central)
+
+> Also, make the flying at full speed faster. Slow is fine cause its like hover and moving, but fullspeed should be faster. Like way faster. Not as fast as the helicopter, but fast
+
+**432.** (Jan 1, about 1:40 AM Central)
+
+> Clicks shouldnt show the map for as long as they do, they should sound sharper? And they should still stack up for a bit of time, but not as long and you can go completely quiet, no auto clicks, but you won't be able to see. 
+>
+> Update

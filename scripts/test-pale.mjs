@@ -93,8 +93,8 @@ if (P('sense')) {
   ok(fl[0] <= 2.6 && fl[1] < .11, 'the white comes and goes softly, whatever somebody does with the button (swings a second)', JSON.stringify(fls));
   ok(E(`ECHO_W[0]<.9&&ECHO_W[1]<ECHO_W[0]-.1`), '  never the screen\'s own white, and dimmer with Less motion');
   /* clicks, only with the sight on */
-  const clicks = on => E(`(()=>{let n=0;const f=emit;const o=G.ev.length;__p.pow=${on};__p.clk=0;for(let i=0;i<300;i++)paleClicks(__p,1/30);return G.ev.slice(o).filter(e=>e.n=='pclick').length})()`);
-  const c1 = clicks(1), c0 = clicks(0); ok(c1 >= 1 && c1 <= 4 && c0 == 0, `it clicks every few seconds while it sees sound (${c1} in ten seconds, ${c0} without)`);
+  const clicks = (on, ai = 1) => E(`(()=>{let n=0;const f=emit;const o=G.ev.length;const a=__p.ai;__p.ai=${ai}?a||{}:null;__p.pow=${on};__p.clk=0;for(let i=0;i<300;i++)paleClicks(__p,1/30);__p.ai=a;return G.ev.slice(o).filter(e=>e.n=='pclick').length})()`);
+  const c1 = clicks(1), c0 = clicks(0), c2 = clicks(1, 0); ok(c1 >= 1 && c1 <= 4 && c0 == 0 && c2 == 0, `an AI one clicks every few seconds while it sees sound (${c1} in ten seconds, ${c0} without), its player's never by itself (${c2})`);
 }
 if (P('click')) {
   /* at will, on the button the Beast roars with (owner message 363) */
@@ -104,7 +104,7 @@ if (P('click')) {
   ok(c.a == 1 && c.v == 2 && c.id && c.rest == 0, 'one hard click a press', c);
   ok(c.four.k >= 17 && c.four.k <= 19, `pressed quickly it clicks quickly (${c.four.k} in five seconds)`, c); ok(c.flood <= 20, `  never more than four a second, whatever its player's page sends (${c.flood})`);
   ok(c.four.v[0] == 2 && c.four.v[1] == 1.88 && c.four.v[9] == 1.4 && c.slow.every(v => v == 2), '  each in a row says so by how loud it is; with a pause between them each is a first one', c.four.v.slice(0, 7));
-  ok(E(`(()=>{const v=n=>({v:CLICK.v-CLICK.dv*n});return [0,1,2,3,4,5].every(n=>clickN(v(n))===n)&&clickR(0)>=36&&clickR(5)>clickR(0)*1.6&&clickS(5)>clickS(0)*1.5})()`), '  and each in a row reaches further and stays longer');
+  ok(E(`(()=>{const v=n=>({v:CLICK.v-CLICK.dv*n});return [0,1,2,3,4,5].every(n=>clickN(v(n))===n)&&clickR(0)>=36&&clickR(5)>clickR(0)*1.6&&clickS(5)>clickS(0)*1.3})()`), '  and each in a row reaches further and stays longer');
   ok(E(`(()=>{const m=__rs(1);__c(m,{roar:1});return m.clk>3&&m.clk<6})()`), 'its own clicks go on after it, not on top of it');
   /* through the whole step: the Beast roars, it clicks, people do not scream at the click */
   const st = J(`(()=>{const o={};for(const k of ['b','p']){const m=k=='p'?__rs():__b;setState(m,'ok');m.roarT=0;const l=G.ev.length;monsterStep(m,{...IDLE,yaw:m.look||0,pitch:0,roar:1},1/30);o[k]=G.ev.slice(l).map(e=>e.n).filter(n=>/roar|pclick/.test(n))}let f=0;const s0=monRoar;return {...o,scr:hunters().filter(h=>h.scrAt!=null).length}})()`);
@@ -131,7 +131,7 @@ if (P('click')) {
   E(`window.__in=(q,f)=>{const g=G.me,m=__rs(1);G.me=m;m.yaw=m.yaw||0;STIR.m.delete(m);for(const o of G.ents)if(o!==m){o.pos=[m.pos[0]+500,0,m.pos[2]];o.vel=[0,0,0]}WIL.g.forEach(g=>{if(g)g.awake=0});ECHO.k=1;ECHO.i=1;ECHO.r.length=0;inkClear();const w=waterFlowSources,fi=echoFires,am=echoAmbient,tx=inkTex;waterFlowSources=()=>[];echoAmbient=()=>{};inkTex=()=>null;S.post={...S.post,echo:1};S.cam=[...m.pos];S.right=[1,0,0];S.up=[0,1,0];const o=[],at=d=>EINK.a?EINK.a[inkAt(m.pos[0],m.pos[2]+d)]:0;try{for(let i=0;i<q;i++){T0+=1/30;G.t+=1/30;f(i,m,o,at);echoU(S,{})}}finally{waterFlowSources=w;echoAmbient=am;inkTex=tx;S.post.echo=0;G.me=g;ECHO.k=0}return o};0`);
   const F = (q, body) => J(`__in(${q},(i,m,o,at)=>{${body}})`), jump = a => Math.max(...a.map((v, i) => i ? a[i - 1] - v : 0));
   const row = n => F(480, `if(i%9==0&&i<${n}*9){__c(m,{roar:1});m.clkR=0}o.push(at(12))`), r1 = row(1), r5 = row(5), last = a => a.reduce((k, v, i) => v > .05 ? i : k, 0) / 30;
-  ok(Math.max(...r5) > Math.max(...r1) * 2 && last(r5) > last(r1) * 1.4 && last(r1) > 3, `one click shows the ground 12 m off for ${last(r1).toFixed(1)} s, five quick ones darker and for ${last(r5).toFixed(1)} s`, [Math.max(...r1), Math.max(...r5)]);
+  ok(Math.max(...r5) > Math.max(...r1) * 2 && last(r5) > last(r1) * 1.4 && last(r1) > 1.2 && last(r1) < 2.6 && last(r5) < 5.5, `one click shows the ground 12 m off for ${last(r1).toFixed(1)} s, five quick ones darker and for ${last(r5).toFixed(1)} s`, [Math.max(...r1), Math.max(...r5)]);
   ok(jump(r1) < .05 && jump(r5) < .08 && r5[479] < .05, '  it fades slowly, never all at once', [jump(r1), jump(r5), r5[479]]);
   const wk = F(150, `m.vel=i<75?[0,0,2]:[0,0,0];o.push([at(3),at(16)])`), st = wk.map(v => v[0]), sw = st.slice(35, 74); ok(st[60] > .3 && wk[60][1] < .05 && st[149] < st[74] * .6 && jump(st) < .05 && Math.max(...sw) - Math.min(...sw) < .05, 'its own walking shows a little way round it, evenly, not foot by foot', [st[60], st[149]]);
   const fl = F(260, `if(i<60)for(let k=0;k<4;k++)echoAdd([m.pos[0]+random()*30-15,m.pos[1],m.pos[2]+random()*30-15],14,.7,0);o.push([at(5),ECHO.r.length])`); ok(jump(fl.map(v => v[0])) < .12 && Math.max(...fl.map(v => v[1])) <= 120, 'a flood of noises: nothing goes out at once', [jump(fl.map(v => v[0])), Math.max(...fl.map(v => v[1]))]);

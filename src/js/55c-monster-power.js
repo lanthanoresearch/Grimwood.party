@@ -10,7 +10,7 @@ const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'heat'}, 
 const MON_PWR = ['heat', 'echo', 'form', 'fly'];   // by kind of monster (39b-monsters)
 /* the other button of the monster's: its voice, by kind and by what the night lets it do. The Beast roars; the Pale One clicks to see (53b), and shrieks
    where there is no sound sight tonight */
-const CALLS = {screech: {n: 'Screech', ic: 'roar', w: 'Screech. Everybody near hears it, and some scream'}, roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click, again and again if you like: each one shows you more of the woods, and who moves. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
+const CALLS = {screech: {n: 'Screech', ic: 'roar', w: 'Screech. Everybody near hears it, and some scream'}, roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click. It shows you the woods for a moment, and who moves. A few in a row show more. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
 const callOf = m => CALLS[isShrike(m) ? 'screech' : !isPale(m) ? 'roar' : clicker(m) ? 'click' : 'shriek'];
 /* ... in words for the lists: in a night yours, in the menus both */
 const callWord = () => G.phase != 'menu' && G.me && G.me.mon ? callOf(G.me).n : 'Roar or click';

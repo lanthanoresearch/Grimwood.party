@@ -29,7 +29,8 @@ const MTYPES = [
   {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .8, fling: .8, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
   {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: .95, fling: 1, stag: .8, hear: 1, see: 1.6, heat: .15},
   {k: 'f', n: 'The Shrike', s: 'Flies', life: 450 / 700, run: 7.1 / 8.6, walk: .95, leap: .9, climb: 1, hit: .7, fling: .7, stag: 1.5, hear: 1, see: 1.6,
-    fly: {run: 10.7, walk: 5.5, glide: 5.5, beat: 2.3, soar: 8.5, crash: [6.5, 8.5], up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 20], miss: 1.6,
+    /* run: at full speed, far faster than anybody runs, slower than the helicopter (message 431); low: an AI one between the trees */
+    fly: {run: 22, low: 10.7, walk: 5.5, glide: 5.5, beat: 3, soar: 8.5, crash: [6.5, 8.5], up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 20], miss: 1.6,
       hurt: [34, 88], hit: 1.1, struck: 50, carry: {run: 5.2, up: 3, high: 8, t: 7}}}
 ];
 /* the kinds that may be drawn by chance, by number, up to the last one that everybody's page knows */

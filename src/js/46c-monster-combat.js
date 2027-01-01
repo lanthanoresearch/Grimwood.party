@@ -226,6 +226,10 @@ function swipeBearing(a, t) {
 }
 /* whoever runs is easily thrown: any claw that catches them has them off their feet, one that takes them fully sends them flying, whichever
    monster's it is; and so has the next one whoever still reels from the last (owner messages 424, 426) */
+/* how much harder a blow lands for the speed it is brought with (owner message 429): only what goes toward them counts.
+   1 standing still, SPDK.max more at a full gallop. The charge, the leap and the feet have their own */
+const SPDK = {from: 2, to: 9, max: .4, kn: .3}, spdK = (m, H) => { const v = sub(H.pos, m.pos), r = max(.3, hypot(v[0], v[2])); return smooth(SPDK.from, SPDK.to, (m.vel[0] * v[0] + m.vel[2] * v[2]) / r) };
+const SPD_HOW = new Set(['claw', 'backhand', 'smash', 'grab', 'slam']);
 const runKn = (H, full, kn) => H.state == 'ok' && (hypot(H.vel[0], H.vel[2]) > 1.9 || (H.stum || 0) > .35) ? max(kn, full ? 1.15 : .95) : kn;
 /* this frame's slice of the arc: every hunter it passes through gets hit, once per swing */
 function swipeStep(m, a) {
@@ -273,6 +277,7 @@ function swipeStep(m, a) {
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at, 1, bloodOf(how)) } return }
+  if ((m.ground || isShrike(m) && wingOf(m).air) && SPD_HOW.has(how)) { const k = spdK(m, H); dmg *= 1 + SPDK.max * k; kn *= 1 + SPDK.kn * k }
   dmg *= mtOf(m).hit * monBlow(m); if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
   const K = mfOf(m, 'hit'), F = mtOf(m).fling || 1;
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = K.stop;/* hit-stop: its swing hangs for a moment on the impact */
@@ -575,33 +580,50 @@ function thrownImpact(m, h, dt) {
    plants it: swing over, or back from the air), whoever is lying under that sole takes its weight. Contact is the
    real foot (ankle to toes, from the rig) against the real body (the ragdoll's parts), not an area round the
    creature. The weight it brings: a step, more at a run, most from a leap. What is under it decides the rest:
-   the head, the chest, a limb (it breaks at a run or from a leap). Bodies already dead are only pushed down. */
+   the head, the chest, a limb (it breaks under a full step). A body takes it exactly as the living do: nothing tells them
+   apart (owner message 429). Each time a foot is put down counts once for everybody under it; a foot that stays on them while the creature turns or shifts on it grinds, and counts again (TRMP.turn, .go). */
+const TRMP = {r: .4, fast: .14, turn: .75, go: .45, gap: .16, walk: .8, run: .95, leap: 1.1};
 function trample(m) {
   m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */ if (m.topY != null) leapLands(m);/* 46f */
   const R = m.rig, W = R && R.w; if (!R || !R.ft || !W || !W.baL) return;
-  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'slam'/* (who it has just driven down lies under its own feet: once is enough) */ || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
+  const yw = m.yaw, dY = abs(wrapA(yw - (m.ftY ?? yw))), dP = m.ftP ? dist2(m.ftP, m.pos) : 0; m.ftY = yw; m.ftP = [...m.pos];
+  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'slam'/* (who it has just driven down lies under its own feet: once is enough) */ || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; m.ftOn = null; return }/* the deliberate stomp has its own blow (stompHit) */
   const was = m.ftWas || (m.ftWas = [0, 0, 0, 0]);
+  const on = m.ftOn || (m.ftOn = [0, 1, 2, 3].map(() => new Map()));
   const v = hypot(m.vel[0], m.vel[2]), run = smooth(2, 7, v);
   const leap = G.t - (m.landT ?? -9) < .3 ? clamp((m.landV || 0) / 9) : 0;
   /* its four contacts: two feet, and the knuckles of its long arms (it walks on them too) */
   for (let i = 0; i < 4; i++) {
     const S = i % 2 ? 'R' : 'L', foot = i < 2, F = foot ? R.ft[i] : R.hd && R.hd[i - 2];
     const down = !F ? 0 : foot ? (F.s < 0 && !F.air ? 1 : 0) : (F.ok && F.s < 0 ? 1 : 0), w = was[i]; was[i] = down;
-    /* it came down this frame: the end of a step, the end of a leap */
-    if (!down || w) continue;
+    if (!down) { on[i].clear(); continue }
+    /* (it came down this frame: the end of a step, the end of a leap) */
+    const fresh = !w, moved = dY * 1.2 + dP * TRMP.go; if (fresh) on[i].clear();
     const a = W[(foot ? 'an' : 'wr') + S], b = W[(foot ? 'ba' : 'ha') + S]; if (!a || !b) continue;
     const tip = madd(b, norm(sub([b[0], a[1], b[2]], a)), foot ? .18 : .08), sole = [a, tip];
     /* the weight it brings: a step, more at a run, most from a leap; the arms carry less of it than the legs */
-    const force = (.45 + .55 * run + 1.1 * leap) * (foot ? 1 : .7);
+    const force = (TRMP.walk + TRMP.run * run + (fresh ? TRMP.leap * leap : 0)) * (foot ? 1 : .7);
     for (const h of G.ents) {
       if (h.mon || h.state == 'held' || h.state == 'pinned' || !(h.state == 'down' || h.state == 'crawl' || h.prone || h.state == 'dead')) continue;
       if (dist2(h.pos, m.pos) > 9 || h.tmp > G.t && isShrike(m)) continue;   // (whom it has just come down on has had its weight: 46f)
       const P = h.rig && h.rig.w; if (!P || !P.hea) continue;
-      const hit = footOn(sole, h, P); if (!hit) continue;
+      const g = on[i].get(h.id); if (g != null && (g + moved < TRMP.turn)) { on[i].set(h.id, g + moved); continue }
+      const hit = footOn(sole, h, P, TRMP.r + TRMP.fast * max(run, leap)/* (it skids over more than its own length) */); if (hit && g == null && !fresh) { on[i].set(h.id, TRMP.turn * .5); continue }/* (they got under a foot that stood there already: nothing until it moves on them) */
+      if (!hit || (h.trT || -9) > G.t - TRMP.gap && !(leap > .25)) continue; h.trT = G.t; on[i].set(h.id, 0);
       emit('stomp', {id: h.id, p: hit.at, f: min(1.2, .35 + .5 * force), m: m.id});
-      if (h.state == 'dead') continue;
-      footStomp(m, h, hit, force, leap);
+      footStomp(m, h, hit, force, fresh ? leap : 0);
     }
+  }
+  runOver(m, run);
+}
+/* galloping right over somebody, a stride can carry both feet past them: it does not step over anybody at a run, it goes through them.
+   Called after the feet (trample) */
+function runOver(m, run) {
+  if (run < .35) return; const f = dirOf(atan2(m.vel[0], m.vel[2])), sole = [madd(m.pos, f, -.25), madd(m.pos, f, .3)];
+  for (const h of G.ents) {
+    if (h.mon || !(lowBody(h)) || h.state == 'held' || h.state == 'pinned' || dist2(h.pos, m.pos) > 2.5 || (h.trT || -9) > G.t - .4 || h.tmp > G.t && isShrike(m)) continue;
+    const P = h.rig && h.rig.w; if (!P || !P.hea) continue; const hit = footOn(sole, h, P, .42); if (!hit) continue; h.trT = G.t;
+    emit('stomp', {id: h.id, p: hit.at, f: .9, m: m.id}); footStomp(m, h, hit, TRMP.walk + TRMP.run * run, 0);
   }
 }
 /* a leap at someone lying on the ground comes down ON them (a pounce): while it is in the air, if where it will
@@ -617,7 +639,7 @@ function monPounce(m, dt) {
   const L = [m.pos[0] + m.vel[0] * T, 0, m.pos[2] + m.vel[2] * T], f = norm([m.vel[0], 0, m.vel[2]]);
   let best = null, bd = 9;
   for (const H of hunters()) {
-    if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
+    if (!canStrike(m, H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
     const P = H.rig && H.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : H.pos;
     const d = hypot(c[0] - L[0], c[2] - L[2]); if (d > min(bd, 3.2 * snapMul(m, H))) continue;
     /* only someone ahead of the leap, not behind where it took off */
@@ -626,13 +648,13 @@ function monPounce(m, dt) {
     bd = d; best = c;
   }
   if (!best) return;
-  const want = [(best[0] - m.pos[0]) / T, (best[2] - m.pos[2]) / T], dv = [want[0] - m.vel[0], want[1] - m.vel[2]], l = hypot(dv[0], dv[1]), cap = 7 * dt;
+  const want = [(best[0] - m.pos[0]) / T, (best[2] - m.pos[2]) / T], dv = [want[0] - m.vel[0], want[1] - m.vel[2]], l = hypot(dv[0], dv[1]), cap = 12 * dt;
   const k = l > cap ? cap / l : 1; m.vel[0] += dv[0] * k; m.vel[2] += dv[1] * k;
 }
 /* which part of a body lying there is under the sole (a segment, ankle to toes): {part, at} or null */
-function footOn(sole, h, P) {
+function footOn(sole, h, P, r = TRMP.r) {
   const [A, B] = sole, ab = [B[0] - A[0], 0, B[2] - A[2]], ll = max(1e-4, ab[0] * ab[0] + ab[2] * ab[2]);
-  let best = null, bd = .3;
+  let best = null, bd = r;
   for (const [n, a, b] of PARTS) {
     if (typeof n == 'number' && !h.limb[n]) continue;
     for (let k = 0; k <= 3; k++) {
@@ -647,16 +669,17 @@ function footOn(sole, h, P) {
 /* the weight of the foot on them */
 function footStomp(m, h, hit, force, leap) {
   const f = dirOf(m.yaw), dir = [f[0] * .4, -1, f[2] * .4], part = hit.part;
-  m.ate = G.t; h.tmp = G.t + .3;
+  m.ate = G.t; h.tmp = G.t + .3; if (m.ai && !m.human) force *= .62;/* (an AI one walks over people without meaning to) */
+  if (!alive(h)) { if (bodyThere(h)) bodyStruck(m, h, (part == 'torso' ? 14 : 18) + 26 * force, dir, hit.at); return }
   const how = leap > .25 ? 'pounce' : 'trample';
   if (part == 'head') {
     /* a leap onto the head, or a gallop across it, ends it */
     if (leap > .45 || force > 1.25 && random() < .5) { h.lastMon = m.id; h.life = 0; emit('mhit', {p: hit.at, d: [0, -1, 0], n: 1.4, id: m.id, h: h.id}); emit('snd', {n: 'crunch', p: hit.at}); killH(h, 'stomp'); return }
-    monHitH(m, h, 18 + 26 * force, dir, .2, how, hit.at);
-  } else if (part == 'torso') monHitH(m, h, 12 + 22 * force, dir, .2, how, hit.at);
+    monHitH(m, h, 20 + 30 * force, dir, .2, how, hit.at);
+  } else if (part == 'torso') monHitH(m, h, 12 + 26 * force, dir, .2, how, hit.at);
   else {
-    monHitH(m, h, 5 + 7 * force, dir, .15, how, hit.at);
-    if (alive(h) && (force > .85 || leap > .2)) { breakLimb(h, part); emit('snd', {n: 'snap', p: hit.at}); if (h.life <= 0) killH(h, how) }
+    monHitH(m, h, 7 + 9 * force, dir, .15, how, hit.at);
+    if (alive(h) && (force > .75 || leap > .2)) { breakLimb(h, part); emit('snd', {n: 'snap', p: hit.at}); if (h.life <= 0) killH(h, how) }
   }
   if (alive(h)) { if (h.state == 'crawl' && force > .8) { setState(h, 'down'); h.deadDir = 1 } h.stun = max(h.stun || 0, .8 + .5 * force); h.dz = min(1.5, (h.dz || 0) + .2 + .2 * force) }
 }

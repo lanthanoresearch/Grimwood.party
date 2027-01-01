@@ -6,7 +6,7 @@
    and evenly, the louder it was the later (87b-echo-ink): nothing goes out at once.
    Whoever moves or makes themselves heard stands in it as a dark ember-red figure, the only thing with a colour, as strong
    as they stir (stirOf, 53e-stir). Whoever keeps still and quiet is not there at all: no figure, no gap, no shadow. So are
-   the dead, and things lying about. It clicks with its tongue every few seconds (53b paleClicks), and as often as its player likes: each
+   the dead, and things lying about. It clicks with its tongue as often as its player likes, never by itself (53b paleClicks): each
    click in a row shows more, from further off, and for longer. With the sight off the white comes up for those clicks and goes again
    (ECHO.pk). A noise off to the side darkens that edge of the screen.
 
@@ -55,11 +55,11 @@ function stirEar(e) {
   if (by) stirNoise(by, e.type == 'shot' ? 110 : (ECHO_SND[e.n] || [0])[0] * min(1, e.v ?? 1));
 }
 /* a click at will: how many quick ones came before it travels in how loud it is (53b CLICK). Each in a row reaches further and stays longer */
-const clickN = e => clamp(round((CLICK.v - e.v) / CLICK.dv), 0, CLICK.row), clickR = n => 38 + 6 * n, clickS = n => 2.3 + .4 * n;
+const clickN = e => clamp(round((CLICK.v - e.v) / CLICK.dv), 0, CLICK.row), clickR = n => 38 + 6 * n, clickS = n => .8 + .1 * n;
 /* every sound there is, on every page alike (the fx hook sees them all) */
 function echoEv(e) {
   const me = G.me, hard = e.type == 'snd' && clickHard(e); if (!e.p) return;
-  if (hard) { const by = ent(e.id); if (by) by.clkAt = T0; if (by && by === me && isPale(me)) { if (!(me.pow > 0)) ECHO.pk = T0 + CLICK.see + .35 * clickN(e); if (!(G.pwN > T0)) { G.pwN = T0 + 60; say('They can hear you click.', 3.2) } } }
+  if (hard) { const by = ent(e.id); if (by) by.clkAt = T0; if (by && by === me && isPale(me)) { if (!(me.pow > 0)) ECHO.pk = T0 + CLICK.see + .2 * clickN(e); if (!(G.pwN > T0)) { G.pwN = T0 + 60; say('They can hear you click.', 3.2) } } }
   if (!echoOn()) return;
   if (e.type == 'shot') { echoAdd(e.p, 110, 1.3, 1); return }
   if (e.type == 'smash') { echoAdd(e.p, 30, .8, 4); return }

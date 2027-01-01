@@ -48,8 +48,8 @@ function palePow(m, A, h, K, d) {
 /* what the AI's senses make of h: eyes, or the sight that is no sight; for a moment after a click at will both */
 let monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
 /* ---------- its clicks ----------
-   While it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). And it can
-   click at will, on the button the Beast roars with (owner messages 363, 378): as often as the button is pressed, up to nearly four a second. The first
+   An AI one clicks with its tongue every few seconds while it listens like that, and the clicks show it the woods (87c-echo). Its player does all
+   the clicking (owner message 432): without, it is silent, and there is nothing but the white and what makes a noise of its own. It clicks at will, on the button the Beast roars with (owner messages 363, 378): as often as the button is pressed, up to nearly four a second. The first
    goes a little further than its own; each one more in a row reaches further, shows more and stays longer (87c clickR), up to row of them.
    With its sight off the white comes up for those clicks and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed and
    no longer reach than its poor eyes have, so switching it on still pays.
@@ -58,7 +58,7 @@ let monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) 
    gap: seconds between two at will, whatever is pressed (the host says when: more never goes over the network); a press up to early before that is
    kept. show: how long its AI knows by one what its sight would have shown it; see: how long the white stays for one. v: how loud, which is
    also how everybody knows one (over 1.2), less by dv for each before it in a row: soon is the longest pause that still counts as one */
-const CLICK = {gap: .27, early: .2, soon: 1.1, row: 5, show: 2, see: 2.2, v: 2, dv: .12, hear: 44};
+const CLICK = {gap: .27, early: .2, soon: .8, row: 5, show: 1.5, see: 1.5, v: 2, dv: .12, hear: 44};
 const clicker = m => isPale(m) && monSightOn(m);
 function paleClicks(m, dt, I) {
   if (!isPale(m)) return; m.clkR = max(0, (m.clkR || 0) - dt); m.clkJ = max(0, (m.clkJ || 0) - dt);
@@ -69,7 +69,7 @@ function paleClicks(m, dt, I) {
     m.clkQ = 0; m.clkR = CLICK.gap; m.clkJ = .16; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
     emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: round((CLICK.v - CLICK.dv * n) * 100) / 100}); return;
   }
-  if (!(m.pow > 0)) return;
+  if (!(m.pow > 0) || !m.ai || m.human) return;   // (its player's never clicks by itself: silent for as long as they like, and blind)
   m.clk = (m.clk ?? 3) - dt; if (m.clk > 0) return;
   m.clk = 3.4 + random() * 2.2; emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: m.crouch ? .4 : .9});
 }

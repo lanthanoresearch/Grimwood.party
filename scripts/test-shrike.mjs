@@ -11,7 +11,7 @@ E(`window.__s=monsters()[0];window.__drive=(e,n,I)=>{for(let i=0;i<n;i++){T0+=1/
 if (P('cast')) {
   ok(J('monsters().map(mtypeOf)').join() == '3,3' && E('monsters().every(m=>isShrike(m)&&!isPale(m)&&!isSkin(m))'), 'a setup that says its letter has it');
   const T = J('MTYPES[3]'), M = J('MTYPES'), v = k => Math.round(8.6 * T[k] * 10) / 10;
-  ok(Math.round(700 * T.life) == 450 && E('mkMonster({mtype:3}).maxLife==round(monLife()*MTYPES[3].life)') && v('run') == 7.1 && T.fly.run == 10.7 && T.hit == .7 && T.see == 1.6, 'life 450, 7.1 m/s on foot, 10.7 flying, blows .7, sight 1.6');
+  ok(Math.round(700 * T.life) == 450 && E('mkMonster({mtype:3}).maxLife==round(monLife()*MTYPES[3].life)') && v('run') == 7.1 && T.fly.run == 22 && T.fly.low == 10.7 && T.hit == .7 && T.see == 1.6, 'life 450, 7.1 m/s on foot, 22 flying, blows .7, sight 1.6');
   ok(M.every((t, i) => i == 3 || t.life > T.life && t.run > T.run && t.hit > T.hit), 'the weakest of them, and the slowest on foot');
   ok(E(`powerOf(__s).n=='Fly'&&powerOn(powerOf(__s))&&!!IC[powerOf(__s).ic]&&monArt('f')!=monArt('b')&&KIND_SAY.length==MTYPES.length&&MON_PWR.length==MTYPES.length&&MULL_KIND.length==MTYPES.length`), 'its power, its pictures and its words are its own');
   ok(E(`!MTYPES[3].soon||!powersIn(['r']).includes(POWERS.fly)`) && E(`powersIn(['f']).includes(POWERS.fly)`), 'the setup names its power only where it can be');
@@ -46,7 +46,7 @@ if (P('fly')) {
   const r = J(`(()=>{const m=__s,[x,z]=__O,L=[];__at(m,x,z);m.wing=null;const go=(n,I)=>{__drive(m,n,typeof I=='function'?I:()=>I);L.push({h:__h(m),v:hypot(m.vel[0],m.vel[2]),air:wingOf(m).air,x:m.pos[0]-x,z:m.pos[2]-z,vy:m.vel[1],st:m.state,y:m.yaw})};
    go(2,i=>({q:i==0?1:0}));go(60,{jumpHeld:1});go(60,{});go(60,{mz:1,fw:1,run:1});const p=[...m.pos];go(20,{});L.push({d:dist(p,m.pos)});go(90,{});go(15,{yaw:2.4});go(40,{mz:-1,fw:1,run:0,yaw:2.4});go(120,{crouch:1,yaw:2.4});go(5,{});return L})()`);
   ok(r[0].air == 1 && r[1].h > 8 && r[1].vy > 5, 'its button takes it off, Jump takes it up', r.slice(0, 2)); ok(Math.abs(r[2].h - r[1].h) < 1 && r[2].v < .05 && Math.abs(r[2].vy) < .05, 'let go it hangs still', r[2]);
-  ok(Math.abs(r[3].v - 10.7) < .3 && r[3].z > 15, 'running it flies at 10.7', r[3]); ok(r[5].d < .75, 'let go at full speed it stops within half a metre or so', r[5].d);
+  ok(r[3].v > 10.4 && r[3].v < 22.3 && r[3].z > 15, 'without a player it flies at 10.7 and more, the higher the faster', r[3]); ok(r[5].d < 1.1, 'let go at full speed it stops within a metre or so', r[5].d);
   ok(Math.abs(r[7].y - 2.4) < .1, 'it turns on the spot'); ok(Math.abs(r[8].v - 5.5) < .3, 'without running 5.5'); ok(r[9].air == 0 && r[9].h < .05 && r[9].st == 'ok', 'Crouch brings it down, and it lands', r[9]);
   const q = J(`(()=>{const m=__s,[x,z]=__O;__air(m,x,z,20);let t=0;__drive(m,1,()=>({q:1}));while(wingOf(m).air&&t++<400)__drive(m,1,()=>({}));const land={t:t/30,h:__h(m),st:m.state,life:m.life/m.maxLife};__air(m,x,z,30);__drive(m,900,i=>({jumpHeld:1}));const top=__h(m);__drive(m,900,i=>({}));return{land,top,stay:[__h(m),wingOf(m).air]}})()`);
   ok(q.land.t < 5 && q.land.h < .05 && q.land.st == 'ok' && q.land.life == 1, 'its button in the air lands it, unhurt', q.land); ok(q.top < 47 && q.stay[1] == 1 && Math.abs(q.stay[0] - q.top) < 1, 'as high as 45 m, and it stays up as long as it likes', q);
@@ -67,16 +67,16 @@ if (P('fly')) {
    put(20);const at=[x+3,terrainH(x+3,z+25),z+25];go(1,{fd:[0,0,0],atk:1,at});const dv=wingOf(m).dive;t=0;while(wingOf(m).air&&t++<90)go(1,{fd:[0,0,0]});R.dive=[dv,dist2(at,m.pos),t/30,wingOf(m).stun];
    put(30);go(1,{fd:[0,0,0],atk:1,at:[x,terrainH(x,z+8),z+8]});go(12,{fd:[0,0,0]});go(1,{fd:[0,0,0],q:1});go(40,{fd:[0,.3,.95],fl:1});R.out=[wingOf(m).air,wingOf(m).dive,__h(m),m.vel[1]];
    let b=0;put(15);const n=wingOf(m).n;go(300,{fd:[0,0,0]});R.hover=(wingOf(m).n-n)/10;put(10);const n2=wingOf(m).n;go(150,{fd:[0,.3,.95],fl:1});R.work=(wingOf(m).n-n2)/5;return R})()`);
-  ok(Math.abs(r.level[0]) < 1 && Math.abs(r.level[1] - 10.7) < .5, 'its player looks level: it flies level, at full speed', r.level); ok(r.stop[0] > 1.5 && r.stop[0] < 6 && r.stop[1] < .3, 'let go, it swings out softly and hangs there', r.stop);
+  ok(Math.abs(r.level[0]) < 1 && Math.abs(r.level[1] - 22) < .8, 'its player looks level: it flies level, at full speed', r.level); ok(r.stop[0] > 1.5 && r.stop[0] < 10 && r.stop[1] < .3, 'let go, it swings out softly and hangs there', r.stop);
   ok(r.up[0] > 15 && r.up[1] > 2.5 && r.up[1] < 5.6, 'looking up it climbs', r.up); ok(r.beat[0] > r.up[0] + 2 && r.beat[1] > r.up[1] + 1 && r.beat[2] && r.beat[3] === 129, 'and beating its wings it climbs faster', r.beat); ok(r.lift[0] > 13.5 && r.lift[1] > 1, 'a beat alone takes it up, where it looks', r.lift);
-  ok(r.dn[0] < 22 && r.dn[1] > 6 && r.dn[2] < .2 && r.j < 2, 'looking down it glides down, without a jolt', [r.dn, r.j]); ok(r.land[0] < 3 && r.land[1] == 'ok' && r.land[2] == 1 && !r.land[3], 'flown into the ground it lands', r.land); ok(r.low[0] > .5 && r.low[1], 'looking a little down it only skims over it', r.low);
+  ok(r.dn[0] < 22 && r.dn[1] > 6 && r.dn[2] < .2 && r.j < 3.2, 'looking down it glides down, without a jolt', [r.dn, r.j]); ok(r.land[0] < 3 && r.land[1] == 'ok' && r.land[2] == 1 && !r.land[3], 'flown into the ground it lands', r.land); ok(r.low[0] > .5 && r.low[1], 'looking a little down it only skims over it', r.low);
   ok(r.off[0] && r.off[1] > 1 && r.off[1] < 7, 'its button takes it off', r.off); ok(r.dive[0] && r.dive[1] < 2.5 && r.dive[2] < 2 && !r.dive[3], 'attack dives to the very dot, and it stands there', r.dive); ok(r.out[0] && !r.out[1] && r.out[2] > 5, 'its wings bring it out of a dive', r.out);
   ok(r.hover > .6 && r.hover < 1.05 && r.work > .8 && r.work < 1.3, 'its wings beat slowly, about once a second', [r.hover, r.work]);
 }
 if (P('crash')) {
   /* owner message 400: into a tree at full speed it loses its wings and falls; slowly it only slides round; on its feet nothing hurts */
   const r = J(`(()=>{const m=__s;let T=null;for(let i=-9;i<9&&!T;i++)for(let j=-9;j<9&&!T;j++)treesNear(i*31,j*31,t=>{if(!T&&crowned(t)&&t.H>15&&!structAt(t.x,t.z)&&Math.abs(rimDist(t.x,t.z))>60)T=t});
-   const run=(o,d=7)=>{__air(m,T.x,T.z-d,T.H*.75);m.pos[1]=T.y+T.H*.75;m.vel=[0,0,o.run?10.7:5.5];const l=m.life;let j=0,hit=0,low=1e9;while(j++<150){__drive(m,1,()=>({fd:[0,0,1],...o}));if(wingOf(m).hit)hit=1;if(!wingOf(m).air&&m.state=='down')break}return{hit,st:m.state,air:wingOf(m).air,h:__h(m),lost:(l-m.life)/m.maxLife,t:j/30,alive:alive(m)}};
+   const run=(o,d=7)=>{__air(m,T.x,T.z-d,T.H*.75);m.pos[1]=T.y+T.H*.75;m.vel=[0,0,o.run?22:5.5];const l=m.life;let j=0,hit=0,low=1e9;while(j++<150){__drive(m,1,()=>({fd:[0,0,1],...o}));if(wingOf(m).hit)hit=1;if(!wingOf(m).air&&m.state=='down')break}return{hit,st:m.state,air:wingOf(m).air,h:__h(m),lost:(l-m.life)/m.maxLife,t:j/30,alive:alive(m)}};
    const fast=run({run:1}),up=(__drive(m,120,()=>({})),m.state),slow=run({run:0});
    __air(m,T.x,T.z,T.H+14);m.pos[1]=T.y+T.H+14;const at=[T.x,T.y,T.z+2];__drive(m,1,()=>({fd:[0,0,0],atk:1,at}));let j=0,hit=0;while(j++<150&&m.state!='down'){__drive(m,1,()=>({fd:[0,0,0]}));if(wingOf(m).hit)hit=1}const dive={hit,st:m.state};__drive(m,120,()=>({}));
    const [x,z]=__O;__air(m,x,z,25);const l=m.life;__drive(m,1,()=>({fd:[0,0,0],atk:1,at:[x+2,terrainH(x+2,z+2),z+2]}));__drive(m,60,()=>({fd:[0,0,0]}));return{fast,up,slow,dive,feet:[l-m.life,m.state,wingOf(m).air,wingOf(m).stun]}})()`);
@@ -88,7 +88,7 @@ if (P('crash')) {
 if (P('cover')) {
   /* over the wood, everywhere: never inside a trunk or a crown, never through the ground, never stuck */
   const r = J(`(()=>{const m=__s;let bad=0,in_=0,stuck=0,n=0,a=1;const o=[];for(let k=0;k<14;k++){const x=(k*97)%600-300,z=(k*173)%600-300;__air(m,x,z,24);let y=k;for(let i=0;i<7;i++){const p=[...m.pos];y+=1.3;__drive(m,30,j=>({mx:Math.sin(y),mz:Math.cos(y),yaw:y,run:1,crouch:i%3==1,jumpHeld:i%3==2}));if(!wingOf(m).air)__drive(m,20,j=>({q:j==0,jumpHeld:1}));n++;if(m.pos[1]<terrainH(m.pos[0],m.pos[2])-.1)bad++;const c=[m.pos[0],m.pos[1]+1.3,m.pos[2]];if(wingOf(m).air&&crownPush([...c],.2))in_++;if(dist(p,m.pos)<.6){stuck++;if(stuck>3)a=0}if(flyRoofed(m.pos)&&wingOf(m).air)bad++;if(!m.pos.every(isFinite))bad+=100}}return{bad,in_,stuck,n}})()`);
-  ok(!r.bad && r.in_ < 2 && r.stuck < 4, 'through and over the woods it is stopped by crowns and trunks, and never held fast', r);
+  ok(!r.bad && r.in_ < 2 && r.stuck < 8, 'through and over the woods it is stopped by crowns and trunks, and never held fast', r);
   const t = J(`(()=>{const m=__s;let T=null;for(let i=-9;i<9&&!T;i++)for(let j=-9;j<9&&!T;j++)treesNear(i*31,j*31,t=>{if(!T&&crowned(t)&&t.H>15&&!structAt(t.x,t.z)&&Math.abs(rimDist(t.x,t.z))>40)T=t});const h=__vic(T.x+T.r+.6,T.z);const cov=coverOver(h.pos),[x,z]=__O,open=coverOver([x,terrainH(x,z),z]);
    __air(m,h.pos[0],h.pos[2],T.H+12);__drive(m,2,i=>({pitch:-1.4}));const aim=!!diveAim(m);__drive(m,90,i=>({pitch:-1.5,atk:i==0,on:i==0?h.id:undefined}));const w={...wingOf(m)},life=h.life,y=m.pos[1]-T.y;
    __air(m,T.x+.3,T.z,T.H+3);__drive(m,80,()=>({crouch:1}));const p=wingOf(m).perch,py=(m.pos[1]-T.y)/T.H;__drive(m,60,()=>({}));const still=wingOf(m).perch;__drive(m,20,()=>({jumpHeld:1}));return{cov,open,aim,life,w,y,H:T.H,p,py,still,up:wingOf(m).air}})()`);

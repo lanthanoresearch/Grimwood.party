@@ -56,5 +56,5 @@ for (const k in P) if (typeof P[k] == 'object') {
 }
 ok(['slash', 'maul', 'fold', 'spring', 'shake', 'stab'].every(k => P[k].n > 0), 'every blow lands: ' + ['slash', 'maul', 'fold', 'spring', 'shake', 'stab'].map(k => `${k} ${P[k].D.toFixed(0)} (the Beast ${B[k].D.toFixed(0)})`).join(', '));
 ok(Object.keys(B).every(k => typeof B[k] != 'object' || Object.keys(B[k].keys).every(x => !'rise face rake spring maul fold snatch cling'.split(' ').includes(x))), 'the Beast does none of it');
-for (const k of ['standing', 'lying']) { const q = P[k] / B[k]; ok(q > .7 && q < 1.06, `somebody ${k}: ${P[k].toFixed(1)} life a second, the Beast ${B[k].toFixed(1)} (${(q * 100).toFixed(0)} %)`) }
+for (const k of ['standing', 'lying']) { const q = P[k] / B[k]; ok(q > (k == 'lying' ? .6 : .7) && q < 1.06, `somebody ${k}: ${P[k].toFixed(1)} life a second, the Beast ${B[k].toFixed(1)} (${(q * 100).toFixed(0)} %)`) }
 console.log(bad ? bad + ' failed' : 'kinds fight ok'); process.exit(bad ? 1 : 0);

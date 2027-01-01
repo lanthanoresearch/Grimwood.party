@@ -37,7 +37,7 @@ function skyWay(m, A, I) {
   const F = MTYPES[3].fly, w = wingOf(m), S = A.sk; if (!w.air || w.dive || m.anim && !m.anim.hit && m.anim.tg != null) return; let l = hypot(I.mx || 0, I.mz || 0), v = I.jumpHeld ? 1 : I.crouch ? -1 : 0; if (l < .05 && v < 1) return;
   const W = S.way || (S.way = {t: 0, s: 1}), a0 = l < .05 ? m.yaw : atan2(I.mx, I.mz);
   if (!(W.t > G.t && W.t < G.t + .2) || abs(wrapA(a0 - W.a0)) > .5 || W.v0 != v) {
-    const o = add(m.pos, [0, flyMid, 0]), run = I.run && w.k >= 1, sp = l < .05 ? 0 : run ? F.run : F.walk * min(1, l); let b = null;
+    const o = add(m.pos, [0, flyMid, 0]), run = I.run && w.k >= 1, sp = l < .05 ? 0 : run ? flyFast(m, I) : F.walk * min(1, l); let b = null;
     const look = (a, u, c, r) => { const q = a == null ? [0, u * F.up, 0] : [sin(a0 + a) * (r || sp || F.walk), u > 0 ? F.up : u * F.down, cos(a0 + a) * (r || sp || F.walk)], n = len(q), L = a == null ? 6 : n * (run ? 1.25 : 1), f = skyFree(o, mul(q, 1 / n), L), s = c + 2.2 * (1 - f / L); if (!b || s < b.s) b = {s, a, u, f, k: f / L}; return f >= L - .01 };
     if (!look(l < .05 ? null : 0, v, 0)) for (const [a, c] of [[0, .3], [.45, .45], [-.45, .47], [.9, .85], [-.9, .87], [1.5, 1.2], [-1.5, 1.22], [2.4, 1.7], [-2.4, 1.72]]) { if (b && b.s <= c) break; for (const u of v ? [v, 0, 1] : [0, 1]) if ((a || u != v || l < .05) && look(a * W.s, u, c + (u != v ? .1 : 0))) break }
     if (b.a < 0 == W.s > 0 && b.a) W.s = -W.s; Object.assign(W, {t: G.t + .12, a0, v0: v, a: b.a, u: b.u, k: b.k, f: b.f});
