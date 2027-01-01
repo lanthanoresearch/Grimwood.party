@@ -61,7 +61,7 @@ function pinged(m, e, pos, wait = 0) {
   }
   return b;
 }
-function pingMeets(p, q, h) { const a = add(p, [0, 2, 0]), b = add(q, [0, h, 0]); return los(a, b) && !wallCut(a, b) }
+function pingMeets(p, q, h) { const a = add(p, [0, 2, 0]), b = add(q, [0, h, 0]); return los(a, b) && !wallCut(a, b) && !covered(a, b) }   // (covered: cloth of a tent, boards of a bed)
 /* does somebody who sees sound see e right now? near: touching is knowing */
 const stirred = (m, e) => stirOf(e) > .06 || pinged(m, e) > .15 || e.id === m.vic || dist(m.pos, e.pos) < 1.25;
 /* a monster that sees sound, with that sight on, and h still and silent: h is not there for it */

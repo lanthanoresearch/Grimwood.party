@@ -164,12 +164,17 @@ function echoBodies(S, R, VP) {
   /* (leaves and branches between the camera and its own back hide nobody: without ink there is nothing to see that they are in the way) */
   const [W, H] = R.ebw, cam = S.cam, me = G.me, thru = clamp(dist(cam, add(me.pos, [0, 2, 0])) * .85, .6, 5); maskOpen(R.ebf, W, H); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT);
   const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => max(echoFig(e, echoAmt(echoStir(e), dist(e.pos, me.pos))), .95 * pinged(me, e, null, 1)); gl.useProgram(P.p); setU(P, HU);
-  for (const e of G.ents) {
-    if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
-    HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
-    if (e.echoL && e.echoL.length && dist(e.pos, cam) < 60) maskProps(e.echoL, () => -a, HU);
+  const L = []; for (const e of G.ents) { if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a >= .02) L.push([e, a]) }
+  const W_ = new Map(), wild = (q, d) => { let a = W_.get(q); if (a === undefined) W_.set(q, a = max(echoFig(q, echoAmt(echoWild(q), d)), .95 * pinged(me, q, [q.o.x, terrainH(q.o.x, q.o.z), q.o.z], 1))); return a };
+  /* whoever is hardly heard first, then those who are, over them: a faint one in front cuts no hole into a loud one behind */
+  for (const lo of [true, false]) {
+    if (!lo) gl.clear(gl.DEPTH_BUFFER_BIT);
+    for (const [e, a] of L) {
+      if (a < .2 != lo) continue; HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
+      if (e.echoL && e.echoL.length && dist(e.pos, cam) < 60) maskProps(e.echoL, () => -a, HU);
+    }
+    fenced('wild echo', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, HU, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110, (q, d) => { const a = wild(q, d); return a < .2 == lo ? a : 0 }) });
   }
-  fenced('wild echo', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, HU, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110, (q, d) => max(echoFig(q, echoAmt(echoWild(q), d)), .95 * pinged(me, q, [q.o.x, terrainH(q.o.x, q.o.z), q.o.z], 1))) });
   maskShut(); gl.disable(gl.DEPTH_TEST);
 }
 /* what the composite pass is told: nothing at all for anybody else (uEcho 0) */
