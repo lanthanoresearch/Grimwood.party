@@ -118,7 +118,7 @@ function flyGo(m, dt, down) {
     { const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e; if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
     const s = flyFloor(m.pos); if (m.pos[1] <= s + .04) { m.pos[1] = s; r.floor = 1; if (m.vel[1] < 0) { r.v = -m.vel[1]; m.vel[1] = 0 } if (down) break }
   }
-  const dm = len(m.vel); domeBody(m); if (len(m.vel) < dm - .5) { r.hit = 1; r.bang = max(r.bang, dm - len(m.vel)) }   // (the dome: 21e)
+  domeBody(m);   // (it slides along the dome: 21e; clear glass is no trunk, it does not knock it out of the air)
   m.ground = false; return r;
 }
 /* flown into a tree or a wall at speed (owner message 400): its wings fold, it is thrown back and falls, over and over, to the ground,
