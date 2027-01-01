@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01', date: '2027-01-01', title: 'The Shrike flies for real', items: [
+    'Playing the Shrike, you fly where you look: no more buttons for up and down. Its ability beats its wings, to climb and go faster. Attack dives at your dot.',
+    'Fly into a tree or a wall at speed and the Shrike wipes out: it falls, and that hurts. Landing on its feet never does.',
+    'Settings has a camera distance, one for people and one for monsters.',
+    'A random monster can leave out the ones you do not want. Look under Random when you set up a game.'
+  ]},
   {id: '2026-12-31v', date: '2026-12-31', title: 'The helicopter, falling trees, and Realistic mode', items: [
     'Escape has a search helicopter. It flies over the woods with its light and has to see you: wait by the flares, in the open, with a light. It lowers a rope and comes back for the rest.',
     'Every way a night can end has its own closing scene.',

@@ -115,3 +115,11 @@ The ground its wings keep out of (`rig.wg`) is the one it stands on: no deck or 
 `node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,made,secret]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/test-seekers.mjs parts=sky` (people up high), `node scripts/qa-mixed-nights.mjs kinds=fb mode=hunt close=1` (any monsters together, every mode), `node scripts/qa-mixed-page.mjs` (each kind in the real page), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
 nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/shots-shrike-strip.mjs` (strips: `only=off,fly,fall,miss,snatch,land,perch,own,hit,die,foot`), `node
 scripts/shots-shrike-three.mjs` (three real pages: who flies, who is hunted, who looks on), `node scripts/test-shrike-body.mjs`, `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.
+
+## Flying, as its player does it (owner messages 399 and 400)
+- No up or down to press. Forwards is where the camera looks (`I.fd`, 88t readInput), level within about six degrees; back and the sides too. Nothing pressed: it hovers. Slow until they run.
+- The ability (and Jump) beats its wings (`I.q`, `I.fl`): faster, climbs, also out of a dive while there is room. On the ground it takes off.
+- Attack dives at the very dot, onto its feet: no harm to it. Only a dive at somebody that misses leaves it lying there.
+- Into a trunk, a wall or a crown at speed (`fly.crash`): `flyCrash`, it tumbles down and both the blow and the fall hurt it, never to death.
+- Looking well down and going there close over the ground (or a tree top) is landing. An AI still says mx, mz, jumpHeld and crouch.
+- About one beat a second. The camera hangs as far off as from any monster; Settings has the distance.
