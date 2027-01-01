@@ -182,6 +182,7 @@ night(); live(people, .4); bye('Odd', 1); E('SENT.length=0');
   ok(!E(`inGamePeople().some(p=>p.left&&lvKick(p))`), 'nothing to remove about someone who left'); }
 /* nobody treats someone who is not there as if they were: no asking them for what they hold, and an ask under way is dropped */
 night(); live(people, .4);
+E(`{const o=${ent('Odd')};o.pos=[o.pos[0]+30,terrainH(o.pos[0]+30,o.pos[2]),o.pos[2]]}0`);   // (or it is Odd, close by, who can be asked)
 E(`{const m=${ent('Mara')},f=dirOf(G.me.look=G.me.yaw);m.tool={id:40999,k:'axe'};refreshHold(m);G.me.tool=null;refreshHold(G.me);m.pos=[G.me.pos[0]+f[0]*1.4,G.me.pos[1],G.me.pos[2]+f[2]*1.4]}0`);
 ok(E(`(x=>x&&x.h.name)(askFor(G.me))`) == 'Mara', '(Mara, next to me with an axe: I can ask her for it)');
 E(`askStart(G.me,${ent('Mara')},'tool');EVS.length=0`); bye('Mara', 1);
