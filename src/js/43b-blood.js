@@ -13,7 +13,7 @@ const BLOOD_BY = {
   wing: 1, peck: 1, sky: .4, dropped: .05, speared: 1, beaked: 1, ripped: 1, smothered: 0,
 };
 /* what is soft or light opens nothing (fists: a nose at most) */
-const BLOOD_SOFT = {none: .12, torch: .1, flash: .15, tq: 0, decoy: 0, med: 0, rounds: 0, shells: 0, fshell: 0, flare: 0, nvg: 0, thg: 0, duo: 0, armor: 0, body: 0};
+const BLOOD_SOFT = {none: .12, torch: .1, flash: .15, tq: 0, decoy: 0, med: 0, rounds: 0, shells: 0, rrounds: 0, fshell: 0, flare: 0, nvg: 0, thg: 0, duo: 0, armor: 0, body: 0};
 function bloodOf(how) {
   if (!how) return 0;
   if (/^bled/.test(how)) return 1;
@@ -21,7 +21,7 @@ function bloodOf(how) {
   const k = m[1]; return EDGED[k] ? 1 : how == 't_stick' ? .6 : k == 'boulder' ? .5 : BLOOD_SOFT[k] ?? .3;
 }
 /* the creature: what hit it (the kinds hurtMon is told) */
-const bloodMon = kind => /^(revolver|shotgun|lmg)$/.test(kind) ? 1 : 0;
+const bloodMon = kind => /^(revolver|shotgun|rifle|lmg)$/.test(kind) ? 1 : 0;
 /* skin is open */
 const cutOpen = k => k >= .55;
 /* a blow of d on somebody: what it leaves on them. full: how much of it a blow that opens skin would leave */

@@ -2,7 +2,7 @@
    What somebody picked is their look (ap), and one thing of a kind is picked at a time:
      head   hat, or sg 2 the helmet            face   f, or fg the goggles (1 night vision, 2 heat vision)
      top    top the shirt, ol over it          belt   so for when you are hurt, bo to pull out
-     hands  st the ordinary thing AND hp the gun: 1 revolver, 2 shotgun, always one of them; pg 1: the gun rather than the
+     hands  st the ordinary thing AND hp the gun: 1 revolver, 2 shotgun, 4 rifle, always one of them; pg 1: the gun rather than the
             ordinary thing. The guns are the only power items there are.
    A game says what people start with, in three ways and no more (opt.kit, startRule): anything they picked, no guns, or
    nothing. wornAp(ap, opt) is the answer for one night: a look whose st is the one thing in this person's hands and whose
@@ -75,12 +75,13 @@ function onePerKind(o) {
    No gun picked: the revolver, and the ordinary thing rather than it */
 function apNow(a) {
   if (!a || typeof a != 'object') return a;
-  const o = {...a}, n = k => floor(+a[k]) || 0, old = a.pg == null, hp = n('gn') || n('hp'), st = n('st'), gun = hp == 1 || hp == 2;
+  const o = {...a}, n = k => floor(+a[k]) || 0, old = a.pg == null, hp = n('gn') || n('hp'), st = n('st'), gun = hp == 1 || hp == 2 || hp == 4;
   if (n('sg') == 1 || n('sg') == 3) { if (!n('fg')) o.fg = n('sg') == 1 ? 1 : 2; o.sg = 0 }
   if (n('op') == 1 || n('op') == 2) o.ol = n('op') == 1 ? 2 : 6;
   if (n('bp') > 0) o.so = 2;
   if (old) o.pg = gun ? 1 : 0;
   if (st == 5 || st == 6) { if (!(old && gun)) o.hp = st - 4; o.pg = 1; o.st = 0 }
+  if (st == 16) { o.hp = 4; o.pg = 1; o.st = 0; return o }
   if (hp == 3 || st == 7) { if (!n('bo')) o.bo = 3; if (st == 7) o.st = 0 }
   if (st == 15) { if (!n('bo')) o.bo = 4; o.st = 1 }   // (a map that was carried in the hands now hangs on the belt)
   if (hp == 3) { o.hp = 1; o.pg = 0 }
@@ -103,7 +104,7 @@ function wornAp(ap, opt) {
   if (c[key]) return c[key];
   /* kit 9: everybody starts with the gun they chose for this loadout (hp), even if they meant to carry the other thing */
   const a = {...p}, gun = rule == START_GUN || rule == START_ANY && !!(p.pg || opt && opt.hunt);
-  if (gun) a.st = p.hp == 2 ? 6 : 5;
+  if (gun) a.st = p.hp == 4 ? 16 : p.hp == 2 ? 6 : 5;
   a.pg = gun ? 1 : 0;
   if (rule == START_NONE) { a.st = 1; a.so = a.bo = a.fg = 0 }
   else if (rule == START_TORCH || rule == START_FLASH || rule == START_FLARE) { a.st = 1; a.pg = 0 }

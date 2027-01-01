@@ -50,6 +50,7 @@ const CARRY={
  club:{name:'Bat',mass:1.0,spd:.99,sta:.99,noise:0},
  revolver:{name:'Revolver',mass:1.1,spd:.99,sta:1,noise:0},
  shotgun:{name:'Shotgun',mass:3.4,spd:.93,sta:.92,noise:.08},
+ rifle:{name:'Marksman rifle',mass:3.6,spd:.93,sta:.92,noise:.08},
  boulder:{name:'Boulder',mass:30,spd:.45,sta:.6,noise:.2},
  fork:{name:'Pitchfork',mass:2.2,spd:.97,sta:.95,noise:.03},
  bar:{name:'Crowbar',mass:1.5,spd:.99,sta:.98,noise:0},
@@ -71,7 +72,7 @@ const CARRY={
 /* item kinds in the simulation that go by another name here */
 const CARRY_OF={flash:'flashlight'};
 /* the start-kit choice in the character screen (APN.st order) */
-const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe','map'];
+const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe','map','rifle'];
 const featOf=(ap,k)=>((ap||AP0)[k]??featMid(k))-featMid(k);
 /* ---------- the body: height, build and wits (docs/work/body-build.md, owner messages 105-106) ----------
    ap.h  height as the rig's scale; what counts everywhere is the TRUE height, tallOf(ap): 1 is 1.76 m (5'9"), and it

@@ -400,7 +400,7 @@ DOK.swap = C => {
 };
 /* rounds pushed into a gun: it is brought up before the chest and tipped, the other hand goes to the belt and back to it, once or twice */
 DOK.load = C => {
-  const {u, P, D, e} = C, H = e.hold || [], i = H.findIndex(q => q && q.r == 'tool'); if (i < 0 || !P.che) return null; const j = 1 - i, s = sgOf(i), k = H[i].k, lg = k == 'shotgun' || k == 'lmg', h = [null, null], Y = [0, 1, 0], w = smooth(0, .2, u) * smooth(1, .82, u);
+  const {u, P, D, e} = C, H = e.hold || [], i = H.findIndex(q => q && q.r == 'tool'); if (i < 0 || !P.che) return null; const j = 1 - i, s = sgOf(i), k = H[i].k, lg = LONGG[k] || k == 'lmg', h = [null, null], Y = [0, 1, 0], w = smooth(0, .2, u) * smooth(1, .82, u);
   const g = add(P.che, add(mul(C.fw, lg ? .24 : .34), add(mul(C.lf, s * (lg ? .10 : .05)), [0, lg ? -.06 : .02, 0]))), n = lg ? add(mul(C.lf, -s * .75), add(mul(C.fw, .55), [0, .35, 0])) : add(mul(C.lf, -s * .55), add(mul(C.fw, .75), [0, .35, 0]));
   h[i] = {p: g, n, keep: 1, w}; const hip = add(P.pel, add(mul(C.lf, -s * .20), add(mul(C.fw, .08), [0, -.02, 0]))), m = madd(add(g, [0, lg ? -.05 : .045, 0]), norm(n), lg ? .06 : .02), v = doSeg(u, .12, .86) * 2, q = v - floor(v), z = v >= 2 ? 1 : smooth(.18, .62, q) * smooth(1.02, .86, q);
   if (okL(e, j) && (!H[j] || H[j].r == 'off')) h[j] = {p: mix3(hip, m, z), d: norm(add(mul(C.lf, s * .7), add(mul(C.fw, .3), [0, z > .5 ? .5 : -.7, 0]))), pm: z > .5 ? [0, lg ? 1 : -1, 0] : mul(C.lf, s), f: .75, w}; else h[i].n = add(n, [0, .3, 0]);

@@ -43,8 +43,8 @@ function aimUnder(e, O = CAMV.pos, D = CAMV.D) {
   const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id + '|' + G.t;
   if (UNDER.k == k) return UNDER.r;
   e = skinNow(e); const eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]);
-  const t0 = S.fp ? 0 : max(0, dot(sub(eye, O), D) + (e.mon ? .9 : .5)), r = aimRay(madd(O, D, t0), D, 70, e, e.mon ? .5 : .35, isPale(e) ? echoSees : null);
-  UNDER.k = k; return UNDER.r = {p: r.p, t: r.t + t0, who: r.who, open: r.t > 69};
+  const t0 = S.fp ? 0 : max(0, dot(sub(eye, O), D) + (e.mon ? .9 : .5)), r = aimRay(madd(O, D, t0), D, gunFar(e), e, e.mon ? .5 : .35, isPale(e) ? echoSees : null);
+  UNDER.k = k; return UNDER.r = {p: r.p, t: r.t + t0, who: r.who, open: r.t > gunFar(e) - 1};
 }
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
    the ground and props are stepped and refined to a few cm. Shots use it too (40-sim fire), so the dot and the bullet
@@ -61,7 +61,7 @@ function solidRay(o, d, maxT) {
     if (above < 0 || propHit(p, 0) || car && inCar(p)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
     if (!(t < maxT)) break;   // (this way round a length that is no number ends it too)
     prev = t;
-    t = min(maxT, t + (car ? .09 : propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
+    t = min(maxT, t + (car ? .09 : propsAt(p[0], p[2]).length ? .22 : min((t < 90 ? 1.1 : 1.1 + (t - 90) * .006) / hl, max(.3, above * .6))));
   }
   return tr;
 }

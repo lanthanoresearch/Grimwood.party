@@ -48,7 +48,7 @@ const POSES = [null,
     const m = mix3(L, R, .5), o = C.i ? 1 : -1; return {t: add(m, add([C.fw[0] * (.0 + .012 * o), .055 + .012 * o, C.fw[2] * (.0 + .012 * o)], mul(C.lf, C.sg * .085))), p: C.dc(1, -.35, -.3), f: C.dw(-.72, -.30, .63), n: C.dw(-.62, C.i ? .30 : -.3, -.65), c: .45};
   }},
   {k: 'kneel', name: 'Kneel', b: C => ({st: 0, kn: 1, lean: .10, twist: -.06, roll: .025, fwd: .02, hp: -.08, ft: [[.05, .33, .06], [.02, -.43, .0]]}), a: C => {
-    if (C.held && C.kd != 'light') return POKE[C.kd] || C.kd == 'shotgun' ? {t: C.gr(.36, .20, C.kd == 'shotgun' ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: onEnd(C, C.kd == 'shotgun' ? .58 : .86)} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
+    if (C.held && C.kd != 'light') return POKE[C.kd] || LONGG[C.kd] ? {t: C.gr(.36, .20, LONGG[C.kd] ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: onEnd(C, LONGG[C.kd] ? .58 : .86)} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
     if (C.held) return null;
     if (C.i) return {t: C.pl(.245 + C.S, .985, .085 + C.F * .5), p: C.dc(.9, -.15, -.6), f: C.dw(-.16, -.92, .36), n: C.dw(-.95, -.05, -.25), c: .33};
     const K = C.P.knL; return K ? {t: add(K, [-C.fw[0] * .06, .11, -C.fw[2] * .06]), p: C.dc(1, -.4, -.5), f: C.dw(-.25, -.55, .80), n: C.dw(-.1, -.85, -.5), c: .25} : null;
@@ -111,8 +111,8 @@ const POSES = [null,
 ];
 /* what goes over a shoulder (how much higher than the least the hand is), and what one can lean on:
    [the hand's height over the ground, from there to its lower end, +1 its far end up or -1 down] */
-const SHOULDERED = {shotgun: .02, axe: .001, bat: .001, bar: .001, stick: .001, fork: .001, spear: .001, machete: .001};
-const LEANED = {shotgun: [.94, .25, 1], fork: [1.16, .75, 1], spear: [1.16, .85, 1], axe: [.79, .52, -1]};
+const SHOULDERED = {shotgun: .02, rifle: .02, axe: .001, bat: .001, bar: .001, stick: .001, fork: .001, spear: .001, machete: .001};
+const LEANED = {shotgun: [.94, .25, 1], rifle: [1.02, .25, 1], fork: [1.16, .75, 1], spear: [1.16, .85, 1], axe: [.79, .52, -1]};
 /* how far the hand goes along it so that its lower end stands on the ground, the hand at height y */
 const onEnd = (C, y) => { const L = LEANED[C.kd]; return L ? L[2] * (y * C.k - L[1] - .012) : 0 };
 const poseN = v => { v = Math.floor(+v); return v > 0 && v < POSES.length ? v : 0 };   // (what comes from somebody else is checked: 0 is no choice)

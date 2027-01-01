@@ -118,6 +118,7 @@ const ITEM_ART = {
   bat: '<path d="M3.200 19.600l1.200 1.200M4 20 9.500 13.800 16.500 4.800c1.200-1.600 3.300-1.400 4 .1.500 1 .2 2.200-.8 3L10.700 15 4 20zM7.700 14.200l2.200 2.200"/>',
   bar: '<path d="M4.500 21 15.500 6.500c1.300-1.700 3.800-1.300 4.200.7l.3 1.600M4.500 21l-1.300-2.400M4.500 21l2.700-.4M17.800 5.400 19 8.700"/>',
   rounds: '<path d="M4 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM10 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM16 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9z"/><path class="e" d="M4 11.500h4M10 11.500h4M16 11.500h4"/>',
+  rrounds: '<path d="M5 20.500V9l1.700-5L8.400 9v11.500zM10.300 20.500V9L12 4l1.700 5v11.500zM15.600 20.500V9l1.700-5L19 9v11.500z"/>',
   shells: '<path d="M5 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14zM14 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14z"/><path class="e" d="M5 16h5M14 16h5"/>',
   /* a leg with a strap round it, and the rod that twists the strap tight */
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
@@ -130,7 +131,7 @@ const ITEM_ART = {
   armor: '<path d="M8 4.500c1 1.600 2.300 2.300 4 2.300s3-.7 4-2.300l2.200 1.300c-.5 2.500 0 4.700.3 6.700.3 2.500-.5 5-1.500 7-1.600.7-3.300 1-5 1s-3.400-.3-5-1c-1-2-1.800-4.500-1.500-7 .3-2 .8-4.200.3-6.700z"/><path class="e" d="M6.500 14.500q5.500 1.800 11 0M7 17.500q5 1.500 10 0"/><path d="M5.800 5.800 2.500 8v5l3 .5M18.200 5.800 21.500 8v5l-3 .5"/>',
 };
 for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';
-const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);
+const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, rifle: KIT_IC.rifle, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */
 /* the name a choice goes by (its picture and the small line under it left out) */

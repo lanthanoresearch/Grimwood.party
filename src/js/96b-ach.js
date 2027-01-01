@@ -241,7 +241,7 @@ function achMine1(N, me, e) {
   } else if (e.k == 'hm') {
     if (me.mon) return;
     N.dmg = 1; achGet('t_hit'); achCount('mdmg', +e.d || 0);
-    if (e.w == 'shotgun' || e.w == 'revolver') achGet('t_shoot');
+    if (e.w == 'shotgun' || e.w == 'rifle' || e.w == 'revolver') achGet('t_shoot');
     if (e.kh) achGet('t_save');
     if (e.w == 'struggle') achGet('s_free');
   } else if (e.k == 'mk') {

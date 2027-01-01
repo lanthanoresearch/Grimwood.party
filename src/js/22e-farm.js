@@ -222,7 +222,7 @@ function farmProps(R, sites, put, free, slope) {
   /* (yaw null, the silo: the foot of its stairs and its hole on the side away from the building) */
   const near = (r, k, spots, yaw, o) => { for (const [u, w] of spots) { const [x, z] = toW(r, u, w); if (free(x, z, PT[k].r, r) && slope(x, z) < 1.6 && level(x, z, k)) return put(k, x, z, yaw == null ? atan2(r.x - x, r.z - z) - 3.94 : r.yaw + yaw, o) } return null };
   const barns = sites.filter(s => s.t == 'barn').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z)), first = {silo: 0, tractor: 0, wagon: 0};
-  const silo = p => { if (!p) return; SILOS.push(p); first.silo++; const q = R(), a = lerp(SILO.a1, SILO.a2, .72), k = q < .34 ? 'shotgun' : q < .62 ? 'revolver' : q < .84 ? 'tq' : 'helm'; loot(p, k, sin(a) * 2.95, SILO.H + .06, cos(a) * 2.95, k == 'shotgun' ? {ammo: 2} : k == 'revolver' ? {ammo: 6} : {}); if (R() < .6) loot(p, R() < .5 ? 'fork' : 'bar', -.5, 1.0, .3) };
+  const silo = p => { if (!p) return; SILOS.push(p); first.silo++; const q = R(), a = lerp(SILO.a1, SILO.a2, .72), k = q < .22 ? 'shotgun' : q < .44 ? 'rifle' : q < .62 ? 'revolver' : q < .84 ? 'tq' : 'helm'; loot(p, k, sin(a) * 2.95, SILO.H + .06, cos(a) * 2.95, k == 'shotgun' ? {ammo: 2} : k == 'rifle' ? {ammo: 5} : k == 'revolver' ? {ammo: 6} : {}); if (R() < .6) loot(p, R() < .5 ? 'fork' : 'bar', -.5, 1.0, .3) };
   for (const r of barns) {
     if (!first.silo || R() < (farm ? .75 : .45)) silo(near(r, 'silo', [[-1.5, -13.8], [2.5, -14], [-12.4, -8.4], [12.6, -11.5]], null));
     if (!first.tractor || R() < (farm ? .7 : .4)) { const p = near(r, 'tractor', [[-6.8, 9.6], [6.5, 11.5], [-9.6, 7]], -.6 + R() * 1.2); if (p) { first.tractor++; if (R() < .6) loot(p, 'bar', -1.0, .06, .5) } }

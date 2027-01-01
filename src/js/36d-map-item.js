@@ -68,7 +68,7 @@ const mapNear = () => !!(G.me && G.me.fpv && G.me.rig && (G.me.rig.mpK || 0) > .
 const mapNearer = f => { gl.depthRange(0, MAP_NEAR); try { f() } finally { gl.depthRange(0, 1) } };
 /* from your own shoulder to your own eyes and back, whichever way you play: the view glides, it does not jump */
 const MAPV = {fp: 0, k: 0, off: [0, 0, 0], last: null};
-const fpNow = e => !!S.fp || mapUp(e) && e === G.me;
+const fpNow = e => !!S.fp || mapUp(e) && e === G.me || scopeUp(e);   // (the rifle's glass is at your own eye: 40g)
 function mapEase(e, cam, dt) {
   const fp = !S.fp && mapUp(e) ? 1 : 0; if (fp != MAPV.fp) { const o = MAPV.last && sub(MAPV.last, cam); MAPV.fp = fp; if (o && len(o) < 5) { MAPV.off = o; MAPV.k = 1 } }
   if (MAPV.k > 0) { MAPV.k = max(0, MAPV.k - dt / .3); cam = madd(cam, MAPV.off, smooth(0, 1, MAPV.k)); if (fp ? MAPV.k < .5 : MAPV.k > .5) CAMV.hide = e }

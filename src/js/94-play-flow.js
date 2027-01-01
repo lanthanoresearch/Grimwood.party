@@ -7,8 +7,8 @@
    full), a peek at a code before joining, and the list of open games. Without a server the game still
    works alone, and windows of the same browser can find each other (for testing). */
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
-const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['knife', 'Knives']]],
-  ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells'], ['fshell', 'Flare gun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches'], ['flare', 'Flares'], ['fkit', 'Fire kits']]],
+const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['rifle', 'Marksman rifles'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['knife', 'Knives']]],
+  ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells'], ['rrounds', 'Rifle rounds'], ['fshell', 'Flare gun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches'], ['flare', 'Flares'], ['fkit', 'Fire kits']]],
   ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Gear', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['thg', 'Heat vision goggles'], ['decoy', 'Heat decoys'], ['walkie', 'Walkie-talkies']]], ['Legendary finds', [['armor', 'Body armour'], ['duo', 'Night and heat goggles']]], ['Finding your way', [['map', 'Maps of the area']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
@@ -40,7 +40,7 @@ const SET = (() => {
   s.opt = optNow(s.opt); s.opt = seaPick(s.opt, seaOf(s.opt));   // (the amounts as they were before 39c)
   if (s.mode == 'hunt' && !s.opt.gunfullSet) s.opt.gunfull = true;   // Hunt starts with full guns unless the host turns it off
   s.monBack = s.monBack === true;   // (killing it ends the night unless the host turns this on)
-  for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
+  for (const [g, ks] of [['guns', ['shotgun', 'rifle', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = []; if (!Array.isArray(s.bar)) s.bar = []; s.no = mcNo(s.no);
   /* once: Hunted was what everybody started with; now it says "I would rather not", and whoever has not said it may be drawn (39ba) */

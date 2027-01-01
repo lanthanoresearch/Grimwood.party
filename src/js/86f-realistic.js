@@ -70,7 +70,7 @@ function grabHave(e) {
 function grabPick(a, b) {
   const h = b.H.find(q => !a.H.some(o => o[1] == q[1])); if (h) return [h[0], ''];
   for (const k in b.N) if (b.N[k] > (a.N[k] || 0)) return [k, b.R[k] || ''];
-  for (const i in b.A) if (a.A[i] && b.A[i][1] > a.A[i][1]) return [{revolver: 'rounds', shotgun: 'shells', flaregun: 'fshell'}[b.A[i][0]] || b.A[i][0], 'load'];
+  for (const i in b.A) if (a.A[i] && b.A[i][1] > a.A[i][1]) return [{revolver: 'rounds', shotgun: 'shells', rifle: 'rrounds', flaregun: 'fshell'}[b.A[i][0]] || b.A[i][0], 'load'];
   const w = a.H.find(q => b.R[q[0]] && b.N[q[0]] >= a.N[q[0]] && !b.H.some(o => o[1] == q[1])); return w ? [w[0], b.R[w[0]]] : null;
 }
 function grabTick(me, al) {
@@ -98,7 +98,7 @@ const upA = s => s[0].toUpperCase() + s.slice(1);
 const HUDG = ['grb', 1, (h, o) => { const r = TLAY.L && (TLAY.L.R.flare || TLAY.L.R.use); return r ? r[1] - h - 10 : o.H * .5 }]; HUDT.push(HUDG);
 
 /* ---------- the pause page: what you carry, by place, and how you are ---------- */
-const GUNRD = {revolver: ['round', 'rounds'], shotgun: ['shell', 'shells'], lmg: ['round', 'rounds'], flaregun: ['flare', 'flares']};
+const GUNRD = {revolver: ['round', 'rounds'], shotgun: ['shell', 'shells'], rifle: ['round', 'rounds'], lmg: ['round', 'rounds'], flaregun: ['flare', 'flares']};
 function carryAll(e) {
   const L = carryList(e).map(([n, T]) => [n, T.map(([k, c]) => [k, c, carryAmmo(e, k)])]), W = [e.helm, e.nvg].filter(Boolean).map(t => [t.k, 1, '']);
   return W.length ? [...L, ['Worn', W]] : L;

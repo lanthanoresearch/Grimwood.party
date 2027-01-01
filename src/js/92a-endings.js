@@ -161,7 +161,7 @@ function finKilled(R) {
     L.push(finMan(e, b, atan2(c[0] - b[0], c[2] - b[2]), {y, a: ok ? a_ : null, go: (.5 + .45 * i) * k, v: .95 / k, role: ['try', 'look', 'away', 'knee', 'look', 'knee', 'look'][i]}));
   }
   for (const e of near) if (!L.some(q => q.e === e)) { finKeep(e); finAway(e) }
-  const T0_ = L[0] && L[0].e, hand = T0_ && T0_.hold && T0_.hold.findIndex(h => h && h.r == 'tool'), poke = hand >= 0 && T0_.hold[hand].k != 'shotgun' && T0_.hold[hand].k != 'lmg' && T0_.hold[hand].k != 'revolver';
+  const T0_ = L[0] && L[0].e, hand = T0_ && T0_.hold && T0_.hold.findIndex(h => h && h.r == 'tool'), poke = hand >= 0 && !LONGG[T0_.hold[hand].k] && T0_.hold[hand].k != 'lmg' && T0_.hold[hand].k != 'revolver';
   return [{d: D, foc: m, on: {e: m, a: c, w: 1.9, k: 1.5}, act(dt, t) {
     t /= k; for (const q of L) { const e = q.e, s = e.id * 1.9, h = atan2(c[0] - e.pos[0], c[2] - e.pos[2]); let l = h + .10 * sin(t * .6 + s), p = -.42; e.anim = null; if (q.role == 'away' && (q.O || (q.O = {t: 6.2, w: finApart(q, L), l: 1.5, v: .9 / k})) && t > 6.2 && finOff(q, t, dt, q.O)) { finLook(e, q.O.w, t > 9 ? -.5 : -.25, dt); e.finTh = .15; continue }
       const there = finManStep(q, t * k, dt);

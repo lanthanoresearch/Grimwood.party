@@ -47,7 +47,7 @@ function beltProps(e, P, props) {
 /* the main weapon while something else has the hands: from the belt, or the phone (96h) */
 const waitsOn = e => e.fh || e.rig.phK > .5 && e.tool ? e.tool : e.wt;
 /* across the back, flat on it: over the left shoulder, and a second one over the right */
-const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
+const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, rifle: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
 function backProps(e, props) {
   /* (a stick waiting while the fire kit is being used is in the hands, 54d) */
   const w = waitsOn(e), hide = w && w.k == 'stick' && e.use && e.use.k == 'mkfire' && !e.use.b, L = [e.back, w && !hide && (LONGT[w.k] || w.k == 'stick') ? w : null], ap = apOn(e) || AP0; let n = 0;

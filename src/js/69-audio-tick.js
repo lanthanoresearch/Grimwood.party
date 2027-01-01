@@ -70,7 +70,7 @@ function auHand(n, p, o) {
   if (!AU_HAND.has(n)) return null;
   if (!p) return n == 'click' || n == 'load' ? 'tap' : null;            // a button on the screen
   let e = auEnt(o.id); if (!e) { let bd = 2.2; for (const q of G.ents) { if (q.mon || !alive(q)) continue; const d = dist(q.pos, p); if (d < bd) { bd = d; e = q } } }
-  if (!e || e.mon) return null; const u = e.use && e.use.k, t = e.tool && e.tool.k, gun = k => k == 'shotgun' || k == 'revolver' || k == 'lmg' || k == 'flaregun';
+  if (!e || e.mon) return null; const u = e.use && e.use.k, t = e.tool && e.tool.k, gun = k => LONGG[k] || k == 'revolver' || k == 'lmg' || k == 'flaregun';
   if (n == 'load') return 'shellin';
   if (u == 'setup' && (n == 'click' || n == 'cloth')) return n == 'click' ? 'leg' : 'foil';
   if (u == 'mkfire') return n == 'click' ? 'flint' : null;
@@ -150,8 +150,9 @@ function auMStep(D, p, v, v0, d, o) {
 function auShot(D, p, v, d, o) {
   /* (close by it is pressed against the ceiling, as loud as it can be without breaking) */
   const mine = !!o.mine, far = d > 140, vol = D[1] * v * (1 + .35 * smooth(40, 4, d)), pos = mine || !p ? null : [p[0], p[1] + 1.2, p[2]];
-  const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, raw: 1, rate: .96 + .08 * random() });
+  const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, raw: 1, rate: (o.rf ? .80 : .96) + .08 * random() });
   if (!s) return null;
+  if (o.rf) auPlay(auPick('shot_far'), { pos, vol: vol * .8, ref: D[2] * 1.6, roll: D[3] * .8, send: .8, pri: 4, raw: 1, rate: 1.12 + .06 * random() });   // (a sharper crack on top, and it carries further)
   auPush(.6 * min(1, 60 / max(20, d)), 1.4); auEchoes('shot_far', p, vol * .6, { ref: D[2] });
   if (d < 5 && G.me && !G.me.mon) AUB.ring = min(1, AUB.ring + (o.sg ? .3 : .2));
   return s;

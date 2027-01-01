@@ -8,7 +8,7 @@
 const CARRY_UP = .20, CARRY_DN = .42;
 Rig.prototype.carryStep = function (e, dt, yaw, first) {
   const C = this.cy || (this.cy = {k: e.aim ? 1 : 0, x: [0, 0], z: [0, 0], y: [0, 0]});
-  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, spear: 1.15, machete: .9, knife: .55, bat: 1, shotgun: 1.1, flaregun: .6, flare: .5}[C.kd = inHand(e) && inHand(e).k] || .8;
+  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, spear: 1.15, machete: .9, knife: .55, bat: 1, shotgun: 1.1, rifle: 1.1, flaregun: .6, flare: .5}[C.kd = inHand(e) && inHand(e).k] || .8;
   if (first || !(dt > 0) || C.yaw == null) { C.yaw = yaw; C.fv = fv; C.vy = v[1]; C.x = [0, 0]; C.z = [0, 0]; C.y = [0, 0]; C.k = e.aim ? 1 : 0; return C }
   C.k = clamp(C.k + (e.aim ? dt / (e.anim && e.anim.n == 'shot' ? .09 : CARRY_UP) : -dt / CARRY_DN));
   /* how the body was moved since the last frame, as pushes on a weight that hangs on a loose arm */
@@ -21,7 +21,7 @@ Rig.prototype.carryStep = function (e, dt, yaw, first) {
 /* ---------- a shotgun on its sights (owner message 389) ----------
    With both hands on it the body stands side on, the shoulder of the hand in front turned forward (radians): squarely, that arm was
    too short for the fore-end and both hands sat at the trigger. */
-const longBlade = e => e.aim && inHand(e) && inHand(e).k == 'shotgun' && e.state == 'ok' && !e.prone && !e.use && !e.act && (e.hold || []).some(q => q && q.r == 'off') ? .62 : 0;
+const longBlade = e => e.aim && inHand(e) && LONGG[inHand(e).k] && e.state == 'ok' && !e.prone && !e.use && !e.act && (e.hold || []).some(q => q && q.r == 'off') ? .62 : 0;
 /* where the wrist at the trigger is: the butt in the shoulder; in your own view, on your feet, the barrels come up right under the dot */
 function longAim(e, P, D, lf, sg, fpv) {
   if (fpv && CAMV.eo && e.state == 'ok' && !e.prone) {
@@ -33,7 +33,7 @@ function longAim(e, P, D, lf, sg, fpv) {
 /* where the hand of a carried thing is and which way the thing points: {t, grip, pole}, relaxed (nothing aimed).
    sw: this arm's swing, st: the stride's phase, two: the other hand is on it as well */
 Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
-  const {sw, st, run, walk, bob, c} = V, fat = e.fat || 0, long = k == 'shotgun', big = long || POKE[k] || k == 'axe', w = 1 - .55 * C.k;
+  const {sw, st, run, walk, bob, c} = V, fat = e.fat || 0, long = LONGG[k], big = long || POKE[k] || k == 'axe', w = 1 - .55 * C.k;
   const X = C.x[0] * w, Z = C.z[0] * w, Y = C.y[0] * w, br = sin(c * 1.35), idle = (1 - walk) * w;   // (standing: breath, and the weight shifted now and then)
   const sh_ = idle * (.5 * sin(c * .41) + .5 * sin(c * .27 + 1.3)), s2 = sin(st * 2), s1 = sin(st);
   let t, g, p;
@@ -86,7 +86,7 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
 
 /* what is long and held low meets the thighs that come up in a run or a crouch (owner messages 171, 190, 245): where it would
    go through a leg or the belly, that part of it is moved out in front, the far end turned away or the hand itself giving way */
-const HOLDR = {shotgun: .046, axe: .03};   // how thick the thing is
+const HOLDR = {shotgun: .046, rifle: .046, axe: .03};   // how thick the thing is
 Rig.prototype.legClear = function (t, g, how, k, e) {
   const P = this.P, L = SWLEN[k]; if (!L || !P.knR || !P.knL) return [t, g];
   /* t is the wrist: the thing lies in the fist, a hand's length further (where that was a frame ago) */
@@ -114,7 +114,7 @@ function rodClear(t, g, L, C, out) {
   return [t, g];
 }
 /* how far each thing reaches behind and ahead of the hand that holds it */
-const SWLEN = {shotgun: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2], flaregun: [.03, .2]};
+const SWLEN = {shotgun: [.34, .78], rifle: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2], flaregun: [.03, .2]};
 /* a swing goes round your own head and chest: where the thing would come too near, that part of it is moved out (the
    far end turns away, or the hand itself gives way when it is the part at the hand). k: how much (0 to 1).
    -> [where the hand is, which way the thing points] */

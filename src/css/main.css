@@ -146,3 +146,8 @@ body.tc #kitr{white-space:pre-wrap;text-align:center;bottom:auto;top:max(10px,en
 
 /* a left hand: the monster's map is over the walking thumb, clear of the buttons (86c-touch-layout.js) */
 body.tc.lh #map{left:auto;right:calc(14px + var(--sr));top:calc(22px + var(--st) + var(--hit))}body.tc.lh #mst{left:auto;right:calc(14px + var(--sr));top:calc(30px + var(--st) + var(--hit) + clamp(96px,min(19vw,30vh),196px))}
+/* the rifle's glass (40g): a soft dark edge round the picture, black for the blink in which the eye comes to it */
+#scope{position:absolute;inset:0;z-index:1;pointer-events:none;--b:0}#scope[hidden]{display:none}
+#scope.in{background:radial-gradient(circle at 50% 50%,transparent 0,transparent 41vmin,rgba(4,5,7,.55) 47vmin,rgba(3,4,6,.93) 54vmin,rgba(3,4,6,.97) 100%)}
+#scope:before{content:"";position:absolute;inset:0;background:#020304;opacity:var(--b)}
+body.real #scope.in:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#e8692b}
