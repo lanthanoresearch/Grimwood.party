@@ -22,13 +22,13 @@ const SEC_OPT = ['tough', 'hard', 'mnv'];
 function secOut(c) {
   if (!secOn()) return {...c, sec: 0};
   const opt = {...c.opt}; for (const k of SEC_OPT) delete opt[k];
-  return {...c, sec: 1, opt, ppl: CAP(), cap: CAP(), mk: 'r', who: 'rand', pickIds: [], cast: null, bar: []};
+  return {...c, sec: 1, opt, ppl: CAP(), cap: CAP(), mk: 'r', who: 'rand', pickIds: [], cast: null, bar: [], no: []};
 }
 /* the people in it: who would like to be the monster goes first in the draw, so that is not told either */
 const secRow = p => secOn() ? {...p, role: 'e', pw: undefined, mt: undefined} : p;
 /* what the next host needs, for the server to keep. People by their connection */
 function secKeep(c) {
-  return {mk: c.mk, who: c.who, pickIds: c.pickIds, cast: c.cast || null, bar: c.bar || [], opt: Object.fromEntries(SEC_OPT.map(k => [k, SET.opt[k]]).filter(x => x[1] != null)),
+  return {mk: c.mk, who: c.who, pickIds: c.pickIds, cast: c.cast || null, bar: c.bar || [], no: c.no || [], opt: Object.fromEntries(SEC_OPT.map(k => [k, SET.opt[k]]).filter(x => x[1] != null)),
     R: Object.fromEntries(LB.players.map(p => [p.id, [p.role, p.pw || 0, +p.mt || 0]]))};
 }
 /* after every 'lob': the server's part, and a word to each guest whose monster has changed (null: they are not to be one by name) */
