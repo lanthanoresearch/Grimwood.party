@@ -28,7 +28,7 @@ const SHT = {t: {}, a: 0, h: 0};
 function shrikeTell(me, I) {
   const tell = (k, w, s, l = 3) => { if (!(SHT.t[k] > T0)) { SHT.t[k] = T0 + s; say(w, l) } }, w = wingOf(me), key = a => TOUCH ? '' : bindLbl(a);
   if (I.q && alive(me) && !monAsleep() && !w.air && !w.perch && me.state == 'ok') { const n = flyNo(me); if (n.trim()) say(n, 1.6) }
-  if (w.air && !SHT.a && !coach.on) tell('up', 'You fly where you look. ' + (TOUCH ? 'The wings button' : key('sight')) + ': beat your wings, to climb and go faster. Fly into the ground to land.', 240, 5);
+  if (w.air && !SHT.a && !coach.on) tell('up', 'You fly where you look. ' + (TOUCH ? 'The wings button' : key('sight')) + ' beats your wings. Fly into the ground to land.', 240, 5);
   SHT.a = w.air; const hd = w.air && me.state == 'hold' ? 1 : 0; if (hd && !SHT.h) tell('carry', 'Lift them, then let go.', 120); SHT.h = hd;
 }
 /* somebody under it that it would fall on, or can reach with its claws: said at the bottom, a few times a second */
@@ -37,7 +37,7 @@ function shrikeSay(me) {
   const w1 = (k, w) => TOUCH ? '~' + w : '#' + k + '|' + w, lit = v => { if (TB.use) TB.use.classList.toggle('can', v == 'd'); if (TB.throw) TB.throw.classList.toggle('can', v == 'g') };   // (on touch the button for it is lit, and there is only the word)
   if (!flying(me)) return ''; if (me.state == 'hold') { lit('g'); return w1(jobLbl('slam'), 'Let go of them') }
   if (T0 > SHP.t) { SHP.t = T0 + .12; const was = me.at, ao = me.aimO; if (CAMV.pos && CAMV.D) { me.at = aimUnder(me).p; me.aimO = [...CAMV.pos] } const w = wingOf(me); SHP.s = w.dive || me.anim ? '' : airTarget(me, 7) ? 'g' : diveAim(me) ? 'd' : ''; me.at = was; me.aimO = ao }
-  lit(SHP.s); return SHP.s == 'g' ? w1(bindLbl('grab'), 'Snatch them up') : SHP.s == 'd' ? w1(jobLbl('claw'), 'Fall on them') : '';
+  lit(SHP.s); return SHP.s == 'g' ? w1(bindLbl('grab'), 'Snatch them up') : SHP.s == 'd' ? w1(jobLbl('claw'), 'Dive at them') : '';
 }
 /* the touch buttons: nothing to leap or to pick up in the air, and the wings beat with their own */
 function flyBtns(on) {
