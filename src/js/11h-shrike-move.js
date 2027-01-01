@@ -58,7 +58,7 @@ class ShrikeRig extends Rig {
       if (Tb && dist(Tb, P.nec) < 1.3) {/* (46g bk, bp, bl) neck and beak as two bones of one arm: the point of the beak is there */ const bl = C.bl || SHR_BEAK[1], h = ik(P.nec, Tb, LN * .97, bl, [-fw[0] * .5, 1, -fw[2] * .5])[0], q = norm(mix3(nd, norm(sub(h, P.nec)), bk)); P.hea = madd(P.nec, q, LN * .97);
         const v = m3v(Rh1, norm([0, SHR_BEAK[0], SHR_BEAK[1]])), d = mix3(v, norm(sub(Tb, P.hea)), bk); if (len(d) > .1) Rb = m3m(rotTo(v, norm(d)), Rh1) }
       P.Rh = Rb; P.tip = add(P.hea, m3v(Rb, [0, SHR_BEAK[0], SHR_BEAK[1] - .04])); this.set(4, Rb, J.hea, P.hea);
-      const jw = FK ? clamp(FK.jaw ?? 0, 0, 1.2) : clamp((e.jaw || 0) + (e.state == 'kill' ? .4 : 0) + .17 + .07 * sin(c * 1.9) + .05 * max(0, sin(c * 11)) * smooth(.75, 1, sin(c * .37)) + X.jaw, 0, 1.15); this.set(17, m3m(Rb, rotYXZ(0, jw * .94, 0)), J.jaw, add(P.hea, m3v(Rb, sub(J.jaw, J.hea)))) }
+      const jw = FK ? clamp(FK.jaw ?? 0, 0, 1.2) : clamp((e.jaw || 0) + (e.state == 'kill' ? .4 : 0) + .20 + .06 * sin(c * 1.9) + .05 * max(0, sin(c * 11)) * smooth(.75, 1, sin(c * .37)) + X.jaw, 0, 1.15); this.set(17, m3m(Rb, rotYXZ(0, jw * .94, 0)), J.jaw, add(P.hea, m3v(Rb, sub(J.jaw, J.hea)))) }
     else if (e.state == 'dead' || e.state == 'down') {
       /* nothing holds so long a neck up any more: it sinks to the ground, and the beak lies on it, not in it */
       const nd = this.nd = min(1, (this.nd || 0) + dt * 1.1), d = norm(sub(P.hea, P.nec)), h = min(d[1] * LN, clamp(G(P.hea[0], P.hea[2], P.hea[1] + .3) + .085 - P.nec[1], -.95 * LN, .95 * LN)), a_ = norm([d[0] + Rc[3] * .4 + 1e-3, 0, d[2] + Rc[5] * .4]), a = [a_[0], a_[2]], q = Math.sqrt(LN * LN - h * h);
@@ -125,14 +125,17 @@ class ShrikeRig extends Rig {
     });
   }
   claws(e, dt, w, FK, fl, pk, D, G) {
-    const B = this.B, P = this.P, a = e.anim || {}, low = !!this.rag, on = this.quad > .5 && fl < .3 && !low;
+    const B = this.B, P = this.P, a = e.anim || {}, fw = [sin(e.yaw), 0, cos(e.yaw)], low = !!this.rag, on = this.quad > .5 && fl < .3 && !low;
     let c1 = low ? .5 : on ? -.30 : pk > .5 ? .7 : .45, c2 = low ? .6 : on ? .30 : pk > .5 ? .8 : .7;
     if (e.state == 'tree') c1 = .5, c2 = .7; else if (e.state == 'hold' || e.state == 'kill') c1 = .55, c2 = .9; else if (FK && !on) c1 = .05, c2 = .35;
     c1 = D('c1', c1, 16); c2 = D('c2', c2, 16); const flat = D('cf', on ? 1 : 0, 16);
     for (let i = 0; i < 2; i++) {
-      /* (bent low over its hands, the way they face could come out back to front: the claws lay behind them) */
-      if (on) { const n = i ? 10 : 7, R = boneF(B, n); if (R[6] * sin(e.yaw) + R[8] * cos(e.yaw) < -.02) this.set(n, [-R[0], -R[1], -R[2], R[3], R[4], R[5], -R[6], -R[7], -R[8]], SHRJ[i ? 'wrR' : 'wrL'], P[i ? 'wrR' : 'wrL']) }
-      const m = v => i ? [-v[0], v[1], v[2]] : v, b = i ? SHRB.fR : SHRB.fL, R7 = boneF(B, i ? 10 : 7), R1 = m3m(R7, _rx(c1 - flat * (.10 + asin(clamp(R7[4], -1, 1)))));   // (on the ground they lie spread out flat before the hand, however it slopes)
+      const n = i ? 10 : 7, m = v => i ? [-v[0], v[1], v[2]] : v, b = i ? SHRB.fR : SHRB.fL; let R7 = boneF(B, n), bend = 0;
+      if (flat > .01) { /* on the ground the palm is down and the claws lie spread out before the hand, however the arm comes to it. (The rig turns a hand by the chest, and that one lies along the forearm when it is bent low: the hands spun round) */
+        const y = [R7[3], R7[4], R7[5]], z = [R7[6], R7[7], R7[8]], h = [fw[0], 1, fw[2]], t = madd(h, y, -dot(h, y)), a = atan2(dot(cross(z, t), y), dot(z, t)) * flat, Z = add(mul(z, cos(a)), mul(cross(y, z), sin(a))), X = cross(y, Z);
+        R7 = [...X, ...y, ...Z]; this.set(n, R7, SHRJ[i ? 'wrR' : 'wrL'], P[i ? 'wrR' : 'wrL']);
+        const q = this.wg; bend = flat * (.10 + PI / 2 + asin(clamp(dot(y, fw), -1, 1)) + (q ? atan2(q[1] * fw[0] + q[2] * fw[2], 1) : 0)) }
+      const R1 = m3m(R7, _rx(c1 - bend));
       this.set(b, R1, m(SHR_CLAW[0]), skinAt(B, i ? 10 : 7, m(SHR_CLAW[0]))); this.set(b + 1, m3m(R1, _rx(c2)), m(SHR_CLAW[1]), skinAt(B, b, m(SHR_CLAW[1])));
       /* the toes lie flat while the heel comes up; in the air they hang, on a perch and round somebody they close */
       const ft = i ? 16 : 13, Rf = boneF(B, ft), pit = asin(clamp(-Rf[7], -1, 1)), s = i ? 'R' : 'L';

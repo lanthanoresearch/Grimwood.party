@@ -33,7 +33,7 @@ function shrBody() {
   for (let i = 0; i < 8; i++) for (const sg of [1, -1]) { const t0 = .34 + (i > 4 ? (i - 4) * .30 : 0); let a = arc(sg, i, t0); for (let k = 0; k < 6; k++) { const b = arc(sg, i, t0 + (2.75 - t0) * (k + 1) / 6); P(a, b, .0108, .0098, i > 6 ? 1 : 2, 0, .009, {tg: 2}); a = b } }
   /* the hump: the blades of its shoulders stand up through the skin, higher than the root of its neck */
   P([0, 1.62, -.130], [0, 1.74, -.120], .060, .036, 2, 0, .06, {hair: .9, s: [1.3, 1, 1]});
-  M([.085, 1.58, -.165], [.150, 1.76, -.135], .020, .013, 2, 0, .030, {tg: 2, hair: .6}); M([.150, 1.76, -.135], [.185, 1.865, -.155], .013, .0025, 2, 0, .010, {tg: 2, fin: 4});
+  M([.085, 1.58, -.165], [.120, 1.677, -.149], .022, .018, 2, 0, .030, {tg: 2, hair: .6}); M([.096, 1.611, -.160], [.150, 1.76, -.135], .0185, .0140, 2, 0, .008, {tg: 2, fin: 4}); M([.150, 1.76, -.135], [.185, 1.865, -.155], .0135, .0025, 2, 0, .010, {tg: 2, fin: 4});   // (so thin a blade is lost in the coarse body, and its point hung in the air: it is made with the quills, right down into the back)
   M([.205, 1.67, -.040], [.262, 1.755, -.085], .020, .003, 5, 0, .016, {tg: 2, fin: 4});
   /* the spine: knobs, and over the shoulders and up the neck long broken quills of horn */
   const back = (y, x = 0) => { let z = -.5; for (let it = 0; it < 60; it++) { const d = sdAll(p, x, y, z); if (d < .001) break; z += d * .85 } return z };
@@ -97,7 +97,7 @@ function shrHeadParts() {
   P(H(0, -.046, .050), H(0, -.046, .200), .0190, .0070, jw, MON_GUM, .010, {s: [1, .42, 1]}); P(H(0, -.036, .06), H(.004, -.026, .175), .0085, .0055, jw, MON_GUM, .006); P(H(.004, -.026, .175), H(.010, -.033, .262), .0055, .0015, jw, MON_GUM, .004);   // the floor of it, and a thin tongue
   /* teeth: needles, no two alike, leaning back toward the throat; a second row stands inside the first. The shrike's own notch behind the hook has a long one */
   const tooth = (b, out, dn, L, r, n) => { const m = madd(b, norm([out * .30, dn, .16]), L * .55), q = madd(m, norm([out * .10, dn, -.34]), L * .50); P(madd(b, [0, dn, 0], -.006), m, r, r * .72, n, 11, .0012, {tg: 2}); P(m, q, r * .72, r * .12, n, 11, .0012, {tg: 2}) };
-  for (const sd of [1, -1]) for (const upr of [1, 0]) for (let i = 0; i < 12; i++) { const t = i / 11, j = (rnd() - .5) * .006, b = upr ? H(sd * lerp(.030, .009, t), lerp(-.010, -.020, t), lerp(.072, .300, t) + j) : H(sd * lerp(.031, .008, t), -.038, lerp(.066, .282, t) + j), L = (upr && i == 10 ? .060 : .020 + .034 * rnd() ** 1.5) * (upr ? 1 : .86) * h; if (rnd() < .10) continue; tooth(b, sd * (.4 + rnd()), upr ? -1 : 1, L, .0036, upr ? hb : jw);
+  for (const sd of [1, -1]) for (const upr of [1, 0]) for (let i = 0; i < 12; i++) { const t = i / 11, j = (rnd() - .5) * .006, b = upr ? H(sd * lerp(.030, .009, t), lerp(-.010, -.020, t), lerp(.072, .300, t) + j) : H(sd * lerp(.031, .008, t), -.038, lerp(.066, .282, t) + j), L = (upr && i == 10 ? .060 : .020 + .034 * rnd() ** 1.5) * (upr ? 1 : .86 * (.55 + .45 * min(1, t * 2.5))) * h; if (rnd() < .10) continue; tooth(b, sd * (.4 + rnd()), upr ? -1 : 1, L, .0036, upr ? hb : jw);
     if (upr && i < 9 && rnd() < .7) tooth(H(sd * lerp(.016, .006, t), -.014, lerp(.066, .250, t)), sd * .3, -1, L * .55, .0028, hb) }
   /* the corners of the mouth: cords and strips of skin still hold, all else is torn through */
   for (const sg of [1, -1]) for (let i = 0; i < 4; i++) { const z = .004 + i * .024, x = sg * (.055 - .005 * i); P(H(x, -.006, z), H(x * .96, -.020, z + .004 + .006 * i), .0052, .0030, hb, 0, .004, {tg: 1}); P(H(x * .96, -.020, z + .004 + .006 * i), H(x * .88, -.038, z + .010), .0030, .0052, jw, 0, .004, {tg: 1}) }
@@ -124,6 +124,7 @@ async function shrMake() {
   const claws = [...groups.values()], beak = head.filter(q => q.mat == 11 && q.tg == 6 && q.bone == 4), teeth = b => head.filter(q => q.mat == 11 && q.tg == 2 && q.bone == b), low = head.filter(q => q.mat == 11 && q.tg == 6 && q.bone == 17), eyes = head.filter(q => q.mat == MON_EYE), res = Q === QUAL.low ? .0072 : Q === QUAL.med ? .0055 : .0046;
   SHN.clawsC = await merge(claws, res * 1.25); SHN.mouthC = await merge([beak, low, eyes, jaw], res * 1.1); SHN.hair = await skinHairMesh([B, Hd], 1);
   for (const m of [B, Hd]) m.G = m.grad = null; SHN.body = B; SHN.head = Hd; shrPrograms(2); MS.shr = 1;
+  if (lowQ) SHN.teeth = await merge([teeth(4), teeth(17)], .0044);   // (coarse ones: without any it is a stork)
   if (Q !== QUAL.low) { SHN.claws = await merge(claws, res * .80); const a = await merge([beak, low, eyes, jaw], res * .78), t = await merge([teeth(4), teeth(17)], Q === QUAL.high ? .0026 : .0031); SHN.mouth = a; SHN.teeth = t;
     const b = await monMesh(bS, Q.res * (Q === QUAL.high ? .72 : .86), .06, false, shrLump), h = await monMesh(hS, Q === QUAL.high ? .0048 : .0060, .05, false, shrLumpHead); for (const m of [b, h]) m.G = m.grad = null; SHN.bodyF = b; SHN.headF = h }
   MS.shr = 2;
