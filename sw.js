@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '7b130077325d', CACHE = 'grimwood-' + VERSION;
+const VERSION = '1ad8c7fbf445', CACHE = 'grimwood-' + VERSION;
 // the recordings (under six megabytes) stay from one version of the game to the next: their address ends in their own checksum
 const SOUND = 'grimwood-sound', isSound = u => u.pathname.startsWith('/assets/audio/') && u.search;
 // so do the other files of the game (models, pictures): kept with the checksum of what is in them (HASH, from scripts/build.mjs), so
@@ -17,7 +17,7 @@ const keepIt = async (k, url, r) => {
 };
 // what this version has no use for goes
 const keptTidy = async () => { const k = await caches.open(KEPT); for (const q of await k.keys()) { const u = new URL(q.url); if (HASH[u.pathname.slice(1)] !== u.searchParams.get('h')) await k.delete(q); } };
-const CORE = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=a271196e', 'icons/icon-512.png?v=a271196e', 'icons/favicon-32.png?v=a271196e', 'icons/badge-96.png?v=a271196e', 'favicon.ico'];
+const CORE = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=c7f5204c', 'icons/icon-512.png?v=c7f5204c', 'icons/favicon-32.png?v=c7f5204c', 'icons/badge-96.png?v=c7f5204c', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
@@ -272,7 +272,7 @@ self.addEventListener('push', e => {
   else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }
   else if (d.k == 'test') { title = 'Notifications are on'; body = 'Your friends can reach you here, even with the game closed.'; url = './?fr=1'; tag = 'test' }
   else return;
-  const say = () => self.registration.showNotification(title, {body, tag, renotify: !d.quiet, icon: 'icons/icon-192.png?v=a271196e', badge: 'icons/badge-96.png?v=a271196e', data: {url, id: d.id || '', k: d.k, n}, actions});
+  const say = () => self.registration.showNotification(title, {body, tag, renotify: !d.quiet, icon: 'icons/icon-192.png?v=c7f5204c', badge: 'icons/badge-96.png?v=c7f5204c', data: {url, id: d.id || '', k: d.k, n}, actions});
   /* the game is open and on the screen: it shows such things itself, and nothing may ring during a night. (A message sent
      while the phone was off arrives late, just as they start to play.) */
   e.waitUntil(d.k == 'test' ? say() : self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(L => {
