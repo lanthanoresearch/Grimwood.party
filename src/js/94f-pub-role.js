@@ -182,7 +182,7 @@ function roleTick() {
     e.subF = e.subF ?? G.t; const w = G.t - e.subF;
     if (e.state == 'dead') { const re = monReturnOn() && monReturnWait(); if (!re) roleGive(e); else if (G.t - (e.deadAt ?? G.t) > min(re, 15)) respawnM(e); continue }
     if (roleCalm(e, w)) roleGive(e);
-    else if (w > ROLE_MAX && e.state != 'kill' && e.state != 'hold') { if (e.tool) dropItem(e, 'tool', [0, 0, 0]); respawnM(e, 1) }
+    else if (w > ROLE_MAX && e.state != 'kill' && e.state != 'hold') { if (e.tool) dropItem(e, 'tool', [0, 0, 0]); respawnM(e, 1); const n = G.ents.find(x => x.id == e.id); if (n && n.sub) roleGive(n) }/* (theirs at once: it stands far from everybody, and an AI Shrike would be up in the air again before the next look, for ever) */
     else roleAway(e);
   }
 }

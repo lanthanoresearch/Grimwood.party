@@ -145,6 +145,14 @@ test('a good moment', () => {
     ok(A.E(`!hunters().some(h=>h.state=='held'&&!monsters().some(m=>m.vic==h.id))`), '  nobody hangs in the air');
   }
 });
+test('never a good moment', () => {
+  /* the AI never gets clear of everybody: after a while it is somewhere else, and theirs at once */
+  for (const kind of [1, 3]) {
+    open('h', {kind}); run(1); A.E('window.__rc=roleCalm;roleCalm=()=>false;window.__rs=0;window.__rm=respawnM;respawnM=(m,k)=>{__rs++;return __rm(m,k)};0');
+    join(B, 'm'); let t = 0; while (t < 40 && B.E('!G.me||!G.me.mon||!!G.me.sub')) { run(1); t++ }
+    ok(t > 15 && t < 30 && A.E('__rs') == 1 && A.E('hunters().every(h=>dist2(h.pos,monsters()[0].pos)>100)'), (kind == 3 ? 'the Shrike: ' : '') + 'no good moment: it is moved once, far from everybody, and theirs', [t, A.E('__rs')]); plays(B, '  their stick moves it'); A.E('roleCalm=__rc;respawnM=__rm;0');
+  }
+});
 test('leaves', () => {
   open('h'); run(.5); join(B, 'm'); wait(B); run(1); const m0 = mon(A); leaves(B); run(1); let m = mon(A);
   ok(m.bot && m.ai && !m.own && m.s != 'dead' && !m.left && m.id == m0.id && /monster|Pale One/.test(m.name) && !A.E('G.winner'), 'its player leaves: it does not fall dead, an AI plays it again', m); ok(said(A, /^Bram left the game\.$/) && !A.E(`Object.values(G.pids).includes(${m.id})`), '  and everybody hears they left', A.J('__said'));
