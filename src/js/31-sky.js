@@ -10,23 +10,25 @@ vec3 stars(vec3 d,float sc,float dens,float px){vec3 q=d*sc,c=floor(q);float h=h
  float b=pow(hs3(c+1.9),7.)*5.+.12;float tw=.65+.35*sin(uTime*(2.3+6.*hs3(c+4.4))+h*80.)*sin(uTime*(1.1+3.*h)+h*30.);
  b*=mix(1.,tw,smoothstep(.55,.05,d.y)*.9+.15);float t=hs3(c+5.5);vec3 col=t<.25?vec3(1.,.72,.5):t<.55?vec3(1.,.9,.78):t<.85?vec3(.85,.9,1.):vec3(.65,.78,1.);
  return col*b*exp(-r*r/(s*s))*(.035*.035)/(s*s);}
-void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=skyG(d);float px=length(fwidth(d));
+/* (how high up you are, the sky turns into what it is: the stars and the clouds are on the dome, and you come nearer to them; the moon is far outside. uDm: how much of that, the dome's radius and top; 21e) */
+uniform vec4 uDm;float gDt;vec3 dmap(vec3 d){if(uDm.x<=0.)return d;vec3 S=vec3(1./uDm.y,1./uDm.z,1./uDm.y),a=uCam*S,b=d*S;float A=dot(b,b),B=dot(a,b),C=dot(a,a)-1.;float t=(-B+sqrt(max(B*B-A*C,0.)))/A;gDt=t;return normalize(uCam+d*t-uCam*(1.-uDm.x));}
+void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=skyG(d),e=dmap(d);float px=length(fwidth(e));
  float hz=smoothstep(-.02,.22,d.y);
  /* --- night --- */
  vec3 n=vec3(0);
  if(d.y>-.05){
   /* the galaxy: a tilted band with a brighter core and dark rifts */
-  vec3 G=normalize(vec3(.32,.5,-.8)),X=normalize(cross(G,vec3(0,1,0))),Y=cross(G,X);float gb=dot(d,G);vec2 gp=vec2(atan(dot(d,Y),dot(d,X))*1.6,gb*3.);
+  vec3 G=normalize(vec3(.32,.5,-.8)),X=normalize(cross(G,vec3(0,1,0))),Y=cross(G,X);float gb=dot(e,G);vec2 gp=vec2(atan(dot(e,Y),dot(e,X))*1.6,gb*3.);
   float core=exp(-gb*gb/.018),wide=exp(-gb*gb/.07);float cl=texture(uNo,gp*.5+.1).r*.6+texture(uNo,gp*1.7).g*.4;
   float rift=smoothstep(.5,.72,texture(uNo,gp*vec2(.9,2.2)+.4).b*.7+cl*.4)*exp(-gb*gb/.008);
   float bulge=exp(-pow(length(vec2(gp.x-1.1,gb*4.)),2.)*.8);
   vec3 mw=(vec3(.55,.6,.75)*wide*.5+vec3(.9,.82,.7)*core*(.6+.9*cl)+vec3(1.,.85,.65)*bulge*.5)*(1.-.85*rift);
   n+=mw*.0065*smoothstep(.0,.3,d.y);
   /* stars: three sizes, many more inside the band */
-  n+=stars(d,95.,.04,px)*1.6+stars(d.zxy,210.,.06+.14*wide,px)*.95+stars(d.yzx,420.,.1+.3*core,px)*.55;
+  n+=stars(e,95.,.04,px)*1.6+stars(e.zxy,210.,.06+.14*wide,px)*.95+stars(e.yzx,420.,.1+.3*core,px)*.55;
   n*=hz;
   /* thin clouds drifting, lit from the moon's side */
-  vec2 p=d.xz/(d.y+.09);float f=texture(uNo,p*.022+uTime*vec2(.0005,.0002)).r*.6+texture(uNo,p*.07-uTime*.0006).g*.28+texture(uNo,p*.25+uTime*.0011).b*.14;
+  vec2 p=e.xz/(max(e.y,0.)+.09);float f=texture(uNo,p*.022+uTime*vec2(.0005,.0002)).r*.6+texture(uNo,p*.07-uTime*.0006).g*.28+texture(uNo,p*.25+uTime*.0011).b*.14;
   float k=smoothstep(.5,.74,f)*smoothstep(.0,.18,d.y)*.9;float mm=max(dot(d,uMD),0.);
   vec3 cn=vec3(.007,.0095,.014)*(.7+.6*f)+vec3(.09,.1,.12)*pow(mm,24.)*(1.25-f)+vec3(.02,.024,.032)*pow(mm,3.)*(1.1-f*.6);
   /* the moon */
@@ -43,7 +45,7 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
   /* the night's weather (31-weather): the same cloud field that shades the land. Overcast is a thick, mottled
      deck with the moon a faint smudge behind it; in a break the moon and stars show through a hole whose edges
      the moon silvers. Near the horizon the deck flattens into an even haze. */
-  if(uWc.w>.5){float dy=max(d.y,.035);vec2 X=uCam.xz+d.xz*(uWm.z-uCam.y)/dy,o=X-uWo.xy;
+  if(uWc.w>.5){float dy=max(d.y,.035);vec2 X=uCam.xz+d.xz*max(uWm.z-uCam.y,1.)/dy;if(uDm.x>0.&&d.y>-.1)X=mix(X,uCam.xz+d.xz*gDt,uDm.x);vec2 o=X-uWo.xy;
    /* billows drifting with the wind; they also break the edge of the deck up into ragged pieces */
    float f=texture(uNo,o*.00085+vec2(.13,.71)).r*.55+texture(uNo,o*.0021+vec2(.4,.2)+uTime*.00025).g*.3+texture(uNo,o*.0062-uTime*.0006).b*.15;f=mix(.5,f,smoothstep(.015,.09,d.y));/* flat into the haze: drawn out along the horizon it stood there as columns, seen when lightning lit it */
    float cv0=wxCovAt(X)*uWm.w,cv=wxCovAt(X+(vec2(texture(uNo,o*.0013+.3).g,texture(uNo,o*.0013+.6).b)-.5)*160.)*uWm.w;

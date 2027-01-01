@@ -389,6 +389,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   let gone = 0; const hole = !this.mon && holeNear(p.pel[0] * k, p.pel[2] * k, 1.5), holeIn = hole && hypot(p.pel[0] * k - hole.x, p.pel[2] * k - hole.z) < hole.r - .08 && p.pel[1] * k < hole.y + 1.3;
   for (const q of RAGK) {
     const a = p[q];
+    if (rim) { const v = mul(a, k); if (domeKeep(v, r.rad[q] * k, e)) { const b = o[q], x = v[0] / k - a[0], z = v[2] / k - a[2]; a[0] += x; a[2] += z; b[0] += x * .5; b[2] += z * .5 } }   // (the dome: 21e)
     if (rim) {
       const v = mul(a, k), dn = rimClear(v, r.rad[q] * k);
       if (dn) { const b = o[q], x = v[0] / k - a[0], z = v[2] / k - a[2]; a[0] += x; a[2] += z; if (x || z) { b[0] = a[0] - (a[0] - b[0] - x) * .8 - x * .25; b[2] = a[2] - (a[2] - b[2] - z) * .8 - z * .25; b[1] += (a[1] - b[1]) * .04 } gnd[q] = -1e9; gone = max(gone, dn); continue }

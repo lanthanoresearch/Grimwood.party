@@ -49,7 +49,7 @@ if (P('fly')) {
   ok(r[3].v > 10.4 && r[3].v < 22.3 && r[3].z > 15, 'without a player it flies at 10.7 and more, the higher the faster', r[3]); ok(r[5].d < 1.1, 'let go at full speed it stops within a metre or so', r[5].d);
   ok(Math.abs(r[7].y - 2.4) < .1, 'it turns on the spot'); ok(Math.abs(r[8].v - 5.5) < .3, 'without running 5.5'); ok(r[9].air == 0 && r[9].h < .05 && r[9].st == 'ok', 'Crouch brings it down, and it lands', r[9]);
   const q = J(`(()=>{const m=__s,[x,z]=__O;__air(m,x,z,20);let t=0;__drive(m,1,()=>({q:1}));while(wingOf(m).air&&t++<400)__drive(m,1,()=>({}));const land={t:t/30,h:__h(m),st:m.state,life:m.life/m.maxLife};__air(m,x,z,30);__drive(m,900,i=>({jumpHeld:1}));const top=__h(m);__drive(m,900,i=>({}));return{land,top,stay:[__h(m),wingOf(m).air]}})()`);
-  ok(q.land.t < 5 && q.land.h < .05 && q.land.st == 'ok' && q.land.life == 1, 'its button in the air lands it, unhurt', q.land); ok(q.top < 47 && q.stay[1] == 1 && Math.abs(q.stay[0] - q.top) < 1, 'as high as 45 m, and it stays up as long as it likes', q);
+  ok(q.land.t < 5 && q.land.h < .05 && q.land.st == 'ok' && q.land.life == 1, 'its button in the air lands it, unhurt', q.land); ok(q.top > 100 && q.top < 640 && q.stay[1] == 1 && Math.abs(q.stay[0] - q.top) < 1, 'high up toward the dome, and it stays up as long as it likes', q);
 }
 if (P('fly')) {
   const r = J(`(()=>{const m=__s,[x,z]=__O,R=[];__at(m,x,z);m.wing=null;__drive(m,3,()=>({}));m.anim={n:'swipe',t:0,len:.6,tg:null};__drive(m,3,()=>({}));R.push(m.anim&&m.anim.n);__drive(m,1,()=>({q:1}));R.push(wingOf(m).air);__drive(m,28,()=>({}));R.push(wingOf(m).air);__drive(m,30,()=>({}));R.push(wingOf(m).air,wingOf(m).ld);return R})()`);

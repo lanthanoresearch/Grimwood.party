@@ -58,6 +58,7 @@ function rimRootMesh() {
 }
 /* a dead tree near the lip, leaning out over the drop (treeAt, 20-world): [size, which tree, facing, lean], or null */
 function rimLean(i, j, x, z, e) {
+  return null;   // (the dome stands there now: 21e, owner messages 447 and 448)
   if (e < -10 || e > -5.5 || hsh(i, j, 151) > .2) return null;
   return [.34 + .3 * hsh(i, j, 152), [9, 12, 13, 2][floor(hsh(i, j, 153) * 4)], atan2(x, z) + (hsh(i, j, 154) - .5) * .9, .24 + .3 * hsh(i, j, 155)];
 }

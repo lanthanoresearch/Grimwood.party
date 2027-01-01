@@ -78,7 +78,7 @@ function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.
  if(e>-70)den*=.35+.65*smooth(-40,-70,e);
  if(n2(x/55+80,z/55)>MAPK.gl)return null;/* glades */if(n2(x/23+9,z/23+40)>.7)return null;if(hsh(i,j,3)>den)return null;
  let sp=R.s[floor(hsh(i,j,4)*R.s.length)];if(e>-70&&TREES[sp].H>14)sp=hsh(i,j,10)<.5?9:12;/* only low snags near the edge */
- const s=.70+.62*pow(hsh(i,j,5),1.4),T_=TREES[sp];return{x,z,y:terrainH(x,z),s,sp,a:hsh(i,j,6)*TAU,tl:(hsh(i,j,7)-.5)*(hsh(i,j,9)<.06||T_.dead?.5:.1),tm:(hsh(i,j,8)-.5)*(hsh(i,j,9)<.06||T_.dead?.5:.1),r:T_.r*s,H:T_.H*s,i,j}}
+ const s=.70+.62*pow(hsh(i,j,5),1.4),T_=TREES[sp];if(e>-44&&domeTab(domeLine().R,atan2(z,x))-d0<T_.H*s+1.4)return null;/* none so near the dome (21e) that it touches it, not even when it falls */return{x,z,y:terrainH(x,z),s,sp,a:hsh(i,j,6)*TAU,tl:(hsh(i,j,7)-.5)*(hsh(i,j,9)<.06||T_.dead?.5:.1),tm:(hsh(i,j,8)-.5)*(hsh(i,j,9)<.06||T_.dead?.5:.1),r:T_.r*s,H:T_.H*s,i,j}}
 const chunks=new Map();let chunkClock=0;
 function chunk(cx,cz){const k=cx*4096+cz;let c=chunks.get(k);if(c){c.use=chunkClock;return c}
  c={cx,cz,use:chunkClock,tc:new Array(TC*TC).fill(null),trees:[],rocks:[],logs:[],gl:null,lod:-1,ymin:1e9,ymax:-1e9,props:PCH.get(k)||[]};

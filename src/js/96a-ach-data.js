@@ -103,7 +103,6 @@ const ACH = [];
   A('d_bledA', 'death', 'Disarmed', 'Lose an arm and bleed out.', 'drops');
   A('d_bledL', 'death', 'Legless', 'Lose a leg and bleed out.', 'drops');
   A('d_fell', 'death', 'Gravity Wins', 'Die from a fall.', 'fall');
-  A('d_rim', 'death', 'Edge of the World', 'Fall off the rim at the end of the world.', 'rim');
   A('d_drown', 'death', 'Under', 'Drown.', 'bubbles');
   A('d_shot', 'death', 'Friendly Fire', 'Get shot by one of your own.', 'aim');
   A('d_bash', 'death', 'Improvised', 'Get beaten to death by the monster swinging something it picked up.', 'gun');
@@ -165,6 +164,7 @@ const ACH = [];
 
   /* --- Exploration --- */
   A('e_rim', 'expl', 'The End of the World', 'Reach the rim where the world drops away.', 'rim');
+  A('e_dome', 'expl', 'Touch the Sky', 'Walk or fly up to the dome over the world and touch it.', 'rim');
   A('e_rim4', 'expl', 'Circumnavigator', 'Reach the rim to the north, east, south and west.', 'compass', {c: 'rims', n: 4});
   A('e_far', 'expl', 'Far From Home', 'Get {d:800} from where you started the night.', 'map');
   A('e_maps', 'expl', 'Well Travelled', 'Play a night on every kind of map.', 'map', {c: 'maps', n: 5});
@@ -259,7 +259,6 @@ const ACH = [];
   A('x_david', 'secret', 'Giant Slayer', 'Bring the monster down with something you threw.', 'rock', {hid: 1});
   A('x_empty', 'secret', 'Empty Handed', 'Survive a night without ever holding anything.', 'hand', {hid: 1});
   A('x_sleep', 'secret', 'Sleep Through It', 'Lie flat for the last minute of a night you survive.', 'sleep', {hid: 1});
-  A('x_leap', 'secret', 'Leap of Faith', 'As the monster, fall off the end of the world.', 'rim', {hid: 1});
   A('x_sink', 'secret', 'Can\'t Swim', 'As the monster, drown.', 'bubbles', {hid: 1});
   A('x_torch', 'secret', 'Hot Potato', 'Get killed by a thrown torch.', 'torch', {hid: 1});
   A('x_fist', 'secret', 'Bare Knuckles', 'Finish the monster off with your bare hands.', 'hand', {hid: 1});

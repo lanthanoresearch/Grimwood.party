@@ -29,7 +29,7 @@ for (const sz of SIZES) {
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   /* a player some way in: a third unlocked over the last weeks (a few since the page was last opened), progress on counters */
   await E(`(()=>{const now=Date.now();let i=0;for(const a of ACH){i++;if(i%3==0||['s_1','n_1','m_1','d_head','e_rim','x_veg','t_kindle'].includes(a.id))ACHS.got[a.id]=now-(i*37%40)*864e5}
-    for(const id of ['d_rim','x_branch','m_double'])ACHS.got[id]=now-6e4;
+    for(const id of ['e_dome','x_branch','m_double'])ACHS.got[id]=now-6e4;
     Object.assign(ACHS.c,{walk:5230,kills:4,climbs:9,mdmg:120,nights:6,time:2400,surv:3,deaths:6,swim:110,gives:3,rims:2,items:6,maps:3,places:3,hats:2,kits:1,dkinds:5,friends:1});
     ACHP.seen=now-36e5;store.set('achseen',ACHP.seen);delete ACHS.got.n_achall;achBtnSync();return 0})()`);
   const settle = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) a.finish(); r() }))));
