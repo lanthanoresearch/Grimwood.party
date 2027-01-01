@@ -330,18 +330,20 @@ function wayGrabs(m, A, h, p) {
   return h.state != 'ok' || h.prone ? max(p, wayUsed(m, 'stomp') || wayUsed(m, 'neck') && isPale(m) ? .7 : .4) : max(p, wayUsed(m, 'claw') ? .7 : .3);
 }
 /* something heavy near by, and somebody to use it on: it fetches it and comes back with it (50-ai, before what it does with a thing in its fist). true: this step is decided */
+/* somebody up a silo, on a roof or in a tree: nothing in its hands reaches them, and it ran about below with a bar instead of going up */
+const clubHigh = (m, h) => h.pos[1] - m.pos[1] > 4;
 function wayClub(m, A, I, h, K, d, tp, face) {
   if (m.state != 'ok' || !m.ground || isShrike(m) && !m.tool/* (its hands are wings: it fetches nothing to hit with) */) return false;
   if (m.tool) {
     A.clP = null; if (m.tool.k == 'boulder' || m.tool.k.startsWith('h_')) return false;/* (too heavy to run with: that is thrown, 50-ai) */
-    if (!(A.clT > G.t) || d > 30) return false; face(tp, 1.1); go(m, I, tp, d > 4 ? 1 : 0, 1.6); if (m.anim && m.anim.n == 'bash') { if (!A.clB) A.clB = 1; else if (m.anim.hit && A.clB < 9) { A.clB = 9; if (r01() < .5) A.clT = min(A.clT, G.t + 1.2) } } else if (A.clB == 9) A.clB = 0;
+    if (!(A.clT > G.t) || d > 30 || clubHigh(m, h)) return false; face(tp, 1.1); go(m, I, tp, d > 4 ? 1 : 0, 1.6); if (m.anim && m.anim.n == 'bash') { if (!A.clB) A.clB = 1; else if (m.anim.hit && A.clB < 9) { A.clB = 9; if (r01() < .5) A.clT = min(A.clT, G.t + 1.2) } } else if (A.clB == 9) A.clB = 0;
     if (d < 3.1 && K.q == 2 && m.cd <= 0 && !m.anim && abs(wrapA(A.wy - I.yaw)) < .3 && abs(h.pos[1] - m.pos[1]) < 2 && monCanTouch(m, h)) I.atk = 1; return true;
   }
   if (A.clP) {
-    if (G.t > A.clE || A.mode != 'strike' && A.mode != 'prowl' || d < 3) { A.clP = null; return false }
+    if (G.t > A.clE || A.mode != 'strike' && A.mode != 'prowl' || d < 3 || clubHigh(m, h)) { A.clP = null; return false }
     const q = dist2(A.clP, m.pos); go(m, I, A.clP, q > 3 ? 1 : 0, 1.2); A.wy = atan2(A.clP[0] - m.pos[0], A.clP[2] - m.pos[2]); A.wp = -.3; if (q < 2.3) { I.use = 1; if (m.usedE) m.usedE = 0; A.clT = G.t + 9; A.clB = 0; A.clE = min(A.clE, G.t + 1.2) } return true;
   }
-  if (A.mode != 'strike' || A.clN > G.t || d < 6 || d > 26 || K.q != 2) return false; A.clN = G.t + 9 + r01() * 9; if (wayUsed(m, 'mb_') || r01() > (isPale(m) ? .3 : isSkin(m) ? .4 : .55)) return false;
+  if (A.mode != 'strike' || A.clN > G.t || d < 6 || d > 26 || K.q != 2 || clubHigh(m, h)) return false; A.clN = G.t + 9 + r01() * 9; if (wayUsed(m, 'mb_') || r01() > (isPale(m) ? .3 : isSkin(m) ? .4 : .55)) return false;
   let b = null, bd = 9; for (const i of G.items) if (!i.fly && !i.stuck && NAMES[i.k] && THROWD[i.k] > 10 && abs(i.p[1] - m.pos[1]) < 1.5) { const q = dist2(i.p, m.pos); if (q < bd) { bd = q; b = i.p } }
   if (!isPale(m)) solids(m.pos[0], m.pos[2], bd, c => { for (const r of c.rocks) { const s = max(...r.k), q = hypot(r.x - m.pos[0], r.z - m.pos[2]); if (!r.st && s > .4 && s < 1.02 && q < bd) { bd = q; b = [r.x, r.y, r.z] } } }); const u = hurlSeek(m, tp, bd); if (u) b = [u.x, u.y, u.z];
   if (!b) return false; A.clP = [...b]; A.clE = G.t + 4.5; return true;

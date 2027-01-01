@@ -17,6 +17,12 @@ const NEWS = [
     'Who the monsters are, and which kind, is a secret from the others now. You can turn that off when you set up a game.',
     'Real sounds for the Pale One, the Skinwalker, rain on a roof and flares. New pictures on the buttons.',
     'Fixed: birds that froze in the opening scene, and the message icon that lay on top of the others on the main menu.',
+    'Lobbies with many people run lighter, so menus and settings should not freeze any more.',
+    'Aiming a shotgun is fixed: in first person the view zooms and the barrels line up with the dot, the last shell kicks properly, and loading while you hold Aim no longer throws the gun away.',
+    'The dead stay down. Bodies no longer float, fly up beside walls, or lie in impossible poses, and everyone sees them lying the same way.',
+    'Camps, silos, woodpiles and everything else stand properly on the ground, even on hills.',
+    'The Beast has a new jaw and neck. Its mouth no longer looks out of joint.',
+    'If your connection drops while you hold Talk, you can go on talking as soon as it is back.',
   ]},
   {id: '2026-12-31s', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
     'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',

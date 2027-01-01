@@ -249,7 +249,7 @@ function voiceGateWorklet() {
       this.aPw = 1 - Math.exp(-1 / (.006 * sr));        // the power follower: 6 ms
       this.up = 1 / (.0015 * sr);                        // opens in 1.5 ms (a ramp, so no click)
       this.down = Math.exp(-1 / (.06 * sr));             // closes softly (60 ms)
-      if (this.port) this.port.onmessage = e => { const d = e.data || {}; for (const k of ['mode', 'ptt', 'en', 'sens', 'ew']) if (k in d) this[k] = d[k] };
+      if (this.port) this.port.onmessage = e => { const d = e.data || {}; for (const k of ['mode', 'ptt', 'en', 'sens', 'ew']) if (k in d) this[k] = d[k]; if ('en' in d) this.talk = null };   // (said anew whenever something changes: with nobody connected the browser lets this stand still, and it woke up believing it had said already that you talk)
       /* the echo watch: the loudness (log) of both sides in steps of 24 ms over the last 6 s, looked at every 2 s */
       this.ew = !!p.ew; this.eB = Math.max(1, Math.round(.024 * sr / 128)); this.eN = Math.round(6 * sr / 128 / this.eB); this.eD = Math.round(.4 * sr / 128 / this.eB);
       this.eo = new Float32Array(this.eN); this.em = new Float32Array(this.eN); this.eReset();
@@ -285,7 +285,7 @@ function voiceGateWorklet() {
       const out = outputs[0] && outputs[0][0]; if (!out) return true;
       const a = inputs[0] && inputs[0][0], det = (inputs[1] && inputs[1][0]) || a, n = out.length, sr = this.sr;
       /* no microphone plugged in and nothing fading out: silence */
-      if (!det && !a && !this.g) { out.fill(0); this.pw = 0; this.hold = 0; if (this.talk) { this.talk = false; if (this.port) this.port.postMessage({talk: false}) } return true }
+      if (!det && !a && !this.g) { out.fill(0); this.pw = 0; this.hold = 0; if (this.talk !== false) { this.talk = false; if (this.port) this.port.postMessage({talk: false}) } return true }
       /* (between presses the microphone is closed: the watch waits and goes on with the next one) */
       if (!this.ew) { if (this.ec || this.eb) this.eReset() } else if (this.en && det) this.eWatch(det, inputs[2] && inputs[2][0], n);
       const open = this.mode == 'open', thr = Math.max(this.floor * 2.6, .025 - .022 * this.sens), thr2 = thr * thr;

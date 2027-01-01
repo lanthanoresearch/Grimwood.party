@@ -212,7 +212,7 @@ Object.assign(ENDS, {
   shroud: {mv: 'wshroud', up: 1, kv: 1, fat: 2.35, out: 3.4, len: 3.9, how: 'smothered', quiet: 1, snd: [[.8, 'rustle', .8], [1.28, 'snap', .7], [2.26, 'crunch', .6], [2.3, 'snap', .9]]},
   hack:   {mv: 'wnape', kv: 0, fat: 1.86, out: 2.7, len: 3.2, how: 'nape', neck1: 1, snd: [[.4, 'sniff', .7], [1.27, 'crunch', .6], [1.5, 'growl', .6]]},
   pluck:  {mv: 'wpluck', kv: 0, fat: 2.0, out: 3.1, len: 3.6, how: 'pulled', off: 'head', snd: [[.6, 'crunch', .4], [1.2, 'growl', .8], [1.7, 'crunch', .5]]},
-  pin:    {mv: 'wpin', kv: 2, fat: 2.12, out: 2.75, len: 3.6, how: 'beaked', neck1: 1, lie: 1.0, snd: [[.48, 'thud', .8], [1.15, 'stab', .8], [1.49, 'stab', .9], [1.7, 'growl', .8], [2.02, 'stab', 1]]},
+  pin:    {mv: 'wpin', kv: 2, fat: 2.16, out: 2.75, len: 3.6, how: 'beaked', neck1: 1, lie: 1.0, snd: [[.48, 'thud', .8], [1.15, 'stab', .8], [1.49, 'stab', .9], [1.7, 'growl', .8], [2.02, 'stab', 1]]},
   rip:    {mv: 'wrip', kv: 1, fat: 2.12, out: 2.95, len: 3.6, how: 'ripped', off: 'half', beak: 1, lie: 1.0, snd: [[.48, 'thud', .8], [.98, 'crunch', .7], [1.3, 'growl', .9], [1.7, 'tear', .7]]},
 });
 END_BY[3] = {f: ['spear', 'shroud'], b: ['hack', 'pluck'], l: ['pin', 'rip']};   // [tapped, held down]
