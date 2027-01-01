@@ -45,7 +45,7 @@ for (const kind of KIND ? [KIND] : ['b', 'p']) {
   /* what it takes in ten seconds of nothing but the attack button, from somebody who is stood up again each time (and never dies). A body lying
      there rolls away under the blows: it steps after it, or the number says more about the ground than about the blows */
   for (const [k, js] of [['standing', `if(h.state!='ok'&&h.state!='held'&&h.st>.7){h.state='ok';h.rig.rag=null;h.pos=add(m.pos,mul(dirOf(m.yaw),2.2));h.pos[1]=terrainH(h.pos[0],h.pos[2])}`], ['lying', `if(h.state=='ok'||h.state=='crawl')setState(h,'down');h.stun=9;h.downT=30;if(!m.anim&&dist2(h.pos,m.pos)>2.4){const q=add(h.pos,mul(dirOf(m.yaw),-2.2));m.pos=[q[0],terrainH(q[0],q[2]),q[2]]}`]])
-    R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<${N};s++){__O=__Os[s%4];const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});const q=__hits.reduce((a,x)=>a+x.d,0);D+=q;(window.__each=window.__each||[]).push(Math.round(q))}return D/${N * 10}})()`);
+    R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<${N};s++){__O=__Os[s%4];const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});const q=__hits.reduce((a,x)=>a+x.d,0);D+=q;window.__hn=(window.__hn||0)+__hits.filter(x=>x.d>1).length;(window.__each=window.__each||[]).push(Math.round(q))}const a=D/max(1,window.__hn);window.__hn=0;window.__per=a;return D/${N * 10}})()`), R[kind][k + 'Hit'] = +E('__per');
   if (V || HITS) console.log(kind, R[kind].standing, R[kind].lying, 'each time, standing then lying:', E('__each.join()'));
 }
 if (ONLY || KIND || HITS) process.exit(0);
@@ -56,5 +56,6 @@ for (const k in P) if (typeof P[k] == 'object') {
 }
 ok(['slash', 'maul', 'fold', 'spring', 'shake', 'stab'].every(k => P[k].n > 0), 'every blow lands: ' + ['slash', 'maul', 'fold', 'spring', 'shake', 'stab'].map(k => `${k} ${P[k].D.toFixed(0)} (the Beast ${B[k].D.toFixed(0)})`).join(', '));
 ok(Object.keys(B).every(k => typeof B[k] != 'object' || Object.keys(B[k].keys).every(x => !'rise face rake spring maul fold snatch cling'.split(' ').includes(x))), 'the Beast does none of it');
-for (const k of ['standing', 'lying']) { const q = P[k] / B[k]; ok(q > (k == 'lying' ? .6 : .7) && q < 1.06, `somebody ${k}: ${P[k].toFixed(1)} life a second, the Beast ${B[k].toFixed(1)} (${(q * 100).toFixed(0)} %)`) }
+/* one blow against one blow: the Beast throws whoever it strikes far away (owner messages 425, 426), so over ten seconds it strikes less often; lying, it stamps */
+for (const k of ['standing', 'lying']) { const q = P[k + 'Hit'] / B[k + 'Hit'], t = P[k] / B[k]; ok(q > .3 && q < .9 && t > .45 && t < 1.35, `somebody ${k}: a blow takes ${P[k + 'Hit'].toFixed(1)}, the Beast's ${B[k + 'Hit'].toFixed(1)} (${(q * 100).toFixed(0)} %); a second ${P[k].toFixed(1)} and ${B[k].toFixed(1)} (${(t * 100).toFixed(0)} %)`) }
 console.log(bad ? bad + ' failed' : 'kinds fight ok'); process.exit(bad ? 1 : 0);
