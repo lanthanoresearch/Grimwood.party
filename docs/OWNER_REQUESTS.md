@@ -1174,3 +1174,11 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **408.** (Dec 31, about 10:50 PM Central, after the list for update 4: only the shotgun on the back; end animations; pots, beds and animals)
 
 > We don't need pots and stuff. And the stuff one your back is fine. Just change the animations to be better
+
+**409.** (Dec 31, about 11:20 PM Central, while update 3 was being tested)
+
+> Obviously the player can still regain control if they get thrown or pulled off the rope or out of an ending and don't die. You probably thought if that, but they should auto climb up, but if it gets interrupted then yeah
+
+**410.** (Dec 31, about 11:27 PM Central, while update 3 was being tested; "detergent" is "deterrent")
+
+> And there needs to be a detergent for the monsters on the ground just camping rhe flare. And also, if a player is obviously spotted in the spot light anywhere, the helicopter (if room) can pick them up.
