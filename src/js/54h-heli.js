@@ -16,7 +16,7 @@
    Nothing here draws or sounds: 54i-heli-look, 54j-heli-ride (being picked up), 63d-audio-heli. */
 const HC = {
   seats: 4, near: 9,             // people it takes at once, how near the rope they must stand (metres)
-  side: 40, eye: 90, spot: 6.5,  // how far beside the flares it takes somebody; how far it sees people; how wide its light is on the ground
+  side: 40, anyN: 6, again: 90, extra: 1, apart: 110, guard: 38, eye: 90, spot: 6.5,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
   far: 1250,                     // how far beyond the edge of the world it goes before it is gone
   fast: 38, slow: 27,            // metres a second: across the map, coming in
   away: 80,                      // with people aboard, and coming back for the others: as fast as it can (owner message 405: back after about a minute)
@@ -195,8 +195,12 @@ function heliSees(H, h, e) {
     for (const k of [.5, .7, .88]) { const h_ = t.y + t.H * k - y; if (h_ > 0 && hypot(e.pos[0] + u[0] * h_ - t.x, e.pos[2] + u[1] * h_ - t.z) < t.H * .085 * (1.5 - k)) { free = 0; return } } } });
   return !!free;
 }
+/* a monster waits at the flares i and nobody it could take is there */
+const heliGuard = i => { const s = heliPlace(i); return !!s && monsters().some(m => alive(m) && dist2(m.pos, s.f) < HC.guard) && !hunters().some(e => heliCan(e) && dist2(e.pos, s.f) < 16) };
+/* an AI person goes to where it hangs for them, or comes down for them, away from the flares */
+function heliTo(e) { const h = G.md && G.md.hl; if (!h || h.i != 9 || !(h.k == 'hover' && h.rs && !h.r || h.k == 'fly' && h.go) || h.ab.length + h.up.length >= HC.seats) return null; const s = heliPlace(9); return s && dist2(s.f, e.pos) < 45 ? s.f : null }
 /* is somebody on the way to place s: near it and nearer than a moment ago (h.nr: how far everybody was) */
-function heliComing(h, s) { let n = 0; for (const e of hunters()) { if (!alive(e) || e.out || e.kst || heliUp(e)) continue; const d = dist2(e.pos, s.f), q = (h.nr ||= {})[e.id]; if (d < 65 && (d < HC.near + 3 || q && q[1] - d > 1.2)) n++; if (!q || G.t - q[0] > 2.5 || G.t < q[0]) h.nr[e.id] = [G.t, d] } return n }
+function heliComing(h, s, R = 65) { let n = 0; for (const e of hunters()) { if (!alive(e) || e.out || e.kst || heliUp(e)) continue; const d = dist2(e.pos, s.f), q = (h.nr ||= {})[e.id]; if (d < R && (d < HC.near + 3 || q && q[1] - d > 1.2)) n++; if (!q || G.t - q[0] > 2.5 || G.t < q[0]) h.nr[e.id] = [G.t, d] } return n }
 
 function heliStep(dt) {
   const D = G.md, S = heliStage(); if (!S) { if (D.hl) D.hl = null; return }
@@ -206,8 +210,11 @@ function heliStep(dt) {
   if (G.t < h.t + h.T) return;
   /* what it was doing is done */
   if (h.k == 'fly' && h.go) return heliSet(h, {k: 'hover', t: h.t + h.T, T: 8 + random() * 5, rs: h.sn ? G.t + HC.settle : 0, r: 0, go: 0, sn: 0});
-  if (h.k == 'fly' && h.i >= 0) return heliSet(h, {k: 'look', t: h.t + h.T, T: 16 + random() * 8});
-  if (h.k == 'fly' && h.ab.length) return heliSet(h, {k: 'off', T: 3 + random() * 3, ab: [], a: heliFar(atan2(h.b[1], h.b[0]) + (random() - .5) * .5)});
+  /* (a monster by the flares and nobody there to take: it does not hang about, and looks for people in the woods instead: owner message 411) */
+  const cp = (h.k == 'fly' || h.k == 'look') && h.i >= 0 && h.i != 9 && heliGuard(h.i);
+  if (h.k == 'fly' && h.i >= 0) return heliSet(h, {k: 'look', t: h.t + h.T, T: cp ? 5 + random() * 3 : 16 + random() * 8});
+  if (h.k == 'look' && cp) { h.cp = 1; h.rm = 4 + (random() < .5 ? 1 : 0); return heliRoam(h) }
+  if (h.k == 'fly' && h.ab.length) return heliSet(h, {k: 'off', T: 3 + random() * 3, xs: 0, tr: null, ab: [], a: heliFar(atan2(h.b[1], h.b[0]) + (random() - .5) * .5)});
   if (h.k == 'look') return heliCome(h, h.i, 1);                        // down over the flares, to look closer
   if (h.k == 'fly' && h.rm > 0 && !h.q.some(q => G.t - q[1] > 20)) { h.rm--; return heliRoam(h) }   // (flames and torches at the flares are seen from afar: it does not leave people there for long)
   heliLook(h, heliNext(h, S));
@@ -220,16 +227,21 @@ function heliWatch(h, S) {
     if (n && !q) { h.q.push([i, r2(G.t), r2(G.t)]); ch = 1 } if (q) { if (n) q[2] = r2(G.t); else if (G.t - q[2] > 12) { h.q = h.q.filter(v => v !== q); ch = 1 } }
   });
   let to = null, best = 1e9;
-  if (H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length)) && !(h.k == 'hover' && (h.rs || h.r))) for (const e of hunters()) {
+  /* (with people aboard and room for more: it stops for somebody it sees as it goes, but not for ever) */
+  const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)); let tr = null;
+  if (may) for (const e of hunters()) {
     /* a glance is not enough: a second or so of it */
-    const see = heliSees(H, h, e); e.hsn = see ? (e.hsn || 0) + 1 : 0; if (e.hsn < 5) continue;
-    const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]); if (d > HC.side || d >= best) continue;
-    let at = i; if (dist2(e.pos, s.f) > HC.near + 2) { const p = [r1(e.pos[0]), r1(e.pos[2])], q = heliSite(heliBeside(p)); if (spotOK(p[0], p[1]) && q.y - q.f[1] < 48) at = p }
+    const see = heliSees(H, h, e); e.hsn = see ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
+    /* anywhere else (owner message 410): a light down there, or somebody in its own, and it keeps its light on them; whom it still has in it after a moment and a half it goes down to */
+    if (off && ((h.fs || 0) >= (h.cp ? 3 : 1) || G.t < ((h.sk ||= {})[e.id] || 0) || rimDist(e.pos[0], e.pos[2]) > -25)) continue; if (off && see && (!tr || e.id === h.tr)) tr = e;
+    if (e.hsn < (off ? HC.anyN : 5) || d >= best || off && e.id !== h.tr) continue;
+    let at = i; if (dist2(e.pos, s.f) > HC.near + 2) { const p = [r1(e.pos[0]), r1(e.pos[2])], q = heliSite(heliBeside(p)); if (spotOK(p[0], p[1]) && q.y - q.f[1] < 48) at = p; else if (off) { h.sk[e.id] = G.t + 8; continue } }
     best = d; to = at;
   }
+  if (may && (h.tr ?? null) !== (tr && tr.id)) { h.tr = tr && tr.id; ch = 1 }
   if (h.k == 'hover' && h.rs) for (const e of heliWho(h.i)) { e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hangs there with all its noise: what hunts them knows where they stand
   if (ch) modeSend({e: 'heli'});
-  if (to == null) return null; h.sn = 1; if (Array.isArray(to)) { h.at = to; to = 9 }
+  if (to == null) return null; h.sn = 1; if (h.ab.length) h.xs = (h.xs || 0) + 1; if (Array.isArray(to)) { h.at = to; if (heliFlares([to[0], 0, to[1]])[1] > HC.side) h.fs = (h.fs || 0) + 1; to = 9 }
   if (h.k == 'hover' && h.i == to) { heliSet(h, {t: h.t, rs: G.t, sn: 0}); return null }
   return to;
 }
@@ -249,7 +261,7 @@ function heliGo(h, b, vb, sp, o) {
 }
 function heliLook(h, i) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), a = atan2(from[1] - s.f[2], from[0] - s.f[0]), w = random() < .5 ? -1 : 1, a0 = a + w * 1.1;   // onto the ring along its side
-  h.lv[i] = r2(G.t); h.rm = 3 + (random() < .5 ? 1 : 0);   /* (one goes by as it leaves the flares: two or three over the forest before it is back; there is only one place to look) */ heliGo(h, [s.f[0] + cos(a0) * HC.ring, s.f[2] + sin(a0) * HC.ring], [-sin(a0) * HC.ring * HC.turn * w, cos(a0) * HC.ring * HC.turn * w], h.k == 'off' ? HC.away : HC.fast, {i, w, a0});
+  h.fs = 0; h.cp = 0; h.lv[i] = r2(G.t); h.rm = 3 + (random() < .5 ? 1 : 0);   /* (one goes by as it leaves the flares: two or three over the forest before it is back; there is only one place to look) */ heliGo(h, [s.f[0] + cos(a0) * HC.ring, s.f[2] + sin(a0) * HC.ring], [-sin(a0) * HC.ring * HC.turn * w, cos(a0) * HC.ring * HC.turn * w], h.k == 'off' ? HC.away : HC.fast, {i, w, a0});
 }
 function heliCome(h, i, quiet) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), d = hypot(s.f[0] - from[0], s.f[2] - from[1]), yb = d > 4 ? atan2(s.f[0] - from[0], s.f[2] - from[1]) : h.yb || 0, o = {i, go: 1, yb, sn: quiet ? 0 : 1};
@@ -287,11 +299,11 @@ function heliHover(h, S) {
     if (e.back && /^(fork|spear)$/.test(e.back.k)) dropItem(e, 'back');   // (taller than they are: it does not go in at the door)
     if (e.state != 'ok') setState(e, 'ok'); h.up.push([e.id, r2(G.t), r2(e.pos[0]), r2(e.pos[2])]); modeSend({e: 'heli'}); return }
   /* it waits while it sees more of them coming (not for ever), and a moment in any case */
-  const come = room > 0 ? heliComing(h, s) : 0; if (h.up.length) return;
-  if (come && G.t - h.rs < 75) { h.cm = G.t; return } if (G.t - max(h.last || 0, h.cm || 0) > (room > 0 ? 4.5 : .8)) heliSet(h, {t: h.t, r: G.t});
+  const got = h.ab.length > 0, come = room > 0 ? heliComing(h, s, got ? 26 : 65) : 0; if (h.up.length) return;
+  if (come && G.t - h.rs < 75 && !(got && G.t - h.last > 9)) { h.cm = G.t; return } if (G.t - max(h.last || 0, h.cm || 0) > (room > 0 ? got ? 2.5 : 4.5 : .8)) { h.ls = [f[0], f[2]]; for (const e of hunters()) if (dist2(e.pos, f) < 45) (h.sk ||= {})[e.id] = G.t + HC.again; heliSet(h, {t: h.t, r: G.t, tr: null}) }
 }
 /* over the wire (55 modeWire) and back */
-const heliWire = h => h ? JSON.parse(JSON.stringify(h, (k, v) => k == 'lk' || k == 'nr' ? undefined : typeof v == 'number' ? round(v * 1e3) / 1e3 : v)) : null;
+const heliWire = h => h ? JSON.parse(JSON.stringify(h, (k, v) => k == 'lk' || k == 'nr' || k == 'sk' ? undefined : typeof v == 'number' ? round(v * 1e3) / 1e3 : v)) : null;
 const heliTold = h => h && typeof h == 'object' && typeof h.k == 'string' && ['up', 'ab', 'q', 'a', 'va', 'vb'].every(k => Array.isArray(h[k])) ? h : null;
 /* skipped, alone in the night: up at once */
 function heliHurry(e) { const x = heliUp(e), r = x && heliRise(x, G.t); if (r && G.host) x[1] -= max(0, r.T - r.q) }

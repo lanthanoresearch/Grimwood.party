@@ -418,7 +418,7 @@ function modeAI(e, A, I, face, scan, dt) {
   const kind = S.k == 'jobs' ? tgt[0].k : S.k;
   const x0 = tgt[0], q0 = K.T.get(kpK(x0.p)), x = q0.sure ? x0 : {...x0, p: q0.p}; A.why = 'task'; if (!q0.sure) knowMiss(K, x0, e, dt); if (!q0.sure && dist2(x.p, e.pos) < 4) { scan(); return true }
   if (S.k == 'fire') { if (dist2(x.p, e.pos) > 1.9) go(e, I, x.p, tgt[2] > 30 && e.en > 30, 1.4); else { face(x.p, .1); I.use = 1 } return true }
-  if (S.k == 'reach' || S.k == 'board') { if (dist2(x.p, e.pos) > 3) go(e, I, x.p, tgt[2] > 25 && e.en > 25, 2); else scan(); return true }
+  if (S.k == 'reach' || S.k == 'board') { const P = S.esc && heliTo(e) || x.p; if (dist2(P, e.pos) > 3) go(e, I, P, tgt[2] > 25 && e.en > 25, 2); else scan(); return true }
   if (dist2(x.p, e.pos) > (kind == 'fire' ? 1.9 : 1.6)) { go(e, I, x.p, tgt[2] > 30 && e.en > 30, kind == 'fire' ? 1.4 : 1.1); return true }
   face(x.p, .3); const q = interact(e); if (q && q.a == 'mode') I.use = e.usedE && !e.use ? 0 : 1; return true;   /* (let go and take hold again: the next job can be at the same place) */
 }

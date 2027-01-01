@@ -1182,3 +1182,8 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **410.** (Dec 31, about 11:27 PM Central, while update 3 was being tested; "detergent" is "deterrent")
 
 > And there needs to be a detergent for the monsters on the ground just camping rhe flare. And also, if a player is obviously spotted in the spot light anywhere, the helicopter (if room) can pick them up.
+
+**411.** (Dec 31, about 11:45 PM Central; takes back the deterrent of 410)
+
+> It shouldnt camp an area after rescuing a person or 2, and flares should be the only reliable way to get rescued.
+> And the monsters on the ground can camp the flares. Its realistic and right. But that doesn't trap everyone. If its being camped, the helicopter can go search the woods or soemthing. The only deterant is the wind and the flying monster.

@@ -15,6 +15,7 @@ const NEWS = [
     'A random monster can leave out the ones you do not want. Look under Random when you set up a game.',
     'Escape has one place with flares. The helicopter takes four people at once, flies off, and is back about a minute later.',
     'The helicopter is black, and as big as a real one. You climb in at the door and sit down inside.',
+    'The flares are the sure way out. But if the monster waits there, the helicopter searches the woods, and it picks you up wherever its light finds you in the open.',
     'A Shrike cannot hurt the helicopter: its wind throws it about, the rope tangles it and the blades kill it. Anybody on the rope can still be knocked off or pulled down.'
   ]},
   {id: '2026-12-31v', date: '2026-12-31', title: 'The helicopter, falling trees, and Realistic mode', items: [

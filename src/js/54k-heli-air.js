@@ -107,3 +107,5 @@ function heliMeet(m, p0, dt) {
 /* ---------- it leaves with those aboard: who is still here near it is told that it comes back ---------- */
 { const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me; if (!h || h.k != 'fly' || !h.ab.length || heliFrame.t === h.t || G.phase != 'play') return; heliFrame.t = h.t;
   if (me && !me.mon && !me.out && alive(me) && hypot(h.a[0] - me.pos[0], h.a[1] - me.pos[2]) < 150) say('The helicopter will be back in about a minute.', 5) } }
+/* whom it comes down for away from the flares is told, once each time */
+{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me; if (!h || G.phase != 'play' || h.i != 9 || h.k != 'fly' || !h.go || heliFrame.c === h.t) return; heliFrame.c = h.t; if (me && !me.mon && !me.out && alive(me) && h.at && hypot(h.at[0] - me.pos[0], h.at[1] - me.pos[2]) < 30) say('The helicopter has seen you. Stay where you are.', 5) } }

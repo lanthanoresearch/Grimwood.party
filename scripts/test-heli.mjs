@@ -45,7 +45,7 @@ await part(1, () => { flight('HELC', 2, 3); flight('HELD', 3, 2) });
 await part(2, () => {
   const W = []; let lost = 0;
   for (const [seed, land, far] of [['HWA', 0, 1], ['HWB', 1, 2], ['HWC', 2, 4], ['HWD', 3, 3], ['HWE', 4, 2]]) { const S = night(seed, land, {far}), n = S.json('curStage().T.length');
-    for (let i = 0; i < n; i++) for (let k = 0; k < 18; k++) { const w = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${k * 500};setState(me,'ok');me.life=100;me.lt=me.fh=null;me.pos=[0,terrainH(0,0),0];const from=G.t+${100 + k * 61 + i * 23};while(G.t<from){G.t+=.1;heliStep(.1)}const f=heliSite(curStage().T[${i}]).f;me.pos=[f[0]+3,f[1],f[2]+1];while(G.t<from+400&&!G.md.hl.up.length){G.t+=.1;heliStep(.1)}return G.t-from})()`); W.push(w); if (w > 399) lost++ } }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 18; k++) { const w = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${k * 500};setState(me,'ok');me.life=100;me.lt=me.fh=null;me.pos=[0,terrainH(0,0),0];const from=G.t+${100 + k * 61 + i * 23};me.left=1/* (not to be found in the woods before that: 410) */;while(G.t<from){G.t+=.1;heliStep(.1)}me.left=0;const f=heliSite(curStage().T[${i}]).f;me.pos=[f[0]+3,f[1],f[2]+1];while(G.t<from+400&&!G.md.hl.up.length){G.t+=.1;heliStep(.1)}return G.t-from})()`); W.push(w); if (w > 399) lost++ } }
   W.sort((a, b) => a - b); ok(!lost && W[W.length - 1] < 170, `one person alone at any of the flares, ${W.length} times: on the rope after ${W[W.length >> 1].toFixed(0)} s as a rule, ${W[0].toFixed(0)} at the least and ${W[W.length - 1].toFixed(0)} at the most`);
   ok(W[W.length >> 1] > 25, 'and as a rule not at once'); });
 

@@ -64,3 +64,10 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
   Struck off, nobody is straight back on the rope.
 - An AI keeps the blades' radius and 15 m away, and strikes at nobody in that ring from the air.
 - Test: `scripts/test-heli-shrike.mjs part=air,rope,reach,ai`.
+
+## Away from the flares, and flares that are watched (owner messages 410, 411)
+- The flares are the one sure way. Anywhere else it is luck: a light in the open within `HC.eye`, or somebody its own light falls on, and it keeps its light on them
+  (`h.tr`, told to every page); whom it still has after `HC.anyN` looks (a quarter of a second each) it fetches from there (place 9, `h.at`). Between two looks at the flares one such stop.
+- A monster within `HC.guard` metres of the flares and nobody there: a short look only, then four or five legs over the woods with up to three stops (`h.cp`). Camping is allowed and costs the monster nothing.
+- With somebody aboard it does not wait about (only for who is within 26 m and coming), and makes at most one more stop, `HC.apart` metres from the last.
+- `node scripts/test-heli-woods.mjs`: in the open with a light about half are found within five minutes, in the dark hardly any.
