@@ -1256,3 +1256,13 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **427.** (Jan 1, about 1:25 AM Central)
 
 > And organize the way monster settings are. I should have the full customization I want. So I can even chose random monsters and pick random out of which I select (at least 2). And make sure the menus are easy to navigate. And put stuff in popups as needed
+
+**428.** (Jan 1, about 1:30 AM Central)
+
+> And you should have monster health settings simple by default, so a toggle for them all the same, then a single level selector buttons or whateever, and it shouldnt show health numbers. Just the level, it effects each monster and the monsters arent all the same so fix the issue by not showing a health number. And make sure that you can set all the monster(s) stats simply or all separately, but simple by default and stuff. Jus5 make it aaa good.
+
+**429.** (Jan 1, about 2:15 AM Central)
+
+> Monsters hit harder with speed and movment. And they should crush a person with every step. It seems I can spin in circles, step on them a lot, but it won't count unless I'm running them over in a line of something. And the dot should still lock to a dead body for a while. So theres nothing that tells a monster that the persons dead. More realistic. It makes it where they either spend more time than they need to, or they leave one alive. And if you can't walk, don't have the getup button on screen. And make sure its all fun and realistic and good
+
+**430.** "Stats and update now too"
