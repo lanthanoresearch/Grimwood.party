@@ -109,12 +109,12 @@ function monHome(m, dt) {
   const want = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), cur = atan2(v[0], v[2]), q = MA.homeRate * snapMul(m, H) * dt, d = clamp(wrapA(want - cur), -q, q);
   m.vel[0] = sin(cur + d) * s; m.vel[2] = cos(cur + d) * s;
 }
-/* can a blow falling now reach H? 2 = yes, 1 = only a rake with the claw tips, 0 = air. Centre to centre, flat,
+/* can a blow falling now reach H? 2 = yes, 1 = only a rake with the claw tips, 0 = air. Centre to centre, level,
    and within the arc the blow sweeps in front of it (MA.arc, 20 degrees either side; a rake out to MA.arcRake, 45) */
 function monReach(m, H, full) {
   const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw), c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r;
   const byR = r <= full ? 2 : r <= full + .6 ? 1 : 0, byA = c >= MA.arc ? 2 : c >= MA.arcRake ? 1 : 0;
-  return min(byR, byA);
+  return abs(v[1]) > 2.8 ? 0 : min(byR, byA);   // (nor out of its reach above or below: somebody high on a rope)
 }
 /* how fast the kill plays */
 function monKillSpeed(m, H) {

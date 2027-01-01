@@ -160,7 +160,7 @@ function heliFrame() {
 /* ---------- the host, every step ---------- */
 const heliCan = e => alive(e) && !e.kst && !e.left && (e.state == 'ok' || e.state == 'crawl') && !(e.under > 0);
 /* who stands where the rope comes down at place i and can be taken */
-function heliWho(i) { const s = heliPlace(i); return s ? hunters().filter(e => heliCan(e) && hypot(e.pos[0] - s.f[0], e.pos[2] - s.f[2]) < HC.near && abs(e.pos[1] - s.f[1]) < 4 && !heliUp(e)) : [] }
+function heliWho(i) { const s = heliPlace(i); return s ? hunters().filter(e => heliCan(e) && hypot(e.pos[0] - s.f[0], e.pos[2] - s.f[2]) < HC.near && abs(e.pos[1] - s.f[1]) < 4 && !(e.fl > .3)/* (just struck: not straight back on) */ && !heliUp(e)) : [] }
 const heliBusy = () => !!(G.md && G.md.hl && G.md.hl.up && G.md.hl.up.length);
 /* the flares nearest to somebody: [which, how far] */
 const heliFlares = p => { let b = [-1, 1e9]; heliStage().T.forEach((x, i) => { const d = hypot(x.p[0] - p[0], x.p[2] - p[2]); if (d < b[1]) b = [i, d] }); return b };
