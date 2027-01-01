@@ -1,13 +1,13 @@
 /* ===== The monsters stay secret (owner message 379; docs/work/mon-secret.md) =====
-   SET.sec, on unless the host turns it off: nobody else can tell which kinds play, who plays them or how strong each one is.
+   SET.sec, off unless the host turns it on (owner message 396): nobody else can tell which kinds play, who plays them or how strong each one is.
    It is not only hidden on the screen: what the others get (lobCfg, the rows of the people) does not hold it.
    - secOut takes it out of the host's 'lob'; the others read cfg.sec and how many there are, no more.
    - Somebody the host named is told by a message of their own ('told', secTell): which one they are, and only that.
    - What a next host needs goes to the server alone ('sec'). It passes it on to nobody but whoever hosts next, with their 'mig'
      (secTake). If that is lost, the monsters are drawn by chance, and the new host reads so.
    - The night carries setup.sec: monVeil() is true for somebody hunted, still in it. The words around the night then say nothing
-     of names, and a kind only once they have met it (MW.met, 96g). The public game is always secret. */
-const secOn = () => !LB.solo && (!!LB.pub || SET.sec !== false);
+     of names, and a kind only once they have met it (MW.met, 96g). In the public game, where nobody can choose, everybody sees them. */
+const secOn = () => !LB.solo && !LB.pub && SET.sec === true;
 /* this page is one of those it is kept from */
 function monHid() { return !LB.host && !!(LB.cfg && LB.cfg.sec) }
 const secMine = () => LB.told && LB.told.of == LB.code ? LB.told : null;
@@ -68,10 +68,10 @@ function secTake(c, S) {
 
 /* ---------- the switch: with the monsters in the setup, and in the open lobby's pop-up ---------- */
 const SEC_SAY = ['Everybody sees who plays which monster', 'Others only see how many. Who you pick is told'];
-for (const id of ['tSec', 'tSecL']) $(id).onclick = () => { if (!mcCan()) return; SET.sec = SET.sec === false; mcSend() };
+for (const id of ['tSec', 'tSecL']) $(id).onclick = () => { if (!mcCan()) return; SET.sec = SET.sec !== true; mcSend() };
 function secUI(n) {
   for (const id of ['tSec', 'tSecL']) {
-    const b = $(id), on = SET.sec !== false, t = b.querySelector('small'); b.hidden = !n || !LB.host || LB.solo || !!LB.pub; tog(id, on); b.disabled = !mcCan();
+    const b = $(id), on = SET.sec === true, t = b.querySelector('small'); b.hidden = !n || !LB.host || LB.solo || !!LB.pub; tog(id, on); b.disabled = !mcCan();
     if (t.textContent != SEC_SAY[+on]) t.textContent = SEC_SAY[+on];
   }
   const w = $('secNote'), T = monHid() && secMine(), x = !n || !monHid() ? '' : T ? 'Only you and the host know this.' : 'The host keeps ' + (n > 1 ? 'them' : 'it') + ' secret. You find out when you meet ' + (n > 1 ? 'one.' : 'it.'); w.hidden = !x; if (w.textContent != x) w.textContent = x;

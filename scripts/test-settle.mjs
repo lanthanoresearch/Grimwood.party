@@ -59,7 +59,7 @@ async function runCase(name, js) {
   /* jiggle: after 2 s, count reversals of pelvis height direction bigger than 1 mm */
   let rev = 0, lastD = 0;
   for (let i = 2 * FPS + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (lastD && Math.sign(d) != Math.sign(lastD)) rev++; lastD = d } }
-  /* a death is judged from 2 s after it happens (a kill can take a few seconds before the body dies):
+  /* a death is judged from 3 s after it happens (2 s until a body that lies folded got more time to come open: 41 ragStep 'long') (a kill can take a few seconds before the body dies):
      nothing moving faster than 0.3 m/s and no bobbing up and down */
   let after = null, restAt = '-';
   /* when the body came to rest: from here on nothing moves faster than 0.3 m/s (seconds after death) */
@@ -67,7 +67,7 @@ async function runCase(name, js) {
   /* (from when the creature let go of it, if that was later: a body it still shakes, or throws aside once it is dead, is not
      settling yet) */
   const free = Math.max(dead, rows.findLastIndex(r => r[9]) + 1);
-  if (dead >= 0) { const a = free + 2.0 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
+  if (dead >= 0) { const a = free + 3 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
   /* a knock-down: they go down, come to rest (half a second with nothing faster than 0.3 m/s) within 3.5 s of going down, and
      from then on nothing moves (0.5 m/s: they are alive, a limb may still ease down) until they start to push up (gp, how far up they are) or crawl off on a broken leg */
   let down = null;

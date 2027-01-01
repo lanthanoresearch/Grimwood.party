@@ -21,7 +21,7 @@ const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => 
    (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'e', max: 8, fill: true, mon: 1, mk: 'b', who: 'rand', soloWho: 'ai', pick: [], cast: null, bar: [], sec: true, len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, gunfullSet: false, lives: 1, fg: true}};
+const SET_DEF = {role: 'e', max: 8, fill: true, mon: 1, mk: 'b', who: 'rand', soloWho: 'ai', pick: [], cast: null, bar: [], sec: false, len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, gunfullSet: false, lives: 1, fg: true}};
 /* do starting guns hold full magazines? On for Hunt, otherwise only when the host turns it on. */
 const fullGuns = c => !!c && !!(c.opt && c.opt.gunfull);
 /* a game's options from anywhere (a save, a saved setup, another host): what is missing as it usually is, the amounts and
@@ -1160,7 +1160,7 @@ function becomeHost(old, who, sec) {
   const {c, lost} = secTake(LB.cfg || {}, sec);   // (with what the others did not know: 94n)
   setKeep(); LB.pub = c.pub ? 1 : 0;   // the public game stays the public game (94e-public)
   if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
-  if (c.mon != null) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: monNum(c.mon), mk: MK_KEYS.includes(c.mk) ? c.mk : 'b', who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], cast: null, bar: [], sec: c.sec !== 0, len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), flares: setFlares(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKE_PICK.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: optNow(c.opt || {})});
+  if (c.mon != null) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: monNum(c.mon), mk: MK_KEYS.includes(c.mk) ? c.mk : 'b', who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], cast: null, bar: [], sec: !!c.sec, len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), flares: setFlares(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKE_PICK.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: optNow(c.opt || {})});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   /* (we were the second device of the one who hosted, joinPid: here the person we play is the one we come back to) */
   if (G.me && G.phase != 'menu') { const k = Object.keys(G.pids).find(k => G.pids[k] == G.me.id && k.endsWith('+')); if (k) { delete G.pids[k]; G.pids[myPid()] = G.me.id } }

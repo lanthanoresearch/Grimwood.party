@@ -14,7 +14,7 @@ const NEWS = [
     'The Skinwalker changes in a new way: its body twists straight into a person\'s. As a person it wears no clothes and looks as dead as the monster.',
     'The Pale One sees by sound. Every noise shows what is around it for a while, and people who move give themselves away. It clicks as fast as you press.',
     'A new monster: the Shrike. It flies, carries people off, or falls on them from above. Listen for its wings. Roofs and thick trees keep you safe.',
-    'Who the monsters are, and which kind, is a secret from the others now. You can turn that off when you set up a game.',
+    'When you set up a game you can keep it secret who the monsters are, and which kind. It is off until you turn it on.',
     'Real sounds for the Pale One, the Skinwalker, rain on a roof and flares. New pictures on the buttons.',
     'Fixed: birds that froze in the opening scene, and the message icon that lay on top of the others on the main menu.',
     'Lobbies with many people run lighter, so menus and settings should not freeze any more.',

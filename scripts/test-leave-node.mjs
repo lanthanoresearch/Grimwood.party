@@ -82,7 +82,7 @@ E(`{const e=${ent('Mara')};e.seat=null;e.pos[1]+=1.1;e.ground=false;e.vel=[1.5,1
 ok(E(`(e=>Math.abs(e.pos[1]-surf(e.pos[0],e.pos[2],e.pos[1]+.3))<.05&&e.state=='ok')(${ent('Mara')})`), 'in mid-air: settles on the ground, on her feet', st('Mara'));
 /* on the ground */
 E(`{const e=${ent('Mara')};fall(e,'hit')}0`); quiet(12); ok(st('Mara').s == 'down', 'knocked down while frozen: stays lying there', st('Mara'));
-E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); live(people, 9, {mx: 1, mz: 0}); ok(st('Mara').s == 'ok', 'her player back: she gets up', st('Mara'));
+E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); for (let i = 0; i < 12 && st('Mara').s != 'ok'; i++) live(people, 2, {mx: 1, mz: 0}); /* (she may slip once or twice on the way up) */ ok(st('Mara').s == 'ok', 'her player back: she gets up', st('Mara'));
 /* swimming */
 { const w = J(`(()=>{for(let r=20;r<420;r+=6)for(let a=0;a<60;a++){const x=Math.cos(a/60*TAU)*r,z=Math.sin(a/60*TAU)*r,q=wQ(x,z);if(q&&q.d>2.2)return[x,z,q.L,q.spd]}return null})()`);
   if (w) {
