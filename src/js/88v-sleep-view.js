@@ -19,4 +19,5 @@ function sleepView(e, dt) {
   if (!on && SLV.o >= 1) { SLV.on = 0; el.hidden = true; return }
   el.style.setProperty('--o', SLV.o.toFixed(3));
 }
-{ const f = camFor; camFor = (e, dt) => { const r = f(e, dt); sleepView(e, dt); return r } }
+/* (with every picture, not with the player's own camera: a night left or over while asleep opens them too) */
+{ const f = draw; draw = dt => { const r = f(dt); sleepView(G.phase == 'play' || G.phase == 'over' ? G.me : null, dt); return r } }

@@ -48,21 +48,29 @@ function mxStep(x, k, v) {
   else if (MXL.includes(k) ? v == (x.l ?? 1) : k == 'p' && v == 1) delete x[k]; else x[k] = v; return mxClean(x);
 }
 const mxGive = (s, x) => { const o = {...s}; delete o.x; return x ? {...o, x} : o };
+/* with one rule for all of them (tMonBack) none has one of its own on whether it comes back */
+const mxNoB = L => L.map(s => { const x = {...s.x}; delete x.b; return mxGive(s, mxClean(x)) });
 let mxWas = null;   // (what each had before they got one level for all, for whoever turns the switch back)
 function mxPut(i, k, v) {
   if (!mcCan()) return; const L = mcNow(); if (!L.length || i >= 0 && !L[i]) return;
-  if (i < 0) { mxWas = null; if (k == 'b') { SET.monBack = !!v; mcSet(L); return } SET.each = false; const x = mxStep(L[0].x, k, v); mcSet(L.map(s => mxGive(s, x))); return }
+  if (i < 0) { mxWas = null; if (k == 'b') { SET.monBack = !!v; mcSet(mxNoB(L)); return } SET.each = false; const x = mxStep(L[0].x, k, v); mcSet(L.map(s => mxGive(s, x))); return }
   L[i] = mxGive(L[i], mxStep(L[i].x, k, v)); if (L.length > 1) SET.each = true; mcSet(L);
 }
 /* the switch: one level for all, or each its own. To each: they begin with what they had, or with the one for all */
 function mxFlip() {
   if (!mcCan()) return; const L = mcNow(), each = mxEach(SET); if (L.length < 2) return;
-  if (each) { const b = mxNow(L[0], 'b'); mxWas = L.map(s => s.x || null); SET.each = false; if (SET.mode == 'night') SET.monBack = !!b; const x = {...L[0].x}; delete x.b; mcSet(L.map(s => mxGive(s, mxClean(x)))) }
+  if (each) { const b = mxNow(L[0], 'b'); mxWas = L.map(s => SET.mode == 'night' ? {...s.x, b: mxNow(s, 'b')} : s.x || null); SET.each = false; if (SET.mode == 'night') SET.monBack = !!b; const x = {...L[0].x}; delete x.b; mcSet(L.map(s => mxGive(s, mxClean(x)))) }
   else { const W = mxWas; mxWas = null; SET.each = true; mcSet(W && W.length == L.length ? L.map((s, i) => mxGive(s, W[i])) : L) }
 }
 /* the game's own strength, AI and power (opt.tough, hard, mnv) were one setting for all in Advanced options: an older save's become the level */
 function mxFold() {
-  if (!LB.host || LB.pub || !setMon(SET)) return; const o = SET.opt || {}, t = o.tough ?? 1, h = o.hard ?? 1, p = o.mnv === false; if (t == 1 && h == 1 && !p) return;
+  if (!LB.host || LB.pub || !setMon(SET)) return; const o = SET.opt || {}, t = o.tough ?? 1, h = o.hard ?? 1, p = o.mnv === false;
+  /* (one of its own on coming back, and now one for all: what the first has goes for the game) */
+  if (SET.mode == 'night' && !mxEach(SET) && mcPlan(SET, LB.solo).some(s => s.x && s.x.b != null)) { const L = mcPlan(SET, LB.solo), b = mxNow(L[0], 'b'); SET.monBack = !!b; mcPut(mxNoB(L)); saveSet() }
+  if (t != 1 || h != 1 || p) mxFolded(o, t, h, p);
+  if (typeof SET.each != 'boolean') SET.each = mxEach(SET);   // (said once, so that another monster joins the one level they have)
+}
+function mxFolded(o, t, h, p) {
   const L = mcPlan(SET, LB.solo).map(s => { const x = {...s.x}; if (x.l == null) { if (t != 1) x.l = t; if (h != t && x.h == null) x.h = h } if (p && x.p == null) x.p = 0; return mxGive(s, mxClean(x)) });
   SET.opt = {...o, tough: 1, hard: 1}; delete SET.opt.mnv; mcPut(L); saveSet();
 }
@@ -90,7 +98,7 @@ function mxAll() {
   const c = el('div', 'mxall'), b = el('button', 'tog mxt'), t = el('span', null, 'One level for all'); b.type = 'button'; t.append(el('small')); b.append(t, el('i')); b.onclick = mxFlip; c.append(b, mxCard(-1)); return c;
 }
 function mxAllUI(c, L, each, can) {
-  const [b, x] = c.children, n = L.length, hid = monHid(), t = b.querySelector('small'), w = each ? 'Each monster has a level of its own' : 'The same level for every monster'; c.hidden = hid || each && !can; b.hidden = b.disabled = n < 2 || !can; if (hid) { mxCardUI(x, L[0], '', false); return }
+  const [b, x] = c.children, n = L.length, hid = monHid(), t = b.querySelector('small'), w = each ? 'Each monster has a level of its own' : 'The same level for every monster'; c.hidden = hid || each && !can; b.hidden = b.disabled = n < 2 || !can; if (hid) return;   // (what is kept secret: nothing of it is there)
   b.setAttribute('aria-pressed', each ? 'false' : 'true'); if (t.textContent != w) t.textContent = w;
   x.hidden = each; mxCardUI(x, mxOf(-1), n > 1 ? 'The monsters' : 'The monster', can);
 }

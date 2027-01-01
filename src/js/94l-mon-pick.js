@@ -33,7 +33,7 @@ function mcSaved() {
   return {who: o.who, mk: o.mk, cast: L.length ? {w: mcW(o, LB.solo), k: o.mk, L} : null};
 }
 function mcFresh() {
-  SET.bar = []; if (SET.who == 'pick' && !(SET.pick || []).length && !(SET.cast && SET.cast.L)) SET.who = 'rand';   // (kept from before, with nobody named: by chance, not the AI, who would take a person's place)
+  mxWas = null;   SET.bar = []; if (SET.who == 'pick' && !(SET.pick || []).length && !(SET.cast && SET.cast.L)) SET.who = 'rand';   // (kept from before, with nobody named: by chance, not the AI, who would take a person's place)
   if (SET.who == 'pick' || SET.cast && SET.cast.L && SET.cast.L.some(s => s.w == 'p')) Object.assign(SET, {pick: []}, mcSaved()) }
 /* to the others: people by their connection, never by their account */
 const mcCfg = () => ({cast: {L: mcPlan(SET).map(s => { const p = mcWho(s); return s.w == 'm' || s.w == 'p' ? {w: 'p', id: p ? p.id : '-', n: p ? nOK(p.name) : s.n, k: s.k, x: s.x} : s })}, bar: LB.players.filter(p => SET.bar.includes(p.pid || p.id)).map(p => p.id), no: SET.no});
@@ -44,7 +44,8 @@ function mcClean(c) {
 /* the host has gone and we host now: the same plan. Whoever was the host has gone, so theirs is drawn by chance */
 function mcTake(c, pidOf) {
   if (LB.pub || !c.cast) return;
-  delete SET.each; mcPut(c.cast.L.map(s => ({x: s.x, k: s.k, ...(s.w != 'p' ? {w: s.w} : s.id == Net.id ? {w: 'm'} : {w: 'p', p: pidOf(s.id), n: s.n})})));
+  mxWas = null; delete SET.each; mcPut(c.cast.L.map(s => ({x: s.x, k: s.k, ...(s.w != 'p' ? {w: s.w} : s.id == Net.id ? {w: 'm'} : {w: 'p', p: pidOf(s.id), n: s.n})})));
+  SET.each = mxEach(SET);   // (kept with the game: a page loaded again does not take its own for it)
   SET.bar = (c.bar || []).map(id => id == Net.id ? myPid() : pidOf(id)); saveSet();
 }
 /* what somebody who comes in says about themselves. A page from before Hunted meant "rather not" says it for everybody who never
@@ -87,7 +88,7 @@ function mcCards(B, inLob) {
     else if (s.w == '?') mcBtn(w, '?', () => mcKindI('?'), 'Secret', nm + ', who plays it', can);
     else mcBtn(w, 'r', () => mcIc(artSvg(ACH_IC.dice, 24, 24, 'ti')), mcSolo() ? 'You or AI' : 'Random person', nm + ', who plays it', can);
     mcBtn(k, s.k, () => mcKindI(s.k), mcKindN(s.k), nm + ', which kind', can);
-    const x = gone ? (s.n ? cleanName(s.n) : 'They') + ' left. ' + (mcFree().length ? 'Somebody is drawn by chance.' : 'The AI plays it.') : ''; if (note.textContent != x) note.textContent = x; note.hidden = !x; mx.hidden = !(each && n > 1); mxCardUI(mx, s, nm, can);
+    const x = gone ? (s.n ? cleanName(s.n) : 'They') + ' left. ' + (mcFree().length ? 'Somebody is drawn by chance.' : 'The AI plays it.') : ''; if (note.textContent != x) note.textContent = x; note.hidden = !x; mx.hidden = !(each && n > 1 || monHid() && s.k != '?')/* (their own, told to them alone) */; mxCardUI(mx, s, nm, can);
   });
   /* what Random can be: a line that opens the list */
   const R = B._mck, rk = !monHid() && L.some(s => s.k == 'r'); R.hidden = !rk; if (rk) mcLine(R, 'Random can be', mcNoSay(mcOut()), mcAskNo, can);

@@ -24,7 +24,7 @@ const MPARTS = [['torso', 'che', 'nec', .2], ['torso', 'pel', 'che', .3], ['tors
 const monTall = m => isShrike(m) && wingOf(m).air ? 2.4 : 3.1;
 function monRay(m, o, d, w) {
   if (skinIs(m)) { m = skinNow(m); w = min(w, .4) }   // a person's body, while it has one (53e)
-  const [q, t] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, m.state == 'down' ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, m.mon ? monTall(m) : m.prone ? .6 : 1.75 * sizeOf(m), 0])); if (q < w) return [true, t];
+  const [q, t] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, m.state == 'down' ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, monLies(m) ? .6 : m.mon ? monTall(m) : m.prone ? .6 : 1.75 * sizeOf(m), 0])); if (q < w) return [true, t];
   const P = m.rig && m.rig.w; if (!P || !P.hea || q > 3) return [false, t];
   { const [a, c, r] = headSeg(m), h = raySeg(o, d, a, c); if (h[0] < r + .04) return [true, h[1]] }
   for (const [, a, c, r] of MPARTS) if (P[a] && P[c]) { const h = raySeg(o, d, P[a], P[c]); if (h[0] < r) return [true, h[1]] }

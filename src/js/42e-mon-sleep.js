@@ -41,6 +41,8 @@ function sleepsNow(e) {
   if (monAsleep()) { e.slT = T0; return true }
   return e.slT != null && T0 - e.slT < .6 && T0 >= e.slT && !G.host;
 }
+/* curled up on the ground: a shot well over it passes (40e, 40b, 54c, 87) */
+const monLies = m => !!m.mon && sleepsNow(m);
 /* the bones of a sleeper */
 Rig.prototype.sleepStep = function (e, dt, gy) {   // (e and gy are in the rig's own measure, as in ragStep)
   const r = this.rag, P = sleepJoints(this.J, this.mon ? MK_KEYS[e.mtype] || 'b' : 'h'), c = cos(e.yaw), s = sin(e.yaw), id = (e.id || 0) * 1.3;

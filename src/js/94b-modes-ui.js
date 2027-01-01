@@ -136,7 +136,7 @@ function presetCard(s, name) {
 }
 function presetLoad(p) {
   if (!LB.host) return;
-  const s = p.s || {}; mixKeep();
+  const s = p.s || {}; mixKeep(); mxWas = null; delete SET.each;
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   SET.monBack = s.monBack === true;   // (a setup saved before it was kept: off)
   if (!s.mk) SET.mk = 'b';   // saved before there was a choice

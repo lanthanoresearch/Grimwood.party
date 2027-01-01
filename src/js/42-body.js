@@ -260,6 +260,8 @@ function standUp(e) {
 function monDownStep(m, dt) {
   if (bodyFalls(m, dt)) return;
   moveBody(m, 0, 0, 0, 6, dt);
+  /* (knocked down in the air it still falls as far: settled now, while it is known where it came from) */
+  if (m.landed) { const v = m.landed; m.landed = 0; fallHurt(m, v, 1); if (!alive(m)) return }
   if (waterDown(m, null, dt)) return;
   const R = m.rig && m.rig.rag;
   if (m.lie == null) {

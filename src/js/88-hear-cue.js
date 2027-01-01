@@ -11,7 +11,7 @@ const earFor = n => { const m = G.me; return isPale(m) && alive(m) && (n == 'ste
    the truer. It says where a noise was, not where the creature is now. */
 const HEAR = {L: [], box: null, el: []};
 /* how far each noise of the creature carries to an average person, in metres */
-const HEAR_R = {mstep: 42, land: 50, roar: 130, growl: 26, smash: 60, leap: 36, latch: 30, bump: 40, pclick: 34, skturn: 25, skcall: 60, shflap: 48, shwaft: 22, shstoop: 12, heli: 420/* the helicopter (54i) */};
+const HEAR_R = {mstep: 42, land: 50, roar: 130, growl: 26, smash: 60, leap: 36, latch: 30, bump: 40, pclick: 34, skturn: 25, shflap: 48, shwaft: 22, shstoop: 12, heli: 420/* the helicopter (54i) */};
 function hearNote(e) {
   if (!S.hear) return;
   const me = G.me, r0 = e.type == 'snd' ? HEAR_R[e.n] * (clickHard(e) ? 1.8 : 1) : e.type == 'smash' ? HEAR_R.smash : 0;

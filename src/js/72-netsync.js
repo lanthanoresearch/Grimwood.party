@@ -373,7 +373,7 @@ function nsGlide(e, q, dt, cj) {
 function nsCanPredict(e) {
   if (!alive(e) || e.kst || e.wsw || e.away || e.sub) return false;
   if (e.mon) {
-    if (e.state != 'ok') return false;
+    if (e.state != 'ok' || monAsleep()) return false;
     /* a lunge at someone, or a blow that steers the body itself (the stomp's step in, the committed barge): the host's
        position is followed */
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;

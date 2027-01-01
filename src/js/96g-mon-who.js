@@ -74,7 +74,7 @@ function mwParts(L) {
   });
   return P;
 }
-const lowA = n => n[0].toLowerCase() + n.slice(1);
+const lowA = n => n ? n[0].toLowerCase() + n.slice(1) : '';
 /* the AI's kinds: 'the Pale One', 'the Beast and the Pale One', 'two Pale Ones' */
 function mwKinds(L) {
   const S = [...MTYPES, {n: MT_ANY}].map(t => [t.n, L.filter(x => x.mt == t.n).length]).filter(s => s[1]);

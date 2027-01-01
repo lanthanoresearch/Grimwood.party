@@ -87,7 +87,7 @@ const rOK = r => ['h', 'e', 'm'].includes(r) ? r : 'h', nOK = n => limitText(n, 
    saved as theirs; the game's is kept next to its code, so a reload in the middle of it goes on with the same game. */
 function setKeep() { if (!LB.mine) LB.mine = JSON.parse(JSON.stringify(SET)) }
 function setMine() {
-  if (!LB.mine) return;
+  if (!LB.mine) return; mxWas = null;
   const role = SET.role;   // the wish is always this player's own
   for (const k in SET) if (!(k in LB.mine)) delete SET[k];
   Object.assign(SET, LB.mine, {role}); LB.mine = null; store.del('hostset'); store.set('lobby', SET);
@@ -589,7 +589,7 @@ $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt,
 $('tBoot').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false) { SET.opt = {...SET.opt, boot: !bootSet(SET)}; svL() } };
 $('tAutob').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false) { SET.opt = {...SET.opt, autob: !autobSet(SET)}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
-$('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night' && !mxEach(SET)) { SET.monBack = !SET.monBack; svL() } };
+$('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night' && !mxEach(SET)) mxPut(-1, 'b', !SET.monBack) };
 $('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }

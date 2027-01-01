@@ -111,6 +111,8 @@ if (P('voice')) {
   const c = J(`(()=>{const L=[],f0=fxHook;fxHook=e=>{if(e.type=='snd'&&/^(skcall|roar|skroar)$/.test(e.n))L.push([e.n,e.s,G.t]);return f0(e)};const m=__home(__s,1);const w=callOf(m).n;__drive(m,80*30,()=>({roar:1}));const rt=m.roarT,n=L.length;const m2=__home(__s,0),w2=callOf(m2).n;fxHook=f0;__away(m2);return {L:L.slice(0,n),rt,w,w2,rec:[AU_REC.calls[3].skcall_m.length,AU_REC.calls[3].skcall_f.length]}})()`);
   ok(c.L.length >= 14 && c.L.length <= 21 && c.L.every((q, i) => q[0] == 'skcall' && q[1] >= 0 && q[1] < 12 && (!i || q[1] != c.L[i - 1][1] && q[2] - c.L[i - 1][2] >= 3.9)) && !(c.rt > 0), 'Roar as a person: it calls out in words, never twice the same, every 4 s at the most', c);
   ok(c.w == 'Call out' && c.w2 == 'Roar' && c.rec.every(n => n == 6), 'and the button says so', c);
+  ok(E(`HEAR_R.skcall`) === undefined, 'and no arc for "a noise of the monster" points at whoever called');
+  ok(E(`(()=>{const m=G.me,w=S.x,t=m.mtype;S.x={};const r=tBtns(true).includes('roar')||!isSkin(m);S.x=w;return r})()`), 'on a touch screen it has the button');
   ok(E(`HEAR_R.skturn`) == 25 && E(`SKW.hear`) == 25, 'as far as 25 m');
 }
 await g.close(); console.log(fails ? fails + ' failed' : 'skinwalker ok'); process.exit(fails || process.exitCode ? 1 : 0);

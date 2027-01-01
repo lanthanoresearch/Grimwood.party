@@ -123,7 +123,7 @@ function flareStep(dt) {
     /* somebody in the way: it burns the creature a little and it turns from the light; it hurts a person */
     let hit = null, ht = l;
     if (!f.hit && ab > .02) {
-      for (const m of monsters()) if (alive(m)) { const lo = m.state == 'down', as = skinIs(m), [q, tt] = raySeg(a, d, add(m.pos, [0, .5, 0]), add(m.pos, lo ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, as ? 1.7 : monTall(m), 0])); if (q < (as ? .45 : .7) && tt >= 0 && tt < ht) { hit = {m}; ht = tt } }
+      for (const m of monsters()) if (alive(m)) { const lo = m.state == 'down', as = skinIs(m), [q, tt] = raySeg(a, d, add(m.pos, [0, .5, 0]), add(m.pos, lo ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, as ? 1.7 : monLies(m) ? .6 : monTall(m), 0])); if (q < (as ? .45 : .7) && tt >= 0 && tt < ht) { hit = {m}; ht = tt } }
       const by = G.ents.find(x => x.id == f.id);
       if (by && ffOn()) { const h = shotHit(by, a, d, ht, 0); if (h && h.t < ht) { hit = h; ht = h.t } }
       if (hit) {
