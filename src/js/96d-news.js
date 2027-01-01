@@ -17,6 +17,7 @@ const NEWS = [
     'When you set up a game you can keep it secret who the monsters are, and which kind. It is off until you turn it on.',
     'Real sounds for the Pale One, the Skinwalker, rain on a roof and flares. New pictures on the buttons.',
     'Fixed: birds that froze in the opening scene, and the message icon that lay on top of the others on the main menu.',
+    'The small picture on notifications matches the app icon now: the trees, the moon, and the eyes.',
     'Lobbies with many people run lighter, so menus and settings should not freeze any more.',
     'Aiming a shotgun is fixed: in first person the view zooms and the barrels line up with the dot, the last shell kicks properly, and loading while you hold Aim no longer throws the gun away.',
     'The dead stay down. Bodies no longer float, fly up beside walls, or lie in impossible poses, and everyone sees them lying the same way.',

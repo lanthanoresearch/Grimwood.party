@@ -1129,3 +1129,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **397.** (Dec 31, about 7:38 PM Central; answered: yes, in tonight's update)
 
 > Did you fix the dead people floating and bodies doing unnatural stuff?
+
+**398.** (Dec 31, about 8:17 PM Central)
+
+> Also, make sure the notification logo is like the app icon. Its got the tree and stuff. And matches.
