@@ -34,7 +34,7 @@ if (P('state')) {
 }
 
 /* an open place, flat and clear of trees and houses, for what follows; and it put there, h metres up */
-E(`window.__open=(R=16)=>{for(let i=0;i<4000;i++){const a=i*2.399,r=60+i*.2,x=r*Math.cos(a),z=r*Math.sin(a);if(structAt(x,z)||waterAt(x,z)!=null||propHit([x,terrainH(x,z)+1,z],8))continue;let n=0;for(let b=0;b<12;b++)for(const q of [.4,1])treesNear(x+Math.cos(b)*R*q,z+Math.sin(b)*R*q,()=>n++);if(!n&&Math.abs(terrainH(x+6,z)-terrainH(x-6,z))<2)return [x,z]}return null};
+E(`window.__open=(R=16)=>{for(let i=0;i<4000;i++){const a=i*2.399,r=60+i*.2,x=r*Math.cos(a),z=r*Math.sin(a);if([0,12,24,36].some(d=>structAt(x,z+d))||waterAt(x,z)!=null||propHit([x,terrainH(x,z)+1,z],8)||SILOS.some(p=>Math.hypot(p.x-x,p.z-z)<45))continue;let n=0;for(let b=0;b<12;b++)for(const q of [.4,1])treesNear(x+Math.cos(b)*R*q,z+Math.sin(b)*R*q,()=>n++);if(!n&&Math.abs(terrainH(x+6,z)-terrainH(x-6,z))<2)return [x,z]}return null};
  window.__at=(e,x,z,h=0)=>{e.pos=[x,terrainH(x,z)+h,z];e.vel=[0,0,0];e.wv=[0,0];e.ground=!h;setState(e,'ok');e.anim=null;e.cd=0;e.stag=0;e.pain=0;e.life=e.maxLife||e.life;e.noDown=0};
  window.__air=(m,x,z,h)=>{__at(m,x,z,h);m.wing=null;shrikeSet(m,{air:1});m.wing.k=1};window.__h=m=>m.pos[1]-surf(m.pos[0],m.pos[2],m.pos[1]+.4);
  window.__P=hunters()[0];window.__vic=(x,z)=>{const h=hunters()[0];h.kst=0;h.headless=0;__at(h,x,z);h.life=100;h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.prone=false;h.grabT=0;return h};

@@ -1113,3 +1113,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **393.** (Dec 31, about 5:47 PM Central; "the new 2": the Pale One and the Skinwalker)
 
 > And fix the Beast's head. Its mouth looks dislocated. The new 2 look great
+
+**394.** (Dec 31, about 7:05 PM Central)
+
+> Make sure devices sharing a profile keep the body and laodouts the same, but the settings for stuff can be changed. So like graphics quality, controls, etc.
