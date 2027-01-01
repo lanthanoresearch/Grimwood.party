@@ -6,7 +6,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
       if (d > (p.ri ? 75 : T.far == 2 ? Q.R + 40 : T.far ? 240 : 160)) continue;   /* (ri: furniture, inside: from further off only the walls are seen) */
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
-      (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
+      const k_ = T.crag && d > (Q.R > 200 ? 90 : 55) ? p.k + '~' : p.mk || p.k; (pp[k_] || (pp[k_] = [])).push(p);
     }
     if (c.d < 60 && c.stb) for (const b of c.stb) if (!lobGlade(b.base[0], b.base[2]) && hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
     if (c.d < 150) for (const b of c.br) {

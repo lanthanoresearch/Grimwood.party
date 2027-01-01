@@ -1421,3 +1421,7 @@ Then, here:
 **463.** (Jan 1, 11:05 AM)
 
 make sure the rifle actually reads as rifle when you see it on the ground, and make sure that you can start with this. It's something you can change in your loadout.
+
+**464.** (Jan 1, 11:30 AM Central)
+
+> Another glitch I've noticed is it kind of lets you climb any surface when it comes to rock. I mean, sometimes it's like, I literally want to be able to climb that.

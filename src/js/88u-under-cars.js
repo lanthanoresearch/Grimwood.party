@@ -3,18 +3,20 @@
    the wrecks were solid down to the ground: tables, benches, the pickup and the wagon had a height one fits under (42d), they had none. Now
    they have (CARUN), with four wheels that stop you. What is on the back never mattered and does not.
    The creature's hands reach in and drag them out; its feet and fists are stopped by the car. AI people creep under one to hide. */
-const underCar = e => !!e && !e.mon && !!e.und && isLow(e) && !!carOver(e.pos[0], e.pos[2]);
+const underCar = e => !!e && !e.mon && !!e.und && isLow(e) && (!!carOver(e.pos[0], e.pos[2]) || crackAt(e.pos[0], e.pos[2]));   /* (or in a crack in the rock: 22i) */
+const deepIn = e => underCar(e) && crackAt(e.pos[0], e.pos[2]) ? 1.7 : 0;   // (that goes further in: it lies down and puts the whole arm in)
 /* the eyes under there: below the floor of the car, not up in its seats (85 camFor) */
 function carEye(e, o, dt) {
   const u = CAMV.uc = damp(CAMV.uc || 0, underCar(e) || carOver(o[0], o[2]) && isLow(e) && o[1] < e.pos[1] + .75 && underAt(o[0], e.pos[1], o[2], .1) ? 1 : 0, 9, dt);
   if (u > .01) o[1] = lerp(o[1], max(min(o[1], e.pos[1] + .19), terrainH(o[0], o[2]) + .11), u);
 }
 /* reaching in: an arm's length further, down on its knuckles. Attack at somebody under there is the grab */
-{ const f = monReach; monReach = (m, H, full) => f(m, H, underCar(H) ? full + .8 : full) }
+{ const f = monReach; monReach = (m, H, full) => f(m, H, underCar(H) ? full + .8 + deepIn(H) : full) }
+{ const f = monCanTouch; monCanTouch = (m, H, from) => f(m, H, !from && alive(H) && deepIn(H) ? add(m.pos, [0, .65, 0]) : from) }   // (its shoulder is down at the mouth of it)
 { const f = stompTarget; stompTarget = m => { const h = f(m); return h && underCar(h) ? null : h } }
 { const f = monAttack; monAttack = (m, I) => {
-    if (!m.tool && m.ground && !m.wsw) { const d = dirOf(aimYaw(m)); let b = null, bs = 3.15;
-      for (const h of hunters()) { if (!alive(h) || h.grabT > G.t || !underCar(h) || abs(h.pos[1] - m.pos[1]) > 1.5) continue; const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r < bs && (v[0] * d[0] + v[2] * d[2]) / max(r, .1) > .5 && monCanTouch(m, h)) { bs = r; b = h } }
+    if (!m.tool && m.ground && !m.wsw) { const d = dirOf(aimYaw(m)); let b = null, bs = 9;
+      for (const h of hunters()) { if (!alive(h) || h.grabT > G.t || !underCar(h) || abs(h.pos[1] - m.pos[1]) > 1.5) continue; const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r < min(bs, 3.15 + deepIn(h)) && (v[0] * d[0] + v[2] * d[2]) / max(r, .1) > .5 && monCanTouch(m, h)) { bs = r; b = h } }
       if (b) { monGrab(m); return } }
     return f(m, I) } }
 { const f = monSeize; monSeize = (m, H) => { H.und = 0; f(m, H) } }   // out from under it, in its hands
