@@ -10,6 +10,7 @@
    An AI keeps well away from all of it. The wind is the same on its own player's page (flyMove); what it meets is the host's. */
 const HAIR = {
   body: .75, wing: .45,           // half its body, and what its wings add when they are open
+  hold: .8,                       // how much of its will the wind takes at the worst: very hard, not impossible (message 405)
   wash: 15, out: 11, suck: 7, rough: 6,   // metres a second: down under the blades, out along the ground, in from above, how unsteady
   tan: 1.4, grip: 2.6, jerk: 6.5,         // seconds out of hand on the rope; how hard a blow (m/s) two hands hold out against; the same for a jerk on the rope
   keep: 15,                       // how far off the blades an AI stays
@@ -26,13 +27,13 @@ function heliGust(p, H) {
     const o = smooth(R * 3.3, R, r) * smooth(0, R * .5, r) * g * (1 - .4 * clamp(-y / 55)); v = [ux * HAIR.out * o, -HAIR.wash * s * (1 - .8 * g), uz * HAIR.out * o]; s = max(s, o * .7);
   } else { s = smooth(2, .75, hypot(r, y) / R); v = [-ux * HAIR.suck * .6 * s, -HAIR.suck * s, -uz * HAIR.suck * .6 * s] }
   if (s < .02) return null; const t = G.t, n = HAIR.rough * s;
-  return {v: [v[0] + n * sin(t * 7.3 + p[2] * .6), v[1] + n * .7 * sin(t * 9.1 + p[0] * .5), v[2] + n * sin(t * 6.1 + 2 + p[0] * .6)], k: clamp(s * .8)};
+  return {v: [v[0] + n * sin(t * 7.3 + p[2] * .6), v[1] + n * .7 * sin(t * 9.1 + p[0] * .5), v[2] + n * sin(t * 6.1 + 2 + p[0] * .6)], k: clamp(s * HAIR.hold)};
 }
 /* in the air: the wind carries it, and with a wing in the rope it only falls */
 { const f = flyMove; flyMove = (m, I, dt, o = {}) => {
   const w = wingOf(m), H = heliAt(G.t), g = H && dist2(H.p, m.pos) < 60 ? heliGust(add(m.pos, [0, flyMid, 0]), H) : null;
   if (w.tan) { const q = exp(-.5 * dt), G_ = g ? mul(g.v, 1.2 * dt) : [0, 0, 0]; m.vel = [m.vel[0] * q + G_[0], max(-15, m.vel[1] - 15 * dt + G_[1]), m.vel[2] * q + G_[2]]; return f(m, {...I, fd: null, fl: 0, q: 0, jumpHeld: 0, crouch: 0}, dt, {...o, v: [...m.vel]}) }
-  if (g && g.k > .3 && m === G.me && !m.hwS) { m.hwS = 1; say('The helicopter\'s wind throws you about. Its blades kill.', 4) }
+  if (g && g.k > .2 && m === G.me && !m.hwS) { m.hwS = 1; say('The helicopter\'s wind throws you about. Its blades kill.', 4) }
   return f(m, I, dt, g ? {...o, wd: g.v, wk: g.k} : o) } }
 { const f = flyTurn; flyTurn = (m, dt) => { if (wingOf(m).tan) m.yaw = wrapA(m.yaw + 5 * dt); else f(m, dt) } }
 /* (a dive that the wind breaks up) */
@@ -40,7 +41,7 @@ function heliTangle(m, T) { const w = wingOf(m); if (m.state == 'hold') monRelea
 { const f = flyDive; flyDive = (m, dt) => {
   const w = wingOf(m), H = heliAt(G.t), g = H && dist2(H.p, m.pos) < 60 ? heliGust(add(m.pos, [0, flyMid, 0]), H) : null, t = w.at != null && G.ents.find(x => x.id == w.at);
   if (t && heliUp(t)) { shrikeSet(m, {at: null}); m.dvP = m.dvP || [t.pos[0], terrainH(t.pos[0], t.pos[2]), t.pos[2]] }   // (who hangs there is struck by its body, not pressed into a ground that is not there)
-  if (g && g.k > .4 && m.pos[1] - flyFloor(m.pos) > 2.5) { heliTangle(m, .9); return } f(m, dt) } }
+  if (g && g.k > .3 && m.pos[1] - flyFloor(m.pos) > 2.5) { heliTangle(m, .9); return } f(m, dt) } }
 { const f = diveAim; diveAim = m => { const h = f(m); return h && heliUp(h) ? null : h } }
 
 /* ---------- what it meets (host) ---------- */
@@ -96,3 +97,7 @@ function heliMeet(m, p0, dt) {
   const d = sub(m.pos, H.p), v = sub(m.vel, H.v), t = clamp(-(d[0] * v[0] + d[2] * v[2]) / (v[0] * v[0] + v[2] * v[2] + .1), 0, 2.5), q = [d[0] + v[0] * t, d[2] + v[2] * t], l = hypot(...q); if (l > R || d[1] + v[1] * t > 45) return r;
   const s = hypot(d[0], d[2]) || 1, a = s < R ? [d[0] / s, d[2] / s] : l > .5 ? [q[0] / l, q[1] / l] : [d[2] / s, -d[0] / s], g = A.idx % 2 ? 1 : -1, x = a[0] + a[1] * .5 * g, z = a[1] - a[0] * .5 * g, n = hypot(x, z);
   I.mx = x / n; I.mz = z / n; I.run = 1; I.jumpHeld = 0; I.crouch = m.pos[1] - flyFloor(m.pos) > 9 && d[1] > -12 ? 1 : 0; return r } }
+
+/* ---------- it leaves with those aboard: who is still here near it is told that it comes back ---------- */
+{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me; if (!h || h.k != 'fly' || !h.ab.length || heliFrame.t === h.t || G.phase != 'play') return; heliFrame.t = h.t;
+  if (me && !me.mon && !me.out && alive(me) && hypot(h.a[0] - me.pos[0], h.a[1] - me.pos[2]) < 150) say('The helicopter will be back in about a minute.', 5) } }

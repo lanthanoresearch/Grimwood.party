@@ -19,6 +19,7 @@ const HC = {
   side: 40, eye: 90, spot: 6.5,  // how far beside the flares it takes somebody; how far it sees people; how wide its light is on the ground
   far: 1250,                     // how far beyond the edge of the world it goes before it is gone
   fast: 38, slow: 27,            // metres a second: across the map, coming in
+  away: 80,                      // with people aboard, and coming back for the others: as fast as it can (owner message 405: back after about a minute)
   over: 52,                      // over the ground everywhere on its way (the tallest trees are 45 m)
   ring: 30, turn: .34,           // going round a place: how wide, radians a second
   settle: 1.6, rope: 3.6, gap: 2.7,   // hovering: seconds until the rope goes down, for it to come down, between two people
@@ -187,7 +188,7 @@ function heliStep(dt) {
   /* what it was doing is done */
   if (h.k == 'fly' && h.go) return heliSet(h, {k: 'hover', t: h.t + h.T, T: 8 + random() * 5, rs: h.sn ? G.t + HC.settle : 0, r: 0, go: 0, sn: 0});
   if (h.k == 'fly' && h.i >= 0) return heliSet(h, {k: 'look', t: h.t + h.T, T: 16 + random() * 8});
-  if (h.k == 'fly' && h.ab.length) return heliSet(h, {k: 'off', T: 8 + random() * 6, ab: [], a: heliFar(atan2(h.b[1], h.b[0]) + (random() - .5) * .5)});
+  if (h.k == 'fly' && h.ab.length) return heliSet(h, {k: 'off', T: 3 + random() * 3, ab: [], a: heliFar(atan2(h.b[1], h.b[0]) + (random() - .5) * .5)});
   if (h.k == 'look') return heliCome(h, h.i, 1);                        // down over the flares, to look closer
   if (h.k == 'fly' && h.rm > 0 && !h.q.some(q => G.t - q[1] > 20)) { h.rm--; return heliRoam(h) }   // (flames and torches at the flares are seen from afar: it does not leave people there for long)
   heliLook(h, heliNext(h, S));
@@ -229,7 +230,7 @@ function heliGo(h, b, vb, sp, o) {
 }
 function heliLook(h, i) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), a = atan2(from[1] - s.f[2], from[0] - s.f[0]), w = random() < .5 ? -1 : 1, a0 = a + w * 1.1;   // onto the ring along its side
-  h.lv[i] = r2(G.t); h.rm = 3 + (random() < .5 ? 1 : 0);   /* (one goes by as it leaves the flares: two or three over the forest before it is back; there is only one place to look) */ heliGo(h, [s.f[0] + cos(a0) * HC.ring, s.f[2] + sin(a0) * HC.ring], [-sin(a0) * HC.ring * HC.turn * w, cos(a0) * HC.ring * HC.turn * w], h.k == 'off' ? 64 : HC.fast, {i, w, a0});
+  h.lv[i] = r2(G.t); h.rm = 3 + (random() < .5 ? 1 : 0);   /* (one goes by as it leaves the flares: two or three over the forest before it is back; there is only one place to look) */ heliGo(h, [s.f[0] + cos(a0) * HC.ring, s.f[2] + sin(a0) * HC.ring], [-sin(a0) * HC.ring * HC.turn * w, cos(a0) * HC.ring * HC.turn * w], h.k == 'off' ? HC.away : HC.fast, {i, w, a0});
 }
 function heliCome(h, i, quiet) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), d = hypot(s.f[0] - from[0], s.f[2] - from[1]), yb = d > 4 ? atan2(s.f[0] - from[0], s.f[2] - from[1]) : h.yb || 0, o = {i, go: 1, yb, sn: quiet ? 0 : 1};
@@ -248,7 +249,7 @@ function heliRoam(h) {
   heliGo(h, b, [w[0] * 24, w[2] * 24], 32, {i: -1});
 }
 /* with people aboard: straight out over the edge that is nearest ahead of it, and far beyond */
-function heliAway(h) { const p = heliXZ(h, G.t), b = heliFar(atan2(p[1], p[0]) + (random() - .5) * .9), u = norm([b[0] - p[0], 0, b[1] - p[1]]), sp = 62; heliGo(h, b, [u[0] * sp, u[2] * sp], sp, {i: -1}) }
+function heliAway(h) { const p = heliXZ(h, G.t), b = heliFar(atan2(p[1], p[0]) + (random() - .5) * .9), u = norm([b[0] - p[0], 0, b[1] - p[1]]), sp = HC.away; heliGo(h, b, [u[0] * sp, u[2] * sp], sp, {i: -1}) }
 function heliHover(h, S) {
   if (!h.rs) { if (G.t > h.t + h.T) { h.rm--; heliRoam(h) } return }     // it saw nobody
   if (h.r) {   // the rope is going up: it leaves, and those who are still here wait until it is back
