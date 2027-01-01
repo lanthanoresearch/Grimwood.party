@@ -23,6 +23,7 @@ if (O.job == null) {
 }
 /* (the rocks are in the land of a night as it is made now: the last job) */const ROCKY = n => /^(den|crack|arch|pillar|cleft|slabs)$/.test(PLACES[n][0]), RJ = +O.job == +O.of - 1 && O.rocks == '1';
 const S = nodeSim({seed: SEED, land: LAND, ai: 1, monsters: 1, hunters: 1, rand: 5, ...(RJ ? {opt: {dens: 4, map: 1, nb: 1, land: undefined}} : {})}), E = S.ev;
+if (RJ) E(`CRAGM=3;{const o={map:1,nb:1,dens:4};chunks.clear();tiles.clear();reseed(codeSeed('R'+${+SEED}));buildRegions(landOf(o),mapOf(o),objOf(o),amtLv(o,'nb'),4,4)}0`);   /* (more of the rocks than a night has: 22i) */
 E(`{Mesh.prototype.build=()=>({n:1,va:0});RISK.k=0;endGame=()=>{};globalThis.__h=G.me;globalThis.__m=G.ents.find(e=>e.mon);
  const at=(P,u,w,y)=>{const[x,z]=pW(P,u,w);return[x,propY(P,u,w)+y,z]},lo=(r,u,w,y)=>{const[x,z]=toW(r,u,w);return[x,r.h+y,z]},rf=(r,u,w)=>{const[x,z]=toW(r,u,w);return[x,r.h+roofLine(HOUSE[r.t],u)+.08,z]};
  const list=k=>{if(k.startsWith('r:'))return REGL.filter(r=>r.t==k.slice(2));if(k=='rock'){const o=[];for(let x=-300;x<300;x+=24)for(let z=-300;z<300;z+=24)solids(x,z,10,c=>{for(const r of c.rocks)if(!r.st&&!o.includes(r)&&r.k[1]*.93+r.y-terrainH(r.x+2.5,r.z)>1.5&&min(r.k[0],r.k[2])>1.1)o.push(r)});return o}

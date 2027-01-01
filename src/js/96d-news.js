@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01h', date: '2027-01-01', title: 'Caves and rocks', items: [
+    'Now and then you come upon rock in the woods: a cave that goes back a little way, an arch, a table of rock, a narrow cleft, or slabs you can walk up from behind.',
+    'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
+    'You no longer walk straight up steep rock. Where there is a ledge in reach, press Jump and you climb it with your hands.',
+    'They are on the map, and no tree grows out of a cliff any more.',
+  ]},
   {id: '2027-01-01g', date: '2027-01-01', title: 'A rifle, and a moon that moves', items: [
     'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Aim and you look through its scope: three times nearer, with a dot. Night vision works through it. Pick it in your loadout, or find one.',
     'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',

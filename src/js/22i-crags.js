@@ -9,19 +9,19 @@
 const CRAG = {
   /* blocks: [across, up, along, half width, height, how far its sides lean, the side that lies back (angle), by how much].
      way: the way in or through: points [across, along, half width, height]; ends: which of its ends are open. Mouths look along +w */
-  den: {du: 9, dw: 7.5, y1: 8, n: 4, seed: 11, B: [[-3.6, .8, -.8, 4.0, 4.6, .22], [3.5, .8, -1.2, 4.2, 4.2, .3], [0, 2.6, -1.0, 4.3, 3.9, .2], [-.4, 1, -3.6, 4.0, 4.9, .4], [-6.4, 0, 1.6, 1.7, 1.9, .3], [6.5, 0, 1.0, 1.5, 1.5, .4]],
+  den: {du: 9, dw: 7.5, y1: 8, n: 2, seed: 11, B: [[-3.6, .8, -.8, 4.0, 4.6, .22], [3.5, .8, -1.2, 4.2, 4.2, .3], [0, 2.6, -1.0, 4.3, 3.9, .2], [-.4, 1, -3.6, 4.0, 4.9, .4], [-6.4, 0, 1.6, 1.7, 1.9, .3], [6.5, 0, 1.0, 1.5, 1.5, .4]],
     way: [[0, 5.2, 3.0, 4.7], [0, 2.4, 2.75, 4.5], [.1, -.4, 2.5, 4.2], [.2, -2.0, 1.9, 3.7]], ends: [1, 0], rc: 8.6, level: .8},
-  crack: {du: 6.5, dw: 5.6, y1: 5.6, n: 5, seed: 23, B: [[-2.2, .5, -.3, 2.8, 2.9, .25], [2.3, .5, -.5, 2.7, 2.5, .3], [0, 1.6, -.6, 3.0, 2.6, .25], [.6, .4, -2.4, 2.6, 3.2, .4]],
+  crack: {du: 6.5, dw: 5.6, y1: 5.6, n: 2, seed: 23, B: [[-2.2, .5, -.3, 2.8, 2.9, .25], [2.3, .5, -.5, 2.7, 2.5, .3], [0, 1.6, -.6, 3.0, 2.6, .25], [.6, .4, -2.4, 2.6, 3.2, .4]],
     way: [[0, 3.6, 1.15, 1.42], [0, 1.9, 1.1, 1.38], [0, .2, 1.0, 1.3], [0, -.5, .85, 1.2]], ends: [1, 0], rc: 5.9, level: .45, low: 1},
-  arch: {du: 9, dw: 4.6, y1: 9, n: 2, seed: 37, B: [[-5.0, 1, 0, 2.7, 5.4, .2], [5.1, 1, .2, 2.9, 5.0, .25], [-1.8, 5.2, .1, 2.3, 2.2, .1], [1.9, 5.1, .1, 2.4, 2.1, .1], [-6.6, 0, 1.6, 1.8, 2.2, .4], [6.8, 0, -1.6, 1.6, 1.8, .4]],
+  arch: {du: 9, dw: 4.6, y1: 9, n: 1, seed: 37, B: [[-5.0, 1, 0, 2.7, 5.4, .2], [5.1, 1, .2, 2.9, 5.0, .25], [-1.8, 5.2, .1, 2.3, 2.2, .1], [1.9, 5.1, .1, 2.4, 2.1, .1], [-6.6, 0, 1.6, 1.8, 2.2, .4], [6.8, 0, -1.6, 1.6, 1.8, .4]],
     way: [[0, 4.6, 3.0, 5.0], [0, 0, 2.8, 5.3], [0, -4.6, 3.0, 5.0]], ends: [1, 1], rc: 8.7, level: 1.6},
-  pillar: {du: 6, dw: 6, y1: 10, n: 3, seed: 41, B: [[-.3, .2, .2, 3.1, 2.0, .55], [.3, 2.0, -.2, 1.9, 2.3, .3, 1, .55], [-.25, 4.5, .25, 1.35, 1.7, .05], [.6, 7.0, -.1, 3.7, .95, .15], [-1.0, 7.9, .5, 1.7, .8, .5], [-3.6, 0, 1.6, 1.2, 1.3, .3], [2.9, 0, -2.8, 1.4, 1.2, .4]], rc: 4.9, level: 3},   /* (a table of rock on a stump: wind and frost did it) */
-  cleft: {du: 9.5, dw: 9, y1: 8, n: 3, seed: 53, B: [[-4.9, .8, 1.5, 3.9, 5.2, .22], [-4.5, .8, -3.4, 3.7, 4.4, .25], [5.0, .8, -1.6, 4.0, 5.5, .2], [4.5, .6, 3.6, 3.5, 3.9, .3], [-7.2, 0, -.6, 1.8, 2.4, .4], [7.6, 0, 2.2, 1.6, 2.0, .4]],
+  pillar: {du: 6, dw: 6, y1: 10, n: 1, seed: 41, B: [[-.3, .2, .2, 3.1, 2.0, .55], [.3, 2.0, -.2, 1.9, 2.3, .3, 1, .55], [-.25, 4.5, .25, 1.35, 1.7, .05], [.6, 7.0, -.1, 3.7, .95, .15], [-1.0, 7.9, .5, 1.7, .8, .5], [-3.6, 0, 1.6, 1.2, 1.3, .3], [2.9, 0, -2.8, 1.4, 1.2, .4]], rc: 4.9, level: 3},   /* (a table of rock on a stump: wind and frost did it) */
+  cleft: {du: 9.5, dw: 9, y1: 8, n: 1, seed: 53, B: [[-4.9, .8, 1.5, 3.9, 5.2, .22], [-4.5, .8, -3.4, 3.7, 4.4, .25], [5.0, .8, -1.6, 4.0, 5.5, .2], [4.5, .6, 3.6, 3.5, 3.9, .3], [-7.2, 0, -.6, 1.8, 2.4, .4], [7.6, 0, 2.2, 1.6, 2.0, .4]],
     way: [[-.2, 8.4, 2.1, 99], [.3, 4, 1.75, 99], [-.25, 0, 1.6, 99], [.3, -4, 1.75, 99], [.2, -8.4, 2.1, 99]], ends: [1, 1], rc: 9.9, level: 2},
-  slabs: {du: 10, dw: 9.4, y1: 8, n: 5, seed: 67, B: [[2.2, .2, 0, 6.0, 5.6, .16, PI / 2, 1.55], [0, .1, -4.2, 4.6, 4.1, .18, PI / 2, 1.5], [.4, .1, 4.0, 4.4, 4.6, .18, PI / 2, 1.5], [-5.6, 0, 1.6, 1.9, 1.8, .4], [-5.0, 0, -3.4, 1.5, 1.4, .4]], up: [9.4, 0], rc: 9.6, level: 4.5},
+  slabs: {du: 10, dw: 9.4, y1: 8, n: 2, seed: 67, B: [[2.2, .2, 0, 6.0, 5.6, .16, PI / 2, 1.55], [0, .1, -4.2, 4.6, 4.1, .18, PI / 2, 1.5], [.4, .1, 4.0, 4.4, 4.6, .18, PI / 2, 1.5], [-5.6, 0, 1.6, 1.9, 1.8, .4], [-5.0, 0, -3.4, 1.5, 1.4, .4]], up: [9.4, 0], rc: 9.6, level: 4.5},
 };
 const CRS = .36, CRY0 = -3.2;
-let CRAGS = [];
+let CRAGS = [], CRAGM = 1;   /* rare on purpose: nine in the whole land (465). CRAGM: more of them, for the tests */
 /* noise that is the same every night and on every page: each shape is made once (n2 and hsh of 00-core go with the night's seed) */
 const crh = (x, z, k = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k + 7 | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296 };
 const crn = (x, z) => { const X = floor(x), Z = floor(z), a = x - X, b = z - Z, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b); return lerp(lerp(crh(X, Z), crh(X + 1, Z), s), lerp(crh(X, Z + 1), crh(X + 1, Z + 1), s), t) * 2 - 1 };
@@ -146,7 +146,7 @@ function cragLay(P, h) {
 /* (asked before the fields and the places that are added, and before the picture of the paths: of those only what is known by now) */
 function landCrags(taken, free) {
   CRAGS = []; const R = rng((SEED * 7907 + 41) >>> 0), ways = [...TRAILS.map(T => [T.pts, 2]), ...(ROAD ? [[ROAD.pts, ROAD.w + 2]] : [])];
-  for (const k in CRAG) { const S = CRAG[k]; for (let i = 0, t = 0; i < S.n && t < 260; t++) {
+  for (const k in CRAG) { const S = CRAG[k]; for (let i = 0, t = 0; i < S.n * CRAGM && t < 260; t++) {
     const a = R() * TAU, d = 70 + sqrt(R()) * (WORLD_R - 170), x = cos(a) * d, z = sin(a) * d, yaw = R() * TAU; if (!free(x, z, S.rc + 2) || CRAGS.some(c => hypot(c.x - x, c.z - z) < 105) || ways.some(([P, w]) => P.length > 1 && polyDist(P, x, z)[0] < S.rc + w)) continue;
     const P = {k, x, z, yaw, c: cos(yaw), s: sin(yaw)}; let bad = 0; for (let q = 0; q < 16 && !bad; q++) { const b = q / 16 * TAU, X = x + sin(b) * S.rc, Z = z + cos(b) * S.rc; if (waterAt(X, Z) != null || rimDist(X, Z) > -30) bad = 1 } if (bad) continue;
     P.y = cragLay(P, hFeat); if (P.y == null) continue;
@@ -156,6 +156,8 @@ function landCrags(taken, free) {
 }
 /* with everything else there, on the ground as it is now (20c levels it for places) */
 function cragsStand() { CRAGS = CRAGS.filter(c => { const y = cragLay(c, terrainH); if (y == null) return false; c.y = y; addProp(c.k, c.x, c.z, c.yaw, {y}); return true }) }
+/* on the face of a cliff inland, where nothing grows and no boulder comes to lie */
+const onFace = (x, z) => CLIFFS.some(C => { const d = (hypot(x - C.x, z - C.z) - C.R) * C.up; return d > -5 && d < 6 && abs(wrapA(atan2(z - C.z, x - C.x) - C.a)) < C.hs && hypot(...slopeAt(x, z)) > .95 });
 /* ---- ways round them, in and out (50-ai via): the next point, or null when none has to do with it ---- */
 function cragVia(e, T) {
   for (const P of CRAGS) {

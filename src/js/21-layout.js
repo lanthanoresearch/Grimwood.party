@@ -218,7 +218,7 @@ function polyDist(P, x, z) {
 }
 
 /* ---- generation ---- */
-function buildLayout(land) {
+function buildLayout(land, dens) {
   const R = rng((SEED * 2654435761 >>> 0) ^ 0x5eed);
   RIML = null; CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
   const sites = REGL.filter(r => r.S);
@@ -226,7 +226,7 @@ function buildLayout(land) {
   const inDisc = (x, z, m) => hypot(x, z) < WORLD_R - m;
 
   /* cliffs */
-  const nCl = land == 0 ? 4 : land == 2 ? 6 : 5;
+  const nCl = dens > 3 ? 2 /* rare (owner message 465) */ : land == 0 ? 4 : land == 2 ? 6 : 5;
   for (let k = 0, tries = 0; k < nCl && tries < 200; tries++) {
     const a = R() * TAU, r = 230 + R() * (WORLD_R - 420), x = cos(a) * r, z = sin(a) * r;
     const C = { x, z, R: 38 + R() * 70, a: R() * TAU, hs: .45 + R() * .7, H: 6 + R() * 8, w: 1.1 + R() * .9, up: R() < .5 ? 1 : -1, k: R() * 50 };

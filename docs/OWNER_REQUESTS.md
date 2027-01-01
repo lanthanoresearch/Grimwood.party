@@ -1425,3 +1425,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **464.** (Jan 1, 11:30 AM Central)
 
 > Another glitch I've noticed is it kind of lets you climb any surface when it comes to rock. I mean, sometimes it's like, I literally want to be able to climb that.
+
+**465.** (Jan 1, 11:52 AM Central)
+
+> Caves need to exist, but not super common or anything. More of the rare parts of the landscape, with cliffs being rare too
