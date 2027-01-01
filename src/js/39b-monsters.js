@@ -67,7 +67,7 @@ const kindsNow = () => monsters().slice().sort((a, b) => (a.skin || 0) - (b.skin
 const monCalled = m => { const L = kindsNow(); return kindName(clamp(m.skin | 0, 0, max(0, L.length - 1)), L.length ? L : [mtypeOf(m)]) };
 /* the setup's kinds in a few words, for its folded line and the saved setups: 'two Beasts', 'the Beast and the Pale One' */
 function mkTxt(c) {
-  const K = mcKinds(c), n = K.length, num = x => NUMS[x]; if (K.every(k => k == 'r')) return n > 1 ? num(n) + ' monsters, random kinds' : 'one monster, random kind';
+  const K = mcKinds(c), n = K.length, num = x => NUMS[x]; if (K.every(k => k == 'r')) return (n > 1 ? num(n) + ' monsters, random kinds' : 'one monster, random kind') + (mcNo(c.no).length ? ', ' + mcNoSay(c.no).replace(/^./, x => x.toLowerCase()) : '');
   const L = [...new Set(K)].sort((a, b) => (a == 'r') - (b == 'r')).map(k => { const x = K.filter(q => q == k).length, T = MTYPES[mcKind(k)]; return T ? x > 1 ? num(x) + ' ' + T.n.slice(4) + 's' : T.n.replace(/^The/, 'the') : num(x) + ' by chance' });
   return L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0];
 }
