@@ -122,4 +122,5 @@ scripts/shots-shrike-three.mjs` (three real pages: who flies, who is hunted, who
 - Attack dives at the very dot, onto its feet: no harm to it. Only a dive at somebody that misses leaves it lying there.
 - Into a trunk, a wall or a crown at speed (`fly.crash`): `flyCrash`, it tumbles down and both the blow and the fall hurt it, never to death.
 - Looking well down and going there close over the ground (or a tree top) is landing. An AI still says mx, mz, jumpHeld and crouch.
+- Running (full speed) into the ground is a crash too (402): nothing brakes for them. Slowly it comes down softly.
 - About one beat a second. The camera hangs as far off as from any monster; Settings has the distance.

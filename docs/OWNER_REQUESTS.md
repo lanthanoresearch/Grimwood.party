@@ -1146,3 +1146,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **401.** (Dec 31, about 9:26 PM Central)
 
 > And make sure that ai is good for each monster.
+
+**402.** (Dec 31, about 9:44 PM Central)
+
+> Make sure that if you even fly at full speed (sprinting) into the ground, it hurts and your dazed or something. Flying is powerful, but you have to have control or you'll get hurt. In sprint you'll fly in whatever direction your pointed, if thats down its down, if your hovering, you can look in any direction, and if your flying slow you can look around and decend.

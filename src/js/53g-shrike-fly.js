@@ -65,7 +65,7 @@ const deepAt = p => { const L = waterAt(p[0], p[2]); return L != null && L - sur
    What it met is told in the answer: floor (its feet are on something), top (it is on the top of a crown), hit (something solid) */
 function flyMove(m, I, dt, o = {}) {
   const F = MTYPES[3].fly, w = wingOf(m), sl = monRun(m) * (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
-  const sp = (o.run ?? (I.run ? F.run : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, down = soft ? !off && soft[1] < -.35 : I.crouch || w.ld, up = I.jumpHeld;
+  const sp = (o.run ?? (I.run ? F.run : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
   m.flT = I.fd && (I.q || I.fl) ? .6 : max(0, (m.flT || 0) - dt); w.fl = m.flT > 0 ? 1 : 0;
   let want = o.v || soft && flyAsk(m, I, o, sl) || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];
   const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
@@ -74,7 +74,7 @@ function flyMove(m, I, dt, o = {}) {
   if (!o.v) {
     if (want[1] > 0) want[1] *= clamp((high - h) / 3); else if (h > high + .5) want[1] = -min(F.up, h - high);
     /* close over the ground it keeps its feet off it, uphill too; coming down it comes down softly */
-    if (!down && h < .9) want[1] = max(want[1], min(F.up + 1, (.9 - h) * 6)); else if (down) want[1] = max(want[1], -1.6 - h * 2.2);
+    if (!down && h < .9) want[1] = max(want[1], min(F.up + 1, (.9 - h) * 6)); else if (down && !fast) want[1] = max(want[1], -1.6 - h * 2.2);   // (at full speed nobody brakes for its player: message 402)
   }
   if (soft && off) want[1] = max(want[1], 4 * (1 - w.k));   // (taking off: up first)
   /* the end of the world is as far as it goes */
@@ -82,7 +82,7 @@ function flyMove(m, I, dt, o = {}) {
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
   const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.run / F.drift; const a = 1 - exp(-(soft ? v1 > .3 ? 3.4 : 2.4 : v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
-  const r = flyGo(m, dt, down); r.down = down; return r;
+  const r = flyGo(m, dt, down); r.down = down; r.fast = fast; return r;
 }
 /* how fast, which way, for its player: full speed level, quicker going down, slower going up; a beat carries it up and on, also
    with nothing else asked: then it goes where they look */
@@ -116,7 +116,7 @@ function flyGo(m, dt, down) {
 /* flown into a tree or a wall at speed (owner message 400): its wings fold, it is thrown back and falls, over and over, to the ground,
    and the fall hurts as well (fallHurt below). v: how fast */
 function flyCrash(m, v, v0) {
-  const w = wingOf(m); if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == m.vic), 'free'); m.life = max(1, m.life - min(30, (v - 4) * 2.5)); m.anim = null; m.qAtk = 0; m.cd = .5; m.blood = min(1, (m.blood || 0) + .1);
+  const w = wingOf(m); if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == m.vic), 'free'); m.life = max(1, m.life - m.maxLife * clamp((v - 4) * .022, 0, .3)); m.anim = null; m.qAtk = 0; m.cd = .5; m.blood = min(1, (m.blood || 0) + .1);
   m.vel = [m.vel[0] * .4 - v0[0] * .18, min(1.5, m.vel[1] * .4), m.vel[2] * .4 - v0[2] * .18]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; m.flT = 0; shrikeSet(m, {air: 0, dive: 0, at: null, perch: 0, ld: 0, fl: 0, stun: 0, hit: 1});
   const p = add(m.pos, [0, 1.2, 0]); emit('snd', {n: 'crackb', p, v: 1}); emit('snd', {n: 'rustle', p, v: 1}); emit('snd', {n: 'mdown', p: m.pos, id: m.id});
 }
@@ -170,6 +170,8 @@ function airStep(m, I, dt) {
   if (r.crown && len(m.vel) > 3 && !(m.brT2 > G.t)) { m.brT2 = G.t + .8; emit('snd', {n: 'rustle', p: add(m.pos, [0, 1, 0]), v: 1}) }
   if (flyRoofed(m.pos)) { flyDown(m); m.ground = false; return }   // (never under a roof: it folds them)
   if (down) { const p = perchAt(m, r.top); if (p) { m.anim = null; m.sit = p.p; flyDown(m, p.k); return } }
+  /* at full speed into the ground, or deep water: over it goes, hurt and dazed */
+  if (r.floor && down && r.fast) { const v = hypot(r.v || 0, .6 * hypot(v0[0], v0[2])); if (v > F.crash[0]) { flyCrash(m, v, v0); return } }
   if (r.floor && down) {
     if (deepAt(m.pos)) { if (w.ld) shrikeSet(m, {ld: 0}); m.pos[1] += .3 } else { flyDown(m, surf(m.pos[0], m.pos[2], m.pos[1] + .3) > terrainH(m.pos[0], m.pos[2]) + 1.8 ? 2 : 0); emit('snd', {n: 'land', p: m.pos, v: .5, id: m.id}); return }
   }
@@ -209,7 +211,7 @@ function perchStep(m, I, dt) {
   }
 } }
 /* its own landings cost it nothing; struck out of the air the ground takes a little */
-{ const f = fallHurt; fallHurt = (e, v, b) => { if (!isShrike(e)) return f(e, v, b); if (wingOf(e).hit && v > 7) e.life = max(1, e.life - min(40, (v - 7) * 4)); return false } }
+{ const f = fallHurt; fallHurt = (e, v, b) => { if (!isShrike(e)) return f(e, v, b); if (wingOf(e).hit && v > 7) e.life = max(1, e.life - e.maxLife * min(.09, (v - 7) * .009)); return false } }
 /* the lightest of them: a roof or a silo it sits on bears it (88m-roof, 88p-reach), without a creak */
 { const f = roofBreak; roofBreak = (r, u, w, m) => m && isShrike(m) ? false : f(r, u, w, m) }
 { const f = siloCave; siloCave = (P, m) => m && isShrike(m) ? false : f(P, m) }

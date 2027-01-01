@@ -28,7 +28,7 @@ const SHT = {t: {}, a: 0, h: 0};
 function shrikeTell(me, I) {
   const tell = (k, w, s, l = 3) => { if (!(SHT.t[k] > T0)) { SHT.t[k] = T0 + s; say(w, l) } }, w = wingOf(me), key = a => TOUCH ? '' : bindLbl(a);
   if (I.q && alive(me) && !monAsleep() && !w.air && !w.perch && me.state == 'ok') { const n = flyNo(me); if (n.trim()) say(n, 1.6) }
-  if (w.air && !SHT.a && !coach.on) tell('up', 'You fly where you look. ' + (TOUCH ? 'The wings button' : key('sight')) + ' beats your wings. Fly into the ground to land.', 240, 5);
+  if (w.air && !SHT.a && !coach.on) tell('up', 'You fly where you look. ' + (TOUCH ? 'The wings button' : key('sight')) + ' beats your wings. Come down slowly to land.', 240, 5);
   SHT.a = w.air; const hd = w.air && me.state == 'hold' ? 1 : 0; if (hd && !SHT.h) tell('carry', 'Lift them, then let go.', 120); SHT.h = hd;
 }
 /* somebody under it that it would fall on, or can reach with its claws: said at the bottom, a few times a second */

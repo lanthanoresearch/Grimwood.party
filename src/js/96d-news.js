@@ -8,7 +8,7 @@
 const NEWS = [
   {id: '2027-01-01', date: '2027-01-01', title: 'The Shrike flies for real', items: [
     'Playing the Shrike, you fly where you look: no more buttons for up and down. Its ability beats its wings, to climb and go faster. Attack dives at your dot.',
-    'Fly into a tree or a wall at speed and the Shrike wipes out: it falls, and that hurts. Landing on its feet never does.',
+    'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',
     'Settings has a camera distance, one for people and one for monsters.',
     'A random monster can leave out the ones you do not want. Look under Random when you set up a game.'
   ]},
