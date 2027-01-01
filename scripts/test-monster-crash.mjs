@@ -5,6 +5,8 @@ const V = process.argv.includes('v'), KINDS = (process.argv[2] || '').match(/^[b
 let bad = 0; const ok = (c, s) => { console.log((c ? 'ok   ' : 'FAIL ') + s); if (!c) bad++ };
 for (const kind of KINDS) {
   const g = await bootNode({role: 'm', seed: 7, pre: `SET.mon=1;SET.mk='${kind}';SET.wake=0`});
+  /* (first: later the night is over, and nothing hurts any more) */
+  if (kind != 'f') { const F = JSON.parse(await g.ev(`(()=>{for(let i=0;i<30;i++){T0+=1/60;logic(1/60)}const m=G.me,o=[];for(const h of [5,14]){Object.assign(m,{state:'ok',anim:null,life:m.maxLife,ground:false,tree:null,vel:[0,0,0],landed:0,lie:null,go:null,gp:0,stag:0});m.rig.rag=null;IN.d={};const p=[...DG_];m.pos=[p[0],terrainH(p[0],p[2])+h,p[2]];m.offY=m.pos[1];m.rig.first=1;m.rig.update(m,1/60,surf);m.rig.update(m,1/60,surf);setState(m,'down');m.downT=1;for(let i=0;i<200;i++){T0+=1/60;logic(1/60)}o.push(1-m.life/m.maxLife)}m.life=m.maxLife;return JSON.stringify(o)})()`.replace('DG_', 'G.me.pos'))); ok(F[0] < .005 && F[1] > .01, `  knocked down in the air it still falls: 5 m costs ${(F[0] * 100).toFixed(1)} %, 14 m ${(F[1] * 100).toFixed(1)} %`) }
   const R = JSON.parse(g.ev(`(()=>{const m=G.me;for(const e of G.ents)if(e!==m){e.ai=null;e.pos=[e.pos[0]+400,0,e.pos[2]+400]}
     const trees=[];for(let x=-200;x<200;x+=9)for(let z=-200;z<200;z+=9)treesNear(x,z,t=>{if(t.sp==null||t.H<9||trees.includes(t))return;let near=0;treesNear(t.x,t.z,o=>{if(o!==t&&hypot(o.x-t.x,o.z-t.z)<4)near++});const h=terrainH(t.x,t.z);if(!near&&[0,1,2,3].every(i=>abs(terrainH(t.x+6*sin(i*1.57),t.z+6*cos(i*1.57))-h)<1))trees.push(t)});
     const out={};
@@ -33,7 +35,6 @@ for (const kind of KINDS) {
   for (const n in R) { const o = R[n]; if (V) { console.log('  ' + n.padEnd(28), JSON.stringify(o)); continue }
     if (/lands/.test(n)) { const D = +n.match(/\d+/)[0]; ok((D < 9 ? o.life < .005 && !o.down : kind == 'f' || o.life > .01) && (D < 15 || kind == 'f' || o.down), `  ${n}: costs ${(o.life * 100).toFixed(1)} % of its life${o.down ? ', and it goes down' : ''}`); continue }
     ok(o.back < (/killed/.test(n) ? .95 : .7) && o.up < .55 && o.fast < 24 && o.turn < 12, `  ${n}: back ${o.back} m, up again ${o.up} m, its quickest part ${o.fast} m/s, trunk turns ${o.turn} rad/s, lies ${o.down} s`) }
-  if (kind != 'f') { const F = JSON.parse(await g.ev(`(()=>{const m=G.me,o=[];for(const h of [5,14]){Object.assign(m,{state:'ok',anim:null,life:m.maxLife,ground:false,tree:null,vel:[0,0,0],landed:0,lie:null,go:null,gp:0,stag:0});m.rig.rag=null;IN.d={};const p=[...DG_];m.pos=[p[0],terrainH(p[0],p[2])+h,p[2]];m.offY=m.pos[1];m.rig.first=1;m.rig.update(m,1/60,surf);m.rig.update(m,1/60,surf);setState(m,'down');m.downT=1;for(let i=0;i<200;i++){T0+=1/60;logic(1/60)}o.push(1-m.life/m.maxLife)}return JSON.stringify(o)})()`.replace('DG_', 'G.me.pos'))); ok(F[0] < .005 && F[1] > .01, `  knocked down in the air it still falls: 5 m costs ${(F[0] * 100).toFixed(1)} %, 14 m ${(F[1] * 100).toFixed(1)} %`) }
   await g.close();
 }
 console.log(bad ? bad + ' failed' : 'monster crash ok'); process.exit(bad ? 1 : 0);
