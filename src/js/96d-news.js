@@ -24,6 +24,7 @@ const NEWS = [
     'A monster can pick up a body for about two minutes. After that it has gone cold, and can only be pushed about.',
     'When you can only crawl, the screen says so for a moment, and then it is clear again.',
     'Left-handed? There is a setting for it: everything you hold is in your other hand.'
+  ]},
   {id: '2027-01-01h', date: '2027-01-01', title: 'Much less lag', items: [
     'On a weak connection the game no longer falls further and further behind. Night vision, picking things up and everything else you do comes on at once, not half a minute later.',
     'When the one who hosts has a weak connection, the others no longer pay for it.',
