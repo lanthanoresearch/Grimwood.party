@@ -52,7 +52,8 @@ await A.E(`ME.loadouts=ME.loadouts.slice(0,2);ME.cur=ME.loadouts[0].id;lookSave(
 await B.cut(); await B.until(`Net.kind!='online'`, 'cut off'); await add(B, 'Winter', 'a.hat=1;a.coat=1'); await B.E(`ME.lat=0;store.del('lat');ME.at=1;store.set('at',1);0`); await B.back(); await B.until(`Net.kind=='online'&&ACCT.ready`, 'back', 30000);
 await same(A, B, 'loadouts from before, different on each: together on both'); ok(await A.E(`ME.savedLo.map(l=>l.name).join()`) == await A.E(`ME.savedLo[0].name`) + ',Winter,Winter 2', 'none is lost ' + await A.E(`ME.savedLo.map(l=>l.name).join()`));
 /* a page from before: it sends only what it wears */
-await B.E(`acct('save',{name:ME.name,ap:{...outAp(ME.ap),hair:3},set:S,at:Date.now()});0`); await sleep(400); await A.load(); await A.until(`Net.kind=='online'&&ACCT.ready&&ME.ap.hair==3`, 'an older page changed the hair: it comes along'); ok(await A.E('ME.savedLo.length') == 3, 'and no loadout goes');
+await sleep(1500);   // (what the two still had to save is saved)
+await B.E(`acct('save',{name:ME.name,ap:{...outAp(ME.ap),sk:1},set:S,at:Date.now()});0`); await sleep(400); await A.load(); await A.until(`Net.kind=='online'&&ACCT.ready&&ME.ap.sk==1`, 'an older page changed the skin: it comes along'); ok(await A.E('ME.savedLo.length') == 3, 'and no loadout goes');
 await same(A, B, 'and the two are one again');
 /* looks as they are kept: no nonsense gets in */
 await B.E(`acct('save',{lo:{at:9e15,p:5,L:[{id:{},name:7,ap:'x'}],cur:null},at:Date.now()});0`); await sleep(500); ok(await A.E(`ME.savedLo.length>0&&!!ME.ap&&isFinite(ME.ap.h)&&ME.lat<=Date.now()+5000`), 'rubbish does no harm');

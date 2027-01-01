@@ -46,7 +46,8 @@ ok(F(`ownTxt({mode:'reach'})+'|'+ownTxt({mode:'reach',flares:1})+'|'+ownTxt({mod
 
 /* ---------- a night with the farthest: an AI hunter left alone gets there and out ---------- */
 F(`pubOff();paused=false;G.phase='menu';LB.solo=false;SET.soloWho='ai';hostGame(1);Object.assign(SET,{mode:'reach',flares:4,max:4,mon:1,wake:0});startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}for(const m of monsters()){m.ai=null;m.pos=[-m.pos[0]*2,m.pos[1],-m.pos[2]*2]}0`);
-const far = F('dist2(curStage().T[0].p,G.me.pos)'); let t = 0, out = 0; for (; t < 900 && !out; t += 10) { F(`for(let i=0;i<200&&!G.winner;i++){T0+=.05;logic(.05)}0`); out = F(`hunters().filter(h=>h.out).length`) }
+/* (with a real player in the woods they wait near the flares for them: 55i-help. Nobody real left: they go by themselves, once they have found them) */
+const far = F('dist2(curStage().T[0].p,G.me.pos)'); F(`G.me.life=0;setState(G.me,'dead');0`); let t = 0, out = 0; for (; t < 1500 && !out; t += 10) { F(`for(let i=0;i<200&&!G.winner;i++){T0+=.05;logic(.05)}0`); out = F(`hunters().filter(h=>h.out).length`) }
 ok(far > 850 && out, `flares ${Math.round(far)} m away: the first one is out after ${t} s, and the night has no end that comes before (${F('G.inf') ? 'no length' : F('G.len') + ' s'})`);
 console.log(fails ? fails + ' FAILED' : 'flares ok');
 process.exit(fails ? 1 : 0);

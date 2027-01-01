@@ -115,7 +115,7 @@ test('taken over', () => {
   run(3, {slow: [B]}); ok(mon(A).ai && A.J('__give').length == 0, '  for as long as that takes'); ok(A.E('G.ents.filter(e=>!e.left).length') == A.E('G.setup.ents.length') && !B.E('G.me&&G.me.mon&&0'), '  nobody new is added');
   const l0 = mon(A).life; wait(B); const m2 = mon(A); ok(B.E('!!G.me&&!!G.me.mon&&!G.me.sub') && !m2.ai && !m2.sub && m2.id == m0.id, 'then it is theirs, the same one', m2);
   ok(Math.abs(m2.life - l0) < ml * .25 && m2.life < ml, `  with its wounds (${m0.life}, ${m2.life} of ${ml})`); ok(m2.pow && m2.name == 'Bram' && mon(B).name == 'Bram' && !A.E('aiIsBot(monsters()[0].id)'), '  under their name, with night sight');
-  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram joined$/), '  the others hear that somebody came, not as what (94n)', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
+  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram is the (monster|Pale One) now\.$/), '  and everybody hears it (nothing is secret in the public game: 396)', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
   ok(B.E('nsCanPredict(G.me)||G.me.state!="ok"') && B.E('chatWho&&G.me.mon'), '  and on their own screen it answers at once');
   join(C, 'h'); ok(!C.E('G.me.mon') && !said(C, /taken/), 'a person who asked for a person: a person'); ok(C.J('monsters().map(m=>[m.name,m.own])')[0][1] == 'p2', '  who knows who the monster is'); agree('  three');
 });

@@ -88,7 +88,7 @@ Net.on.acct = m => {
     if (m.me && m.me.name && m.me.name !== ME.name && typeof nameCommitLocal == 'function') nameCommitLocal(m.me.name, m.me.nm || nameState());
     else if (typeof nameUIUpdate == 'function') nameUIUpdate();
     DEV2.in = 0; ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
-  } else if (op == 'save') { if (m.me && m.me.lo && m.me.lo.at > (ME.lat || 0)) lookTake(m.me.lo) }   // this device had older ones
+  } else if (op == 'save') { if (ME.lat && m.me && m.me.lo && m.me.lo.at > ME.lat) lookTake(m.me.lo) }   // this device had older ones (never told of any yet: the answer to hello puts the two together, lookSync)
   else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
@@ -410,7 +410,8 @@ function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'func
 Net.on.fr = m => {
   if (m.from != 'server') return;
   const op = m.op;
-  if (op == 'list') { const prev = FR.fr; FR.fr = Array.isArray(m.fr) ? m.fr : []; frListed(prev); FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
+  if (op == 'list' && !Array.isArray(m.fr)) return;   // the server could not say: what is known here stays
+  if (op == 'list') { const prev = FR.fr; FR.fr = m.fr; frListed(prev); FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
   if (op == 'up' && m.f) { frUp(m.f); return }
   /* the player directory, profiles, privacy and blocks (95b-profiles) */
   if (op == 'dir') { dirGot(m); return }
