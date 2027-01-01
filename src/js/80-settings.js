@@ -17,7 +17,7 @@ const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],sout
 const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
-const SET_ACC=['tut','less','units','kbl','keys','ply','kb','pb','sep','fp','torch','calm','hear','heads'];
+const SET_ACC=['tut','less'];
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 /* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
    character screen, never lost in silence (93-customize wantFeats) */
@@ -29,19 +29,25 @@ const _bootAp=cleanAp(store.get('ap',null)||randAp());
 const LO_MOST=4;   /* loadouts somebody can have */
 let _los=store.get('loadouts',null),_person=store.get('person',null),_cur=store.get('loadout',null);
 if(!Array.isArray(_los)||!_los.length||!_person){const sp=splitAp(_bootAp);_los=[{id:'l1',name:'Loadout 1',ap:sp.l}];_person=sp.p;_cur='l1';store.set('loadouts',_los);store.set('person',_person);store.set('loadout',_cur)}
-_los=_los.slice(0,LO_MOST).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,TITLE_MAX),ic:String(l.ic||'').slice(0,12),ap:(l.ap&&typeof l.ap=='object')?l.ap:{},on:l.on/* when it comes on by itself: 93e */}));loOnClean(_los);
-if(!_los.length)_los=[{id:'l1',name:'Loadout 1',ap:{}}];
+/* loadouts from anywhere (kept here, or the account's), as they may be */
+function losOf(L){L=(Array.isArray(L)?L:[]).slice(0,LO_MOST).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,TITLE_MAX),ic:String(l.ic||'').slice(0,12),ap:(l.ap&&typeof l.ap=='object')?l.ap:{},on:l.on/* when it comes on by itself: 93e */}));loOnClean(L);return L.length?L:[{id:'l1',name:'Loadout 1',ap:{}}]}
+_los=losOf(_los);
 if(!_los.some(l=>l.id==_cur))_cur=_los[0].id;
-const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0,nm:store.get('nm',null)};
+const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),lat:store.get('lat',0),loWait:null,dev:store.get('dev',null)||rid(16),devices:0,nm:store.get('nm',null)};
 /* stays the same for one player on every device, so a match can recognise them when they return */
 const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
 /* ME.at: when the name, look or settings last changed here, so a device that was away a while takes the account's newer ones (95-friends) */
-let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);const ap=outAp(ME.saved||ME.ap);store.set('ap',ap);store.set('loadouts',ME.savedLo||ME.loadouts);store.set('loadout',ME.savedCur||ME.cur);store.set('person',ME.person);clearTimeout(svT);svT=setTimeout(()=>{if(ME.tok)acct('save',{name:ME.name,ap,set:S,at:ME.at})},900)}
+/* ME.lat: when the person or a loadout last changed (here, or on another device of this account: 95a-same-look). Apart from ME.at, or
+   a phone that only turned its sound down would send its older person over the newer one (owner message 394) */
+let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);lookStore();const k=lookSig();if(k!=ME.lks){ME.lks=k;ME.lat=Date.now();store.set('lat',ME.lat)}clearTimeout(svT);svT=setTimeout(acctSave,900)}
+function lookStore(){store.set('ap',outAp(ME.saved||ME.ap));store.set('loadouts',ME.savedLo||ME.loadouts);store.set('loadout',ME.savedCur||ME.cur);store.set('person',ME.person)}
+const lookAll=()=>({p:splitAp(ME.saved||ME.ap).p,L:ME.savedLo||ME.loadouts,cur:ME.savedCur||ME.cur}),lookSig=()=>JSON.stringify(lookAll());
+function acctSave(){clearTimeout(svT);if(ME.tok)acct('save',{name:ME.name,ap:outAp(ME.saved||ME.ap),lo:{at:ME.lat||ME.at||1,...lookAll()},set:S,at:ME.at})}
 /* ---- the person and the loadouts: drafts stay in memory until Save (93-customize) ---- */
 ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));
 const snapLook=()=>JSON.stringify({a:outAp(ME.ap),c:ME.cur,l:ME.loadouts});   /* (the name changes on its own, never part of a look draft) */
 function syncSavedSnap(){ME.savedSnap=snapLook()}
-syncSavedSnap();
+syncSavedSnap();ME.lks=lookSig();
 function lookDirty(){return snapLook()!=ME.savedSnap}
 function lookSave(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap();clearTimeout(svT);saveAll();return true}
 function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);syncSavedSnap()}

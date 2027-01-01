@@ -22,7 +22,8 @@ const PC = {input: 'pad', bright: 1.4, vol: .2, pick: false, op: .3, full: false
   /* the account from the computer arrives */
   await E(`S.input='auto';S.bright=1;S.vol=.9;S.pick=true;adopt({name:'Ash',ap:{...ME.ap,hair:4},set:${JSON.stringify(PC)},at:5});0`);
   ok(await E(`[S.input,S.bright,S.vol,S.pick,S.op,S.full,S.txt].join()`) == 'auto,1,0.9,true,1,true,1', 'signing in leaves this device\'s controls, screen, sound and prompts alone');
-  ok(await E(`[ME.name,ME.ap.hair,S.units,S.fp,S.calm,S.keys.jump].join()`) == 'Ash,4,met,true,true,KeyJ', 'the name, the person and how you play come along');
+  ok(await E(`[ME.name,ME.ap.hair].join()`) == 'Ash,4', 'the name and the person come along');
+  ok(await E(`[S.units,S.fp,S.calm,S.keys.jump].join()`) == 'imp,false,false,Space', 'keys, units, the view and the rest stay as they are here (owner message 394) ' + await E(`[S.units,S.fp,S.calm,S.keys.jump].join()`));
   /* chosen by hand on the phone */
   await E(`ctypeSet('kb');setDev('kb',1);0`); await p.touchscreen.tap(5, 385); ok(await E(`TOUCH`), 'even set to Keyboard and mouse, the menus are for a finger at the first tap');
   await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.ct=CUTL;T0+=.05;logic(.05);G.me=G.me||hunters()[0];S.input='pad';setDev('pad',1)}0`);

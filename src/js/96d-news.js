@@ -22,6 +22,7 @@ const NEWS = [
     'The dead stay down. Bodies no longer float, fly up beside walls, or lie in impossible poses, and everyone sees them lying the same way.',
     'Camps, silos, woodpiles and everything else stand properly on the ground, even on hills.',
     'The Beast has a new jaw and neck. Its mouth no longer looks out of joint.',
+    'Your body and all your loadouts are the same on every device with your profile. Graphics, controls, sound and the rest stay as each device has them.',
     'If your connection drops while you hold Talk, you can go on talking as soon as it is back.',
   ]},
   {id: '2026-12-31s', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
