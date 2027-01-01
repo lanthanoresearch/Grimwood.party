@@ -434,14 +434,14 @@ function drawVoiceSet(p) {
   const sv = (k) => v => { vcSet(k, v) }, lock = ageState() != 'a';
   p.append(setHead('Text chat'));
   if (lock) p.append(setNote('Game chat waits for the age question.'));
-  else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
+  else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), ['You chat with everyone in your game. It is never stored, and it is gone when the game ends.', 'You see no chat from your game and cannot write in it.']),
     togCtl('Show new messages during a night', !!vcs('pop'), sv('pop')),
     togCtl('Show new messages in the lobby', !!vcs('feed'), sv('feed')));
-  p.append(togCtl('Messages from friends', !!vcs('dm'), v => { vcSet('dm', v); if (v) dmStart() }, 'End-to-end encrypted conversations with your friends, in or out of a game. When off, friends who write to you are told your messages are closed.'));
+  p.append(togCtl('Messages from friends', !!vcs('dm'), v => { vcSet('dm', v); if (v) dmStart() }, ['End-to-end encrypted conversations with your friends, in or out of a game.', 'Friends who write to you are told your messages are closed.']));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote('Voice chat waits for the age question.'));
   else {
-    p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
+    p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), ['You hear the people near you in the woods, and can talk to them.', 'You hear nobody, and nobody hears you.']));
     if (vcs('voice')) {
       p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'The key or button for it is in Controls. Hold: you are heard while you hold it or the mic button. Tap: once to start, once more to stop. The microphone is off in between. Open mic: it stays on, and you are heard whenever you speak.'));
       p.append(btnCtl('Talk and phone keys', 'Controls', () => { ctlTab = DEV == 'pad' ? 'pad' : 'kb'; openSet('controls') }, 'Every key and button is picked in Controls. On a touch screen, use the mic button.'));
@@ -449,8 +449,8 @@ function drawVoiceSet(p) {
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
         btnCtl('Hear how you sound', VC.test ? 'Listening...' : 'Test', () => vTest(), 'Speak for three seconds, then hear yourself as the others will.', svg('mic')),
         mixRow('voice'),
-        togCtl('Voices in the lobby', !!vcs('lobby'), sv('lobby'), 'In the lobby and between nights everyone hears everyone. In the woods it always depends on where you are.'),
-        togCtl('Echo cancelling for speakers', !!vcs('ec'), v => { vcSet('ec', v); vOut() }, 'Keeps voices from your speakers out of your microphone. Turn it off only with headphones, for the best sound.'));
+        togCtl('Voices in the lobby', !!vcs('lobby'), sv('lobby'), ['In the lobby and between nights everyone hears everyone.', 'You hear voices only in the woods, from people near you.']),
+        togCtl('Echo cancelling for speakers', !!vcs('ec'), v => { vcSet('ec', v); vOut() }, ['Keeps voices from your speakers out of your microphone.', 'Best sound with headphones. With speakers, others may hear themselves.']));
     }
   }
   /* people you muted */

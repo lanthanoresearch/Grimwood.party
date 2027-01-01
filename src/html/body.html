@@ -142,7 +142,7 @@
     <div class="mown" id="ownBox"><p class="mapd" id="modeD"></p>
     <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
-    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button></div></div>
+    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
     <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
     </div>
    </section>
@@ -158,7 +158,7 @@
    </section>
    <section class="osec" id="psec"><h3>People</h3>
     <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
-    <button class="tog" id="tFill"><span>Fill empty places with bots<small>A game full of bots cannot be joined</small></span><i></i></button>
+    <button class="tog" id="tFill"><span>Fill empty places with bots<small data-on="Bots take every empty place. Nobody can join mid-game" data-off="Empty places stay empty"></small></span><i></i></button>
     <button class="tog" id="tLate"><span>Let people join mid-game<small id="lateWhy"></small></span><i></i></button>
    </section>
    <!-- how many monsters there are, who plays them and when they wake; how strong they are is under Advanced options (#advMon) -->
@@ -252,20 +252,20 @@
     <div class="f" id="toughRow"><span>Strength<small id="toughH"></small></span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
     <div class="f" id="hardRow"><span>When AI plays it</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
     <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
-    <button class="tog" id="tMonBack"><span>It comes back a minute later<small>Off: killing it wins the night</small></span><i></i></button>
+    <button class="tog" id="tMonBack"><span>It comes back a minute later<small data-on="Kill it, and it is back a minute later" data-off="Killing it wins the night"></small></span><i></i></button>
    </section>
    <section class="osec" id="advRules"><h3>Rules</h3>
     <div class="f" id="livesRow"><span>Lives</span><div class="seg" id="sLives" role="group" aria-label="Lives"><button data-v="1">One</button><button data-v="2">Two</button><button data-v="3">Three</button><button data-v="5">Five</button><button data-v="0">Unlimited</button></div></div>
     <button class="tog" id="tFF"><span>Friendly fire: people</span><i></i></button>
     <button class="tog" id="tFFM"><span>Friendly fire: monsters</span><i></i></button>
-    <button class="tog" id="tBoot"><span>Boot whoever kills you<small>Killed by a teammate: you may boot them</small></span><i></i></button>
-    <button class="tog" id="tAutob"><span>Boot killers by itself<small>Whoever kills a teammate is out at once</small></span><i></i></button>
+    <button class="tog" id="tBoot"><span>Boot whoever kills you<small data-on="Killed by a teammate, you may boot them" data-off="You are not asked about a teammate who kills you"></small></span><i></i></button>
+    <button class="tog" id="tAutob"><span>Boot killers by itself<small data-on="Whoever kills a teammate is out at once" data-off="Nobody is booted by itself"></small></span><i></i></button>
     <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
    </section>
    <!-- all a game says about people's own things (owner message 319); what they wear is always theirs -->
    <section class="osec" id="advBring"><h3>People start with</h3>
     <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">What they picked</button><button data-v="1">No guns</button><button data-v="6">Torches</button><button data-v="7">Flashlights</button><button data-v="8">Flare guns</button><button data-v="9">Everyone gets a gun</button><button data-v="5">Nothing</button></div>
-    <button class="tog" id="tGunFull"><span>Start their guns full<small>Full magazines from the start. On by default in Hunt; turn it off for an empty start.</small></span><i></i></button>
+    <button class="tog" id="tGunFull"><span>Start their guns full<small data-on="Full magazines from the start" data-off="Empty magazines at the start"></small></span><i></i></button>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
     <div id="opts"></div>

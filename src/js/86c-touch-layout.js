@@ -80,7 +80,7 @@ function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i
 const grpFits = (i, mon) => ageMinor() && i == 'mic' ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn(G.me) : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
-  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn(G.me) ? isShrike(G.me || {}) ? ['sight', 'crouch'] : ['sight'] : [])/* (the Shrike's way down, there while it flies: 88t) */ : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), 'flare', 'sback']), ...(mon && S.x.view ? ['mview'] : []), ...(mon && !S.x.roar && G.me && clicker(G.me) ? ['roar'] : [])/* (the Pale One sees by its click: always there) */, ...(!mon && G.me && G.me.amr && !S.x.drop ? ['drop'] : [])/* (a suit of armor comes off with it: 39q) */, ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'mkfire'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
+  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn(G.me) ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), 'flare', 'sback']), ...(mon && S.x.view ? ['mview'] : []), ...(mon && !S.x.roar && G.me && clicker(G.me) ? ['roar'] : [])/* (the Pale One sees by its click: always there) */, ...(!mon && G.me && G.me.amr && !S.x.drop ? ['drop'] : [])/* (a suit of armor comes off with it: 39q) */, ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'mkfire'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
   return [...own.filter(k => !g.includes(k == 'mview' ? 'view' : k)), ...(g.length ? ['more'] : [])];
 }
 function tlNow(mon) { return tlPlace({...tlScreen(), mon, swap: S.swap, size: S.size, ids: tBtns(mon, 1), pos: tlPos(), fixed: S.stick == 'fixed'}) }
@@ -263,14 +263,14 @@ function drawTouchSet(p, sv) {
     btnCtl('Buttons', 'Move and resize', () => openEdit(), 'Drag each button where your thumbs want it. Tap one to change only its size. Upright and sideways each have their own places.'),
     ...ctlEvery('touch'));
   ctlRest(p, 'touch', [
-    togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), 'The ring under your left thumb. It works the same when hidden.'),
+    togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), ['You see the ring under your left thumb.', 'The ring is hidden. It works the same.']),
     sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.')]); ctlBack(p, 'touch');
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   /* a button that lives behind the More button has no separate switch of its own (one place, never both) */
   const extras = [['drop', 'Drop'], ['throw', 'Throw'], ['light', 'Torch or flashlight'], ['bind', 'Tie off your wound'], ['view', 'First or third person'],
     ['prone', 'Lie down or get up'], ['ask', 'Ask a teammate for a thing'], ['dropl', 'Drop your light'], ['mkfire', 'Make a fire'], ['roar', 'Monster: roar (the Pale One always has its click)'], ['map', 'Monster: show or hide its map']];
   p.append(setHead('Extra buttons'), setNote('A button of its own for each. The main buttons already work out what you mean.'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
-  p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
+  p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), ['Up to four calm buttons wait behind one. Tap it and they pop up round it.', 'Every button has its own place on the screen.']));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {
     const n = g.ids.filter(k => k != i); if (!v) { set({ids: n}); return }
     for (const m of [false, true]) if (grpCount([...n, i], m) > 4) { toast('Four fit behind the More button. Take one out first.', 4); return }

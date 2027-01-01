@@ -46,10 +46,10 @@ function ctlEvery(d) {
   const n = d == 'kb' ? 'the mouse' : d == 'pad' ? 'the stick' : 'your finger', t = (k, l, neg, h) => togCtl(l, neg ? !ctlOf(k, d) : ctlOf(k, d), v => ctlSet(k, d, neg ? !v : v), h);
   return [
     sldCtl('Look speed', .2, 4, .05, ctlOf('s', d), v => ctlSet('s', d, v), times, `How fast the view turns with ${n}.`),
-    t('i', 'Flip up and down', 0, 'Push up to look down, like a flight stick.'),
-    t('run', 'Hold to run', 1, 'On: run while you hold the run button. Off: tap it once to run, again to stop.'),
-    /* on a controller every press is a step (47) */ ...(d == 'pad' ? [] : [t('crouch', 'Tap to crouch', 0, 'On: each tap goes stand, crouch, lie down. Off: hold to crouch, tap twice quickly to lie down.')]),
-    ...(d == 'touch' ? [] : [t('aim', 'Hold to aim', 1, 'On: aim a gun while you hold aim. Off: tap aim once to raise it, again to lower it.')])];
+    t('i', 'Flip up and down', 0, ['Push up to look down, like a flight stick.', 'Push up to look up.']),
+    t('run', 'Hold to run', 1, ['You run while you hold the run button.', 'Tap the run button once to run, again to stop.']),
+    /* on a controller every press is a step (47) */ ...(d == 'pad' ? [] : [t('crouch', 'Tap to crouch', 0, ['Each tap goes stand, crouch, lie down.', 'Hold to crouch. Tap twice quickly to lie down.'])]),
+    ...(d == 'touch' ? [] : [t('aim', 'Hold to aim', 1, ['You aim a gun while you hold aim.', 'Tap aim once to raise a gun, again to lower it.'])])];
 }
 /* the rest, folded away. more: what only this device has */
 function ctlRest(p, d, more = []) {

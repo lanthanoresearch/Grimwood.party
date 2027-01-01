@@ -12,7 +12,7 @@ const EN = {mode: '', L: [], hi: -1, lf: -1, at: -1, V: null, key: '', cover: 0,
 const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
-const EN_MK = 44;
+const EN_MK = 20, endMk = V0 => clamp(EN_MK, 18 / V0.k, 26 / V0.k);   // (m of the woods: an X is a little over half of it, as the night opens 10 to 14 px, small enough that what lies round it can be seen: owner message 423)
 /* the page on this screen: what is really seen of it, so without the bars a phone's browser lays over the page. A page that is zoomed
    (WebKit then says the window is smaller) is measured as it is unzoomed; while words are typed it stays as it was: the keyboard is no
    smaller screen */
@@ -113,8 +113,8 @@ function endLand0() {
 }
 /* the drawing for the view the map is in now. q: pixels of it to a pixel of the page */
 function endInk() {
-  const V = EN.V, o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
-  nmLand(V, round(V.W * o * q), round(V.H * o * q), q, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
+  const V = endPu(EN.V), o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
+  nmLand(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
@@ -131,7 +131,7 @@ function endMarks() {
   const V = EN.V, F = V.F, all = endAt0();
   for (const q of EN.L.flatMap(q => [...q.lv, q])) {
     if (!q.mk) continue; q.sx = V.X(q.at[0]); q.sy = V.Y(q.at[1]); if (all) { q.sx = clamp(q.sx, F.x, F.x + F.w); q.sy = clamp(q.sy, F.y, F.y + F.h) }
-    const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (EN_MK * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
+    const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (endMk(EN.V0) * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
   }
   /* the scale: a round length that fits */
   const im = S.units != 'met', to = im ? 3.28084 : 1, n = [10, 20, 50, 100, 200, 500, 1000, 2000].filter(n => n / to * V.k < min(150, F.w * .4)).pop() || 10, w = n / to * V.k + 'px'; if ($('enU').style.width != w) { $('enU').style.width = w; $('enU').lastChild.textContent = n + (im ? ' ft' : ' m') }
@@ -148,11 +148,14 @@ function endGrid(V) {
   });
 }
 /* the map shows the whole night, as it opened */
+/* the scale the sheet is drawn at: as the night opened, or a few times the whole sheet, so that there it is still a drawing and not a grey cloth. Any other view is the same
+   drawing, bigger or smaller (owner message 422) */
+const endPu = V => { V.pu ||= V.k / min(EN.V0.k, max(endK0() * 3.5, EN.V0.k / 2.5/* (a short night seen from near: not all of it big) */)); return V };
 const endAt0 = () => EN.V === EN.V0 || abs(EN.V.k / EN.V0.k - 1) < .02 && hypot(EN.V.wx - EN.V0.wx, EN.V.wz - EN.V0.wz) * EN.V.k < 3;
 /* how far out it goes: the whole sheet */
 const endK0 = () => min(EN.V0.k, min(EN.V0.F.w, EN.V0.F.h) / 2 / INK_SHEET), endK1 = () => max(EN.V0.k, min(EN.V0.k * 12, 9));
 function endDraw() {
-  if (!EN.R || !EN.V) return; const C = $('enY'), V = EN.V, o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.flatMap(q => [...q.lv, q.kind == 'dead' && !q.p.ov && !q.p.lv && q.p.how != 'left' && q]).filter(q => q && q.mk && !q.mk.hidden).map(q => ({i: q.i, n: q.old ? q.n : q.p.lvs ? q.p.lvs.length : 0, old: q.old, x: q.sx, y: q.sy, sd: q.i * 13 + (q.old ? q.n * 5 + 2 : 0) + (EN.R.at || 0) % 997})), EN.lf); if (EN.mode == 'map') enMapAt(1, null);
+  if (!EN.R || !EN.V) return; const C = $('enY'), V = endPu(EN.V), o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.flatMap(q => [...q.lv, q.kind == 'dead' && !q.p.ov && !q.p.lv && q.p.how != 'left' && q]).filter(q => q && q.mk && !q.mk.hidden).map(q => ({i: q.i, n: q.old ? q.n : q.p.lvs ? q.p.lvs.length : 0, old: q.old, x: q.sx, y: q.sy, sd: q.i * 13 + (q.old ? q.n * 5 + 2 : 0) + (EN.R.at || 0) % 997})), EN.lf); if (EN.mode == 'map') enMapAt(1, null);
 }
 /* the paper: made once for a size of the screen, a few rows at a time; until then it is one plain colour */
 function endPaper() {
@@ -455,10 +458,12 @@ addEventListener('keydown', e => {
 }, true);
 /* the Back button (98-back): from a body to the map first */
 function endBack() { if (!endLooking() || !endFree_()) return false; endUp(); return true }
+/* the map has the right stick: the list beside it must not scroll along (97b-nav asks; owner message 423) */
+const endPushes = () => G.phase == 'res' && EN.mode == 'map' && !!EN.V && !$('end').hidden && endFree_();
 /* the controller: while looking at someone the sticks and the shoulders are the camera's (86 padPoll) */
 function endPad(B, was, g, a, b, dt) {
   /* on the map the right stick pushes it and the triggers bring it nearer; the rest is the list's */
-  if (G.phase == 'res' && EN.mode == 'map' && EN.V && !$('end').hidden && endFree_()) { const T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, V = EN.V, z = T(7) - T(6), F = V.F; if (abs(z) > .08) endZoom(exp(z * 1.8 * dt), F.x + F.w / 2, F.y + F.h / 2); if (b[0] || b[1]) endMove(EN.V.k, EN.V.wx + b[0] * 420 * dt / V.k, EN.V.wz + b[1] * 420 * dt / V.k); return false }
+  if (endPushes()) { const T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, V = EN.V, z = T(7) - T(6), F = V.F; if (abs(z) > .08) endZoom(exp(z * 1.8 * dt), F.x + F.w / 2, F.y + F.h / 2); if (b[0] || b[1]) endMove(EN.V.k, EN.V.wx + b[0] * 420 * dt / V.k, EN.V.wz + b[1] * 420 * dt / V.k); return false }
   if (!endLooking() || !endFree_()) return false;
   const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, c = v => v * (.35 + .65 * abs(v));
   if (b[0] || b[1]) { const [u, v] = lookBy('pad'); orbTurn(-c(b[0]) * 3 * dt * u, -c(b[1]) * 2.1 * dt * v, dt) }

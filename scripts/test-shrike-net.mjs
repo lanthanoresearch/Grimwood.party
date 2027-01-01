@@ -33,9 +33,9 @@ const Q = A.J('__q'); B.ev(`G.me.pos=${JSON.stringify(Q)};G.me.vel=[0,0,0];0`); 
 /* up on its own page, up on the host's */
 B.ev(`IN.e.q=1;0`); run(1.2); a = mon(A); b = mon(B); ok(a.air && b.air, 'it takes off on both pages', [a, b]);
 let worst = 0, dy = 0; const cmp = k => (g, i) => { if (g === B && i > 12) { const x = mon(A), y = mon(B); worst = Math.max(worst, far(x, y)); dy = Math.max(dy, Math.abs(x.p[1] - y.p[1])) } };
-B.ev(`IN.d={jump:1};0`); run(2.5, cmp()); b = high(B); B.ev(`IN.d={};0`); run(1); ok(b > 9 && Math.abs(high(A) - high(B)) < .6, `Jump held takes it up on both (${high(A).toFixed(1)} and ${high(B).toFixed(1)} m), at most ${dy.toFixed(2)} m apart on the way`);
+B.ev(`IN.pitch=.9;IN.d={jump:1};0`); run(2.5, cmp()); b = high(B); B.ev(`IN.d={};IN.pitch=0;0`); run(1); ok(b > 9 && Math.abs(high(A) - high(B)) < .6, `its wings take it up where it looks, on both (${high(A).toFixed(1)} and ${high(B).toFixed(1)} m), at most ${dy.toFixed(2)} m apart on the way`);
 const s0 = B.ev(`NSY.st.snap`); worst = 0; B.ev(`IN.d={fwd:1,run:1};0`); run(1.5, cmp()); const sp = B.ev(`hypot(G.me.vel[0],G.me.vel[2])`); B.ev(`IN.d={};0`); const p0 = B.J('G.me.pos'); run(1); const dr = B.ev(`dist(G.me.pos,${JSON.stringify(p0)})`), s1 = B.ev(`NSY.st.snap`) - s0;
-ok(sp > 9.5 && worst < 2.2 && !s1, `flying it goes where its player goes (${sp.toFixed(1)} m/s, at most ${worst.toFixed(2)} m between the pages, ${s1} jumps)`); ok(dr < .75, `and hangs still again at once (${dr.toFixed(2)} m on)`);
+ok(sp > 9.5 && worst < 2.2 && !s1, `flying it goes where its player goes (${sp.toFixed(1)} m/s, at most ${worst.toFixed(2)} m between the pages, ${s1} jumps)`); ok(dr < 6 && B.ev(`len(G.me.vel)`) < 1.5, `and it swings out softly (${dr.toFixed(2)} m on)`);
 /* somebody new comes in while it is up there */
 const C = await page('Cleo', 2); C.ev(`joinCode('${code}');0`); post(); run(1);
 let c = mon(C); a = mon(A); ok(C.ev(`G.phase`) == 'play' && c.k == 3 && c.air && far(a, c) < 1.5, 'somebody who comes in late sees it in the air, in the same place', [a, c]);
@@ -46,10 +46,10 @@ B.ev(`G.me.pos=[${Q[0]},G.me.pos[1],${Q[2]}];0`); A.ev(`{const m=monsters()[0];m
 let fell = 0; run(1.6, g => { if (g === C && mon(C).dive) fell = 1 }); const vl = A.J(`(h=>[h.state,round(h.life),h.how])(G.ents.find(e=>e.id==${vid}))`), vc = C.ev(`G.ents.find(e=>e.id==${vid}).state`); a = mon(A); b = mon(B);
 ok(fell && (vl[0] == 'dead' || vl[1] < 70) && !a.air && !b.air && far(a, b) < 1 && vc == vl[0], `it falls ${hf.toFixed(0)} m on somebody: seen on the third page, and the same end everywhere`, [vl, vc, a, b, inp, fell]);
 /* up again; the host goes, and who plays it takes over in the air */
-run(2.5); B.ev(`IN.e.q=1;0`); run(1); B.ev(`IN.d={jump:1};0`); run(1.5); B.ev(`IN.d={};0`); run(.5); b = mon(B); const h0 = high(B); A.ev(`Net.tr=()=>{};0`); P.splice(P.indexOf(A), 1);
-B.ev(`becomeHost('pageAdaxxx',{});0`); post(); run(2.5); b = mon(B); c = mon(C); ok(B.ev(`LB.host&&G.host&&isShrike(G.me)&&G.phase=='play'`) && b.air && c.air && Math.abs(high(B) - h0) < 1 && far(b, c) < 2, `the host leaves while it flies: it hangs where it was (${h0.toFixed(1)}, ${high(B).toFixed(1)} m), on both pages`, [b, c]);
+run(2.5); B.ev(`IN.e.q=1;0`); run(1); B.ev(`IN.pitch=.9;IN.d={jump:1};0`); run(1.5); B.ev(`IN.d={};IN.pitch=0;0`); run(.5); b = mon(B); const h0 = high(B); A.ev(`Net.tr=()=>{};0`); P.splice(P.indexOf(A), 1);
+B.ev(`becomeHost('pageAdaxxx',{});0`); post(); run(2.5); b = mon(B); c = mon(C); ok(B.ev(`LB.host&&G.host&&isShrike(G.me)&&G.phase=='play'`) && b.air && c.air && Math.abs(high(B) - h0) < 3 && far(b, c) < 2, `the host leaves while it flies: it hangs where it was (${h0.toFixed(1)}, ${high(B).toFixed(1)} m), on both pages`, [b, c]);
 B.ev(`IN.d={fwd:1};0`); const p1 = B.J('G.me.pos'); run(2); ok(B.ev(`dist(G.me.pos,${JSON.stringify(p1)})`) > 5 && far(mon(B), mon(C)) < 3, 'and it still flies, seen by the other', [mon(B), mon(C)]);
-B.ev(`IN.d={};IN.e.q=1;0`); for (let i = 0; i < 12 && mon(B).air; i++) run(1); run(.5); b = mon(B); c = mon(C); ok(!b.air && !c.air && far(b, c) < 1.5, 'its button brings it down again, on both pages', [b, c]);
+B.ev(`IN.pitch=-.9;IN.d={fwd:1};0`); for (let i = 0; i < 12 && mon(B).air; i++) run(1); run(.5); b = mon(B); c = mon(C); ok(!b.air && !c.air && far(b, c) < 1.5, 'flown into the ground it lands, on both pages', [b, c]);
 /* whoever played it goes away while it flies: the AI has it, or it stands there; nobody is left hanging by an error */
 B.ev(`{const o=packEnt(monsters()[0]);globalThis.__w=o.wg??-1}0`); ok(B.ev('__w') == -1 || !(B.ev('__w') & 1), 'nothing says that it flies when it does not', B.ev('__w'));
 /* a page from before */

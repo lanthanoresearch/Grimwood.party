@@ -87,7 +87,7 @@ function helpAlong(c, L, K) {
 /* what a crew that knows of a job does when it is not theirs to do: to the player they saw last, to say so; or they keep it lit and watched for a while */
 function helpGoal(c, L, K) {
   if (!HELP.in) return null; const al = helpAlong(c, L, K); if (al) return al;
-  const S = curStage(), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && K.T.has(kpK(x.p))); if (i < 0 || helpMay(L, S, T[i], i)) return null;
+  const S = curStage(), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && !x.dp && K.T.has(kpK(x.p))); if (i < 0 || helpMay(L, S, T[i], i)) return null;
   const k = kpK(T[i].p), q = K.T.get(k), tp = K.tp || {};
   for (const h of realOnes(hunters())) { const s = K.S.get(h.id); if (alive(h) && !h.out && s && G.t - s.t < 240 && !tp[h.id + '|' + k] && dist2(s.p, L.pos) < 240 && !((c.tl ||= {})[h.id] > G.t)) { c.tl[h.id] = G.t + 120; return {k: 'tell', id: h.id, p: [...s.p], at: null, until: G.t + 25 + dist2(s.p, L.pos) * .9, dw: 7} } }
   /* a way out: they wait near it for the others, a few steps short, and go out with them (helpMay). A job: half of them, once */

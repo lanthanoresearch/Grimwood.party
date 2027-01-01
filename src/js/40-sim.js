@@ -52,7 +52,9 @@ function moveBody(e,wx,wz,spd,acc,dt){const M=e.mon,step=M?1.5:.62*sizeOf(e)/* l
  collide.low=isLow(e)?LIEH:null;const s=e.sf??surf(e.pos[0],e.pos[2],max(e.pos[1],e.liftY??-1e9));collide.low=null;e.sf=undefined;
  if(e.wsw){swimFloat(e,dt);return}
  /* the ground falling away faster than a slope would is a drop: step off it and fall, never snap down (42-body) */if(e.ground){const drop=e.pos[1]-s;if(drop>stepDownMax(e,dt)){e.ground=false;e.fallY=e.pos[1];e.offEdge=1;e.vel[1]=min(e.vel[1],0)}else{const rise=s-e.pos[1];/* a step or a ledge is climbed onto over a moment, never popped onto (42-body) */if(rise>stepDownMax(e,dt)||e.liftY!=null)liftOnto(e,s,dt);else{e.slopeV=rise/dt;e.pos[1]=s}e.vel[1]=0}}
- if(!e.ground){e.liftY=null;e.upV=0;e.vel[1]-=(M?20:17)*dt;e.pos[1]+=e.vel[1]*dt;if(wCatch(e))return;if(e.pos[1]<=s&&e.vel[1]<=0){const v=-e.vel[1];e.pos[1]=s;e.ground=true;e.vel[1]=0;emit('snd',{n:M?'land':'step',p:e.pos,v:clamp(v/12,.3,1),id:e.id});e.landed=v*wCush(e)}}tentMove(e);lieFit(e,dt)}
+ if(!e.ground){e.liftY=null;e.upV=0;e.vel[1]=max(-TERMINAL,e.vel[1]-(M?20:17)*dt);e.pos[1]+=e.vel[1]*dt;if(wCatch(e))return;if(e.pos[1]<=s&&e.vel[1]<=0){const v=-e.vel[1];e.pos[1]=s;e.ground=true;e.vel[1]=0;emit('snd',{n:M?'land':'step',p:e.pos,v:clamp(v/12,.3,1),id:e.id});e.landed=v*wCush(e)}}tentMove(e);lieFit(e,dt)}
+/* nothing that lives goes faster than this, however it was thrown (m/s: a person who falls for as long as they like) */
+const TERMINAL=53;
 /* flying into something solid: people fold up, the creature drops and has to find its feet */
 function crash(e,n,vn){e.crT=G.t+1.5;if(e.mon){/* the creature flops off what it flew into (46c-monster-combat) */const s=hypot(e.vel[0],e.vel[2]);monFlop(e,[-n[0],0,-n[1]],s,vn/max(.1,s));return}const vx=e.vel[0],vz=e.vel[2];e.vel[0]=(vx+n[0]*vn)*.4+n[0]*min(3,vn*.3);e.vel[2]=(vz+n[1]*vn)*.4+n[1]*min(3,vn*.3);e.wv=[0,0];emit('snd',{n:'bump',p:e.pos,v:1,id:e.id});
  if(e.mon){if(e.state!='ok')return;e.anim=null;e.charge=0;e.fallK=[n[0]*2.2,.2,n[1]*2.2];e.downT=1.5+min(1.1,(vn-7)*.11);setState(e,'down');e.deadDir=-1;e.life=max(1,e.life-vn*.8);emit('snd',{n:'land',p:e.pos,v:1});emit('snd',{n:'growl',p:e.pos,id:e.id});return}
@@ -163,7 +165,7 @@ const LAMPS=()=>litL().filter(r=>r.t=='lamp'||r.t=='camp'&&campLit(r)),campLit=r
 const bleeding=h=>h.wound.some(w=>w>.2);
 function interact(e){/* what would E do right now? */if(e.mon)return monInteract(e);if(e.lad)return null;if(e.state!='ok'&&e.state!='crawl')return null;const R=(e.state=='crawl'?1.5:2.1)*reachOf(e);const f=dirOf(e.look),/* how far to the side of where you look */off=p=>{const x=p[0]-e.pos[0],z=p[2]-e.pos[2],d=hypot(x,z);return d<.3?0:acos(clamp((x*f[0]+z*f[2])/d,-1,1))};const near=(p,r)=>{const d=dist2(p,e.pos);return d<r&&abs(p[1]-e.pos[1])<2.2&&(d<.8||((p[0]-e.pos[0])*f[0]+(p[2]-e.pos[2])*f[2])/d>.1)};
  if(arms(e)&&jOk(e,'help')){let b=null;for(const h of hunters())if(h!==e&&alive(h)&&bleeding(h)&&dist(h.pos,e.pos)<R+.3)b=h;if(b){const has=e.tool&&e.tool.k=='tq',own=b.belt||b.sleeve||e.belt||e.sleeve;if(has)return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply tourniquet'};if(medN(e))return{a:'treat',h:b,med:1,t:3.4,s:'Hold to treat with your first-aid kit'};if(pkTq(e))return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply the tourniquet from your belt'};if(own)return{a:'treat',h:b,t:4,s:b.belt||e.belt?'Hold to tie off with a belt':'Hold to tie off with a sleeve'}}}
- if(!canUse(e))return null;
+ if(!canUse(e)){/* (who can only crawl still gets their pieces into the canister: 55f) */const q=arms(e)>0&&jOk(e,'task')?modeAct(e):null;return q&&q.bx?q:null}
  /* a ladder on a tower or a stand (45b-ladder) */{const q=jOk(e,'climb')?ladderFor(e):null;if(q)return{a:'ladder',lad:q,t:0,s:q.s}}
  /* the name just read off a tag: say it (52t-tag-look) */{const q=jOk(e,'tag')&&tagTellFor(e,1);if(q)return q}
  /* somebody knocked down: a hand under the arm (52v) */{const q=jOk(e,'help')&&helpFor(e);if(q)return q}

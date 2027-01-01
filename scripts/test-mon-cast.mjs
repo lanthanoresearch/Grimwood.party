@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'; import {dirname, join} from 'node:path'; i
 const js = join(dirname(dirname(fileURLToPath(import.meta.url))), 'src/js'), src = f => readFileSync(join(js, f), 'utf8');
 const rules = src('39b-monsters.js') + src('39ba-mon-cast.js') + src('39bb-mon-each.js');
 const make = all => new Function(`const {min, max, floor, random} = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), lerp = (a, b, t) => a + (b - a) * t, monName = (i, n) => n > 1 ? ['The first monster', 'The second monster', 'The third monster'][i] : 'The monster', setMon = c => c.mon ?? 1, monsters = () => [];
-${all ? rules.replace(/, soon: 1/g, '') : rules} return {MTYPES, mcPlan, mcOld, mcW, mcDraw, mcMay, mcNameless, mcNth, mcEvery, kindName, mkTxt, castKinds}`)();
+${all ? rules.replace(/, soon: 1/g, '') : rules} return {MTYPES, mcPlan, mcOld, mcW, mcDraw, mcMay, mcNameless, mcNth, mcEvery, mcNo, mcNoSay, kindName, mkTxt, castKinds}`)();
 const A = make(0), B = make(1);   // A: the table as it is; B: the same with nothing in it held back as not finished yet (39b soon)
 let fails = 0; const ok = (c, what, more) => { console.log((c ? 'ok   ' : 'FAIL ') + what + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const P = (...L) => L.map(([id, role = 'e', mk = 9]) => ({id, pid: 'p' + id, role, mk})), W = L => L.map(s => s.w + (s.p ? ':' + s.p : '') + '/' + s.k).join(' ');
@@ -46,6 +46,12 @@ ok(who(draw(A, [AI('b')], P(['h'], ['a']), {cap: 2})) == 'ai', 'AI means the AI,
 ok(draw(B, [IS('a', 'f')], P(['h'], ['a', 'e', 1]))[0].t == 0 && draw(B, [IS('a', 'f')], P(['h'], ['a', 'e', 3]))[0].t == 3 && draw(B, [{w: 'm', k: 's'}], P(['h', 'e', 0]))[0].t == 2, 'a kind their page does not know: the Beast instead');
 ok(B.mcOld([AI('f'), AI('f')], 'ph').mk == 'f' && B.mcOld([AI('b'), AI('p'), AI('s')], 'ph').mk == 'o' && W(B.mcPlan({mon: 2, who: 'ai', mk: 'r', cast: {w: 'ai|', k: 'r', L: [AI('f'), AI('r')]}})) == 'a/f a/r', 'a new kind goes into the older setting too, and a mix is kept beside it');
 { const s = new Set(), D = P(['h', 'e', 0], ['a', 'e', 1], ['b']); for (let i = 0; i < N; i++) for (const d of draw(B, [AI('r'), IS('b', 'r')], D)) s.add(d.t); ok([...s].sort().join() == '0,1' && draw(B, [AI('f')], D)[0].t == 3, 'somebody here on a page that knows two: random is one of those for everybody, a kind that was picked stays', [...s]); }
+/* Random without the ones the host does not want (owner message 399) */
+{ const kinds = (L, P_, no) => { const s = new Set(); for (let i = 0; i < N; i++) for (const d of draw(B, L, P_, {no})) s.add(d.t); return [...s].sort().join() }, H = P(['h']);
+  ok(kinds([AI('r')], H, ['f']) == '0,1,2' && kinds([AI('r'), AI('r')], H, ['b', 's', 'f']) == '1', 'random leaves out the kinds that were switched off'); ok(kinds([AI('f')], H, ['f']) == '3', 'a kind that was picked stays, switched off or not');
+  ok(kinds([AI('r')], H, ['b', 'p', 's', 'f']) == '0,1,2,3' && kinds([AI('r')], H, 'x') == '0,1,2,3' && kinds([AI('r')], H, ['zz', {}]) == '0,1,2,3', 'all of them off, or nonsense, is none off');
+  ok(kinds([AI('r')], P(['h'], ['a', 'e', 1]), ['b']) == '1' && kinds([AI('r')], P(['h'], ['a', 'e', 1]), ['b', 'p']) == '0,1', 'an older page here: only what it knows; if none of that is left, what it knows all the same');
+  const say = [[], ['f'], ['p', 'f'], ['b', 'p', 's']].map(B.mcNoSay); ok(say.join('|') == 'Any of them|Any but the Shrike|Beast or Skinwalker|Only the Shrike', 'in words', say); ok(B.mkTxt({mon: 1, who: 'ai', mk: 'r', no: ['f']}) == 'one monster, random kind, any but the Shrike', 'and in the setup\'s line', B.mkTxt({mon: 1, who: 'ai', mk: 'r', no: ['f']})); }
 { const s = new Set(B.castKinds('r', 300)); ok(s.size == 4 && B.castKinds('r', 300, Math.random, B.mcEvery(P(['h', 'e', 0], ['a', 'e', 1]), 'h')).every(k => k < 2), 'the public game draws from the whole table too, as far as everybody\'s page goes'); }
 /* a kind that is not finished is never drawn, but whoever asks for it by its letter has it */
 { const no = A.MTYPES.map((t, i) => t.soon ? i : -1).filter(i => i >= 0), s = new Set([...A.castKinds('r', N), ...A.castKinds('o', 3)]); for (let i = 0; i < N; i++) for (const d of draw(A, [AI('r'), IS('a', 'r')], P(['h'], ['a']))) s.add(d.t);

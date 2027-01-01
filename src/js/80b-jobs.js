@@ -61,7 +61,6 @@ const JOBS = [
   {id: 'low', of: 'crouch', fix: 1, r: 'a', s: 'Crouch', n: 'Crouch, and stand up again', w: 'The monster creeps, slower and quieter.'},
   {id: 'lie', of: 'crouch', own: 'prone', r: 'h', s: 'Lie down', n: 'Once more: lie down flat', w: 'Lie down or get up does this at once.'},
   {id: 'letgo', of: 'crouch', own: 'oLetgo', r: 'm', s: 'Let go of a tree', n: 'Let go of the tree you are on', w: ''},
-  ...(MTYPES[3].soon ? [] : [{id: 'flyup', of: 'jump', fix: 1, r: 'm', s: 'Fly up', n: 'In the air: up', w: 'The Shrike, for as long as you hold it.'}, {id: 'flydn', of: 'crouch', fix: 1, r: 'm', s: 'Fly down', n: 'In the air: down, and onto the ground', w: 'The Shrike, for as long as you hold it.'}]),
   /* Drop */
   {id: 'dhand', of: 'drop', fix: 1, r: 'a', s: 'Put it down', n: 'Put down what is in your hands', w: 'Says no when a teammate asks for it.'},
   {id: 'dlight', of: 'drop', own: 'dropl', r: 'h', s: 'Put your light down', n: 'With only a light: put the light down', w: 'Drop your light does this at once.'},

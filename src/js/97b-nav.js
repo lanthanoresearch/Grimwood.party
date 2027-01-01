@@ -461,9 +461,9 @@ function navPad(B, was, g, dt) {
   else if (NV.rep != d) { NV.rep = d; NV.repT = .36; NV.repN = 0; navGo(x, y, 0) }
   else if ((NV.repT -= dt) <= 0) { navGo(x, y, ++NV.repN); NV.repT = navPace(NV.repN, document.activeElement) }
   /* the right stick scrolls what there is to read (it turns your person while customizing, 93, and the view of everyone in an open lobby, 94j) */
-  const ry = padRest(g, 1)[1]; if (abs(ry) > .25 && !lobTurns() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
+  const ry = padRest(g, 1)[1]; if (abs(ry) > .25 && !lobTurns() && !endPushes() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
   if (P(4)) navTab(-1); if (P(5)) navTab(1);
-  if (P(6)) navTab(-1, 1) || navPage(-1); if (P(7)) navTab(1, 1) || navPage(1);
+  if (!endPushes()) { if (P(6)) navTab(-1, 1) || navPage(-1); if (P(7)) navTab(1, 1) || navPage(1); }   // (on the map at the end of a night they bring it nearer and further)
   if (P(0)) navPress(); else if (P(1)) navBack('pad');
   NV.fresh = 0;
 }

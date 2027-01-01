@@ -112,7 +112,7 @@ function leapPlan(o, T, run = 0, k = 1) {
 function leapDo(m, A, I, T) {
   const L = A.lj; if (!L) return false; if (!m.ground || m.state != 'ok' || G.t > L.t + 1.6) { A.lj = null; return false }
   const dx = T[0] - m.pos[0], dz = T[2] - m.pos[2], d = hypot(dx, dz) || 1, a = atan2(dx, dz); A.wy = a; I.pitch = A.wp = L.p; if (L.run) { I.mx = dx / d; I.mz = dz / d; I.run = 1 } else { I.mx = I.mz = 0; I.yaw = I.yaw + clamp(wrapA(a - I.yaw), -.25, .25); if (abs(wrapA(a - m.yaw)) > .3 && !(m.charge > 0)) { I.jumpHeld = 0; return true } }
-  I.jumpHeld = 1; if (leapFar(max(.35, m.charge || 0), L.p, T[1] - m.pos[1], monMul(m, 'leap')) >= (d - .8) * L.k || m.charge >= 1) { if (m.charge > 0) { I.jumpHeld = 0; I.yaw = a; A.lj = null } } return true;
+  I.jumpHeld = 1; if (leapFar(max(.35, m.charge || 0), L.p, T[1] - m.pos[1], monMul(m, 'leap')) >= (d - .8) * L.k || m.charge >= 1) { if (m.charge > 0) { I.jumpHeld = 0; A.lj = null; /* (it has run on since it looked: a trunk may stand in the way now, and it flew into them time and again) */if (!leapOpen(m.pos, T, m.charge, L.p, monMul(m, 'leap'))) I.canc = 1; else I.yaw = a } } return true;
 }
 /* how well it judges it: easy nights less so */
 const leapEye = m => 1 + (r01() - .3) * [.7, .3, .14, .06][hardOf(m)];

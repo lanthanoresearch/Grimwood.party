@@ -24,14 +24,14 @@ function modesUI(c, al) {
   $('modeD').textContent = (!setMon(c) && M.d0 || M.d) + (setLives(c) == 1 ? '' : ' ' + LIVES_SAY[setLives(c)]);   // (55e)
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
-  $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); $('tMonBack').setAttribute('aria-pressed', id == 'night' && !!c.monBack);
+  $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); tog('tMonBack', id == 'night' && !!c.monBack);
   for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)
   { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const bots = !!c.fill && !c.pub, lateOff = !M.late || bots, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
-  $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
+  $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Not while bots fill the empty places.' : !lateOn(c) ? 'Nobody joins once the night is on.' : M.lateT || '';
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
@@ -117,7 +117,7 @@ Net.on.kicked = m => {
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
 /* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'cast', 'sec', 'fill', 'late', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'cast', 'no', 'sec', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return Object.assign(s, mcSaved()) }
 function presetSum(s) {
@@ -142,7 +142,7 @@ function presetLoad(p) {
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   SET.monBack = s.monBack === true;   // (a setup saved before it was kept: off)
   if (!s.mk) SET.mk = 'b';   // saved before there was a choice
-  SET.sec = s.sec === true;
+  SET.sec = s.sec === true; SET.no = mcNo(s.no);
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.cast = s.cast && Array.isArray(s.cast.L) ? s.cast : null; SET.pick = []; if (SET.who == 'pick') SET.who = 'rand';   // (a setup keeps no names: somebody by chance)
@@ -185,7 +185,7 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
-const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: []};
+const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: [], no: []};
 /* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {

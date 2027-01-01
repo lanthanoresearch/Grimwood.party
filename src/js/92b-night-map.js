@@ -102,15 +102,15 @@ function nmLand(V, sw, sh, q, done) {
 /* ---- the ways ----
    Everybody's way through the night over the land, on cv (its own view V, NM_OVER round the screen), each one unbroken line. Never a
    monster's, and no words (owner message 250: only the ways, and an X where somebody died). hi: the one picked in the list, drawn
-   firmly while the rest go faint (-1: none). lf: only that one of their lives (nmLives; -1: all of them) */
+   firmly while the rest go faint (-1: none). All of it is ink on that paper: nearer it is bigger, further smaller, never another size (V.pu, owner message 422). lf: only that one of their lives (nmLives; -1: all of them) */
 function nmWays(cv, V, R, hi, L, lf = -1) {
-  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S, all = R.P.flatMap((e, i) => { const S = nmLives(e); return S.map((e, n) => ({e, i, n, old: n < S.length - 1})) });
-  cv.inkV = V; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, cv.width, cv.height); c.lineJoin = c.lineCap = 'round'; c.fillStyle = INK;
+  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, pu = V.pu || 1, u = S * pu, all = R.P.flatMap((e, i) => { const S = nmLives(e); return S.map((e, n) => ({e, i, n, old: n < S.length - 1})) });
+  cv.inkV = V; c.penU = u; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, cv.width, cv.height); c.lineJoin = c.lineCap = 'round'; c.fillStyle = INK;
   const line = (q, w) => {
     const t = q.e.tr; if (!t || t.length < 4) return; let P = []; for (let i = 0; i < t.length; i += 2) { const x = (t[i] - V.x0) * k, y = (t[i + 1] - V.z0) * k, n = P.length; if (!n || hypot(x - P[n - 2], y - P[n - 1]) > 2.5 * u || i == t.length - 2) P.push(x, y) } if (P.length < 4) return; P = inkCurve(P, 3);
     /* a strip of clean paper under it, so that it can be followed through hatching and trees */
     c.strokeStyle = PAPER; c.lineWidth = (w + 3.4) * u; const a = c.globalAlpha; c.globalAlpha = a * .82; inkPath(c, P); c.stroke(); c.globalAlpha = a;
-    c.beginPath(); inkPen(c, P, w * u, 0, 0, q.i);
+    c.beginPath(); inkPen(c, P, max(w * u, .8 * S), 0, 0, q.i);
     c.fill();
   };
   const lit = hi >= 0 && hi < all.length; c.globalAlpha = lit ? .26 : 1; for (const q of all) if (q.i != hi) { if (!lit) c.globalAlpha = q.old ? .6 : 1; line(q, lit ? 1 : all.length > 7 ? 1.25 : 1.5) }
@@ -118,6 +118,7 @@ function nmWays(cv, V, R, hi, L, lf = -1) {
   c.globalAlpha = 1; for (const q of own) if (on(q)) line(q, 2.5);
   for (const one of own) if (on(one) && one.e.p0) { const x = (one.e.p0[0] - V.x0) * k, y = (one.e.p0[1] - V.z0) * k; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 5.6 * u, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3.2 * u, 0, TAU); c.fill() }   // (where they began)
   /* the blood of the dead, over ink and paper alike. L: whose, where (px of the page) */
-  for (const q of L || []) { c.globalAlpha = lit && (hi != q.i || lf >= 0 && q.n != lf) ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, (q.old ? 9 : 13) * u, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
+  /* (as big as the X there, in metres of the woods) */
+  for (const q of L || []) { c.globalAlpha = lit && (hi != q.i || lf >= 0 && q.n != lf) ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, (q.old ? .2 : .3) * endMk(EN.V0 || V) * k, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
 }
 const PAPER = '#e6d9bd';

@@ -1,6 +1,6 @@
 // The rescue helicopter between two real pages over the game's own server (54h-heli, 54j-heli-ride): the guest sees the same helicopter in the
 // same place as the host, sees itself drawn up without steering, with no buttons over it, and can skip; the host leaves while the guest
-// hangs on the rope, and the guest's page, now the host, brings it up and ends the night as an escape.
+// hangs on the rope (before that it is knocked off twice, and is itself again: owner message 409), and the guest's page, now the host, brings it up and ends the night as an escape.
 // Usage: node scripts/test-heli-online.mjs   (after node scripts/build.mjs; cd server && npm install)
 import {createRequire} from 'node:module';
 import {mkdtempSync} from 'node:fs'; import {resolve, join} from 'node:path'; import {tmpdir} from 'node:os'; import {spawn} from 'node:child_process';
@@ -35,6 +35,23 @@ const v = await B.J(`{up:G.me.pos[1]-heliSite(curStage().T[0]).f[1],hng:G.me.hng
 ok(v.hng == 1 && v.up > .8 && v.side < 1.5, 'and is drawn up, whatever they press', JSON.stringify(v)); ok(v.rv && v.cine && v.cam > 2 && v.cam < 14, 'seen from outside, with no buttons over it'); ok(v.skip, 'with somebody left to watch it can be skipped');
 await B.E(`$('bSkip').click();0`); await wait(250); ok(await B.E(`!heliView(.01)&&RV.skip==1&&$('bSkip').hidden`), 'skipped: they watch the others at once');
 { const q = await B.J(`{left:rideLeft(),who:CAMV.who,me:G.me.id,out:!!G.me.out,gone:document.body.classList.contains('gone'),w:watching(),L:specList().some(e=>e===G.me),d:dist(CAMV.pos,(G.ents.find(e=>e.id==CAMV.who)||G.me).pos)}`); ok(q.out || q.left && q.w && q.gone && !q.L && q.who !== q.me && q.d < 16, 'though not up yet: the camera is at somebody else, no buttons of their own, a tap goes on to the next', JSON.stringify(q)) }
+/* knocked off it, once after skipping and once in the middle of the ride: their own body, view and buttons again, they can walk, and back at the rope it takes them up again by itself */
+const gid = await B.E('G.me.id');
+for (const [nm, skip] of [['after skipping', 1], ['in the middle of the ride', 0]]) {
+  await B.E(`IN.d={};0`); if (!await B.until(`!!heliUp(G.me)`, 40)) ok(false, nm + ': on the rope'); if (!skip) await B.until(`RV.id===G.me.id&&document.body.classList.contains('cine')&&G.me.pos[1]-RV.f[1]>.6`, 60);
+  const hit = await A.J(`(()=>{const e=G.ents.find(x=>x.id==${gid}),x=heliUp(e);if(!x)return null;e.life=maxLife(e);const y=e.pos[1]-__f[1];return{y,off:heliKnock(e,monsters()[0],[6,1,0],.1),up:!!heliUp(e)}})()`);
+  ok(hit && hit.off && !hit.up, `${nm}: knocked off the rope`, JSON.stringify(hit));
+  /* (they come down a few steps from the rope: put them out of its reach, so that they have the time to walk) */
+  /* (they lie where they fell, and get up as one does: the button pressed again and again) */
+  const t1 = Date.now(); await A.E(`window.__mv=setInterval(()=>{const e=G.ents.find(x=>x.id==${gid});if(e.state!='ok'||e.fl>.35&&heliUp(e)||!e.ground&&!heliUp(e))return;clearInterval(window.__mv);window.__mv=0;if(heliUp(e))heliLose(e);e.life=maxLife(e);e.pos=[__f[0]+16,terrainH(__f[0]+16,__f[2]),__f[2]];e.vel=[0,0,0];e.ground=true},15);0`);
+  for (let i = 0; i < 90 && await A.E(`!!window.__mv`); i++) { await B.E(`if(/down|crawl/.test(G.me.state)){IN.e.jump=1}0`); await wait(120) } console.log('     on their feet after ' + ((Date.now() - t1) / 1000).toFixed(1) + ' s');
+  const own = await B.until(`!heliUp(G.me)&&G.me.state=='ok'&&!G.me.hng&&!(G.me.fl>.2)&&dist2(G.me.pos,heliSite(curStage().T[0]).f)>12`, 120), p0 = await B.J('G.me.pos'); await wait(700);
+  const u = await B.J(`{st:G.me.state,life:round(G.me.life),out:!!G.me.out,left:rideLeft(),w:watching(),gone:document.body.classList.contains('gone'),cine:document.body.classList.contains('cine'),view:!!heliView(.01),skip:!$('bSkip').hidden,cam:dist(CAMV.pos,G.me.pos)}`);
+  ok(own && !u.out && !u.left && !u.w && !u.gone && !u.cine && !u.view && !u.skip && u.cam < 6, `${nm}: back in their own body, with their own view and buttons`, JSON.stringify(u));
+  await B.E(`IN.d.fwd=1;0`); await wait(1500); const q0 = await B.J('G.me.pos'), h0 = await A.J(`G.ents.find(x=>x.id==${gid}).pos`), w = Math.hypot(q0[0] - p0[0], q0[2] - p0[2]), w2 = Math.hypot(h0[0] - p0[0], h0[2] - p0[2]); await B.E(`IN.d={};0`); ok(w > 1 && w2 > .8, `${nm}: and they walk`, `${w.toFixed(1)} m here, ${w2.toFixed(1)} m at the host`);
+  await A.E(`{const e=G.ents.find(x=>x.id==${gid});e.pos=[__f[0]+2,terrainH(__f[0]+2,__f[2]),__f[2]];e.vel=[0,0,0]}Object.assign(G.md.hl,{rs:G.t+1,T:0,go:0});0`);
+  ok(await B.until(`!!heliUp(G.me)&&RV.id===G.me.id&&!RV.skip`, 200), `${nm}: near the rope again, it takes them up by itself`);
+}
 /* the host goes */
 await A.p.close(); ok(await B.until(`G.host&&!waiting`, 300), 'the host leaves: the guest has the night'); ok(await B.until(`!!G.me.out`, 200), 'and is out at the end of the rope');
 await B.E(`for(const h of hunters())if(h!==G.me&&!h.out)killH(h,'claw');0`); ok(await B.until(`G.winner=='esc'`, 200), 'the night ends as an escape', await B.E('G.winner'));

@@ -5,6 +5,7 @@
    What is chosen is SET.cast, SET.bar and the older SET.who, SET.mk, SET.pick (39ba-mon-cast, which also has the draw). */
 const mcSolo = () => !!(LB.host && LB.solo), mcCan = () => !!LB.host && !LB.pub && !LB.cd;
 const mcNow = () => monHid() ? secPlan() : mcPlan(LB.host ? SET : LB.cfg || {}, mcSolo());
+const mcOut = () => mcNo((LB.host ? SET : LB.cfg || {}).no);
 const mcBar = () => (LB.host ? SET.bar : (LB.cfg || {}).bar) || [];
 /* who is named for it, if they are here (the older pages' "me" is whoever hosts) */
 const mcWho = s => s.w == 'm' ? LB.players.find(p => LB.host ? p.id == Net.id : p === LB.players[0]) : s.w == 'p' ? LB.players.find(p => LB.host ? (p.pid || p.id) == s.p : p.id == s.id) : null;
@@ -35,10 +36,10 @@ function mcFresh() {
   SET.bar = []; if (SET.who == 'pick' && !(SET.pick || []).length && !(SET.cast && SET.cast.L)) SET.who = 'rand';   // (kept from before, with nobody named: by chance, not the AI, who would take a person's place)
   if (SET.who == 'pick' || SET.cast && SET.cast.L && SET.cast.L.some(s => s.w == 'p')) Object.assign(SET, {pick: []}, mcSaved()) }
 /* to the others: people by their connection, never by their account */
-const mcCfg = () => ({cast: {L: mcPlan(SET).map(s => { const p = mcWho(s); return s.w == 'm' || s.w == 'p' ? {w: 'p', id: p ? p.id : '-', n: p ? nOK(p.name) : s.n, k: s.k, x: s.x} : s })}, bar: LB.players.filter(p => SET.bar.includes(p.pid || p.id)).map(p => p.id)});
+const mcCfg = () => ({cast: {L: mcPlan(SET).map(s => { const p = mcWho(s); return s.w == 'm' || s.w == 'p' ? {w: 'p', id: p ? p.id : '-', n: p ? nOK(p.name) : s.n, k: s.k, x: s.x} : s })}, bar: LB.players.filter(p => SET.bar.includes(p.pid || p.id)).map(p => p.id), no: SET.no});
 function mcClean(c) {
   const L = c.cast && Array.isArray(c.cast.L) ? c.cast.L.slice(0, MON_MAX).filter(s => s && typeof s == 'object') : null;
-  return {cast: L ? {L: L.map(s => ({w: ['r', 'a', 'p'].includes(s.w) ? s.w : 'r', id: String(s.id || '-').slice(0, 60), n: nOK(s.n), k: String(s.k || 'b').slice(0, 2), x: mxClean(s.x)}))} : null, bar: Array.isArray(c.bar) ? c.bar.slice(0, 16).map(x => String(x).slice(0, 60)) : [], pickIds: Array.isArray(c.pickIds) ? c.pickIds.slice(0, 16).map(String) : []};
+  return {cast: L ? {L: L.map(s => ({w: ['r', 'a', 'p'].includes(s.w) ? s.w : 'r', id: String(s.id || '-').slice(0, 60), n: nOK(s.n), k: String(s.k || 'b').slice(0, 2), x: mxClean(s.x)}))} : null, bar: Array.isArray(c.bar) ? c.bar.slice(0, 16).map(x => String(x).slice(0, 60)) : [], no: mcNo(c.no), pickIds: Array.isArray(c.pickIds) ? c.pickIds.slice(0, 16).map(String) : []};
 }
 /* the host has gone and we host now: the same plan. Whoever was the host has gone, so theirs is drawn by chance */
 function mcTake(c, pidOf) {
@@ -73,7 +74,7 @@ function mcCards(B, inLob) {
       const c = el('div', 'mcard'), w = el('button', 'mcb mcwho'), k = el('button', 'mcb mckind'); w.type = k.type = 'button'; w.setAttribute('aria-haspopup', 'dialog'); k.setAttribute('aria-haspopup', 'dialog');
       w.onclick = () => mcAskWho(i); k.onclick = () => mcAskKind(i); const E = [el('b', 'mct'), w, k, el('small', 'mcw'), mxCard(i)]; c.append(...E); B.append(c); B._mc.push([c, ...E]);
     });
-    B.append(B._mcc = el('div', 'mccould'));
+    B.append(B._mck = el('div', 'mccould'), B._mcc = el('div', 'mccould'));
   }
   if (!Array.isArray(B._mc)) return;   // (no page: the tests without a browser)
   L.forEach((s, i) => {
@@ -86,11 +87,14 @@ function mcCards(B, inLob) {
     mcBtn(k, s.k, () => mcKindI(s.k), mcKindN(s.k), nm + ', which kind', can);
     const x = gone ? (s.n ? cleanName(s.n) : 'They') + ' left. ' + (mcFree().length ? 'Somebody is drawn by chance.' : 'The AI plays it.') : ''; if (note.textContent != x) note.textContent = x; note.hidden = !x; mxCardUI(mx, s, nm, can);
   });
+  /* what Random can be: a line that opens the list */
+  const R = B._mck, rk = !monHid() && L.some(s => s.k == 'r'); R.hidden = !rk; if (rk) mcLine(R, 'Random can be', mcNoSay(mcOut()), mcAskNo, can);
   /* who could be: in the setup one line that opens the list, in the lobby the list itself */
   const C = B._mcc, on = !mcSolo() && !monHid() && L.some(mcOpen) && !!LB.players.length; C.hidden = !on; if (!on) return;
   if (inLob) { if (!C.firstChild) C.append(el('h3', null, 'Who could be'), el('div', 'mcpl')); mcPeople(C.lastElementChild) }
-  else { if (!C.firstChild) { const b = el('button', 'mcb'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = mcAskCould; C.append(b) } mcBtn(C.firstChild, 'c' + mcCouldSay(), () => el('b', 'mct', 'Who could be'), mcCouldSay(), 'Who could be the monster', can) }
+  else mcLine(C, 'Who could be', mcCouldSay(), mcAskCould, can);
 }
+function mcLine(C, t, v, fn, can) { if (!C.firstChild) { const b = el('button', 'mcb'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = fn; C.append(b) } mcBtn(C.firstChild, 'c' + v, () => el('b', 'mct', t), v, t, can) }
 /* who the draw can still take: those who may, and the last one who is not a monster only if they asked for it (mcDraw) */
 const mcFree = () => { const L = mcNow(), R = LB.players.filter(p => !L.some(s => (mcWho(s) || {}).id == p.id)); return R.filter(p => mcMay(p, mcBar()) && (R.length > 1 || p.role == 'm')) };
 function mcCouldSay() { const n = LB.players.length, m = LB.players.filter(p => mcMay(p, mcBar())); return m.length == n ? 'Everybody' : !m.length ? 'Nobody, so the AI' : m.length == 1 ? mcName(m[0]) : m.length + ' of ' + n }
@@ -129,10 +133,23 @@ function mcAskWho(i) {
 }
 function mcAskKind(i) {
   if (!mcCan()) return; const L = mcNow(), k = L[i].k, put = k => () => { const L = mcNow(); if (L[i]) { L[i] = {...L[i], k}; mcSet(L) } };
-  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.filter(t => !t.soon || k == t.k).map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', 'Any of them', k == 'r', put('r')]]);
+  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.filter(t => !t.soon || k == t.k).map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', mcNoSay(mcOut()), k == 'r', put('r')]]);
 }
 function mcAskCould() {
   const B = el('div', 'mcpl'); mcPeople(B); dlgOpen({title: 'Who could be the monster?', body: B, buttons: [['Done', 'big']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : B.querySelector('button:not(:disabled)') || undefined});
+}
+
+/* which kinds Random can be: a switch by each, and one of them always stays on */
+function mcNoRows(B) {
+  const A = mtPool().map(t => MTYPES[t]), no = mcOut(), can = mcCan();
+  if (!B.firstChild) for (const t of A) {
+    const b = el('button', 'mcp'), x = el('span', 'mcpt'); b.type = 'button'; x.append(el('b', null, t.n), el('small')); b.append(mcKindI(t.k), x, el('i')); B.append(b);
+    b.onclick = () => { if (!mcCan()) return; const n = mcOut(), on = !n.includes(t.k); if (on && n.length > A.length - 2) return; SET.no = on ? [...n, t.k] : n.filter(k => k != t.k); mcSend(); mcNoRows(B) };
+  }
+  A.forEach((t, i) => { const b = B.children[i], on = !no.includes(t.k), last = on && no.length == A.length - 1, s = b.querySelector('small'), x = last ? 'One has to stay on' : on ? '' : 'Not tonight'; s.textContent = x; s.hidden = !x; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-disabled', last ? 'true' : 'false'); b.disabled = !can; b.classList.toggle('no', !on) });
+}
+function mcAskNo() {
+  const B = el('div', 'mcpl mcnl'); mcNoRows(B); dlgOpen({title: 'Random can be', text: '', body: B, buttons: [['Done', 'big']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : B.firstChild});
 }
 
 /* the button's place: under the list; on an upright phone, where the list has little room, small in the line above it */
@@ -148,7 +165,7 @@ function mcUI() {
   if (inl && !LB.pub) { if (n) mcCards($('mcLob'), 1); else $('mcLob').textContent = 'No monster tonight.' }
   secUI(n);   // (94n: the switch, and what the others read)
   if (n) $('lobMonT').textContent = n > 1 ? 'The monsters' : 'The monster';
-  { const d = DLG.on && $('dlgB').querySelector('.mcpl'); if (d) mcPeople(d); const x = DLG.on && $('dlgB').querySelector('.mxl'); if (x) mxAskUI(x) }   // (the open list of who could be)
+  { const d = DLG.on && $('dlgB').querySelector('.mcpl'); if (d) (d.classList.contains('mcnl') ? mcNoRows : mcPeople)(d); const x = DLG.on && $('dlgB').querySelector('.mxl'); if (x) mxAskUI(x) }   // (the open list of who could be)
   /* the button under the people: one line for each monster */
   let E = $('lwho'); if (!E) { E = el('button', 'mwho'); E.id = 'lwho'; E.type = 'button'; E.setAttribute('aria-haspopup', 'dialog'); E.setAttribute('aria-controls', 'lobMon'); E.onclick = () => lobPop('lobMon'); $('pbox').append(E); mcPlace() }
   E.hidden = !inl; if (!inl) return; E.disabled = !n || !!LB.pub;

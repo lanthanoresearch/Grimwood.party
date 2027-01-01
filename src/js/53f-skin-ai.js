@@ -87,11 +87,13 @@ function skinCaught(m, h) {
   const v = hypot(h.vel[0], h.vel[2]); return d < 24 && v > 3.4 && (h.vel[0] * w[0] + h.vel[2] * w[2]) / v < -.55 ? 1 : 0;
 }
 /* does it go as a person now? Out of sight, with somebody to walk up to, and not in the middle of a hunt */
-function skinWants(m, A) {
-  if (m.form || skinNo(m) || G.t < (A.swT || 0) || monAsleep()) return false; if (A.mode == 'strike' || A.mode == 'fetch' || A.mode == 'over' || m.tool || G.t - (m.hitT ?? -99) < 6) return false;
+function skinCan(m, A) {
+  if (m.form || skinNo(m) || G.t < (A.swT || 0) || monAsleep()) return null; if (A.mode == 'strike' || A.mode == 'fetch' || A.mode == 'over' || m.tool || G.t - (m.hitT ?? -99) < 6) return null;
   let b = 1e9, w = null; for (const h of hunters()) if (alive(h) && !isLeft(h)) { const K = A.know.get(h.id); if (K && (K.q || G.t - (K.lt ?? -99) < 6)/* (heard or seen just now: it does not dress up for a guess) */) { const d = dist2(K.p, m.pos); if (d < b) { b = d; w = {id: h.id, p: [...K.p], t: G.t} } } }
-  if (b < SKM.in[0] || b > SKM.in[1] || !skinUnseen(m)) return false;
-  A.swT = G.t + 8; A.swm = w;   // (whom it means, and where: the change takes a while)
+  return b < SKM.in[0] || b > SKM.in[1] || !skinUnseen(m) ? null : w;
+}
+function skinWants(m, A) {
+  const w = skinCan(m, A); if (!w) return false; A.swT = G.t + 8; A.swm = w;   // (whom it means, and where: the change takes a while)
   return r01() < [.7, .75, .6, .35][hardOf(m)];
 }
 /* somebody has died under its hands while it was a person. It cannot be sure of that either (50d): it takes its own shape again there,

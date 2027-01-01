@@ -158,7 +158,7 @@ Rig.prototype.ragStart = function (e) {
     for (const q in P) { const v = P[q]; if (Array.isArray(v) && v.length == 3 && !/^(fw|lf|gr|up|fx)/.test(q)) { v[0] += dx; v[1] += dy; v[2] += dz } } }}
   const r = this.rag = {p: {}, o: {}, pp: {}, w: {}, rad: {}, c: [], t: 0, still: 0, acc: 0, hit: 0, air: 1, gs: 0};
   /* (Rig.update hands the rig a view of the entity already in its own scale: pos, vel, an, hd2 are in rig units) */
-  const v = e.vel || [0, 0, 0], kick = e.fallK || [0, 0, 0], k = this.k || 1;
+  const lim = (v, m) => { const l = len(v); return l > m ? mul(v, m / l) : l >= 0 ? v : [0, 0, 0] }, k = this.k || 1, v = lim(e.vel || [0, 0, 0], TERMINAL / k), kick = lim(e.fallK || [0, 0, 0], 14);
   P.top = add(P.hea, m3v(P.Rh, [0, M ? .26 : .2, 0]));
   for (const q of RAGK) {
     const b = ragBase(q), h = clamp((P[q][1] - P.pel[1]) * 1.1 + 1, .3, 1.9);

@@ -16,7 +16,7 @@ const MAP_SEARCH = {fuse: 'FUSES?', part: 'PARTS?', sup: 'SUPPLIES?', pack: 'PAC
 const MAP_JOB = {case: 'CASE', box: 'BURIED BOX', crate: 'CRATE', gen: 'GENERATOR', valve: 'GAS VALVE', line: 'PHONE LINE', beacon: 'BEACON', fire: 'CAMPFIRE', find: 'SEARCH', take: 'CASE', radio: 'RADIO', car: 'CAR'};
 const MAP_ROAM = 3;   // the public game goes on for ever: its map has the task there is now, and so many of the last ones, struck through
 const MAP_FIX = [[/radio|call for/, 'RADIO'], [/generator/, 'GENERATOR'], [/telephone/, 'PHONE LINE'], [/valve/, 'GAS VALVE'], [/dig/, 'BURIED BOX'], [/beacon/, 'BEACON'], [/\bcar\b/, 'CAR'], [/truck/, 'TRUCK'], [/engine/, 'ENGINE']];   // (by what there is to do there: 55-modes, 55b goalJobs)
-const mapWord = (S, x) => x.j ? MAP_JOB[x.j] || 'CASE' : x.k == 'search' ? MAP_SEARCH[S.what] || 'SEARCH' : x.k == 'fire' ? 'LIGHT FIRE' : x.k == 'reach' ? S.esc ? 'WAY OUT' : 'FLARES' : x.k == 'board' ? S.veh == 'car' ? 'CAR' : 'TRUCK'
+const mapWord = (S, x) => x.j ? MAP_JOB[x.j] || 'CASE' : x.k == 'search' ? MAP_SEARCH[S.what] || 'SEARCH' : x.k == 'fire' ? 'LIGHT FIRE' : x.dp ? 'DROP-OFF' : x.k == 'reach' ? S.esc ? 'WAY OUT' : 'FLARES' : x.k == 'board' ? S.veh == 'car' ? 'CAR' : 'TRUCK'
   : (MAP_FIX.find(q => q[0].test(x.w || '')) || [0, 'FIX'])[1];
 /* that a place was searched and empty (d 2): only whoever looked knows. Kept on every page, by who it was (modeFx 'empty') */
 function mapEmpty(i, id) { const D = G.md; if (D && id != null) (D.em ||= {})[D.st + '|' + i] = id }

@@ -14,7 +14,7 @@ const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Clo
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,realistic:false,glow:false,grab:true/* nothing on the screen; things that light up; what you just took: 86f-realistic */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
+const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,realistic:false,glow:false,grab:true/* nothing on the screen; things that light up; what you just took: 86f-realistic */,heads:'close',hear:false,units:'imp',bright:1,zoomp:1,zoomm:1/* how far off the camera is from a person, and from a monster: 85 camFor */,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','less'];
@@ -81,7 +81,8 @@ let setTab='game',capt=null;const el=(t,c,x)=>{const e=document.createElement(t)
    Choices are a segmented control on big screens; more than two become a stepper (< value >) on phones (stepify in 94-play-flow). */
 function setRow(label,ctl,hint,cls){const r=el('div','sr'+(cls?' '+cls:''));r.append(el('span','srl',label),ctl);if(hint)r.dataset.hint=hint;return r}
 function segCtl(label,opts,val,on,hint){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};s.append(b)}if(opts.length>2)stepify(s);return setRow(label,s,hint,'sg'+(opts.length<3&&opts[0][1].length+opts[1][1].length>16?' long':''))}
-function togCtl(label,val,on,hint){const b=el('button','tog sr');b.append(el('span','srl',label),el('i'));b.setAttribute('aria-pressed',!!val);if(hint)b.dataset.hint=hint;b.onclick=()=>{on(!val);drawSet()};return b}
+/* hint: [what it does while on, while off]: only what goes for it as it stands is said, and it changes with the switch (owner message 422) */
+function togCtl(label,val,on,hint){if(Array.isArray(hint))hint=hint[val?0:1];const b=el('button','tog sr');b.append(el('span','srl',label),el('i'));b.setAttribute('aria-pressed',!!val);if(hint)b.dataset.hint=hint;b.onclick=()=>{on(!val);drawSet()};return b}
 function sldCtl(label,lo,hi,st,val,on,fmt,hint){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value);sldFill(i)};show(val);sldFill(i);c.append(i,v);return setRow(label,c,hint,'sl')}
 /* the part of the track up to the knob is lit (ui-pages.css) */
 function sldFill(i){const a=+i.min||0,b=i.max===''?100:+i.max;i.style.setProperty('--v',(+i.value-a)/(b-a))}
@@ -106,7 +107,8 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
  p.textContent='';p.dataset.tab=setTab;const sv=f=>v=>{f(v);saveAll()};
  if(setTab=='game'){p.append(
   realRow(sv),/* before every switch that shows something: 86f-realistic */
-  segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),'Third person shows your whole body. First person sees through your eyes. Change it in a night with the view button.'),
+  segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),(S.fp?'You see through your eyes.':'You see your whole body.')+' Change it in a night with the view button.'),
+  ...(S.fp?[]:[['zoomp','','How far behind you the camera is. 100% is normal. Aiming always looks the same.'],['zoomm',' as a monster','The same, while you play a monster.']].map(([k,n,h])=>sldCtl('Camera distance'+n,...ZOOM,.05,zoomOf(k),sv(v=>S[k]=v),x=>round(x*100)+'%',h))),
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
   ...realRows(sv),/* 86f */
   segCtl('Torch and flashlight position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=TQ.ot=null}),'How high you hold them. '+(DEV=='touch'?'Their button changes':'T, the mouse wheel or the D-pad change')+' it in a night.'),
@@ -119,23 +121,23 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   for(const[k,n,h,opts]of GFXO){if(GFXH[k])p.append(setHead(GFXH[k]));p.append(opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v),h):segCtl(n,opts,o[k],v=>gfxOpt(k,v),h))}const fz=frozeLine();if(fz)p.append(setNote(fz))}
  if(setTab=='display'){p.append(
   sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','The night should be dark, but you should still make out the ground and the trees without a light.'),
-  togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},'Menus stay the way you hold your device. Full screen only takes over while you play, and goes back afterwards.'),
+  togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},['The game fills the screen while you play. Menus stay the way you hold your device.','The game stays inside the browser while you play.']),
   /* names over people (52u); everybody wears theirs on a tag anyway */realOver(segCtl('Names above heads',[['close','When close'],['look','When you look'],['always','Always'],['off','Off']],headsVal(),sv(v=>S.heads=v),'Only over somebody you can see, never over somebody hiding. The monster never sees names. Everybody wears a name tag too.')),
   ...(TOUCH0?[segCtl('Which way up in a game',[['auto','As I hold it'],['land','Sideways'],['port','Upright']],S.ori,v=>scrSet(v),'As I hold it: turn your phone once and the game stays that way, next time too, until you turn it back. A phone that can not be held sideways by a page (an iPhone) turns as you turn it.')]:[]))}
  if(setTab=='sound'){p.append(
   ...mixRows(),/* 80c-sound-mix.js */
-  togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),'Both ears hear everything. For one earbud, or hearing on one side.'),
+  togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),['Both ears hear everything. For one earbud, or hearing on one side.','You hear which side a sound comes from.']),
   setNote('The game goes quiet when you switch to another app or lock your phone.'))}
  if(setTab=='access'){p.append(
   setHead('Reading and hearing'),
   segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
-  togCtl('See where sounds come from',!!S.hear,sv(v=>S.hear=v),'A soft arc on the side a noise of the monster came from. For playing without sound, or hard of hearing.')/* 88-hear-cue.js */,
+  togCtl('See where sounds come from',!!S.hear,sv(v=>S.hear=v),['A soft arc shows the side a noise of the monster came from.','Nothing on your screen shows where a noise came from.'])/* 88-hear-cue.js */,
   setHead('Motion and light'),
   sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
-  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading. Lightning is soft, too.'),
-  togCtl('Soft lightning',!!S.softl,sv(v=>{S.softl=v}),'Lightning in a storm is a slow, dim glow, never a flash.'),
-  ...(ageMinor()?[]:[setHead('Words and blood'),togCtl('Family friendly',S.ff!==false,sv(v=>{S.ff=v;npSay()}),'Hides rude words in names, game names and chat.')/* 71-filter.js */,
-   togCtl('Less blood and gore',!!S.less,sv(v=>S.less=v),'Less blood on people and on the ground, and no bone.')/* 80b-age.js */]))}
+  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),['Screens and buttons change at once, without sliding or fading. Lightning is soft, too.','Screens and buttons slide and fade.']),
+  togCtl('Soft lightning',!!S.softl,sv(v=>{S.softl=v}),['Lightning in a storm is a slow, dim glow, never a flash.',S.calm?'Lightning is soft already, with Less motion.':'Lightning in a storm flashes brightly.']),
+  ...(ageMinor()?[]:[setHead('Words and blood'),togCtl('Family friendly',S.ff!==false,sv(v=>{S.ff=v;npSay()}),['Rude words in names, game names and chat are hidden.','Rude words in names, game names and chat are not hidden.'])/* 71-filter.js */,
+   togCtl('Less blood and gore',!!S.less,sv(v=>S.less=v),['Less blood on people and on the ground, and no bone.','Blood and wounds show in full.'])/* 80b-age.js */]))}
  if(setTab=='controls'){const dev=devShown(),c=/^(touch|kb|pad)$/.test(ctlTab)?ctlTab:dev;
   /* what you play with, then each way of playing with its own setup */
   p.append(ctypeRow());

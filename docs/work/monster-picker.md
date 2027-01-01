@@ -9,6 +9,10 @@
   line above the list), where everybody sees it live and only the host changes it. Random, Me and AI above the cards set all of them at once.
 - **Who could be**: a switch by each person, shown while somebody is still to be drawn. Everybody may be. Whoever chose Hunted under "You want to be"
   would rather not and is not drawn; the host can still name them. Whoever chose Monster is drawn first.
+- **Random can be** (owner message 399): shown while a kind is Random. A switch by each kind, one list for the night (`SET.no`, letters; `cfg.no` between
+  pages; read with `mcNo`, which drops nonsense and never leaves none). One always stays on. A kind picked by name is not touched by it, nor is the public
+  game. Kept in saved setups. Kept secret: it stays with the host and goes to the next one (94n). If an older page here knows none of what is left, the
+  draw is from all that page knows.
 - Picking somebody who already is another of the monsters makes the two change places.
 
 ## The rules (`39ba-mon-cast.js`, no page in it)

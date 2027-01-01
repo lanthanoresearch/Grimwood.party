@@ -54,6 +54,6 @@ if (part == 4) { const r = sim().ev(`(()=>{const e=G.me;e.amr={id:77,k:'armor',a
 /* a night of a host from before the helicopter, and one of now */
 if (part == 4) for (const [dens, heli] of [[2, false], [3, true]]) {
   const r = sim({mode: {mode: 'reach', flares: 1, op2: {dens}}}).json(`(()=>{const old=${dens}<3;if(old!==!heliNight(G.setup))return {no:G.setup.opt&&G.setup.opt.dens};const S=curStage(),p=S.T[0].p,e=G.me;e.pos=[p[0]+1,surf(p[0]+1,p[2],1e4),p[2]];for(let i=0;i<20;i++)__frame(1/30,{});return {n:S.T.length,heli:!!heliStage(),out:!!e.out,say:S.say}})()`);
-  ok(heli ? r.n == 3 && r.heli && !r.out && /helicopter/.test(r.say) : r.n == 1 && !r.heli && r.out && !/helicopter/.test(r.say), heli ? 'Escape: three places, and the helicopter takes them' : 'Escape with an older page in the game: one place, and reaching it is the way out', JSON.stringify(r));
+  ok(heli ? r.n == 1 && r.heli && !r.out && /helicopter/.test(r.say) : r.n == 1 && !r.heli && r.out && !/helicopter/.test(r.say), heli ? 'Escape: one place with flares, and the helicopter takes them' : 'Escape with an older page in the game: one place, and reaching it is the way out', JSON.stringify(r));
 }
 process.exit(bad ? 1 : 0);

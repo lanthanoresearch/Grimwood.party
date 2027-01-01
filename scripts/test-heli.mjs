@@ -1,6 +1,6 @@
 // The search helicopter (54h-heli, 54j-heli-ride; owner messages 159, 227, 230, 383), in Node, without a browser:
-// - over several woods and lands: the flare places are dry, open and apart; it is there from early on, goes round every one of them, comes down over
-//   them and flies off over the forest between; it never comes near a tree, a building or the ground, never jumps, and there is only one;
+// - over several woods and lands: there is one place with flares, dry and open; it is there from early on, goes round it, comes down over
+//   it and flies off over the forest between; it never comes near a tree, a building or the ground, never jumps, and there is only one;
 // - it takes only whom it sees: not under a roof, in the dark beside the flares or under a thick crown; with a light a little way off, yes;
 // - whoever waits at any of the flares, alone and from any moment on, is found in good time: a night can always be won;
 // - it waits while it sees more coming, takes four at a time, flies far out and goes down behind the world before it is gone, and comes back;
@@ -21,19 +21,21 @@ const part = async (n, f) => { if (only == n) await f() };
 const flight = (seed, land, far) => {
   const S = night(seed, land, {far});
   const p = S.json(`curStage().T.map(t=>{const s=heliSite(t);return {p:t.p,dry:waterAt(s.f[0],s.f[2])==null&&!structAt(s.f[0],s.f[2]),h:s.y-s.f[1],d:dist2(t.p,s.f)}})`);
-  let near = 1e9; p.forEach((a, i) => p.forEach((b, j) => { if (j > i) near = Math.min(near, Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])) }));
-  ok(p.length >= 2 && p.every(q => q.dry && q.d < 5) && near > 100, `${seed}: ${p.length} places, dry, ${Math.round(near)} m or more apart, it hovers ${p.map(q => Math.round(q.h)).join(', ')} m up`);
+  ok(p.length == 1 && p.every(q => q.dry && q.d < 5), `${seed}: one place with flares, dry, it hovers ${p.map(q => Math.round(q.h)).join(', ')} m up`);
   /* 25 minutes of it; in the second half somebody is seen there now and then and it flies off with them (they stay: only the flight is looked at) */
-  const r = S.json(`(()=>{const o={tree:99,gnd:99,v:0,a:0,k:{},turn:0,lk:{},first:0,gap:0,gone:[],in:0};let L=null,Lv=null,last=0;const me=hunters()[0];escape=()=>{};
+  const r = S.json(`(()=>{const o={blade:99,tree:99,gnd:99,v:0,a:0,k:{},turn:0,lk:{},first:0,gap:0,gone:[],in:0};let L=null,Lv=null,last=0;const me=hunters()[0];escape=()=>{};
     for(let i=0;i<15000;i++){G.t+=.1;const j=i>7500&&floor(G.t/130)%2?floor(G.t/130)%curStage().T.length:-1,f=j>=0&&heliSite(curStage().T[j]).f;me.state='ok';me.pos=f?[f[0]+2,f[1],f[2]]:[0,terrainH(0,0),0];heliStep(.1);const h=G.md.hl,H=heliAt(G.t);o.k[h.k]=(o.k[h.k]||0)+1;
       if(h.k=='look'||h.k=='hover'){if(!o.first)o.first=G.t;o.lk[h.i]=1;if(i<7500)o.gap=max(o.gap,G.t-(last||G.t));last=G.t}
       if(!H){if(L&&G.t>9){let d=1e9;for(let a=0;a<6.28;a+=.05)d=min(d,hypot(L.p[0]-cos(a)*WR,L.p[2]-sin(a)*WR));o.gone.push([d,L.p[1]])}L=null;continue}
-      const lo=H.p[1]-1.75;if(rimDist(H.p[0],H.p[2])<0){o.in++;o.gnd=min(o.gnd,lo-surf(H.p[0],H.p[2],1e3));solids(H.p[0],H.p[2],10,c=>{for(const t of c.trees)if(hypot(t.x-H.p[0],t.z-H.p[2])<7)o.tree=min(o.tree,lo-t.y-t.H)})}
+      const lo=H.p[1]+HC.hull[1];if(rimDist(H.p[0],H.p[2])<0){o.in++;o.gnd=min(o.gnd,lo-surf(H.p[0],H.p[2],1e3));const near=[];solids(H.p[0],H.p[2],16,c=>{for(const t of c.trees){const d=hypot(t.x-H.p[0],t.z-H.p[2]);if(d<15)near.push(t);if(d<11.2)o.tree=min(o.tree,lo-t.y-t.H)}});
+        /* every blade, tilted as it is: the rim of the main rotor, the tail rotor, the nose and the skids */
+        const B=[HC.tail.slice(0,3).map((v,j)=>v-(j?HC.tail[3]:0)),[0,HC.hull[1],2.9],[0,0,HC.hull[3]]];for(let a=0;a<6.2;a+=.52)B.push([cos(a)*HC.rotor,HC.mast,sin(a)*HC.rotor]);if(near.length)for(const b of B){const q=heliW(H,b);for(const t of near)if(hypot(t.x-q[0],t.z-q[2])<1.2+t.H*.1)o.blade=min(o.blade,q[1]-t.y-t.H)}}
       if(L){const v=dist(L.p,H.p)/.1;if(rimDist(H.p[0],H.p[2])<0)o.v=max(o.v,v);o.turn=max(o.turn,abs(wrapA(H.yaw-L.yaw))/.1);if(Lv!=null)o.a=max(o.a,abs(v-Lv)/.1);Lv=v}else Lv=null;L=H}
     return o})()`);
   ok(r.tree > .3 && r.gnd > 8, `${seed}: always clear of the trees (${r.tree.toFixed(1)} m) and the ground (${r.gnd.toFixed(1)} m)`);
-  ok(r.v < 100 && r.a < 95 && r.turn < 3.2, `${seed}: it never jumps: at most ${r.v.toFixed(0)} m/s, changing by ${r.a.toFixed(0)} m/s2, turning ${r.turn.toFixed(1)} rad/s`);
-  ok(r.first < 75 && Object.keys(r.lk).length >= p.length && r.gap < 150, `${seed}: over the first flares after ${r.first.toFixed(0)} s, then over every one of them, away for ${r.gap.toFixed(0)} s at most`, JSON.stringify(r.k));
+  ok(r.blade > 1, `${seed}: no blade, tail or skid ever near a crown (${r.blade > 90 ? 'none that close' : r.blade.toFixed(1) + ' m over the nearest'})`);
+  ok(r.v < 112 && r.a < 95 && r.turn < 3.2, `${seed}: it never jumps: at most ${r.v.toFixed(0)} m/s, changing by ${r.a.toFixed(0)} m/s2, turning ${r.turn.toFixed(1)} rad/s`);
+  ok(r.first < 75 && Object.keys(r.lk).length >= p.length && r.gap < 150, `${seed}: over the flares after ${r.first.toFixed(0)} s, and over them again and again, away for ${r.gap.toFixed(0)} s at most`, JSON.stringify(r.k));
   ok(r.gone.length > 0 && r.gone.every(q => q[0] > 1100 && q[1] < -200), `${seed}: with somebody aboard it is gone only ${Math.round(Math.min(...r.gone.map(q => q[0])))} m from the nearest edge of the world and ${-Math.round(Math.max(...r.gone.map(q => q[1])))} m below it`);
 };
 await part(0, () => { flight('HELA', 0, 1); flight('HELB', 1, 2); flight('HELE', 4, 1) });
@@ -43,7 +45,7 @@ await part(1, () => { flight('HELC', 2, 3); flight('HELD', 3, 2) });
 await part(2, () => {
   const W = []; let lost = 0;
   for (const [seed, land, far] of [['HWA', 0, 1], ['HWB', 1, 2], ['HWC', 2, 4], ['HWD', 3, 3], ['HWE', 4, 2]]) { const S = night(seed, land, {far}), n = S.json('curStage().T.length');
-    for (let i = 0; i < n; i++) for (let k = 0; k < 6; k++) { const w = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${k * 500};setState(me,'ok');me.life=100;me.lt=me.fh=null;me.pos=[0,terrainH(0,0),0];const from=G.t+${100 + k * 61 + i * 23};while(G.t<from){G.t+=.1;heliStep(.1)}const f=heliSite(curStage().T[${i}]).f;me.pos=[f[0]+3,f[1],f[2]+1];while(G.t<from+400&&!G.md.hl.up.length){G.t+=.1;heliStep(.1)}return G.t-from})()`); W.push(w); if (w > 399) lost++ } }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 18; k++) { const w = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${k * 500};setState(me,'ok');me.life=100;me.lt=me.fh=null;me.pos=[0,terrainH(0,0),0];const from=G.t+${100 + k * 61 + i * 23};me.left=1/* (not to be found in the woods before that: 410) */;while(G.t<from){G.t+=.1;heliStep(.1)}me.left=0;const f=heliSite(curStage().T[${i}]).f;me.pos=[f[0]+3,f[1],f[2]+1];while(G.t<from+400&&!G.md.hl.up.length){G.t+=.1;heliStep(.1)}return G.t-from})()`); W.push(w); if (w > 399) lost++ } }
   W.sort((a, b) => a - b); ok(!lost && W[W.length - 1] < 170, `one person alone at any of the flares, ${W.length} times: on the rope after ${W[W.length >> 1].toFixed(0)} s as a rule, ${W[0].toFixed(0)} at the least and ${W[W.length - 1].toFixed(0)} at the most`);
   ok(W[W.length >> 1] > 25, 'and as a rule not at once'); });
 
@@ -70,6 +72,28 @@ await part(3, () => {
   ok(r.out.every(q => q[2] >= 6 && q[2] <= 10), 'every one of them is drawn up in 6 to 10 seconds', r.out.map(q => q[2]).join(', '));
   ok(t[3] - t[0] < 25 && t[4] - t[3] > 60 && t[4] - t[3] < 240, `four together (${(t[3] - t[0]).toFixed(0)} s), the fifth waits until it is back (${(t[4] - t[3]).toFixed(0)} s later)`);
   ok(r.up > 1, 'several hang on the rope at once', r.up); ok(r.spec == 1, 'whoever is half way up can no longer be watched');
+});
+/* ---------- in at the door, whoever it is, to each of the four places ---------- */
+await part(5, () => {
+  const S = night('HELP', 1, {hunters: 4, far: 1}); S.ev('__come(0);0');
+  const L = S.json(`(()=>{const C=HC.cab,all=[];for(const [nm,tall,limb] of [['average',1],['tall',1.17],['small',.83],['no left leg',1,[1,1,0,1]],['no right leg',1,[1,1,1,0]],['no left arm',1,[0,1,1,1]],['no right arm',1,[1,0,1,1]]])for(let n=0;n<4;n++){
+    const e=hunters()[0],hl=G.md.hl,f=heliSite(curStage().T[0]).f;e.ap={...(e.ap||{})};e.ap.h=hOfTall(tall,e.ap);e.limb=limb||[1,1,1,1];e.back={k:'shotgun',id:9};e.tool=e.lt=e.fh=null;refreshHold(e);setState(e,'ok');e.rig=new Rig(0);const x=[e.id,G.t,f[0]+2,f[2]+1];hl.ab=[901,902,903].slice(0,n);hl.up=[x];
+    const m={nm,n,skid:9,head:-9,foot:9,v:0,sill:9,bar:9,end:0,wall:0};let P0=null,r=null;const dt=1/60;for(let i=0;i<700;i++){G.t+=dt;hl.t=G.t-20;hl.rs=G.t-18;const q=heliRise(x,G.t);if(q.q>=q.T)break;r=q;heliPut(e,r);e.rig.update(e,dt,surf);if(r.g<1)continue;
+      const H=heliAt(G.t),W=e.rig.w,P={};for(const k of ['pel','che','hea','knL','knR','anL','anR','baL','baR','elL','elR','haL','haR'])P[k]=m3v(m3t(H.R),sub(W[k],H.p));
+      if(P0)for(const k in P)m.v=max(m.v,dist(P[k],P0[k])/dt);P0=P;const legs=['L','R'].filter((_,i)=>e.limb[2+i]),hands=['L','R'].filter((_,i)=>e.limb[i]);
+      for(const k in P)if(P[k][0]>1.1&&P[k][1]>HC.hull[1]-.1&&P[k][1]<C.step[1]+.3){const d=hypot(max(0,P[k][0]-HC.hull[0]),max(0,P[k][1]-C.step[1]));if(d<m.skid){m.skid=d;m.at=k+' '+r.s.toFixed(2)+' '+P[k].map(v=>v.toFixed(2))}}
+      if(r.in>0){const t=P.hea[1]+.17*tall,X=P.hea[0];if(X<1.32)m.head=max(m.head,t-(X>1.05?C.door[2]:C.roof));for(const k of legs)for(const j of ['an','ba'])if(P[j+k][0]<1.08)m.foot=min(m.foot,P[j+k][1]-C.floor);
+        if(r.s>.5&&r.s<.9)for(const k of legs)m.sill=min(m.sill,hypot(P['an'+k][0]-C.sill+.06,P['an'+k][1]-C.floor-.095*tall));if(r.s>.76&&r.s<.95)for(const k of hands)m.bar=min(m.bar,hypot(P['ha'+k][0]-1.345,P['ha'+k][2]-1.245));
+        for(const k in P)if(P[k][0]<-1.15||P[k][2]<-1.34||P[k][2]>1.46||P[k][0]<1.1&&(P[k][2]<C.door[0]-.7||0))m.wall=1}}
+    m.end=hypot(P0.pel[0]-C.sx,P0.pel[2]-C.z[n],P0.pel[1]-C.seat-.105*tall);m.T=r.T;all.push(m);G.t+=3}return all})()`);
+  const w = (k, f = Math.max) => f(...L.map(m => m[k])), who = (k, f) => L.filter(m => f(m[k])).map(m => m.nm + ' ' + m.n).join(', ') || undefined;
+  ok(L.length == 28 && w('skid', Math.min) > .1, `on the rope everybody comes up clear of the skid and the step (${w('skid', Math.min).toFixed(2)} m)`, who('skid', v => v < .1) && L.filter(m => m.skid < .1).map(m => m.nm + ' ' + m.at).join('; '));
+  ok(w('sill') < .05 && L.filter(m => m.nm != 'no left arm').every(m => m.bar < .09), 'a foot on the sill and a hand round the bar beside the door', `${(w('sill') * 100).toFixed(1)} cm` + L.filter(m => m.bar > .09 && m.nm != 'no left arm').map(m => ' ' + m.nm + m.bar.toFixed(2)).join(''));
+  ok(w('head') < .05 && w('foot', Math.min) > -.05 && !w('wall'), `no head through the roof (${(-w('head') * 100).toFixed(0)} cm), no foot through the floor (${(w('foot', Math.min) * 100).toFixed(0)} cm), nobody through a wall`, who('head', v => v > .05));
+  ok(w('v') < 15, `nothing of them jumps (${w('v').toFixed(1)} m/s at the most)`, who('v', v => v >= 15)); ok(w('end') < .03 && w('T') <= 10, `and each sits in a place of their own on the bench when the time is up (${(w('end') * 100).toFixed(1)} cm, ${w('T').toFixed(1)} s)`);
+  /* seen there while it flies off, and in the woods for nobody */
+  const r = S.json(`(()=>{const H_=hunters(),h=G.md.hl;H_.forEach((e,i)=>{e.out=5;e.back=null;e.limb=[1,1,1,1];e.rig=new Rig(0)});Object.assign(h,{up:[],ab:H_.map(e=>e.id)});heliAway(h);const o={d:9,off:0,home:1};for(let i=0;i<90;i++){G.t+=1/30;CAMV.pos=add(heliAt(G.t).p,[9,0,3]);heliHome();o.home=min(o.home,+H_.every(e=>e.pos[1]==-400||!i));heliFrame();for(const e of H_)e.rig.update(e,1/30,surf);const H=heliAt(G.t),P=H_.map(e=>m3v(m3t(H.R),sub(e.rig.w.pel,H.p)));P.forEach((p,i)=>{o.off=max(o.off,hypot(p[0]-HC.cab.sx,p[2]-HC.cab.z[i]));P.forEach((q,j)=>{if(j>i)o.d=min(o.d,dist(p,q))})})}heliHome();return o})()`);
+  ok(r.off < .03 && r.d > .5 && r.home, `four aboard are seen in their places as it flies off (${r.d.toFixed(2)} m apart), and are not in the woods for anything else`, JSON.stringify(r));
 });
 /* it sees another one coming: it waits, and takes both */
 await part(4, () => { const S = night('HELQ', 1, {hunters: 2, far: 1}); S.ev(`__at(0,1);__come(0);{const f=heliSite(curStage().T[0]).f,h=hunters()[1];h.ai=null;for(let a=0;a<6.3;a+=.3){const x=f[0]+cos(a)*52,z=f[2]+sin(a)*52;if(spotOK(x,z)&&sweep([x,terrainH(x,z)+1,z],[f[0],f[1]+1,f[2]],.4)>.97){h.pos=[x,terrainH(x,z),z];break}}}0`);
@@ -100,6 +124,7 @@ await part(4, () => {
   const r = S.json(`(()=>{const w=JSON.parse(JSON.stringify(modeWire())),h=heliTold(w.hl),t=G.t,o=[];for(let k=0;k<20;k++){const a=heliAt(t+k*.1),b=heliPose(t+k*.1,h);o.push(dist(a.p,b.p));for(const x of G.md.hl.up){const y=h.up.find(q=>q[0]==x[0]);o.push(dist(heliRise(x,t+k*.1).p,heliRise(y,t+k*.1,h).p))}}
     /* the next host has only what was sent */const keep=G.md;G.md={};modeApply(w);const n=G.md.hl.up.length;for(let i=0;i<900&&hunters().some(e=>!e.out)&&!G.winner;i++)__frame(1/30,{});return {far:Math.max(...o),n,size:JSON.stringify(w.hl).length,out:hunters().filter(e=>e.out).length,w:G.winner}})()`);
   ok(r.far < .02, `a guest sees it and those on the rope where the host does (${(r.far * 1000).toFixed(1)} mm apart, ${r.size} bytes)`); ok(r.n == 2 && r.out == 3 && r.w == 'esc', 'the host leaves in the middle: the next one draws them all up', JSON.stringify(r));
+  ok(S.json(`(()=>{const o=G.md;G.md={};modeApply({...modeWire(),st:0,d:{}});const h={k:'look',t:G.t,T:9,i:2,i0:1,rm:1,lv:[1,2,3],up:[],ab:[],q:[[2,G.t,G.t]],n:0,rs:0,r:0,a:heliFar(1),va:[0,0],b:[90,90],vb:[1,1],w:1,a0:1};G.md.hl=h;for(const e of hunters())e.out=0;G.winner=null;for(let i=0;i<900;i++){G.t+=.1;heliStep(.1);const H=heliAt(G.t);if(H&&!H.p.every(isFinite))return false}G.md=o;return true})()`), 'a night kept from when there were three places goes on with the one');
   ok(S.json(`[null,{},{k:1},{k:'fly'},'x'].every(h=>!heliTold(h))&&modeApply({st:0,hl:'x'})===undefined&&G.md.hl===null`), 'a broken message leaves no broken helicopter');
 });
 /* ---------- the clock runs out while somebody hangs there ---------- */

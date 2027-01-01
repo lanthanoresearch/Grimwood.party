@@ -49,7 +49,7 @@ for (const [w, h, tx] of [[390, 780, 0], [320, 568, 0], [360, 740, 2], [844, 390
 }
 await p.setViewportSize({width: 844, height: 390});
 /* playing each: the touch button, and what the first card says */
-const EACH = {b: ['the Beast', 'Heat vision', /You are the monster/, /Night sight/, 'You are the monster'], p: ['the Pale One', 'Sound vision', /You are the Pale One/, /Sound sight/, 'You are the Pale One'], s: ['the Skinwalker', 'Change shape', /You are the Skinwalker/, /Change shape\. It takes a moment/, 'You are the Skinwalker'], f: ['the Shrike', 'Fly', /You are the Shrike/, /Take off, or land/, 'You are the Shrike']};
+const EACH = {b: ['the Beast', 'Heat vision', /You are the monster/, /Night sight/, 'You are the monster'], p: ['the Pale One', 'Sound vision', /You are the Pale One/, /Sound sight/, 'You are the Pale One'], s: ['the Skinwalker', 'Change shape', /You are the Skinwalker/, /Change shape\. It takes a moment/, 'You are the Skinwalker'], f: ['the Shrike', 'Fly', /You are the Shrike/, /You fly where you look/, 'You are the Shrike']};
 for (const [k, [name, pw, a, b_, w]] of Object.entries(EACH)) {
   await E(`SET.mon=1;SET.mk='${k}';SET.role='m';SET.soloWho='me';SET.wake=0;lobbyUI();$('bGo').click();0`);
   for (let i = 0; i < 60 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);

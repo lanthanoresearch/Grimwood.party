@@ -12,12 +12,12 @@ const INK = '#0c0a08', INK_WASH = .34;   // (water: the same ink, thinned)
 /* one stroke of a pen along P = [x, y, x, y, ...]: a little thicker here, thinner there, and pointed at its ends (a, b: how
    far in from each end, in px). Adds to the path that is open; many strokes, one fill */
 function inkPen(c, P, w, a = 0, b = 0, sd = 0) {
-  const n = P.length >> 1; if (n < 2) return; const R = []; let s = 0, L = 0;
+  const n = P.length >> 1, pu = c.penU || 1; if (n < 2) return; const R = []; let s = 0, L = 0;
   if (a || b) for (let i = 2; i < P.length; i += 2) L += hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]);
   for (let i = 0; i < n; i++) {
     const x = P[i * 2], y = P[i * 2 + 1], p = max(0, i - 1) * 2, q = min(n - 1, i + 1) * 2; if (i) s += hypot(x - P[i * 2 - 2], y - P[i * 2 - 1]);
     let dx = P[q] - P[p], dy = P[q + 1] - P[p + 1]; const l = hypot(dx, dy) || 1; dx /= l; dy /= l;
-    let h = w * .5 * (1 + .30 * sin(s * .11 + sd * 7) * sin(s * .037 + sd * 3 + 1)); if (a) h *= .15 + .85 * min(1, s / a); if (b) h *= .15 + .85 * min(1, (L - s) / b);
+    let h = w * .5 * (1 + .30 * sin(s / pu * .11 + sd * 7) * sin(s / pu * .037 + sd * 3 + 1)); if (a) h *= .15 + .85 * min(1, s / a); if (b) h *= .15 + .85 * min(1, (L - s) / b);
     i ? c.lineTo(x - dy * h, y + dx * h) : c.moveTo(x - dy * h, y + dx * h); R.push(x + dy * h, y - dx * h);
   }
   for (let i = R.length - 2; i >= 0; i -= 2) c.lineTo(R[i], R[i + 1]); c.closePath();
@@ -90,21 +90,23 @@ const inkKind = sp => { const T = TREES[sp]; return T.dead ? 2 : T.f ? 1 : T.H >
 /* a hill's slope: short strokes down it. x, y: px; dx, dy: which way is down */
 const inkHatch = (c, x, y, dx, dy, l, w, sd) => { const b = (sd - .5) * .35, X = dx - dy * b, Y = dy + dx * b; inkPen(c, [x, y, x + X * l * .5 + dy * l * .04, y + Y * l * .5 - dx * l * .04, x + X * l, y + Y * l], w, 0, l * .75, sd) };
 
-/* ---------- the drawing ---------- */
+/* ---------- the drawing ----------
+   V.pu (the end of a night, 92b; owner message 422): how much bigger than drawn it is looked at. u grows with it, so every stroke, tree and sign is the same one at the same
+   place, only bigger or smaller, however near the map is brought */
 function* inkGen(c, V, u = 1) {
-  const pw = c.canvas.width, ph = c.canvas.height, k = pw / V.w, X = x => (x - V.x0) * k, Y = z => (z - V.z0) * k, x1 = V.x0 + V.w, z1 = V.z0 + V.h, m = 40 * u / k;
+  const pw = c.canvas.width, ph = c.canvas.height, k = pw / V.w, X = x => (x - V.x0) * k, Y = z => (z - V.z0) * k, x1 = V.x0 + V.w, z1 = V.z0 + V.h, m = 40 * u / k, pu = V.pu || 1; c.penU = pu;
   if (![k, V.x0, V.z0, V.w, V.h].every(isFinite) || !(k > 0)) return;
   const inn = (x, z, r = m) => x > V.x0 - r && x < x1 + r && z > V.z0 - r && z < z1 + r, wet = (x, z) => waterAt(x, z) != null;
   const px = L => { const O = []; for (const p of L) O.push(X(p[0]), Y(p[1])); return O }, seen = L => L.some(p => inn(p[0], p[1], 60 + m));
   c.setTransform(1, 0, 0, 1, 0, 0); c.lineCap = c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = INK;
 
   /* --- the hills: heights on a grid, then broken form lines through equal heights, and hatching where it is steep --- */
-  const g = max(3, 7 * u / k, sqrt(V.w * V.h / 30000)), nx = ceil(V.w / g) + 2, nz = ceil(V.h / g) + 2, H = new Float32Array(nx * nz), ox = V.x0 - g * .5, oz = V.z0 - g * .5, E = new Float32Array(nx * nz);
+  const g = max(3, 7 * u / k, V.pu ? 8/* (the same at every zoom, and not too fine for the whole sheet) */ : sqrt(V.w * V.h / 30000)), nx = ceil(V.w / g) + 3, nz = ceil(V.h / g) + 3, H = new Float32Array(nx * nz), ox = V.pu ? floor(V.x0 / g) * g - g * .5 : V.x0 - g * .5, oz = V.pu ? floor(V.z0 / g) * g - g * .5 : V.z0 - g * .5, E = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = ox + i * g, z = oz + j * g, r = rimDist(x, z); E[j * nx + i] = r; H[j * nx + i] = r > 6 ? 0 : terrainH(x, z) } yield }
   /* the pen follows the land, not every bump: smoothed twice */
   for (let n = 0; n < 2; n++) { const A = H.slice(), w = i => A[i]; for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const o = j * nx + i; if (E[o] < -3 * g) H[o] = (w(o) * 4 + (w(o - 1) + w(o + 1) + w(o - nx) + w(o + nx)) * 2 + w(o - nx - 1) + w(o - nx + 1) + w(o + nx - 1) + w(o + nx + 1)) / 16 } yield }
   const steep = (o, n) => hypot(H[o + 1] - H[o], H[o + nx] - H[o]) / g > n;
-  const step = k > 1.1 ? 2.5 : k > .45 ? 5 : k > .2 ? 10 : 20, big = step * 5;
+  const kd = k / pu, step = kd > 1.1 ? 2.5 : kd > .45 ? 5 : kd > .2 ? 10 : 20, big = step * 5;
   for (let j = 0; j < nz - 1; j++) {
     for (const main of [0, 1]) {
       c.beginPath();
@@ -196,7 +198,7 @@ function* inkGen(c, V, u = 1) {
 
   /* --- what stands there: each on clean paper --- */
   const uS = u * signSize(k / u), own = signsShown(uS / k, u > uS);   // (many places on a small sheet: smaller signs, and none on another, 20c)
-  for (const p of PROPS) { if (!p.off && inn(p.x, p.z, 0) && INK_MARK[p.k] && (!own || own(p.x, p.z))) inkThing(c, X(p.x), Y(p.z), p.yaw, k, uS, p.k) }
+  for (const p of PROPS) { if (!p.off && inn(p.x, p.z, 0) && INK_MARK[p.k] && (!own || own(p.x, p.z))) inkThing(c, X(p.x), Y(p.z), p.yaw, k, uS, p.k, V.pu ? hsh(p.x * 9 | 0, p.z * 9 | 0, 3) : null) }
   yield;
   for (const r of REGL) if (r.S && inn(r.x, r.z, 0) && (!own || own(r))) inkPlace(c, X(r.x), Y(r.z), r, k, uS);
 }
@@ -204,9 +206,9 @@ function* inkGen(c, V, u = 1) {
 const regAt = (x, z, m) => { if (XS.on) return sitesAt(x, z).find(r => !r.gn && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) || null;/* (places everywhere: 20c) */ const i = round(x / REG), j = round(z / REG); for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) { const r = reg(a, b); if (r && r.S && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) return r } return null };
 /* the landmarks worth a sign, of everything that stands about: its half sizes in metres, 0 for a round one */
 const INK_MARK = {silo: [2.6, 0], tractor: [.9, 1.5], pickup: [1, 2.3], wagon: [1, 2], car: [1, 2.2], carFlip: [1, 2.2], outhouse: [.8, .8], stand: [1, 1], tower: [2.5, 2.5], well: [1, 0], fence: [1.7, 0], fenceB: [1.7, 0]};
-function inkThing(c, x, y, yaw, k, u, kind) {
+function inkThing(c, x, y, yaw, k, u, kind, hs) {
   if (kind == 'fence' || kind == 'fenceB') {/* a rail with its posts: lengths in a row make one line. (a broken length: only the posts) */
-    const l = 1.75 * k, dx = cos(yaw) * l, dy = -sin(yaw) * l, p = 1.7 * u; c.beginPath(); if (kind == 'fence') { c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy) } if (l > 2 * u || hsh(x | 0, y | 0, 3) < .5) { c.moveTo(x - dy / l * p, y + dx / l * p); c.lineTo(x + dy / l * p, y - dx / l * p) } c.lineWidth = .7 * u; c.stroke(); return;
+    const l = 1.75 * k, dx = cos(yaw) * l, dy = -sin(yaw) * l, p = 1.7 * u; c.beginPath(); if (kind == 'fence') { c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy) } if (l > 2 * u || (hs ?? hsh(x | 0, y | 0, 3)) < .5) { c.moveTo(x - dy / l * p, y + dx / l * p); c.lineTo(x + dy / l * p, y - dx / l * p) } c.lineWidth = .7 * u; c.stroke(); return;
   }
   const [a, b] = INK_MARK[kind], w = max(a * k, (kind == 'silo' ? 3.4 : b ? 1.7 : 2) * u), l = b && w * b / a;
   c.save(); c.translate(x, y); c.rotate(-yaw); const box = f => { c.beginPath(); b ? c.rect(-w * f, -l * f, 2 * w * f, 2 * l * f) : c.arc(0, 0, w * f, 0, TAU) };

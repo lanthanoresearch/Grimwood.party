@@ -1133,3 +1133,108 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **398.** (Dec 31, about 8:17 PM Central)
 
 > Also, make sure the notification logo is like the app icon. Its got the tree and stuff. And matches.
+
+**399.** (Dec 31, about 9:12 PM Central)
+
+> The flying monster should not have buttons for up and down, it should fly in the direction you look or pull. So you can smoothly go up down stuff like that. In the air, attack makes him dive toward the ground toward the dot y0u aim with. The the ability button makes him flap his wings, if you aim toward the sky, he can fly, but he doesn't like luch per se? It should just be natural, and smooth. And it feels like the camera is zoomed out more? Make sure its the same as normal. And then add a setting in settings that lets you adjust the zoom from your character in 3rd person veiw for people and the monsters. And make sure you can pick random monster to be in the game setup, but exclude a couple, or whatever, so you can do random, but if you don't want one, that works. And the wings should flap slower? I don't know why, but it seems to fast and less scary.
+
+**400.** (Dec 31, about 9:25 PM Central)
+
+> I like how you pretty much hover, and slowly fly in whatever direction until you sprint. And hitting trees should have you wipe out. Not just hitt9ng a wall, physics. If somrthing stops you from flapping, then you fall. And falls can do damage. A fall where you land on your feet shouldnt. So like a dive where you smash down on your feet.
+> And the monster doesn't look scary enough.
+
+**401.** (Dec 31, about 9:26 PM Central)
+
+> And make sure that ai is good for each monster.
+
+**402.** (Dec 31, about 9:44 PM Central)
+
+> Make sure that if you even fly at full speed (sprinting) into the ground, it hurts and your dazed or something. Flying is powerful, but you have to have control or you'll get hurt. In sprint you'll fly in whatever direction your pointed, if thats down its down, if your hovering, you can look in any direction, and if your flying slow you can look around and decend.
+
+**403.** (Dec 31, after 10 PM Central)
+
+> Make escape only have 1 flare zone. Not more than that. And improve the end aminations at some point
+
+**404.** (Dec 31, about 10:15 PM Central)
+
+> And make sure that the flying monster can't hurt the helicopter. The wind makes it lose control, the blades kill it, the rope makes it lose control for a bit. And the people need to be safe. Ai can just stay away, but there need to be safe guards of some kind for players. And make sure that monsters can still rip a person down from the rope if their in rang. And if the flying monster does make contact with the player, then the player can fall off. Physics, not set things. And fix the size of the helicopter. The player seems huge and the person just glitches into it.
+
+**405.** (Dec 31, about 10:35 PM Central)
+
+> Make sure it will fly off if it gets full and then come back a minute or so later. It should be legit, it can be fast. And the helicopter blade wing should be realistic and effect rhe flight of the monster so its a lot harder to fly ajs hurt the playeds on the rope. Not impossible, but very hard.
+
+**406.** (Dec 31, about 10:40 PM Central)
+
+> Maks sure the helicopter look more black and war style. No guns, but black and cool.looking. you can grab a model if you need. And make sure the animations get in and work and are right.
+
+**407.** (Dec 31, about 10:45 PM Central; 84 % of the period's usage was gone at 10:30)
+
+> Try to get everything out tonight
+
+**408.** (Dec 31, about 10:50 PM Central, after the list for update 4: only the shotgun on the back; end animations; pots, beds and animals)
+
+> We don't need pots and stuff. And the stuff one your back is fine. Just change the animations to be better
+
+**409.** (Dec 31, about 11:20 PM Central, while update 3 was being tested)
+
+> Obviously the player can still regain control if they get thrown or pulled off the rope or out of an ending and don't die. You probably thought if that, but they should auto climb up, but if it gets interrupted then yeah
+
+**410.** (Dec 31, about 11:27 PM Central, while update 3 was being tested; "detergent" is "deterrent")
+
+> And there needs to be a detergent for the monsters on the ground just camping rhe flare. And also, if a player is obviously spotted in the spot light anywhere, the helicopter (if room) can pick them up.
+
+**411.** (Dec 31, about 11:45 PM Central; takes back the deterrent of 410)
+
+> It shouldnt camp an area after rescuing a person or 2, and flares should be the only reliable way to get rescued.
+> And the monsters on the ground can camp the flares. Its realistic and right. But that doesn't trap everyone. If its being camped, the helicopter can go search the woods or soemthing. The only deterant is the wind and the flying monster.
+
+**412.** (Jan 1, about 12:25 AM Central, while update 3 was in its last tests)
+
+> Make sure objectives, you have to retrieve the peices and return them to any of 5 drop off points around the map. The drop off points should be like red flares and quickly a helicopter lowers a thing for you to put it in. Then pulls it up and flies off to check the other flare areas. In this mode it doesn't check woods, it wants peices so it only knows to check the drop points. And keep it 1 to 8 objectives. Its still 2 steps at a minimum.
+> You can collect 1 peice and drop it off, or multiple and drop them all off at once. But if someone dies, the peices are there and theres no flare to tell you where to retrieve it.
+
+**413.** (Jan 1, about 12:35 AM Central; answer to "the new Objectives comes after update 3")
+
+> Nah, just roll them out as one update. Spend some more time and check everything while this builds. And make everything good. Your at 86%
+
+**414.** (Jan 1, about 12:50 AM Central; "update X", last priority, off and on)
+
+> After all this. Work on hyperrealism. This should be update x. It can be worked on off and on, and you can pause it for any updates and stuff. It takes last priority.
+> Perfect lighting, great graphics. Perfect modles and animations. Go find whatever you need. Whatever prompts get the best realistic results.
+
+**415.** (Jan 1, about 1:10 AM Central, while the drop-offs were being tested)
+
+> Just to clarify, in case there was any confusion, the way the drop-offs should work is pretty much you grab all the pieces you want, you can carry as many of them as you want at a time, and then you have to go to a flare and wait for the helicopter to lower down the box for you to put them in. And there should be an animation for that. The cord should be physical, so like if an animal or something interacts with your thing, then it should interact and everything. It might get yanked way above your head or something. You might have to wait for it to come down before you can do anything. But pretty much everything should be physical. If you're climbing the rope and it hits the rope and it yanks it around, you might fall off because of that or something like that in the escape mode and stuff. So just realism.
+
+**416.** (Jan 1, about 1:15 AM Central, about the rope)
+
+> The rope shouldnt be buggy or do wierd physics things. It should react but not to insane
+
+**417.** (Jan 1, about 1:45 AM Central)
+
+> Make sure you test, quality check and everything. Your still at 86%
+
+**418.** (Jan 1, about 1:50 AM Central, about what the helicopter lowers in Objectives)
+
+> And the box should be a round canister you pull the bottom out of and insert your computer chips or whateveer and then close. And it only allows y0u to do it within certain hieghts. You can neel or stand but if its higher than you can reach or too close to the ground to open then you can't. Along with if its moving to fast.
+
+**419.** (Jan 1, about midnight Central)
+
+> Does the canister rock to and fro, not just staying directly up aks down looking wierd?
+
+**420.** (Jan 1, about midnight Central)
+
+> Make sure there's full physics for pretty much everything. If something hits you, you can go get knocked down or go flying, depending on how hard it hits you and stuff. There shouldn't ever be like infinite speed or anything unrealistic. Falling should speed up to realistic. Like everything should be realistic. So like if the canister gets knocked around or hits you really hard, like you can fall down or get thrown around and stuff. Ragdoll should be realistic, but not like floppy. It should be floppy, like just realistic. I think you've already got it pretty much covered.
+
+**421.** (Jan 1, 12:05 AM Central)
+
+> pretty much get everything done, quality check, actual test, make sure everything's good, and once everything is good, ship it as one update, and give me an estimate on when.
+
+**422.** (Jan 1, about 12:30 AM Central)
+
+> And then one other fix is the map at the end of the night still has X's and blood and stuff, but they readjust with scale. It needs to be more like the way it is at one scale, and then it looks like it's just drawn there. It doesn't scale differently or whatever when you zoom in and stuff. It should just be the same at any level. You zoom in, it gets bigger. You zoom out, it gets smaller.
+> And make sure everything is good. If theeres a toggle and text with it describing what it does in either mode. It should say what it does right in its current mode, then toggle it, it can describe the current toggled placement. That way you never try to cram in any "on: " or multiple descriptions
+
+**423.** (Jan 1, 12:15 AM Central, about the X's and blood on the map at the end of a night)
+
+> They should be drawn smaller than now so you can see details and stuff and distinguish people and places. Unless their too close, not much you can do then. They shouldnt be clickable, their just markings on a map. And the control scrolls and moves at the same time

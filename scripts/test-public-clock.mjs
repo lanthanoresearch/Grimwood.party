@@ -48,7 +48,7 @@ for (const m of ['reach']) { night(m); E('escape(G.me)'); run(1); const l = E('p
 night('reach', 90); E('escape(G.me)'); ok(run(1) == '' && E('pubEndT()') == 90, 'nearly over anyway: its end stays');
 
 /* Objectives: nobody gets out of it, it is over when the living have every piece */
-night('obj'); E(`for(let i=0;i<pcN();i++)modeDo(hunters()[i%2],{i})`); ok(run(1) == 'set', 'obj: all the pieces are found: over at once, the next game begins'); 
+night('obj'); E(`for(let i=0;i<pcN();i++)modeDo(hunters()[i%2],{i});{const f=heliSite(pcAir().T[1]).f;G.md.hl={dp:1,k:'hover',t:G.t-9,T:60,i:1,i0:-1,rm:0,lv:[0,0,0,0,0],up:[],ab:[],q:[],n:0,rs:G.t-8,r:0,sn:0,a:[f[0],f[2]],va:[0,0],b:[f[0],f[2]],vb:[0,0],yb:0,last:G.t};for(const h of hunters())if(alive(h)&&pcLoad(h).length){h.pos=[f[0]+.7,f[1],f[2]];for(let k=0;k<80&&pcWhy(h,pcBox());k++)G.t+=.25;const x=interact(h);if(x&&x.bx)modeDo(h,x)}}`); ok(run(1) == 'set', 'obj: all the pieces are in the box: over at once, the next game begins'); 
 
 /* ---------- the host casts it ---------- */
 E(`castNight=window.__c0;G.phase='menu';SET.mode='obj';SET.name='Mine';hostGame(0);PB.off=0;0`);

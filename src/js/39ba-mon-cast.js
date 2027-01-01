@@ -30,18 +30,26 @@ function mcOld(L, me, solo) {
 }
 /* a plan without the names in it, for a saved setup and for a new game: who was named is somebody by chance */
 const mcNameless = L => L.map(s => ({w: s.w == 'p' ? 'r' : s.w, k: s.k, ...(s.x ? {x: s.x} : {})}));
+/* the kinds the host does not want when the kind is drawn (SET.no, owner message 399), by their letters: what this page knows of them, and
+   never all there are. A kind that is picked by its name is not touched by it */
+const mcNo = L => { const A = mtPool().map(t => MTYPES[t].k), N = Array.isArray(L) ? A.filter(k => L.includes(k)) : []; return N.length < A.length ? N : [] };
+/* ... in words: what Random can be */
+function mcNoSay(L) {
+  const N = mcNo(L), nm = k => MTYPES[mcKind(k)].n.replace(/^The/, 'the'), A = mtPool().map(t => MTYPES[t].k).filter(k => !N.includes(k)), join = (L, w) => (L.length > 1 ? L.slice(0, -1).join(', ') + w : '') + L[L.length - 1];
+  return !N.length ? 'Any of them' : A.length == 1 ? 'Only ' + nm(A[0]) : N.length < A.length ? 'Any but ' + join(N.map(nm), ' and ') : join(A.map(k => nm(k).slice(4)), ' or ');
+}
 /* may be drawn: whoever has not said that they would rather be hunted, and whom the host has not taken out (bar) */
 const mcMay = (p, bar) => p.role != 'h' && !(bar || []).includes(p.pid || p.id);
 /* the last kind that everybody's page knows (each says its own last one, mk: 39b MKN); me: the host's connection, this very page */
 const mcEvery = (P, me) => P.reduce((a, p) => p.id == me ? a : min(a, p.mk | 0), MKN);
 /* the draw: [{p: the player or null for the AI, t: the kind's number, x: its own numbers}], one for each monster there will be. P: everybody
-   here. o.me the host's connection, o.solo alone with the AI (no wishes then), o.bar, o.cap how many can be in a night, r the dice.
+   here. o.me the host's connection, o.solo alone with the AI (no wishes then), o.bar, o.no the kinds left out, o.cap how many can be in a night, r the dice.
    - whoever was named and is here is it; whoever was named and has gone is replaced by chance
    - by chance: those who asked for it first, then the others who may. Somebody stays hunted, as long as not everybody
      asked for it; with one person in the game it is the toss of a coin
    - nobody left who may: the AI. It needs a place: with a full table there are fewer AI monsters, but never none at all: then
      somebody is asked after all, those the host has not taken out first
-   - a random kind is one that everybody's page knows; a kind that was picked, and that the page of whoever plays it does not
+   - a random kind is one that everybody's page knows, without those left out (if that leaves none: all that everybody's page knows); a kind that was picked, and that the page of whoever plays it does not
      know, is the Beast (whoever only sees it sees the Beast there: mtypeOf) */
 function mcDraw(L, P, o) {
   const r = o.r || random, key = p => p.pid || p.id, sh = a => a.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(a => a[1]), used = new Set();
@@ -61,7 +69,7 @@ function mcDraw(L, P, o) {
     const any = sh(P).sort((a, b) => (o.bar || []).includes(key(a)) - (o.bar || []).includes(key(b)));
     S = [{k: L[0].k, x: L[0].x, p: L.some(s => s.w != 'a') && P.length > 1 ? any[0] : null}];
   }
-  const pool = mtPool(mcEvery(P, o.me));
+  const all = mtPool(mcEvery(P, o.me)), no = mcNo(o.no), fit = all.filter(t => !no.includes(MTYPES[t].k)), pool = fit.length ? fit : all;
   return S.map(s => { const t = mcKind(s.k); return {p: s.p, x: s.x, t: t < 0 ? pool[floor(r() * pool.length)] : s.p && t > mcEvery([s.p], o.me) ? 0 : t} });
 }
 /* ---------- in words and pictures ---------- */
