@@ -96,6 +96,20 @@ function wallHit(a, b) {
   return best;
 }
 const wallCut = (a, b) => !!wallHit(a, b);
+/* a thing that stands taller than a person and has closed sides (an outhouse, a silo, a shelf) between two places close together:
+   its real boards, so its door and the hole in a silo are open */
+const tallSide = k => { const T = PT[k]; return T.tall ??= T.hf || T.col.some(q => Array.isArray(q) && q[4] > 1.8 && q[5] != 2) ? 1 : 0 };
+function sideCut(a, b) {
+  const L = new Set(); for (const p of [a, b]) for (const P of propsAt(p[0], p[2])) if (tallSide(P.k)) L.add(P); if (!L.size) return false;
+  const n = ceil(dist(a, b) / .05); for (let i = 1; i < n; i++) { const p = mix3(a, b, i / n); for (const P of L) {
+    const T = PT[P.k], [u, w] = pL(P, p[0], p[2]), y = p[1] - propY(P, u, w); if (T.hf ? T.hf(u, w, y, .02, null, P) : T.col.some(q => Array.isArray(q) && q[4] > 1.8 && q[5] != 2 && abs(u - q[0]) < q[2] + .02 && abs(w - q[1]) < q[3] + .02 && y < q[4] && y > (q[7] || -9))) return true } } return false;
+}
+/* can a person's blow reach H (a fist, a stick, an axe; 40b-aim-turn meleePick)? From the chest to theirs, or from the shoulder to
+   their head: one free line is enough, so a blow goes in at a window, over a sill and through an open door, never through boards */
+function blowFree(e, H) {
+  const k = sizeOf(e), a = lowBody(e) ? .35 : e.crouch ? .85 : 1.2, q = H.mon ? H.state == 'down' ? [.6] : skinIs(H) ? [1.1, 1.55] : [1.5, 2] : lowBody(H) ? [.35] : H.crouch ? [.7, 1.05] : [1.1, 1.55];
+  return q.some((y, i) => { const f = add(e.pos, [0, (a + i * (lowBody(e) ? .15 : .25)) * k, 0]), t = add(H.pos, [0, y * (H.mon ? 1 : sizeOf(H)), 0]); return !wallCut(f, t) && !sideCut(f, t) });
+}
 /* the creature's body against a wall: its head, shoulders, chest and feet stay on its side of it. The body is a
    long, heavy thing on a .8 m circle (40-sim moveBody), so leaning in or reaching forward could put its head
    through the boards: whatever went past the wall pushes the whole body back by that much. */
@@ -167,9 +181,9 @@ function trunkStop(o, t, k, rad) {
   });
   return u >= 1 ? t : mix3(o, t, u);
 }
-/* can the creature's blow or hands reach H without going through a wall? (chest to chest, or to the body on the ground) */
+/* can the creature's blow or hands reach H without going through a wall or the closed side of a tall thing (an outhouse, a silo: first the boards, then whoever is behind them)? (chest to chest, or to the body on the ground) */
 function monCanTouch(m, H, from) {
-  return !wallCut(from || add(m.pos, [0, 1.7, 0]), alive(H) || H.mon ? add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]) : add(bodyMid(H), [0, .25, 0]));
+  const a = from || add(m.pos, [0, 1.7, 0]), b = alive(H) || H.mon ? add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]) : add(bodyMid(H), [0, .25, 0]); return !wallCut(a, b) && !sideCut(a, b);
 }
 
 /* ---------- choosing the blow ---------- */
@@ -243,8 +257,8 @@ function swipeStep(m, a) {
     const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]); if (r > MC.rake + .3 || abs(v[1]) > 2.3) continue;
     const hb = atan2(v[0] * lf[0] + v[2] * lf[2], v[0] * fw[0] + v[2] * fw[2]), pad = atan2(.38, max(r, .45));
     if (hb + pad < lo || hb - pad > hi) continue;
-    /* the claw stops at a wall: whoever is behind it is safe */
-    if (!monCanTouch(m, H)) continue;
+    /* the claw stops at a wall: whoever is behind it is safe (behind the boards of an outhouse too, also when this very swing breaks them) */
+    if (a.bh && a.bh.includes(H.id)) continue; if (!monCanTouch(m, H)) { if (sideCut(add(m.pos, [0, 1.7, 0]), add(H.pos, [0, 1.1, 0]))) (a.bh || (a.bh = [])).push(H.id); continue }
     a.hits.push(H.id); a.hit = 1;
     /* the blow has its full weight only on the line the creature drives along (its lunge's heading), where its body
        goes in behind the arm: someone within a body's width of that line (MC.core) takes it fully. Off the line the
@@ -534,7 +548,7 @@ function monRelease(m, v, how) {
     monHitH(m, v, MC.slamD * rnd(.9, 1.15), [0, -1, 0], .3, 'slam', at);
     if (alive(v)) { v.stun = max(v.stun || 0, 2); v.dz = min(1.5, (v.dz || 0) + .7); if (random() < .3) breakLimb(v, floor(random() * 4)) }
     /* anyone right beside where they come down goes over too */
-    for (const o of hunters()) if (o !== v && alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
+    for (const o of hunters()) if (o !== v && alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6 && monCanTouch(m, o)) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
   } else {
     v.vel = [f[0] * 1.2, 0, f[2] * 1.2]; v.fallK = [f[0] * .6, .2, f[2] * .6]; v.dz = max(v.dz || 0, .5);
     emit('snd', {n: 'gasp', p: v.pos, id: v.id});
@@ -550,7 +564,7 @@ function thrownStep(m, dt) {
     const R = h.rig && h.rig.rag, H = h.flyH; if (R && H) { let u = 0, n = 0; for (const k in R.p) { u += (R.p[k][0] - R.o[k][0]) * H[2] - (R.p[k][2] - R.o[k][2]) * H[0]; n++ } u /= n; for (const k in R.p) { R.o[k][0] += u * H[2]; R.o[k][2] -= u * H[0] } }
     for (const o of hunters()) {
       if (o === h || !alive(o) || o.state != 'ok' || (o.bowl || 0) > G.t) continue;
-      if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2) {
+      if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2 && !wallCut(add(h.pos, [0, .6, 0]), add(o.pos, [0, 1, 0]))) {
         o.bowl = G.t + 2; const d = norm([h.vel[0] || o.pos[0] - h.pos[0], 0, h.vel[2] || o.pos[2] - h.pos[2]]);
         monHitH(m, o, 14, d, 1.1, 'bowled', add(o.pos, [0, 1, 0])); emit('snd', {n: 'thud', p: o.pos, v: 1});
       }

@@ -52,7 +52,7 @@ function blowWait(e, hit, dt) {
   else if (e.bwT) a.sp = 0;
 }
 /* who a person's swing lands on (melee in 40-sim, and the dot: the same answer): the creature before a person; of two,
-   the one nearest the dot */
+   the one nearest the dot. Nobody behind a wall, and the next one who can be reached instead (46c blowFree) */
 function meleePick(e, W) {
   const f = dirOf(aimYaw(e)), R = W.r * reachOf(e), score = (c, r) => e.at ? (1 - c) * 6 + r * .3 : r;
   let b = null, bs = 1e9;
@@ -60,14 +60,14 @@ function meleePick(e, W) {
     if (!alive(m)) continue;
     const v = sub(m.pos, e.pos), r = hypot(v[0], v[2]); if (r > R + (skinIs(m) ? .2 : .75) || abs(v[1]) > 2.4) continue;
     const c = r > 1 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .55) continue;
-    const s = score(c, r); if (s < bs) { bs = s; b = m }
+    const s = score(c, r); if (s < bs && blowFree(e, m)) { bs = s; b = m }
   }
   const own = e.ai && !e.human; if (b || !ffOn() || own && !e.ai.mad) return b;   // (the AI never hits its own, but for the one it has turned on: 50b-grudge)
   for (const h of hunters()) {
     if (h === e || own && !madAt(e, h) || !alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue;
     const v = sub(h.pos, e.pos), r = hypot(v[0], v[2]); if (r > R * .82 || abs(v[1]) > 1.8) continue;
     const c = r > .3 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .82) continue;
-    const s = score(c, r); if (s < bs) { bs = s; b = h }
+    const s = score(c, r); if (s < bs && blowFree(e, h)) { bs = s; b = h }
   }
   return b;
 }

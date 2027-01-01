@@ -188,6 +188,11 @@ function downSettle(e) {
   e.gwait = e.gw0 = e.mon ? .2 : (e.wL != null && e.wd > .3 ? .3 : .8)/* (the cold gets you moving) */ + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
 }
 
+/* a hand under the arm (52v helpStart, 52-ask): they are up in a good deal less time than alone, every time. The breath comes back sooner, each
+   step of the way is quicker, and a knee that gives is caught: they hang on that arm for a moment instead of going down again. (It was
+   half as fast again and no more, and one slip near the end made it slower than getting up alone: 4.9 s against 4.7) */
+const HELPUP = {k: 1.8, slip: .35, hang: .3, back: .05};
+const helperOf = e => e.helpBy ? G.ents.find(x => x.id == e.helpBy && alive(x) && x.state == 'ok' && dist2(x.pos, e.pos) < 1.6) : null;
 /* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
 function downStep(e, I, dt) {
   /* still in the air: the person goes where the body falls (42c-tumble) */
@@ -211,7 +216,7 @@ function downStep(e, I, dt) {
   if (R && G.host && !(e.gp > 0) && !(e.gf > 0)) { const p = e.rig.lieInfo().pel; if (dist2(p, [e.go[0], 0, e.go[1]]) > .45) { const w = [e.gwait, e.gw0]; downSettle(e); [e.gwait, e.gw0] = w } }
   /* where the struggle happens */
   e.pos[0] = damp(e.pos[0], e.go[0], 4, dt); e.pos[2] = damp(e.pos[2], e.go[1], 4, dt);
-  e.gwait -= dt;
+  const help = helperOf(e); e.gwait -= dt * (help ? HELPUP.k : 1);
   const path = getupPath(e.lie, false), tot = path.reduce((s, q) => s + q[1], 0) - path[path.length - 1][1];
   if (e.gf > 0) {/* a failed try: sink back */
     e.gf -= dt; e.gp = max(e.gpF ?? 0, e.gp - dt * .6);
@@ -221,10 +226,10 @@ function downStep(e, I, dt) {
   /* disconnected: they stay lying there (half way up, they sink back down) until their player is back (94c-leave) */
   if (e.away) { e.gp = max(0, e.gp - dt * .6); e.gmk = -1; return }
   const wl = hypot(I.mx || 0, I.mz || 0), push = e.ai || I.jumpHeld || I.jump || wl > .2 || e.st > 6 + (e.stun || 0);
-  const inj = injuryOf(e), dz = min(1, e.dz || 0), help = e.helpBy && G.ents.find(x => x.id == e.helpBy && alive(x) && dist2(x.pos, e.pos) < 1.6);
-  let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? 1.5 : 1);
+  const inj = injuryOf(e), dz = min(1, e.dz || 0);
+  let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? HELPUP.k : 1);
   if (!push) return;
-  vig = max(.18, vig);
+  vig = max(help ? .18 * HELPUP.k : .18, vig);
   /* mashing the button pushes harder, briefly */
   if (I.jump) { e.gmash = .35; emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .4}) }
   e.gmash = max(0, (e.gmash || 0) - dt);
@@ -237,11 +242,11 @@ function downStep(e, I, dt) {
     const m = getupMark(path, i);
     if (g0 < m && e.gp >= m && e.gmk < i) {
       e.gmk = i;
-      const pf = clamp(dz * .62 + inj * .5 - .18 * (footingOf(e) - 1) * 3 - .14 * (e.gtry || 0), 0, .78) * (e.gtr ? .55 : 1) * (help ? .35 : 1);
+      const pf = clamp(dz * .62 + inj * .5 - .18 * (footingOf(e) - 1) * 3 - .14 * (e.gtry || 0), 0, .78) * (e.gtr ? .55 : 1) * (help ? HELPUP.slip : 1);
       if (random() < pf) {
-        e.gtry = (e.gtry || 0) + 1; e.gmk = -1; e.gf = .7 + random() * .5;
+        e.gtry = (e.gtry || 0) + 1; e.gmk = -1; e.gf = help ? HELPUP.hang : .7 + random() * .5;
         /* badly dazed, the whole way back down; otherwise back a step */
-        e.gpF = dz > .65 && random() < .4 ? 0 : max(0, getupMark(path, max(0, i - 1)) + .02);
+        e.gpF = help ? max(0, m - HELPUP.back) : dz > .65 && random() < .4 ? 0 : max(0, getupMark(path, max(0, i - 1)) + .02);
         e.gp = m - .01; emit('snd', {n: random() < .5 ? 'grunt' : 'gasp', p: e.pos, id: e.id});
         return;
       }
