@@ -7,6 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2027-01-01', date: '2027-01-01', title: 'The Shrike flies for real', items: [
+    'Whoever runs from a monster and is struck goes flying, whichever monster it is. A blow from the Pale One or the Shrike no longer pushes them on.',
     'Playing the Shrike, you fly where you look: no more buttons for up and down. Its ability beats its wings, to climb and go faster. Attack dives at your dot.',
     'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',
     'The Shrike looks far more frightening: a bare hooked skull with rows of teeth, a starved black body and torn wings.',
