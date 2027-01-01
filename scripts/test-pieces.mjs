@@ -84,6 +84,7 @@ await part('net', () => {
   ok(JSON.stringify(J('pcS().T.map(x=>[x.j,x.p,x.sg])')) == JSON.stringify(B.J('pcS().T.map(x=>[x.j,x.p,x.sg])')), 'a second page makes the same list by itself');
   E(`doIt(H(0),0);doIt(H(1),1);doIt(H(1),2);doIt(H(2),4);doIt(H(2),4,1);give(H(0),1);killH(H(1),'claw');__step(.5)`);
   const w = J('modeWire()'); B.E(`G.host=0;killH(H(1),'claw');modeApply(${JSON.stringify(w)});0`);
+  E('box_=0;boxAt(3);put(H(2),pcBox().p);0'.replace('box_=0;','')); B.E(`G.t=${E('G.t')};modeApply(${JSON.stringify(J('modeWire()'))});put(H(2),${JSON.stringify(J('pcBox().p'))});0`); ok(B.E('(interact(H(2))||{}).bx') == 1 && B.E('pcBox().i') == 3, 'a guest sees the box stand there and may use it'); E('G.md.hl=null;0');
   const see = S => JSON.stringify(S.J('[pcHave(),pcIn(),G.md.dl,G.md.d,G.md.sm,G.md.cr,G.md.cs,pcS().T.slice(6).map((x,i)=>G.md.d[6+i]?0:x.p),pcRows().map(r=>[r.n,r.d])]'));
   ok(see(A) == see(B), 'who comes in late sees the same: ' + B.E('pcCount()') + ' delivered, two on the ground, one smoke out'); ok(w.st == 99, '  a page from before is sent past its last stage');
   /* the host leaves: the other page goes on from there */
