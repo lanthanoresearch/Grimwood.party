@@ -83,7 +83,7 @@ Net.on.acct = m => {
   if (!m.ok) return;
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
-    meFrom(m.me); if (!m.fresh) syncData(m.me);
+    meFrom(m.me); if (!m.fresh) syncData(m.me); else if (!ME.lat) { ME.lat = Date.now(); store.set('lat', ME.lat); acctSave() }   // (a new account has this device's, whatever was changed while it was made)
     /* a new account gets its random name from the server (and a device with an older, taken name gets a free one) */
     if (m.me && m.me.name && m.me.name !== ME.name && typeof nameCommitLocal == 'function') nameCommitLocal(m.me.name, m.me.nm || nameState());
     else if (typeof nameUIUpdate == 'function') nameUIUpdate();

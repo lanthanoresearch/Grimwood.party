@@ -39,10 +39,12 @@ const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
 /* ME.at: when the name, look or settings last changed here, so a device that was away a while takes the account's newer ones (95-friends) */
 /* ME.lat: when the person or a loadout last changed (here, or on another device of this account: 95a-same-look). Apart from ME.at, or
    a phone that only turned its sound down would send its older person over the newer one (owner message 394) */
-let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);lookStore();const k=lookSig();if(k!=ME.lks){ME.lks=k;ME.lat=Date.now();store.set('lat',ME.lat)}clearTimeout(svT);svT=setTimeout(acctSave,900)}
+let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);lookStore();const k=lookSig();if(k!=ME.lks){ME.lks=k;/* not before this device and the account were put together once: 95a lookJoin */if(ME.lat){ME.lat=Date.now();store.set('lat',ME.lat)}}clearTimeout(svT);svT=setTimeout(acctSave,900)}
 function lookStore(){store.set('ap',outAp(ME.saved||ME.ap));store.set('loadouts',ME.savedLo||ME.loadouts);store.set('loadout',ME.savedCur||ME.cur);store.set('person',ME.person)}
 const lookAll=()=>({p:splitAp(ME.saved||ME.ap).p,L:ME.savedLo||ME.loadouts,cur:ME.savedCur||ME.cur}),lookSig=()=>JSON.stringify(lookAll());
-function acctSave(){clearTimeout(svT);if(ME.tok)acct('save',{name:ME.name,ap:outAp(ME.saved||ME.ap),lo:{at:ME.lat||ME.at||1,...lookAll()},set:S,at:ME.at})}
+/* until the account has answered for the first time since there is one set of loadouts for all devices (ME.lat), nothing is said of them:
+   it may have others, from another device, and this one's would take their place */
+function acctSave(){clearTimeout(svT);if(ME.tok)acct('save',{name:ME.name,...(ME.lat?{ap:outAp(ME.saved||ME.ap),lo:{at:ME.lat,...lookAll()}}:{}),set:S,at:ME.at})}
 /* ---- the person and the loadouts: drafts stay in memory until Save (93-customize) ---- */
 ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));
 const snapLook=()=>JSON.stringify({a:outAp(ME.ap),c:ME.cur,l:ME.loadouts});   /* (the name changes on its own, never part of a look draft) */
