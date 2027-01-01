@@ -42,7 +42,9 @@ for (const [nm, skip] of [['after skipping', 1], ['in the middle of the ride', 0
   const hit = await A.J(`(()=>{const e=G.ents.find(x=>x.id==${gid}),x=heliUp(e);if(!x)return null;e.life=maxLife(e);const y=e.pos[1]-__f[1];return{y,off:heliKnock(e,monsters()[0],[6,1,0],.1),up:!!heliUp(e)}})()`);
   ok(hit && hit.off && !hit.up, `${nm}: knocked off the rope`, JSON.stringify(hit));
   /* (they come down a few steps from the rope: put them out of its reach, so that they have the time to walk) */
-  await A.until(`(e=>e.ground&&e.state!='held')(G.ents.find(x=>x.id==${gid}))`, 80); await A.E(`{const e=G.ents.find(x=>x.id==${gid});e.life=maxLife(e);e.legs&&(e.legs=e.legs);e.pos=[__f[0]+16,terrainH(__f[0]+16,__f[2]),__f[2]]}0`);
+  /* (they lie where they fell, and get up as one does: the button pressed again and again) */
+  const t1 = Date.now(); await A.E(`window.__mv=setInterval(()=>{const e=G.ents.find(x=>x.id==${gid});if(e.state!='ok'||e.fl>.35&&heliUp(e)||!e.ground&&!heliUp(e))return;clearInterval(window.__mv);window.__mv=0;if(heliUp(e))heliLose(e);e.life=maxLife(e);e.pos=[__f[0]+16,terrainH(__f[0]+16,__f[2]),__f[2]];e.vel=[0,0,0];e.ground=true},15);0`);
+  for (let i = 0; i < 90 && await A.E(`!!window.__mv`); i++) { await B.E(`if(/down|crawl/.test(G.me.state)){IN.e.jump=1}0`); await wait(120) } console.log('     on their feet after ' + ((Date.now() - t1) / 1000).toFixed(1) + ' s');
   const own = await B.until(`!heliUp(G.me)&&G.me.state=='ok'&&!G.me.hng&&!(G.me.fl>.2)&&dist2(G.me.pos,heliSite(curStage().T[0]).f)>12`, 120), p0 = await B.J('G.me.pos'); await wait(700);
   const u = await B.J(`{st:G.me.state,life:round(G.me.life),out:!!G.me.out,left:rideLeft(),w:watching(),gone:document.body.classList.contains('gone'),cine:document.body.classList.contains('cine'),view:!!heliView(.01),skip:!$('bSkip').hidden,cam:dist(CAMV.pos,G.me.pos)}`);
   ok(own && !u.out && !u.left && !u.w && !u.gone && !u.cine && !u.view && !u.skip && u.cam < 6, `${nm}: back in their own body, with their own view and buttons`, JSON.stringify(u));

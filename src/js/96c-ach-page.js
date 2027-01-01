@@ -224,8 +224,8 @@ function achToastPlace(now) {
     const sv = f => v => { f(v); saveAll() };
     p.append(setHead('Achievements'),
       segCtl('Pop-ups', [['on', 'Right away'], ['end', 'After the night'], ['off', 'Off']], S.achT || 'on', sv(v => S.achT = v),
-        'A small card when you unlock one. After the night keeps the woods clear and shows them on the results. Off: find them on the Achievements page.'),
-      togCtl('Bell', S.achSnd !== false, sv(v => S.achSnd = v), 'A soft bell with each card.'));
+        {on: 'A small card the moment you unlock one.', end: 'The woods stay clear. The results show what you unlocked.', off: 'You find them on the Achievements page.'}[S.achT || 'on']),
+      togCtl('Bell', S.achSnd !== false, sv(v => S.achSnd = v), ['A soft bell with each card.', 'The cards come without a sound.']));
   };
 }
 /* a soft, low bell, the second note a fourth above */

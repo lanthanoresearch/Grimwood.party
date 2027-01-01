@@ -113,8 +113,8 @@ function endLand0() {
 }
 /* the drawing for the view the map is in now. q: pixels of it to a pixel of the page */
 function endInk() {
-  const V = EN.V, o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
-  nmLand(V, round(V.W * o * q), round(V.H * o * q), q, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
+  const V = endPu(EN.V), o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
+  nmLand(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
@@ -148,11 +148,14 @@ function endGrid(V) {
   });
 }
 /* the map shows the whole night, as it opened */
+/* the scale the sheet is drawn at: as the night opened, or a few times the whole sheet, so that there it is still a drawing and not a grey cloth. Any other view is the same
+   drawing, bigger or smaller (owner message 422) */
+const endPu = V => { V.pu ||= V.k / min(EN.V0.k, endK0() * 3.5); return V };
 const endAt0 = () => EN.V === EN.V0 || abs(EN.V.k / EN.V0.k - 1) < .02 && hypot(EN.V.wx - EN.V0.wx, EN.V.wz - EN.V0.wz) * EN.V.k < 3;
 /* how far out it goes: the whole sheet */
 const endK0 = () => min(EN.V0.k, min(EN.V0.F.w, EN.V0.F.h) / 2 / INK_SHEET), endK1 = () => max(EN.V0.k, min(EN.V0.k * 12, 9));
 function endDraw() {
-  if (!EN.R || !EN.V) return; const C = $('enY'), V = EN.V, o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.flatMap(q => [...q.lv, q.kind == 'dead' && !q.p.ov && !q.p.lv && q.p.how != 'left' && q]).filter(q => q && q.mk && !q.mk.hidden).map(q => ({i: q.i, n: q.old ? q.n : q.p.lvs ? q.p.lvs.length : 0, old: q.old, x: q.sx, y: q.sy, sd: q.i * 13 + (q.old ? q.n * 5 + 2 : 0) + (EN.R.at || 0) % 997})), EN.lf); if (EN.mode == 'map') enMapAt(1, null);
+  if (!EN.R || !EN.V) return; const C = $('enY'), V = endPu(EN.V), o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.flatMap(q => [...q.lv, q.kind == 'dead' && !q.p.ov && !q.p.lv && q.p.how != 'left' && q]).filter(q => q && q.mk && !q.mk.hidden).map(q => ({i: q.i, n: q.old ? q.n : q.p.lvs ? q.p.lvs.length : 0, old: q.old, x: q.sx, y: q.sy, sd: q.i * 13 + (q.old ? q.n * 5 + 2 : 0) + (EN.R.at || 0) % 997})), EN.lf); if (EN.mode == 'map') enMapAt(1, null);
 }
 /* the paper: made once for a size of the screen, a few rows at a time; until then it is one plain colour */
 function endPaper() {

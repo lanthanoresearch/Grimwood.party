@@ -454,7 +454,7 @@ function privBlock(p) {
   const set = o => { ME.pv = {...pv, ...o}; if (PROF.p) PROF.p.pv = ME.pv; Net.send('fr', {op: 'pv', pv: o}); profDraw() };
   const T = (label, k, val, hint) => {
     const b = el('button', 'tog pftog'); b.dataset.k = 'pv' + k;
-    const t = el('span', 'srl'); t.append(el('b', null, label), el('small', null, hint)); b.append(t, el('i'));
+    const t = el('span', 'srl'); t.append(el('b', null, label), el('small', null, pv[k] ? hint : 'Not on your profile')); b.append(t, el('i'));
     b.setAttribute('aria-pressed', !!pv[k]); b.disabled = !on; b.onclick = () => set({[k]: pv[k] ? 0 : 1});
     return b;
   };

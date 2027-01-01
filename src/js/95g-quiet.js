@@ -48,7 +48,7 @@ function drawQuiet(p) {
   const q = quietSet(), sv = o => { S.np = {...NP0, ...(S.np || {}), q: {...quietSet(), ...o}}; saveAll(); npSay() };
   const later = o => { S.np = {...NP0, ...(S.np || {}), q: {...quietSet(), ...o}}; clearTimeout(drawQuiet.t); drawQuiet.t = setTimeout(() => { saveAll(); npSay() }, 400); say() };
   const note = setNote(''), say = () => { const c = quietSet(); note.textContent = c.a == c.b ? 'From and to are the same: there are no quiet hours.' : quietNow() ? 'It is quiet now, until ' + quietT(c.b) + '.' : 'Every day, by the clock of this device. What comes in waits in Friends.' };
-  p.append(setHead('Quiet hours'), togCtl('Quiet hours', q.on, v => sv({on: v ? 1 : 0}), 'Between two times no notification comes and nothing from a friend makes a sound.'));
+  p.append(setHead('Quiet hours'), togCtl('Quiet hours', q.on, v => sv({on: v ? 1 : 0}), ['Between two times no notification comes and nothing from a friend makes a sound.', 'Notifications and sounds come at any time.']));
   if (!q.on) return;
   const step = (l, k) => sldCtl(l, 0, 1410, 30, round(q[k] / 30) * 30, v => later({[k]: v}), quietT);
   say(); p.append(step('From', 'a'), step('To', 'b'), note);

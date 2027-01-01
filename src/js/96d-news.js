@@ -18,7 +18,9 @@ const NEWS = [
     'Escape has one place with flares. The helicopter takes four people at once, flies off, and is back about a minute later.',
     'The helicopter is black, and as big as a real one. You climb in at the door and sit down inside.',
     'The flares are the sure way out. But if the monster waits there, the helicopter searches the woods, and it picks you up wherever its light finds you in the open.',
-    'A Shrike cannot hurt the helicopter: its wind throws it about, the rope tangles it and the blades kill it. Anybody on the rope can still be knocked off or pulled down.'
+    'A Shrike cannot hurt the helicopter: its wind throws it about, the rope tangles it and the blades kill it. Anybody on the rope can still be knocked off or pulled down.',
+    'The map at the end of a night is one drawing now: closer, everything on it gets bigger, further away smaller, the blood and the crosses too.',
+    'A switch now says only what it does the way it is set, and the words change when you flip it.'
   ]},
   {id: '2026-12-31v', date: '2026-12-31', title: 'The helicopter, falling trees, and Realistic mode', items: [
     'Escape has a search helicopter. It flies over the woods with its light and has to see you: wait by the flares, in the open, with a light. It lowers a rope and comes back for the rest.',

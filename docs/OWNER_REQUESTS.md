@@ -1217,3 +1217,20 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **418.** (Jan 1, about 1:50 AM Central, about what the helicopter lowers in Objectives)
 
 > And the box should be a round canister you pull the bottom out of and insert your computer chips or whateveer and then close. And it only allows y0u to do it within certain hieghts. You can neel or stand but if its higher than you can reach or too close to the ground to open then you can't. Along with if its moving to fast.
+
+**419.** (Jan 1, about midnight Central)
+
+> Does the canister rock to and fro, not just staying directly up aks down looking wierd?
+
+**420.** (Jan 1, about midnight Central)
+
+> Make sure there's full physics for pretty much everything. If something hits you, you can go get knocked down or go flying, depending on how hard it hits you and stuff. There shouldn't ever be like infinite speed or anything unrealistic. Falling should speed up to realistic. Like everything should be realistic. So like if the canister gets knocked around or hits you really hard, like you can fall down or get thrown around and stuff. Ragdoll should be realistic, but not like floppy. It should be floppy, like just realistic. I think you've already got it pretty much covered.
+
+**421.** (Jan 1, 12:05 AM Central)
+
+> pretty much get everything done, quality check, actual test, make sure everything's good, and once everything is good, ship it as one update, and give me an estimate on when.
+
+**422.** (Jan 1, about 12:30 AM Central)
+
+> And then one other fix is the map at the end of the night still has X's and blood and stuff, but they readjust with scale. It needs to be more like the way it is at one scale, and then it looks like it's just drawn there. It doesn't scale differently or whatever when you zoom in and stuff. It should just be the same at any level. You zoom in, it gets bigger. You zoom out, it gets smaller.
+> And make sure everything is good. If theeres a toggle and text with it describing what it does in either mode. It should say what it does right in its current mode, then toggle it, it can describe the current toggled placement. That way you never try to cram in any "on: " or multiple descriptions

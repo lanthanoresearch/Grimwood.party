@@ -149,7 +149,7 @@ function heliKick(v, at, lift = 1) {
 /* how far down the rope is (0 up in the cabin .. 1 on the ground) and where its ends are */
 /* a canister at the end of it (Objectives) hangs free, its bottom about hang over the ground: slowly up and down, as the helicopter does (at times one has to kneel for it, or to wait a moment); after
    a yank it sinks lower than that for a moment (55f PCAN, pcTin) */
-const canAt = (h, t) => { let y = PCAN.hang + PCAN.len + .40 * sin(t * .31) + .22 * sin(t * .83 + 1); for (const [t0, , , l] of h.kk || []) { const T = 1.5 + .4 * l, q = t - t0 - T; if (q > 0 && q < 1.8) y -= min(.30 * l, .95) * sin(PI * q / 1.8) ** 2 } return [.05 * sin(t * .8), y, .05 * sin(t * .63 + 2)] };
+const canAt = (h, t) => { let y = PCAN.hang + PCAN.len + .40 * sin(t * .31) + .22 * sin(t * .83 + 1); for (const [t0, , , l] of h.kk || []) { const T = 1.5 + .4 * l, q = t - t0 - T; if (q > 0 && q < 1.8) y -= min(.30 * l, .95) * sin(PI * q / 1.8) ** 2 } return [.13 * sin(t * .8), y, .11 * sin(t * .66 + 2)] };
 function heliRope(t, h = G.md && G.md.hl, H = heliAt(t, h)) {
   if (!H || h.k != 'hover' || !h.rs) return null; const p = heliPlace(h.i, h); if (!p) return null;
   const top = heliW(H, HC.hook), q = smooth(0, 1, (t - h.rs) / heliRopeT(h, p)) * (h.r ? 1 - smooth(0, 1, (t - h.r) / 3) : 1), c = h.dp ? canAt(h, t) : [0, .02, 0], y = lerp(top[1], p.f[1] + c[1], q);

@@ -154,7 +154,14 @@ function pcDo(e, x) {
    high: what somebody of middle height reaches, standing; fast: m/s it may move meanwhile; arm: how near one has to be */
 const PCAN = {len: .78, r: .16, hang: 1.0, tray: .27, low: .40, high: 1.75, fast: .9, arm: 1.2};
 /* at time t: {foot where the cord ends, n up along it, bot its bottom} */
-function pcTin(t = G.t, h = G.md && G.md.hl, Q = heliRope(t, h)) { if (!Q) return null; const n = norm(sub(Q.top, Q.foot)); if (n[1] < .5) { n[1] = .5 } return {foot: Q.foot, n, bot: madd(Q.foot, n, -PCAN.len)} }
+/* it rocks to and fro on its hook (owner message 419): a little all the time, more while it is let down or drawn up, hard after a blow and then less and less; and turns
+   slowly on the cord. [how far it leans along x and z, its turn]: from the clock alone, as the swing (54h heliSway) */
+function pcRock(t, h, q) {
+  const a = 1 + 2.2 * (1 - clamp(q)); let x = (.055 * sin(t * 1.9) + .022 * sin(t * 2.9 + 1)) * a, z = (.048 * sin(t * 1.67 + 2) + .02 * sin(t * 3.1)) * a, w = .55 * sin(t * .21) + .2 * sin(t * .5 + 1);
+  for (const [t0, vx, vz] of h.kk || []) { const k = t - t0; if (!(k > 0 && k < ROPE.end)) continue; const s = min(.13, .40 / (hypot(vx, vz) || 1)) * exp(-k / 2.4) * smooth(ROPE.end, ROPE.end - 2.5, k); x += vx * s * sin(3.4 * k); z += vz * s * sin(3.4 * k); w += .5 * s * (vx - vz) * sin(2.1 * k) }
+  return [x, z, w];
+}
+function pcTin(t = G.t, h = G.md && G.md.hl, Q = heliRope(t, h)) { if (!Q) return null; const r = pcRock(t, h, Q.q), u = norm(sub(Q.top, Q.foot)), n = norm([u[0] - r[0], max(.5, u[1]), u[2] - r[1]]); return {foot: Q.foot, n, w: r[2], bot: madd(Q.foot, n, -PCAN.len)} }
 /* where it hangs when it is down: {p its bottom, i which of the five places, b its height over the ground, v how fast it moves}, or null */
 function pcBox() {
   const h = G.md && G.md.hl; if (!h || h.k != 'hover' || !h.rs || h.r || h.i < 0 || !pcAir()) return null; const p = heliPlace(h.i); if (!p || G.t <= h.rs + heliRopeT(h, p) - .1) return null;
@@ -323,7 +330,7 @@ const pcSlot = k => [k % 2 ? .052 : -.052, .016 + (k % 4 > 1 ? PCAN.tray / 2 : 0
 let pcOut = 0, pcOutT = 0;
 function pcBoxShow(props, cam) {
   const V = HV.S, Q = V && V.rope, h = G.md && G.md.hl; if (!props || !Q || HV.film || !h || !h.dp || dist(Q.foot, cam) > 120) return; pcMeshes();
-  const C = pcTin(G.t, h, Q), n = C.n, a = acos(clamp(n[1], -1, 1)), l = hypot(n[0], n[2]) || 1, sn = sin(a / 2), q = qMul([n[2] / l * sn, 0, -n[0] / l * sn, cos(a / 2)], qY(h.yb || 0)); let out = 0, L = null;
+  const C = pcTin(G.t, h, Q), n = C.n, a = acos(clamp(n[1], -1, 1)), l = hypot(n[0], n[2]) || 1, sn = sin(a / 2), q = qMul([n[2] / l * sn, 0, -n[0] / l * sn, cos(a / 2)], qY((h.yb || 0) + C.w)); let out = 0, L = null;
   for (const e of G.ents) { const D = e.use && e.use.k == 'mode' && e.rig && e.rig.DO; if (D && D.on && D.task && D.task.k == 'can' && (D.op || 0) >= out) { out = D.op || 0; L = D.inB } }
   const dt = clamp(T0 - pcOutT, 0, .1); pcOutT = T0; pcOut = out > pcOut ? out : damp(pcOut, out, 14, dt); if (pcOut < .003) pcOut = 0;
   const base = madd(C.bot, n, -PCAN.tray * pcOut), at = k => add(base, qTurn(q, pcSlot(k))); props.push({m: 'pcCan', p: C.bot, q, ts: 1}, {m: 'pcTray', p: base, q, ts: 1}); if (!pcOut) return;

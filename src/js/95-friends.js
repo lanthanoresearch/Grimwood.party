@@ -814,17 +814,17 @@ function drawNotify(p) {
   const sv = (k, v) => { S.np = {...NP0, ...(S.np || {}), [k]: v ? 1 : 0}; saveAll(); npSay() };
   p.append(setHead('When the game is closed'));
   const t = togCtl('Notifications on this device', on, async v => { if (v) { const ok = await pushOn(); if (ok) toast('Notifications are on.') } else { await pushOff(); toast('Notifications are off on this device.') } drawSet() },
-    'What you choose below reaches this phone or computer even with the game closed. Your browser asks first.');
+    ['What you choose below reaches this phone or computer even with the game closed.', 'Nothing reaches this phone or computer while the game is closed.']);
   if (!can && !isIOS()) t.disabled = true;
   p.append(t);
   if (PUSH.msg || !can) p.append(setNote(PUSH.msg || (isIOS() && !standalone() ? 'On iPhone and iPad, add Grimwood.Party to your Home Screen first (Share, then Add to Home Screen), and turn this on there.' : 'This browser cannot show notifications from the game.')));
   if (on) p.append(btnCtl('Test it', 'Send one', () => Net.send('fr', {op: 'test'}), 'A notification to every device of yours that has them on.', svg('bell')));
   /* these choices count in the game too (the cards), so they stay lit; the heading says where they arrive */
   p.append(setHead(on ? 'Tell me when (in the game and as notifications)' : 'Tell me when (in the game)'),
-    togCtl('A friend invites me', np('inv'), v => sv('inv', v), 'With Join, straight into their game.'),
-    togCtl('Someone wants to be friends', np('req'), v => sv('req', v), 'Accept or decline in one tap.'),
-    togCtl('A friend starts playing', np('play'), v => sv('play', v), 'When a friend opens a lobby or goes into the woods. As a notification at most once every half hour for each friend.'),
-    togCtl('A friend comes online', np('on'), v => sv('on', v), 'When a friend opens the game after a while away. As a notification at most once every three hours for each friend.'),
+    togCtl('A friend invites me', np('inv'), v => sv('inv', v), ['You are told, and Join takes you straight into their game.', 'You are not told.']),
+    togCtl('Someone wants to be friends', np('req'), v => sv('req', v), ['You are told, and accept or decline in one tap.', 'You are not told.']),
+    togCtl('A friend starts playing', np('play'), v => sv('play', v), ['You are told when a friend opens a lobby or goes into the woods. As a notification at most once every half hour for each friend.', 'You are not told.']),
+    togCtl('A friend comes online', np('on'), v => sv('on', v), ['You are told when a friend opens the game after a while away. As a notification at most once every three hours for each friend.', 'You are not told.']),
     setNote((on ? '' : 'While notifications are off on this device, these show only while the game is open. ')+ 'What you hear about one friend is below.'));
   drawQuiet(p); drawHears(p);
 }
