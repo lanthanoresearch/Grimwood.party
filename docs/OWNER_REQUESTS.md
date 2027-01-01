@@ -1242,3 +1242,9 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **424.** (Jan 1, about 1:00 AM Central, after update 3)
 
 > Monster doesn't seem to hurt players? I hit them but they keep running. They don't go flying anymore?
+
+**425.** (Jan 1, about 1:15 AM Central)
+
+> The monsters are still powerful. Beats is the strongest and throws and hits the hardest making people fly the farthest. Everything else has its own strength levels and stuff. But each one (apart from sw in human form) can throw/knock people off their feet.
+> Makebsure the human can call and 'roar" too. But it says stuff like who's there and creepy stuff.
+> Sounds should all be legit sounds. The Rian on roofs and other computer generated sounds sound off.
