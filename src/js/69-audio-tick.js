@@ -5,8 +5,8 @@
 /* name: [bank, volume, distance at full volume (m), rolloff]. How far each noise of the game carries: part of its balance */
 const SND = {
   icec: ['icec', .7, 5, 1.15], creakb: ['creakb', .5, 2.6, 1.2], groanw: ['groanw', 1.1, 5, 1.1],
-  crackb: ['crackb', 1.1, 5, 1.1], spfall: ['spfall', 2, 9, 1], hoof: ['hoof', .62, 5, 1.05],
-  blow: ['blow', 1.0, 10, 1], burstb: ['burstb', .95, 8, 1], caw: ['caw', .5, 22, .85], frog: ['frog', .16, 6, 1.05],
+  crackb: ['crackb', 1.1, 5, 1.1], spfall: ['spfall', 2, 9, 1], hoof: ['hoof', .30, 4, 1.15], deerhurt: ['deerhurt', .7, 8, 1], deerfall: ['deerfall', .8, 4, 1.15],
+  blow: ['blow', .55, 9, 1], burstb: ['burstb', .95, 8, 1], caw: ['caw', .5, 22, .85], frog: ['frog', .16, 6, 1.05],
   frogb: ['frogb', .24, 8, 1], plop: ['plop', .34, 5, 1.1], coyote: ['coyote', .34, 60, .7],
   song: ['song', .10, 14, .9], chitter: ['chitter', .4, 6, 1.1], thunder: ['thunder', 2.6, 70, .55],
   drip: ['drip', .3, 2.5, 1.3], step: ['step_leaves', .5, 2, 1.25], mstep: ['mstep_r', 1, 3.2, 1.15],
@@ -70,7 +70,7 @@ function auHand(n, p, o) {
   if (!AU_HAND.has(n)) return null;
   if (!p) return n == 'click' || n == 'load' ? 'tap' : null;            // a button on the screen
   let e = auEnt(o.id); if (!e) { let bd = 2.2; for (const q of G.ents) { if (q.mon || !alive(q)) continue; const d = dist(q.pos, p); if (d < bd) { bd = d; e = q } } }
-  if (!e || e.mon) return null; const u = e.use && e.use.k, t = e.tool && e.tool.k, gun = k => k == 'shotgun' || k == 'revolver' || k == 'lmg' || k == 'flaregun';
+  if (!e || e.mon) return null; const u = e.use && e.use.k, t = e.tool && e.tool.k, gun = k => LONGG[k] || k == 'revolver' || k == 'lmg' || k == 'flaregun';
   if (n == 'load') return 'shellin';
   if (u == 'setup' && (n == 'click' || n == 'cloth')) return n == 'click' ? 'leg' : 'foil';
   if (u == 'mkfire') return n == 'click' ? 'flint' : null;
@@ -150,8 +150,9 @@ function auMStep(D, p, v, v0, d, o) {
 function auShot(D, p, v, d, o) {
   /* (close by it is pressed against the ceiling, as loud as it can be without breaking) */
   const mine = !!o.mine, far = d > 140, vol = D[1] * v * (1 + .35 * smooth(40, 4, d)), pos = mine || !p ? null : [p[0], p[1] + 1.2, p[2]];
-  const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, raw: 1, rate: .96 + .08 * random() });
+  const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, raw: 1, rate: (o.rf ? .80 : .96) + .08 * random() });
   if (!s) return null;
+  if (o.rf) auPlay(auPick('shot_far'), { pos, vol: vol * .8, ref: D[2] * 1.6, roll: D[3] * .8, send: .8, pri: 4, raw: 1, rate: 1.12 + .06 * random() });   // (a sharper crack on top, and it carries further)
   auPush(.6 * min(1, 60 / max(20, d)), 1.4); auEchoes('shot_far', p, vol * .6, { ref: D[2] });
   if (d < 5 && G.me && !G.me.mon) AUB.ring = min(1, AUB.ring + (o.sg ? .3 : .2));
   return s;

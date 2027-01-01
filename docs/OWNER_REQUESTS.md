@@ -1489,3 +1489,15 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **482.** (Jan 1, about 3:12 PM Central)
 > Also, I'm pretty sure my server's based somewhere. I had friends in Missouri playing while I was in Kansas, and they were experiencing some lag. I don't know if there's anything you can do about it, but that was the thing I told you about where, like, they had the glitch where they couldn't pick things up. they had a glitch where they would tap to turn on their night vision, and it would literally take like 20 to 30 seconds before night vision would just switch on. So just kind of fix the enormous amount of lag, because they were still able to play roughly. So fix the lag and don't have rough gameplay, stuttering, jittering, and stuff like that.
+
+**483.** (Jan 1, about 3:18 PM Central; the count of people alive, 480)
+> One correction. For the number of people alive, can you have it where it's like a number that's a bit glitchy or something? And if it would say roughly 7 to 10, instead it glitches between 7, 9, 8, 10, 7, 10, 9, 8, 7, 9, 8, 10. And it just glitches back and forth randomly. And then as the time goes on or whatever, it starts focusing down until it does land on that one number and stops looking as pixelated and glitched or something. I don't know. It's an idea.
+
+**484.** (Jan 1, about 3:27 PM Central; the count of people alive, 480 and 483)
+> Make sure players get the same counter, so they don't know exactly how many players are left, but it should narrow down for them faster.
+
+**485.** (Jan 1, about 4:02 PM Central; the marksman rifle, 456)
+> And the way the rifle should work is if you hold the aim, it in like a half or a quarter second or however long, pretty quick, but not instant, zooms you in down like the scope of the gun, or not like the scope, but like zooms you in down the barrel of the gun and gives you like 2 or 3 times zoom. But if you're carrying the rifle and you just want to do a quick fire, you can just tap the fire button and it will fire without zooming in.
+
+**486.** (Jan 1, about 4:09 PM Central)
+> And make sure while zooming in, it's not adding anything to your light. Like, you can see what you can see. It's zoomed in, but there's no added light. You're just zooming in. If you have night vision, that's going to be a huge bonus, and heat vision will let you see targets, but it's not making light.

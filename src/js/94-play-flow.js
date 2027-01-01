@@ -7,9 +7,9 @@
    full), a peek at a code before joining, and the list of open games. Without a server the game still
    works alone, and windows of the same browser can find each other (for testing). */
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
-const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['knife', 'Knives']]],
-  ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells'], ['fshell', 'Flare gun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches'], ['flare', 'Flares'], ['fkit', 'Fire kits']]],
-  ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Gear', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['thg', 'Heat vision goggles'], ['decoy', 'Heat decoys'], ['walkie', 'Walkie-talkies']]], ['Legendary finds', [['armor', 'Body armour'], ['duo', 'Night and heat goggles']]], ['Finding your way', [['map', 'Maps of the area']]]];
+const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['rifle', 'Marksman rifles'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['knife', 'Knives']]],
+  ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells'], ['rrounds', 'Rifle rounds'], ['fshell', 'Flare gun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches'], ['flare', 'Flares'], ['fkit', 'Fire kits']]],
+  ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Gear', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['thg', 'Heat vision goggles'], ['decoy', 'Heat decoys'], ['walkie', 'Walkie-talkies']]], ['Legendary finds', [['lmg', 'Gatling gun'], ['armor', 'Body armour'], ['duo', 'Night and heat goggles']]], ['Finding your way', [['map', 'Maps of the area']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
@@ -21,13 +21,15 @@ const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => 
    (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'e', max: 8, fill: true, mon: 1, mk: 'b', who: 'rand', soloWho: 'ai', pick: [], cast: null, bar: [], no: [], sec: false, len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, gunfullSet: false, lives: 1, fg: true}};
+const SET_DEF = {role: 'e', max: 8, fill: true, mon: 1, mk: 'b', who: 'rand', soloWho: 'ai', pick: [], cast: null, bar: [], no: [], sec: false, len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, spr: 0, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, lg: 1, gunfull: false, gunfullSet: false, lives: 1, fg: true}};
 /* do starting guns hold full magazines? On for Hunt, otherwise only when the host turns it on. */
 const fullGuns = c => !!c && !!(c.opt && c.opt.gunfull);
 /* a game's options from anywhere (a save, a saved setup, another host): what is missing as it usually is, the amounts and
    what people start with in the words of now (39c amtUp, 39e startRule). fg: from when everybody had a flare gun; always on,
    or pages from before would leave the flares out of the woods */
-const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), gunfull: !!(o && o.gunfull), gunfullSet: !!(o && o.gunfullSet), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, lives: LIVES.includes(+(o || {}).lives) ? +o.lives : SET_DEF.opt.lives, fg: true});
+const optNow = o => legUp({...SET_DEF.opt, ...amtUp({...o}), lg: o && o.lg, kit: startRule(o), gunfull: !!(o && o.gunfull), gunfullSet: !!(o && o.gunfullSet), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, lives: LIVES.includes(+(o || {}).lives) ? +o.lives : SET_DEF.opt.lives, fg: true});
+/* from when that setting was the Gatling gun's alone: Off then is its own switch now (owner message 479) */
+function legUp(o) { if (!o.lg && o.leg === 0) { o.leg = 1; o.items = {...o.items, lmg: false} } o.lg = 1; delete o.rr; return o }
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -40,7 +42,7 @@ const SET = (() => {
   s.opt = optNow(s.opt); s.opt = seaPick(s.opt, seaOf(s.opt));   // (the amounts as they were before 39c)
   if (s.mode == 'hunt' && !s.opt.gunfullSet) s.opt.gunfull = true;   // Hunt starts with full guns unless the host turns it off
   s.monBack = s.monBack === true;   // (killing it ends the night unless the host turns this on)
-  for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
+  for (const [g, ks] of [['guns', ['shotgun', 'rifle', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = []; if (!Array.isArray(s.bar)) s.bar = []; s.no = mcNo(s.no);
   /* once: Hunted was what everybody started with; now it says "I would rather not", and whoever has not said it may be drawn (39ba) */
@@ -380,11 +382,12 @@ function lobbySumUI(c, o, max, who, al) {
     ['How dark', val('sDark', o.dark ?? 1)],
     ['Buildings and gear', [val('sAll', amtAll(amtUp({...o}))), amtSum(o)].filter(Boolean).join(' \u00b7 ')],
     ['Bots', val('sComp', o.comp ?? 1)],
+    ['People start', val('sSpr', o.spr ?? 0)],
     n ? ['Monster strength', monHid() ? 'Secret' : mxEach(c) ? mcPlan(c).map((s, i, L) => mcNth(i, L.length) + ': ' + mxLine(s).toLowerCase()).join('. ') : mxLine(mcPlan(c)[0])] : null,
     n ? ['Monster power', monHid() ? 'Secret' : pw || 'No power'] : null,
     ['People start with', val('sKit', startShown(c))],
     ['Guns start full', fullGuns(c) ? 'Yes' : 'No'],
-    ['Gatling gun', val('sLeg', o.leg ?? 1)],
+    ['Legendary finds', val('sLeg', o.leg ?? 1)],
     ['Lives', LIVES_N[setLives(c)]],
     ['Friendly fire: people', o.ff === false ? 'Off' : 'On'],
     ['Friendly fire: monsters', o.ffm === true ? 'On' : 'Off'],
@@ -428,7 +431,7 @@ function lobbyUI() {
   $('codeL').textContent = opn ? 'Anyone can join' : 'Friends join with this code';
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', mcQuick()], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sLeg', o.leg ?? 1], ['sLives', setLives(c)], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', mcQuick()], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sLeg', o.leg ?? 1], ['sLives', setLives(c)], ['sComp', o.comp ?? 1], ['sSpr', o.spr ?? 0], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
   seaUI(o);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
@@ -566,7 +569,7 @@ $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { const L = k == 'mon' && mcPlan({...SET, mon: +v}, LB.solo); SET[k] = +v; if (L && L.length) mcPut(L); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) mcSet(mcPlan(SET, LB.solo).map((s, i) => ({k: s.k, w: v == 'rand' ? LB.solo && i ? 'a' : 'r' : v == 'me' && !i ? 'm' : 'a', x: s.x}))) };
-for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sLives', 'lives'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sSpr', 'spr'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sLives', 'lives'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
 $('sAll').onclick = e => {
   const v = segV(e); if (!v || !LB.host || setLocked()) return;
   if (v == 'x') { amtPop(); return }   // Custom: the six amounts in a pop-up (94i-own-amounts)
@@ -652,7 +655,7 @@ function castNight() {
   /* and how many places there are in them (20c-dense). Somebody here on a page from before cannot make those: then the woods of before */
   { const v = P.reduce((v, p, i) => i ? min(v, p.dn | 0) : v, DENS_V); if (v >= 1) setup.opt.dens = v; else delete setup.opt.dens }
   pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
-  Object.assign(setup.opt, {fg: true, leg: legNow(setup.opt, setup.seed)});   // is the Gatling gun out there tonight? (40b)
+  Object.assign(setup.opt, {fg: true, rr: setup.opt.leg ?? 1, leg: legNow(setup.opt, setup.seed)});   // is the Gatling gun out there tonight? (40b) And how many of the legendary things (39q)
   return {setup, pids};
 }
 function lobbyPickLoadout(id) {
@@ -1380,10 +1383,10 @@ function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   $('wxD').textContent = wxSay(seaOf(o), o.wx | 0);
-  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Gatling gun: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Legendary finds: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit', 'leg', 'lives'];
+const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'spr', 'dark', 'wx', 'kit', 'leg', 'lives'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
   return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !Object.values(items).includes(false);

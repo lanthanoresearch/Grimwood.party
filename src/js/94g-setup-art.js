@@ -93,9 +93,11 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sDark: [S(artFullMoon), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
     sSea: seaArt,
     sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>'), S(cloud + '<path class="e" stroke-width="2.200" d="M8 17.500v.01M12.500 17v.01M17 17.500v.01M10 21v.01M15 21v.01"/>'), S('<path d="M3 8h10.500a2.500 2.500 0 1 0-2.400-3.200M3 12h15.500a2.700 2.700 0 1 1-2.600 3.500"/><path class="e" stroke-width="2.200" d="M4 16.500v.01M9 16v.01M6.500 20v.01M12 19.500v.01M20 7v.01M17.500 20.500v.01"/>')],
+    /* people seen from above: together, spread, all over */
+    sSpr: [S('<circle class="ef" stroke-width="0" cx="12" cy="12" r="1.900"/><circle class="f" stroke-width="0" cx="8" cy="9.5" r="1.900"/><circle class="f" stroke-width="0" cx="16" cy="9.5" r="1.900"/><circle class="f" stroke-width="0" cx="8.5" cy="15" r="1.900"/><circle class="f" stroke-width="0" cx="15.5" cy="15" r="1.900"/>'), S('<circle class="ef" stroke-width="0" cx="12" cy="12" r="1.900"/><circle class="f" stroke-width="0" cx="6" cy="7" r="1.900"/><circle class="f" stroke-width="0" cx="18" cy="7" r="1.900"/><circle class="f" stroke-width="0" cx="6.5" cy="17.5" r="1.900"/><circle class="f" stroke-width="0" cx="17.5" cy="17.5" r="1.900"/>'), S('<circle class="ef" stroke-width="0" cx="12" cy="13" r="1.600"/><circle class="f" stroke-width="0" cx="2.5" cy="4" r="1.600"/><circle class="f" stroke-width="0" cx="21.5" cy="3" r="1.600"/><circle class="f" stroke-width="0" cx="3" cy="20.5" r="1.600"/><circle class="f" stroke-width="0" cx="21" cy="21" r="1.600"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
-    /* how often the Gatling gun lies out there: struck out, then one to four marks (40b MG_ODDS has their order) */
-    sLeg: Object.fromEntries(MG_ODDS.map(([v], n) => [v, S('<g transform="translate(0 -3)">' + MG_IC + '</g>' + (n ? [0, 1, 2, 3].map(i => `<rect class="${i < n ? 'ef' : 'gh'}" x="${3.3 + i * 4.600}" y="19.500" width="3.200" height="2.600" rx=".7" stroke-width=".8"/>`).join('') : no))])),
+    /* how many of the legendary things lie out there: struck out, then one to four marks (40b MG_ODDS has their order) */
+    sLeg: Object.fromEntries(MG_ODDS.map(([v], n) => [v, S('<path d="m12 2.200 2.300 4.900 5.300.7-3.900 3.700 1 5.300-4.700-2.600-4.700 2.600 1-5.300-3.900-3.700 5.300-.7z"/>' + (n ? [0, 1, 2, 3].map(i => `<rect class="${i < n ? 'ef' : 'gh'}" x="${3.3 + i * 4.600}" y="19.500" width="3.200" height="2.600" rx=".7" stroke-width=".8"/>`).join('') : no))])),
     /* one, two, three, five people; no end of them */
     sLives: {...Object.fromEntries([1, 2, 3, 5].map(n => [n, wide(Array.from({length: n}, (_, i) => artMan((n > 3 ? 4.5 : 6) + i * (n > 3 ? 8.300 : 11), 21.500, n > 3 ? .85 : 1)).join(''), (n > 3 ? 9 : 12) + (n - 1) * (n > 3 ? 8.300 : 11))])), 0: S('<path class="e" stroke-width="2.200" d="M12 12c-2-2.700-3.600-4-5.500-4a4 4 0 0 0 0 8c1.900 0 3.500-1.300 5.500-4s3.600-4 5.500-4a4 4 0 0 1 0 8c-1.900 0-3.500-1.300-5.500-4z"/>')},
     /* what people start with: anything (a gun and a torch), no guns, their gun (either one), one light or a flare gun, nothing at all: an empty hand */
@@ -118,6 +120,7 @@ const ITEM_ART = {
   bat: '<path d="M3.200 19.600l1.200 1.200M4 20 9.500 13.800 16.500 4.800c1.200-1.600 3.300-1.400 4 .1.500 1 .2 2.200-.8 3L10.700 15 4 20zM7.700 14.200l2.200 2.200"/>',
   bar: '<path d="M4.500 21 15.500 6.500c1.300-1.700 3.800-1.300 4.200.7l.3 1.600M4.500 21l-1.300-2.400M4.500 21l2.700-.4M17.800 5.400 19 8.700"/>',
   rounds: '<path d="M4 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM10 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM16 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9z"/><path class="e" d="M4 11.500h4M10 11.500h4M16 11.500h4"/>',
+  rrounds: '<path d="M5 20.500V9l1.700-5L8.400 9v11.500zM10.300 20.500V9L12 4l1.700 5v11.500zM15.600 20.500V9l1.700-5L19 9v11.500z"/>',
   shells: '<path d="M5 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14zM14 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14z"/><path class="e" d="M5 16h5M14 16h5"/>',
   /* a leg with a strap round it, and the rod that twists the strap tight */
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
@@ -127,10 +130,11 @@ const ITEM_ART = {
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
   duo: artTubes('#9fd873') + '<circle cx="12" cy="6.500" r="2.300" fill="var(--em)" stroke="var(--em)"/>',
   /* a breast plate with its shoulders */
+  lmg: MG_IC,
   armor: '<path d="M8 4.500c1 1.600 2.300 2.300 4 2.300s3-.7 4-2.300l2.200 1.300c-.5 2.500 0 4.700.3 6.700.3 2.500-.5 5-1.500 7-1.600.7-3.300 1-5 1s-3.400-.3-5-1c-1-2-1.800-4.500-1.500-7 .3-2 .8-4.200.3-6.700z"/><path class="e" d="M6.500 14.500q5.500 1.800 11 0M7 17.500q5 1.500 10 0"/><path d="M5.800 5.800 2.500 8v5l3 .5M18.200 5.800 21.500 8v5l-3 .5"/>',
 };
 for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';
-const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);
+const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, rifle: KIT_IC.rifle, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */
 /* the name a choice goes by (its picture and the small line under it left out) */

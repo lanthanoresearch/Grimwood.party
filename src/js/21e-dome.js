@@ -153,7 +153,7 @@ function domeDraw(S, R, VP, cam) {
   const P = S.post || {}, k = (1 - .85 * clamp(max(P.sense || 0, P.echo || 0, P.th || 0))) * lerp(.3, 1, env.dk) * (P.nv ? .5 : 1), h = new Float32Array(24), hk = new Float32Array(6); hits.forEach((q, i) => { h.set(q.slice(0, 4).map((v, j) => j == 3 ? S.time - (T0 - v) : v), i * 4); hk[i] = q[4] });
   const me = S.me && S.me.pos ? add(S.me.pos, [0, S.me.mon ? 2 : 1.25, 0]) : [0, -999, 0];
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(DOM.P.p);
-  setU(DOM.P, {uVP: VP, uCam: cam, uMe: me, uMD: env.moonD, uT: S.time, uK: k, uRch: rch, uNo: T(TNoise, 2), uD: T(R.d, 4), uRes: [R.w, R.h], uPa: rimSkyNight().uPa, uHit: h, uHk: hk, uLn: T(DOM.tx, 5), uGt: g ? [...g.p, g.k] : [0, 0, 0, 0]}); gl.bindVertexArray(emptyVAO);
+  setU(DOM.P, {uVP: VP, uCam: cam, uMe: me, uMD: env.moonV, uT: S.time, uK: k, uRch: rch, uNo: T(TNoise, 2), uD: T(R.d, 4), uRes: [R.w, R.h], uPa: rimSkyNight().uPa, uHit: h, uHk: hk, uLn: T(DOM.tx, 5), uGt: g ? [...g.p, g.k] : [0, 0, 0, 0]}); gl.bindVertexArray(emptyVAO);
   /* the parts of it that are near enough, one call for each run of them */
   const B = DOM.RN / DOM.BND, per = DOM.SEG * DOM.BND * 6, see = k => { const c = DOM.C[k]; return dist(c, cam) < rch + 85 || g && dist(c, g.p) < 130 || hits.some(q => dist(c, q) < 120) };
   for (let b = 0; b < B; b++) { let from = -1; for (let s = 0; s <= DOM.SEC; s++) { const on = s < DOM.SEC && see(b * DOM.SEC + s); if (on && from < 0) from = s; if (!on && from >= 0) { setU(DOM.P, {uTl: [from * DOM.SEG, b * DOM.BND, 0]}); gl.drawArrays(gl.TRIANGLES, 0, per * (s - from)); ST.dc++; from = -1 } } }

@@ -7,7 +7,7 @@ export const NAMES = ['decoy', 'fire', 'firetorch', 'feed', 'kindle', 'relight',
 export async function prepare(g) {
   await g.E(`{
   const DG=window.DG={};endGame=()=>{};
-  DG.spot=(slope,n0=0)=>{for(let i=n0;i<9000;i++){const a=i*2.4,r=40+i*.05,x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null||structNear(x,z,14))continue;const s=lootSlope(x,z);if(slope?s<.26||s>.42:s>.10)continue;let k=1;for(let j=0;j<40&&k;j++){const q=[x+sin(j)*(j%5)*.6,0,z+cos(j)*(j%5)*.6];q[1]=terrainH(q[0],q[2]);const c=[...q];collide(c,.5);if(hypot(c[0]-q[0],c[2]-q[2])>.01||abs(surf(q[0],q[2],q[1]+.6)-q[1])>.03)k=0;if(j%5==0&&looseFor({pos:q,look:0,yaw:0,state:'ok'},.6))k=0}if(k)return[x,terrainH(x,z),z]}return null};
+  DG.spot=(slope,n0=0)=>{for(let i=n0;i<9000;i++){const a=i*2.4,r=40+i*.05,x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null||structNear(x,z,14))continue;{let dr=0;for(let j=0;j<8;j++)dr=max(dr,abs(terrainH(x+sin(j*PI/4)*3,z+cos(j*PI/4)*3)-terrainH(x,z)));if(!slope&&dr>.45)continue}/* (not on the lip of a ditch) */const s=lootSlope(x,z);if(slope?s<.26||s>.42:s>.10)continue;let k=1;for(let j=0;j<40&&k;j++){const q=[x+sin(j)*(j%5)*.6,0,z+cos(j)*(j%5)*.6];q[1]=terrainH(q[0],q[2]);const c=[...q];collide(c,.5);if(hypot(c[0]-q[0],c[2]-q[2])>.01||abs(surf(q[0],q[2],q[1]+.6)-q[1])>.03)k=0;if(j%5==0&&looseFor({pos:q,look:0,yaw:0,state:'ok'},.6))k=0}if(k)return[x,terrainH(x,z),z]}return null};
   DG.B0=DG.spot(0);DG.B1=DG.spot(1);
   DG.h=G.me;DG.f=G.ents.find(e=>!e.mon&&e!==G.me);
   DG.away=()=>{let i=0;for(const e of G.ents)if(e!==G.me){if(!e.mon&&(e.state!='ok'||e.use)){DG.fresh(e,e.pos,0);e.gib=e.out=null;e.tagK=null;e.rig.rag=null}e.ai=null;const x=150+4*i++;e.pos=[x,terrainH(x,-150),-150];e.vel=[0,0,0]}};

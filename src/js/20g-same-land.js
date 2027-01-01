@@ -17,7 +17,7 @@ const FIRSTL = {taken: [], rocks: []};
    which others there are */
 function landSettle(sites) { for (const r of sites) { r.h = hFeat(r.x, r.z); r.set = 1; if (!siteWalk(r.x, r.z, r.h, r.R)) siteSettle(r, sites) } }
 /* called when the water, the road and the trails are there, with the places of Normal, and before any is added or left out */
-function landFirst(sites) {
+function landFirst(sites, v) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
   const taken = [], R = rng((SEED * 48611 + 29) >>> 0); spansBuild(R, sites, taken);
   const free = (x, z, r) => hypot(x, z) > 20 && rimDist(x, z) < -30 && taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) && !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r) && waterAt(x, z) == null;
@@ -32,6 +32,7 @@ function landFirst(sites) {
     const t = (R() - .5) * 2 * C.hs * .85, a = C.a + t, rr = C.R + C.up * (4 + R() * 6);
     ROCKC.push({x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0});
   }
+  CRAGS = []; if (v > 3) landCrags(taken, free);   /* rock formations and shallow caves (22i) */
   FIRSTL.taken = taken; FIRSTL.rocks = ROCKC;
 }
 /* may a place whose own ground reaches f metres stand at (x, z)? Not on a bridge or its end, a crossing, or among boulders */

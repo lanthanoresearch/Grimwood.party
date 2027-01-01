@@ -52,6 +52,7 @@ function fieldsBuild(on) {
     }
     f.wet = wet;
     f.k = rim > 3 || wet > 2 || steep > 8 ? 0 : BAG[floor(hsh(c, r, 807) * BAG.length)];
+    if (CRAGS.some(C => { const u = fldU(C.x, C.z), v = fldV(C.x, C.z), r = CRAG[C.k].rc + 3; return u > f.x0 - r && u < f.x1 + r && v > f.z0 - r && v < f.z1 + r })) f.k = 0;   /* (nor one round a crag: 22i) */
     if (CLIFFS.some(C => { const u = fldU(C.x, C.z), v = fldV(C.x, C.z); return abs(clamp(u, f.x0, f.x1) - u) < C.R && abs(clamp(v, f.z0, f.z1) - v) < C.R })) f.k = 0;
   }
   /* where you start: a stubble field with its bales; the corn begins beyond it, on the side of the setting sun */

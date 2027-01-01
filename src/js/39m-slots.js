@@ -13,7 +13,7 @@
    Only the host decides (hunterStep); the wire carries hp (e.hip) and wt beside what it always did (70-net). */
 const BELT_N = 5;
 /* what goes across the back, and what hangs in a loop of the belt. Two rifles are never carried (GUN1) */
-const LONGT = {shotgun: 1, axe: 1, fork: 1, spear: 1, bar: 1, bat: 1, machete: 1, lmg: 1}, SMALLT = {revolver: 1, knife: 1, flash: 1, decoy: 1, map: 1}, GUN1 = {shotgun: 1, lmg: 1};
+const LONGT = {shotgun: 1, rifle: 1, axe: 1, fork: 1, spear: 1, bar: 1, bat: 1, machete: 1, lmg: 1}, SMALLT = {revolver: 1, knife: 1, flash: 1, decoy: 1, map: 1}, GUN1 = {shotgun: 1, rifle: 1, lmg: 1};
 /* a stick or a stone: no weapon to keep a place for. Picked up beside a main weapon it is for the moment (.o), and that hangs meanwhile; with
    nothing better it is what they have, and waits like one while something off the belt is out */
 const JUNKT = {stick: 1, rock: 1};
@@ -181,7 +181,7 @@ function slotKeys(e, I) {
 /* the reach over the shoulder or down to the hip; the thing changes half way through it (40-sim useStep). c 0: the back */
 function slotStart(e, c) {
   if (!slotsFree(e) || !(c ? beltPlan(e, c) : backPlan(e))) return false;
-  e.act = {k: 'swap', c, sl: c ? 'belt' : 'back', t: 0, len: c ? SLOT_T.belt : SLOT_T.back, w: okL(e, 1) ? 1 : 0}; e.aim = false;
+  e.act = {k: 'swap', c, sl: c ? 'belt' : 'back', t: 0, len: c ? SLOT_T.belt : SLOT_T.back, w: workI(e)}; e.aim = false;
   emit('snd', {n: 'cloth', p: e.pos, id: e.id, v: .6}); return true;
 }
 /* something done with the hands that slows the legs and holds the body where it is turned: all but this reach (40-sim, 40b-aim-turn) */
@@ -339,7 +339,7 @@ function slotsLeave(e) {
   for (; p.tq > 0; p.tq--) slotDrop(e, {id: G.nid++, k: 'tq'}, out());
   if (p.walkie) wkDrop(e, out());
   /* the tin with the fires left in it, loose rounds and shells (an older night's), and what was on the head */
-  for (const [c, k] of [['fkit', 'fkit'], ['rv', 'rounds'], ['sg', 'shells']]) if (p[c] > 0) { slotDrop(e, {id: G.nid++, k, n: p[c]}, out()); p[c] = 0 }
+  for (const [c, k] of [['fkit', 'fkit'], ['rv', 'rounds'], ['sg', 'shells'], ['rf', 'rrounds']]) if (p[c] > 0) { slotDrop(e, {id: G.nid++, k, n: p[c]}, out()); p[c] = 0 }
   for (const s of ['nvg', 'helm', 'amr']) if (e[s]) { delete e[s].up; dropItem(e, s) }
   refreshHold(e);
 }
@@ -354,7 +354,7 @@ function slotTorn(e, dir) {
 /* ---------- AI people ----------
    The same rules and the same two moves. How good a thing is to fight with does not depend on where it hangs, so nobody ever swaps back
    and forth: the best one is in the hands when the creature is about, and stays there. */
-const FIGHT = {lmg: 11, shotgun: 9, revolver: 8, axe: 6, fork: 6, spear: 6, machete: 5.4, bat: 4.4, bar: 4.2, knife: 3.4, stick: 2.5, rock: 1.5};
+const FIGHT = {lmg: 11, shotgun: 9, rifle: 8.5, revolver: 8, axe: 6, fork: 6, spear: 6, machete: 5.4, bat: 4.4, bar: 4.2, knife: 3.4, stick: 2.5, rock: 1.5};
 const fightVal = t => !t ? 0 : GUNS[t.k] && !(t.ammo > 0) ? 3 : FIGHT[t.k] || 0;
 /* the best weapon anywhere on them */
 const bestOn = e => max(fightVal(e.tool), fightVal(e.wt), fightVal(e.back), ...hipOf(e).map(fightVal), 0);

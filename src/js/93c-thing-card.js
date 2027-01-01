@@ -12,7 +12,7 @@ function thingShown(A, tab, last) {
   const i = A[pickf] | 0, F = lookFields().find(f => f.k == pickf), T = {f: pickf, i, ic: TAB_IC[tab] || TAB_IC.held, m: null};
   T.n = ((APN[pickf] || [])[i] || '').replace(/ \(empty\)$/, '');
   if (pickf == 'hp') {
-    const k = START_KIT[4 + i] || 'none'; T.n = k == 'none' ? 'Bare hands' : T.n.replace(/ \(empty\)$/, ''); T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
+    const k = gunKit(i) || 'none'; T.n = k == 'none' ? 'Bare hands' : T.n.replace(/ \(empty\)$/, ''); T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
   } else if (pickf == 'st') {
     const k = START_KIT[i]; T.n = k == 'none' ? 'Bare hands' : T.n; T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
   } else if (pickf == 'so') {
@@ -133,7 +133,7 @@ if ($('thOpen')) $('thOpen').onclick = () => { if (G.phase == 'menu' && !$('cust
 /* a picture of a carried thing: its own mesh under the portraits' studio lights (95a-portrait), made once and kept */
 const THPICS = new Map();
 /* how each is held up to the camera: turned about the upright axis, then tipped; the camera frames its whole size */
-const THVIEW = {knife: [1.45, -.5], machete: [1.45, -.6], spear: [1.3, -.85], bat: [.9, -.8], bar: [1.35, -.7], fork: [.9, -.95], axe: [1.4, -.7], torch: [.5, -1.25], flash: [1.05, -.35], revolver: [1.5, -.06], shotgun: [1.32, -.5], flaregun: [1.5, -.06], flare: [.9, -.6], lmg: [1.32, -.3], stick: [.6, -.9], rock: [.5, 0], nvg: [.6, -.1], thg: [.6, -.1], helm: [.6, -.12], decoy: [.9, -.5], med: [.5, .5], tq: [.4, .7], fkit: [.55, .75], walkie: [.5, .1]};
+const THVIEW = {knife: [1.45, -.5], machete: [1.45, -.6], spear: [1.3, -.85], bat: [.9, -.8], bar: [1.35, -.7], fork: [.9, -.95], axe: [1.4, -.7], torch: [.5, -1.25], flash: [1.05, -.35], revolver: [1.5, -.06], shotgun: [1.32, -.5], rifle: [1.32, -.3], flaregun: [1.5, -.06], flare: [.9, -.6], lmg: [1.32, -.3], stick: [.6, -.9], rock: [.5, 0], nvg: [.6, -.1], thg: [.6, -.1], helm: [.6, -.12], decoy: [.9, -.5], med: [.5, .5], tq: [.4, .7], fkit: [.55, .75], walkie: [.5, .1]};
 /* made between frames, once whatever it needs is there (clothes are built a few ms at a time, as for a portrait), unless
    something else has been picked in the meantime */
 function thingSoon(pk, make, n = 0) {

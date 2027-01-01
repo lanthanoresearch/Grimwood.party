@@ -85,7 +85,7 @@ function askStep(h, I, dt) {
 }
 
 const chestOf = e => e.rig && e.rig.w && e.rig.w.che ? add(e.rig.w.che, [0, -.05, 0]) : add(e.pos, [0, 1.15, 0]);
-const handOfSlot = (e, sl) => { const i = (e.hold || []).findIndex(q => q && q.r == (sl == 'lt' ? 'light' : 'tool')); return i < 0 ? 1 : i };
+const handOfSlot = (e, sl) => { const i = (e.hold || []).findIndex(q => q && q.r == (sl == 'lt' ? 'light' : 'tool')); return i < 0 ? handI(e) : i };
 
 /* yes: both reach out, the thing changes hands half way */
 function askGive(h, r, sl) {
@@ -93,7 +93,7 @@ function askGive(h, r, sl) {
   cancelAct(h); cancelAct(r); h.use = r.use = null;
   const mid = mix3(chestOf(h), chestOf(r), .5);
   h.act = {k: 'give', t: 0, len: .9, p: mid, w: handOfSlot(h, sl), sl, to: r.id};
-  r.act = {k: 'recv', t: 0, len: .9, p: mid, w: sl == 'lt' ? (okL(r, 0) ? 0 : 1) : (okL(r, 1) ? 1 : 0)};
+  r.act = {k: 'recv', t: 0, len: .9, p: mid, w: sl == 'lt' ? (okL(r, 1 - handI(r)) ? 1 - handI(r) : handI(r)) : workI(r)};
   emit('snd', {n: 'cloth', p: h.pos, id: h.id});
 }
 

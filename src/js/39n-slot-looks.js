@@ -28,11 +28,11 @@ function boneAt(e, b, p, g, up) {
 }
 /* the belt, and over it only what is worn there: under a poncho or a cloak it is out of sight */
 function beltProps(e, P, props) {
-  const ap = apOn(e) || AP0, ol = ap.ol | 0; if (ol == 1 || ol == 6) return;
+  const ap = apOn(e) || AP0, ol = ap.ol | 0, L = handI(e) ? 1 : -1; if (ol == 1 || ol == 6) return;   // (L: a left-handed person has it all the other way round)
   const p = e.pk, b = buildOf(ap), at = a => { const r = hipR(a, b, ol); return [sin(a) * r, 0, cos(a) * r] };
   const hang = (k, o = {}) => {
-    const H = HANGS[k], a = (H.a + (o.da || 0)) * PI / 180, t = sub(at(a + .2), at(a - .2)), n = norm([-t[2], 0, t[0]]), m = MS[o.m || H.m]; if (!m) return;
-    const c = add(at(a), [n[0] * H.out, H.y, n[2] * H.out]), g = norm(H.g[0] ? [n[2], 0, -n[0]] : [H.g[0] + n[0] * .04, H.g[1], H.g[2]]), up = H.g[0] ? n : cross(g, n), q = dirQM(g, up), s = o.s || 1;
+    const H = HANGS[k], a = L * (H.a + (o.da || 0)) * PI / 180, t = sub(at(a + .2), at(a - .2)), n = norm([-t[2], 0, t[0]]), m = MS[o.m || H.m]; if (!m) return;
+    const c = add(at(a), [n[0] * H.out, H.y, n[2] * H.out]), g = norm(H.g[0] ? [n[2], 0, -n[0]] : [H.g[0] + n[0] * .04, H.g[1], H.g[2]]), up = H.g[0] ? n : mul(cross(g, n), L), q = dirQM(g, up), s = o.s || 1;
     const T = boneAt(e, 0, sub(c, mul(m3v(q, H.at), s)), g, up); props.push({m: o.m || H.m, ...T, s: [s, s, s], ts: 1}); return T;
   };
   for (const t of e.hip || []) hang(t.k, t.k == 'decoy' ? {s: .8} : {});
@@ -46,16 +46,16 @@ function beltProps(e, P, props) {
 }
 /* the main weapon while something else has the hands: from the belt, or the phone (96h) */
 const waitsOn = e => e.fh || e.rig.phD > .9 && e.tool ? e.tool : e.wt;
-/* across the back, flat on it: over the left shoulder, and a second one over the right */
-const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
+/* across the back, flat on it: over the left shoulder, and a second one over the right (a left-handed person: the other way round) */
+const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, rifle: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
 function backProps(e, props) {
   /* (a stick waiting while the fire kit is being used is in the hands, 54d) */
-  const w = waitsOn(e), hide = w && w.k == 'stick' && e.use && e.use.k == 'mkfire' && !e.use.b, L = [e.back, w && !hide && (LONGT[w.k] || w.k == 'stick') ? w : null], ap = apOn(e) || AP0; let n = 0;
+  const w = waitsOn(e), hide = w && w.k == 'stick' && e.use && e.use.k == 'mkfire' && !e.use.b, L = [e.back, w && !hide && (LONGT[w.k] || w.k == 'stick') ? w : null], ap = apOn(e) || AP0, L_ = handI(e) ? 1 : -1; let n = 0;
   for (const t of L) {
     if (!t) continue; const m = MS[t.k]; if (!m) continue;
-    const sd = n ? -1 : 1, g0 = BACKG[t.k] || [.52, .85, 0], g = norm([g0[0] * sd, g0[1], -.04]), B = m.bb || m.box && {lo: m.box[0], hi: m.box[1]} || {lo: [-.03, -.05, -.4], hi: [.03, .05, .6]}, flat = B.hi[0] - B.lo[0] <= B.hi[1] - B.lo[1] + .004;
+    const sd = n ? -L_ : L_, g0 = BACKG[t.k] || [.52, .85, 0], g = norm([g0[0] * sd, g0[1], -.04]), B = m.bb || m.box && {lo: m.box[0], hi: m.box[1]} || {lo: [-.03, -.05, -.4], hi: [.03, .05, .6]}, flat = B.hi[0] - B.lo[0] <= B.hi[1] - B.lo[1] + .004;
     /* its thin side to the back */
-    const bk = [0, 0, -1], up = flat ? cross(g, bk) : bk, q = dirQM(g, up), thick = (flat ? B.hi[0] - B.lo[0] : B.hi[1] - B.lo[1]) / 2, mid = mul(add(B.lo, B.hi), .5);
+    const bk = [0, 0, -1], up = flat ? mul(cross(g, bk), L_) : bk, q = dirQM(g, up), thick = (flat ? B.hi[0] - B.lo[0] : B.hi[1] - B.lo[1]) / 2, mid = mul(add(B.lo, B.hi), .5);
     const b = buildOf(ap), z = -(BACKZ + BACKOL[ap.ol | 0] + (b > 0 ? .032 : .026) * b + thick + .004 + n * .055);
     const T = boneAt(e, 2, sub([.02 * sd, 1.27 + (BACKM[t.k] || 0), z], m3v(q, mid)), g, up); props.push({m: t.k, ...T, ts: 1}); n++;
   }

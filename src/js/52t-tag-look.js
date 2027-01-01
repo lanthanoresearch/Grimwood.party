@@ -37,7 +37,7 @@ function tagTellFor(e, now) {
   return {a: 'tell', b, t: 0, s: 'Tell the others who it is'};
 }
 /* the hand that takes it: the right one, unless only the left is empty */
-const tagHand = e => { const h = e.hold || []; return h[1] && !h[0] && okL(e, 0) || !okL(e, 1) ? 0 : 1 };
+const tagHand = e => { const h = e.hold || [], m = handI(e), o = 1 - m; return h[m] && !h[o] && okL(e, o) || !okL(e, m) ? o : m };
 /* where that hand is t seconds after they began: at the neck of the body, then up before their eyes */
 function tagHandP(e, b, t) {
   const p = tagPos(b), a = e.look ?? e.yaw, f = [sin(a), 0, cos(a)], s = tagHand(e) ? -1 : 1, low = e.state == 'crawl' || e.prone, q = smooth(.42, .95, t);

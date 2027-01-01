@@ -52,9 +52,11 @@ function cutCam(dt) {
   const C0 = mix3([6.2, h, 2.4], [4.6, h - .15, 1.5], smooth(0, 9, t)), D0 = norm(rotY([-1, sin(HZ) + .045 - .02 * smooth(0, 8, t), -.02 - .03 * sin(t * .2)], L.az * .35));
   let fov = lerp(.30, .46, smooth(0, 9.5, t)), cam = C0, D = D0, fade = 1;
   const k = smooth(9.2, CUTL, t);
-  if (me && !me.mon) { IN.yaw = -PI / 2; IN.pitch = -.05; const [c, d] = camFor(me, .1); cam = mix3(C0, c, k); D = norm(mix3(D0, d, k)); fov = lerp(fov, .66, k) }
+  /* (people who start apart, 55j, open their eyes at their own place, as a monster does) */
+  const apart = me && !me.mon && sprOf() > 0;
+  if (me && !me.mon && !apart) { IN.yaw = -PI / 2; IN.pitch = -.05; const [c, d] = camFor(me, .1); cam = mix3(C0, c, k); D = norm(mix3(D0, d, k)); fov = lerp(fov, .66, k) }
   else if (me) {
-    if (t > 11) { if (!CAMV.mj) { CAMV.mj = 1; IN.yaw = atan2(-me.pos[0], -me.pos[2]); IN.pitch = -.05 } [cam, D] = camFor(me, .1); fov = .7 }
+    if (t > 11) { if (!CAMV.mj) { CAMV.mj = 1; if (apart) fenced('apart', sprStart); IN.yaw = apart ? me.look : atan2(-me.pos[0], -me.pos[2]); IN.pitch = -.05 } [cam, D] = camFor(me, .1); fov = .7 }
     fade = t < 11 ? smooth(11, 10, t) : smooth(11, 12.5, t);
   }
   fade *= smooth(0, 1.4, t);
@@ -169,8 +171,8 @@ function riseCam(dt) {
   if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
   fenced('birds', endBirds, t > 5 ? dt : 0);
   /* the sky warms and the sun climbs out of the trees */
-  const u = smooth(0, 9, t);
-  setEnv(lerp(.97, .18, u), lerp(HZ - .07, HZ + .09, smooth(1, 11, t)), true);
+  const u = smooth(0, 9, t), dn = G.inf ? 0 : smooth(.955, 1, nightGone());   /* (a night that ran to its end is light already: it goes on from there, never dark again) */
+  setEnv(lerp(lerp(.97, .2, dn), .18, u), lerp(lerp(HZ - .07, HZ + .03, dn), HZ + .09, smooth(1, 11, t)), true);
   env.fd *= lerp(1.6, .55, smooth(2, 10, t));          // the mist burns off
   env.ex *= lerp(1, 1.12, u);
   wxMorningEnv();                                       // after rain, fog or a closed sky (31b)
@@ -242,7 +244,7 @@ function resScene(R, hist) {
   if (hist || KEPT.guest) {
     const K = KEPT.guest || keptLoad(R), code = R.seed || 'DUSK7';
     fenced('night of the results', loadWorld, code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
-    WIL.g = []; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
+    WIL.g = []; WIL.dg = WIL.dp = null; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
     try { keptBuild(R, K) } catch (x) { oops('night of the results', x); G.ents = []; G.gibs = []; G.blood = [] }   /* (then the map and the list alone) */ KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
   } else {
     if (G.R !== R || KEPT.at != R.at) { G.R = R; keptStart() }   // (straight here without a sunrise)

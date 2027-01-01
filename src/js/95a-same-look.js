@@ -7,7 +7,7 @@ function lookTake(lo, must) {
   if (!lo || !Array.isArray(lo.L) || !lo.L.length) return false;
   if (!must && (G.phase != 'menu' || lookDirty())) { ME.loWait = lo; return false }
   ME.loWait = null; const L = losOf(JSON.parse(JSON.stringify(lo.L))), cur = (L.find(l => l.id == lo.cur) || L[0]).id, was = lookSig();
-  ME.loadouts = L; ME.cur = cur; ME.ap = joinAp(lo.p && typeof lo.p == 'object' ? lo.p : {}, L.find(l => l.id == cur).ap); lookAdopt();
+  ME.loadouts = L; ME.cur = cur; const h = ME.ap.lh; ME.ap = joinAp(handKeep(lo.p && typeof lo.p == 'object' ? lo.p : {}), L.find(l => l.id == cur).ap); lookAdopt(); if (ME.ap.lh != h) { touchHand(ME.ap.lh); store.set('set', S) }   // (80e)
   ME.lat = +lo.at || 1; store.set('lat', ME.lat); ME.lks = lookSig(); lookStore();
   if (ME.lks != was && typeof menuSync == 'function') menuSync(); return true;
 }

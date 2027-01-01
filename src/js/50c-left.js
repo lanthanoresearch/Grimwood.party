@@ -85,7 +85,7 @@ function leftVal(m, o, al) {
   return (gunHot(o) ? look ? -1 : -.2 : .6) + (al.length ? 0 : .8) + (look ? 0 : .5);
 }
 /* who has it in their sights, or could in a moment */
-const huntAimers = (m, H) => H.filter(o => gunHot(o) && !paleBlind(m, o) /* (still and quiet: the Pale One does not know of them, 53e) */ && dist(o.pos, m.pos) < (o.tool.k == 'shotgun' ? 16 : 34) && looksAt(o, m.pos, o.aim ? .94 : .985) && los(add(o.pos, [0, 1.5, 0]), add(m.pos, [0, 2, 0])));
+const huntAimers = (m, H) => H.filter(o => gunHot(o) && !paleBlind(m, o) /* (still and quiet: the Pale One does not know of them, 53e) */ && dist(o.pos, m.pos) < aiShot(o, 16, 34) && looksAt(o, m.pos, o.aim ? .94 : .985) && los(add(o.pos, [0, 1.5, 0]), add(m.pos, [0, 2, 0])));
 /* somewhere to go: round behind the one it wants, with something solid between it and those who are armed */
 function huntSpot(m, h, G_) {
   const back = h.look + PI; let b = null, bs = 1e9;

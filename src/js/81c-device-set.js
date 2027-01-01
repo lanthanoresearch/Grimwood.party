@@ -66,7 +66,7 @@ function ctlBack(p, d) {
 }
 function ctlStd(d) {
   S.dv = {...S.dv, [d]: {}};
-  if (d == 'touch') { Object.assign(S, JSON.parse(JSON.stringify({tly: 'std', ...TLY.std[1], posU: {}, x: {}, grp: SET0.grp, op: SET0.op, vis: SET0.vis}))); saveAll(); buildTouch(); return }
+  if (d == 'touch') { Object.assign(S, JSON.parse(JSON.stringify({tly: lefty() ? 'left' : 'std', ...TLY[lefty() ? 'left' : 'std'][1], posU: {}, x: {}, grp: SET0.grp, op: SET0.op, vis: SET0.vis}))); saveAll(); buildTouch(); return }
   const o = d == 'kb' ? 'pad' : 'kb', s = {}; if (d == 'kb') S.kbl = SET0.kbl; else { S.ply = SET0.ply; S.vib = SET0.vib }
   /* a job with a control of its own keeps it only where the other device was given one for it */
   for (const id in S.sep || {}) if (JOB[id] && bindMine(o, JOB[id].own)) s[id] = 1;

@@ -55,8 +55,8 @@ else ok(M('G.me.pow===1 && G.me.eye>.3'), 'pressing Night sight turns its night 
 /* on the page of a guest who plays it (it predicts its own movement): the body keeps still there too, in third and in first person */
 for (const fp of [0, 1]) {
   const q = await bootNode({role: 'm', seed: 13, pre: `SET.mode='hunt';SET.len=20;SET.wake=180`}), Q = q.ev;
-  Q(`S.fp=${!!fp};G.t=20;for(let i=0;i<4;i++){T0+=.05;logic(.05)}G.host=false;window.__y0=G.me.yaw;window.__mx=0;window.__turn=0;for(let i=0;i<160;i++){T0+=1/60;if(!${fp})IN.yaw=wrapA(IN.yaw+.03);const a=IN.yaw;if(${fp}){G.me.rig.update(G.me,1/60,surf);sleepLook(G.me,[0,0,1])}logic(1/60);window.__turn+=abs(wrapA(IN.yaw-a));window.__mx=max(window.__mx,abs(wrapA(G.me.yaw-window.__y0)))}0`);
-  ok(Q('monAsleep()') && Q('window.__mx') < .02 && (!fp || Q('window.__turn') < 1.7), `a guest's own sleeping monster does not turn either, ${fp ? 'nor does its view spin (first person)' : 'however they look round it'}`); await q.close();
+  Q(`S.fp=${!!fp};G.t=20;for(let i=0;i<4;i++){T0+=.05;logic(.05)}G.host=false;window.__y0=G.me.yaw;window.__iy=IN.yaw;window.__mx=0;window.__turn=0;for(let i=0;i<160;i++){T0+=1/60;if(!${fp})IN.yaw=wrapA(IN.yaw+.03);const a=IN.yaw;if(${fp}){G.me.rig.update(G.me,1/60,surf);sleepLook(G.me,[0,0,1])}logic(1/60);window.__turn+=abs(wrapA(IN.yaw-a));window.__mx=max(window.__mx,abs(wrapA(G.me.yaw-window.__y0)))}0`);
+  ok(Q('monAsleep()') && Q('window.__mx') < .02 && (!fp || Q('window.__turn-abs(wrapA(IN.yaw-window.__iy))') < .1)/* (once round to where its head lies, the short way, and then still) */, `a guest's own sleeping monster does not turn either, ${fp ? 'nor does its view spin (first person)' : 'however they look round it'}`); await q.close();
 }
 { const q = await bootNode({role: 'm', seed: 14, pre: `SET.mode='hunt';SET.len=20;SET.wake=180`}), Q = q.ev;
   Q(`S.fp=true;for(let i=0;i<4;i++){T0+=.05;logic(.05)}for(let i=0;i<30;i++)sleepView(G.me,1/30);0`); ok(Q(`SLV.on==1&&SLV.o<.9`), 'asleep in first person: the lids are there');

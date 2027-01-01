@@ -9,7 +9,7 @@
    Planning costs time (a long way round trunks), so it is done in small slices, a little ahead (wilPlan), never all in the
    frame they bolt: a flight starts a fifth of a second after the word for it, and until then the old walk goes on (prev).
    They are heat, noise and life to everyone's senses, the AI's included: 34c wilHeat, 53d-noise.
-   They touch nobody: no collision, no damage. Somebody who does get to one sees it kick out and spring away.
+   They touch nobody: no collision, no damage; but they can be hurt and killed (88w-hunted). Somebody who does get to one sees it kick out and spring away.
    Bodies and gaits: 34b; drawing, heat, eyes: 34c; birds, bats, fish, frogs: 34d. */
 const WIL = {s: null, g: [], tk: 0, arr: [], ev: 0, cells: new Map(), gone: 0,
   ms: 1.2, rush: 3,        // milliseconds a frame for planning: usually, and while a flight is waiting for its way
@@ -129,11 +129,11 @@ function wilAlong(P, s, o) {
 function wilSet(i, r) {
   const o = WIL.g[i], C = o && o.C || wilCast(i);
   if (o && o.n == r.n && o.t == r.t) { Object.assign(o, r); return o }                       // only its clock changed
-  const near = o && o.an && o.an[0] && o.an[0].ok && hypot(o.an[0].o.x - r.x[0] / 10, o.an[0].o.z - r.x[1] / 10) < 6;
+  const f0 = o && o.an && o.an.find(q => !q.gone), near = f0 && f0.ok && hypot(f0.o.x - r.x[f0.a * 2] / 10, f0.o.z - r.x[f0.a * 2 + 1] / 10) < 6;
   if (o) o.prev = null;
-  const g = WIL.g[i] = {...r, i, C, A: null, an: null, al: 0, prev: near ? o : null, gen: null, gq: null, cal: o ? o.cal : null};
+  const g = WIL.g[i] = {...r, i, C, A: null, an: null, al: 0, prev: near ? o : null, gen: null, gq: null, cal: o ? o.cal : null, awake: o ? o.awake : undefined};
   g.an = C.map((c, a) => { const x = r.x[a * 2], z = r.x[a * 2 + 1], keep = o && o.an && o.an[a];
-    return {c, a, i, n: 0, leg: null, L: [], x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, x0: (x ?? r.x[0]) / 10, z0: (z ?? r.x[1]) / 10, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null} });
+    return {c, a, i, n: 0, leg: null, L: [], x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, x0: (x ?? r.x[0]) / 10, z0: (z ?? r.x[1]) / 10, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null || !!r.hp && !(r.hp[a] > 0)} });
   return g;
 }
 /* the group's clock: it stops while they stare */
@@ -160,7 +160,7 @@ function wilStop(g, t) {
 }
 /* the next thing one animal does, from where the last one ended */
 function* wilNext(g, q) {
-  const M = WILM[q.c.k], n = q.n++, L0 = q.leg, t = L0 ? L0.t1 : g.t, x = q.x, z = q.z, R = k => wilR(g, q.a, n, k), fawn = q.c.sex == 'fawn';
+  const M = g.hp && g.hp[q.a] < WILIFE[q.c.k] * (q.c.sex == 'fawn' ? .5 : 1) ? {...WILM[q.c.k], flee: WILM[q.c.k].flee * .62, walk: WILM[q.c.k].walk * .8}/* hurt: slower, but it keeps going */ : WILM[q.c.k], n = q.n++, L0 = q.leg, t = L0 ? L0.t1 : g.t, x = q.x, z = q.z, R = k => wilR(g, q.a, n, k), fawn = q.c.sex == 'fawn';
   const still = (s, act, o) => q.leg = {t0: t, t1: t + s, act, x, z, yaw: q.yaw, ...o};
   const go = (P, v, acc, act) => {
     const T1 = v / acc, dec = act == 'flee' ? 3.2 : acc, T2 = v / dec, d = P.L; let V = v; if (V * V / 2 * (1 / acc + 1 / dec) > d) V = sqrt(2 * d / (1 / acc + 1 / dec));
@@ -245,7 +245,7 @@ function wilOn() { return G.setup && (G.phase == 'play' || G.phase == 'cut' || G
 function wilFresh() {
   if (WIL.s === G.setup) return; for (const g of WIL.g) g && g.an.forEach(q => q.rig = null);
   WIL.s = G.setup; WIL.seed = codeSeed(String(G.setup.seed ?? G.setup.mid ?? 1) + 'wild') >>> 0; WIL.g = []; WIL.arr = WILS.map((S, i) => 25 + 40 * h3(i, 3, WIL.seed & 4095)); WIL.ev = 0;
-  WIL.cells.clear(); WIL.q = []; wilLifeReset();
+  WIL.cells.clear(); WIL.q = []; WIL.dg = WIL.dp = null; WIL.dn = 0; wilLifeReset();
   for (let i = 0; i < 2; i++) {
     const C = wilCast(i), base = h3(i, 1, WIL.seed & 4095) * TAU;
     for (let k = 0; k < 40; k++) {
@@ -258,8 +258,8 @@ function wilFresh() {
 /* the host tells everyone (and itself, through fxHook) */
 const wilSay = (i, r) => emit('wl', {i, r});
 function wilEvent(e) { wilFresh(); if (e.i >= 20) return wilSmallEvent(e); if (!WILS[e.i]) return; const o = WIL.g[e.i]; wilSet(e.i, e.r); wilCue(e.i, e.r, o) }
-const wilRec = g => ({n: g.n, t: g.t, x: g.x, d: g.d, m: g.m, dl: r2(g.dl), tf: r2(g.tf), D: g.D, w: g.w, ...(g.k ? {k: 1} : null)});
-const wilState = () => (wilFresh(), {g: WIL.g.map(g => g ? wilRec(g) : 0), b: wilLifeState()});
+const wilRec = g => ({n: g.n, t: g.t, x: g.x, d: g.d, m: g.m, dl: r2(g.dl), tf: r2(g.tf), D: g.D, w: g.w, ...(g.k ? {k: 1} : null), ...(g.hp ? {hp: g.hp} : null)});
+const wilState = () => (wilFresh(), {g: WIL.g.map(g => g ? wilRec(g) : 0), b: wilLifeState(), ...(WIL.dg && WIL.dg.an.length ? {k: wilLain()} : null)/* the dead: 88w */});
 function wilApply(s) { wilFresh(); if (!s || !Array.isArray(s.g)) return; WILS.forEach((_, i) => { if (s.g[i]) wilSet(i, s.g[i]) }); if (s.b) wilLifeApply(s.b) }
 
 /* where everyone is now. Groups far from the camera (and, on the host, from every player) are not worked out at all */
@@ -349,8 +349,9 @@ function wilRun(g, an, from, w, hot) {
   }
   /* it starts a moment from now (at once when somebody is on top of it), from where each will be by then */
   const close = w && g.an.some(q => !q.gone && hypot(q.o.x - w.pos[0], q.o.z - w.pos[2]) < 9), t = r2(G.t + (hot ? .05 : close ? .1 : WIL.wait)), X = [], o = {};
-  for (const q of g.an) if (q.gone) X.push(null, null); else { const p = wilAt(q, wilClock(g, t), o) || q.o; X.push(round(p.x * 10), round(p.z * 10)) }
-  wilSay(g.i, {n: g.n + 1, t, x: X, d: round(wrapA(best) * 100), m: 1, dl: 0, tf: 0, D: 0, w: w ? w.id : -1, ...(hot ? {k: 1} : null)});
+  const l0 = an[0], lp = wilAt(l0, wilClock(g, t), {}) || l0.o;   // (the place of a dead one: where the first of the living is)
+  for (const q of g.an) if (q.gone || g.hp && !(g.hp[q.a] > 0)) { const dead = g.hp && !(g.hp[q.a] > 0); X.push(dead ? round(lp.x * 10) : null, dead ? round(lp.z * 10) : null) } else { const p = wilAt(q, wilClock(g, t), o) || q.o; X.push(round(p.x * 10), round(p.z * 10)) }
+  wilSay(g.i, {n: g.n + 1, t, x: X, d: round(wrapA(best) * 100), m: 1, dl: 0, tf: 0, D: 0, w: w ? w.id : -1, ...(hot ? {k: 1} : null), ...(g.hp ? {hp: g.hp} : null)});
 }
 /* when nobody has seen a kind for a while it wanders in again, out of sight, near where people are */
 function wilArrive(E, dt) {

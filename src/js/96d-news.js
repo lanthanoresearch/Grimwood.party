@@ -6,6 +6,26 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01i', date: '2027-01-01', title: 'Caves, a rifle and a moving moon', items: [
+    'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Hold aim and you look down its barrel, two and a half times nearer, with a dot. A quick tap on fire shoots without zooming. Zooming gives no light: night vision and heat vision work with it. Pick it in your loadout, or find one.',
+    'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',
+    'Toward the end it gets light in the east, and the sun comes up through the trees.',
+    'Now and then you come upon rock in the woods: a cave that goes back a little way, an arch, a table of rock, a narrow cleft, or slabs you can walk up from behind.',
+    'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
+    'They are on the map, and no tree grows out of a cliff any more.',
+    'Where people start: together as before, spread out, or super spread out. It is in Advanced options.',
+    'The Gatling gun can really be found now: it is out there two nights in five, much closer than before, and somebody has circled roughly where on the paper map. Body armour is circled too.',
+    'Legendary finds have one setting: off, very rare, rare, often or all. The Gatling gun can be switched off in the list of things to find, like the others.',
+    'Animals can be hurt and killed, by you and by the monster. Hurt, they run on, slower, and drip. Dead, they lie there, heavy, and can be shoved.',
+    'Deer sound better: light steps in the leaves instead of a thud.',
+    'The flying monster is offered a dive only on somebody it can really see, never on people hidden under the trees.',
+    'Knocked out of the sky, the flying monster tumbles and fights for the air by itself. From high enough it catches itself.',
+    'The count of people left never gives a kill away. For a while after something happens it glitches back and forth between the numbers it could be, and then it settles on the right one: for the people within seconds, for a monster more slowly.',
+    'Nothing else tells at once that somebody died either: an achievement for it shows up after your night.',
+    'A monster can pick up a body for about two minutes. After that it has gone cold, and can only be pushed about.',
+    'When you can only crawl, the screen says so for a moment, and then it is clear again.',
+    'Left-handed? There is a setting for it: everything you hold is in your other hand.'
+  ]},
   {id: '2027-01-01h', date: '2027-01-01', title: 'Much less lag', items: [
     'On a weak connection the game no longer falls further and further behind. Night vision, picking things up and everything else you do comes on at once, not half a minute later.',
     'When the one who hosts has a weak connection, the others no longer pay for it.',

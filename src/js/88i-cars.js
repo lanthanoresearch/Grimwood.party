@@ -34,7 +34,7 @@ const carsOf = () => PROPS.cars || (PROPS.cars = new Map());   /* the lists are 
 function carG(o) { const c = PROPS.cars && PROPS.cars.get(o); return c ? c.g : 0 }
 /* the picture of a car with this much gone, made once */
 function carDrawn(g, k = '') { let M = CAR_DRAW.get(k + g); if (!M) CAR_DRAW.set(k + g, M = (k ? vehMeshOf(k, g) : carMeshOf(g)).build()); return M }
-const propMesh = k => { const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); if (t[0] == 'f') return MS['p_' + k] || (MS['p_' + k] = fenceMesh(t == 'fenceB', +k.slice(i + 1) / 10).build());   /* a fence on a slope */ return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
+const propMesh = k => { if (PT[k.replace('~', '')]?.crag) return cragDraw(k); const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); if (t[0] == 'f') return MS['p_' + k] || (MS['p_' + k] = fenceMesh(t == 'fenceB', +k.slice(i + 1) / 10).build());   /* a fence on a slope */ return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
 /* where it stands, whichever of the two kinds it is */
 const carSpot = o => o.k ? {x: o.x, y: o.y, z: o.z, q: o.q, c: o.c, s: o.s, id: 70000 + o.id} : {x: o.x, y: o.h, z: o.z, q: qY(o.yaw), c: cos(o.yaw), s: sin(o.yaw), id: 90000 + (o.i + 40) * 97 + o.j};
 const carPack = () => [...carsOf()].filter(([, c]) => c.g).map(([o, c]) => [o.k ? o.id : [o.i, o.j], c.g]);

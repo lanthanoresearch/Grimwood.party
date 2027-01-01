@@ -48,7 +48,7 @@ if (P('smack')) {
   const s = J(`[[1,60],[2.6,200],[4,420]].map(([b,y])=>{__fl(b,y,9);let hit=0,g=9,k=0;__drive(260,i=>{if(wingOf(__m).hit)hit=1;if(i>200){g=min(g,domeGap(domeMid(__m)));k=max(k,domeGap(domeMid(__m)))}return{fd:[cos(b)*.9,0,sin(b)*.9],yaw:PI/2-b}},__m);return[hit,+g.toFixed(2),+k.toFixed(2)]})`);
   ok(s.every(q => !q[0] && q[1] > 1.2 && q[2] < 3.6), 'flown up to slowly it hangs there with its beak at the glass', s);
   const t = J(`[[30,0],[30,1],[14,1],[300,1]].map(([h,press])=>{let n=0,low=0;for(let k=0;k<24;k++){__fl(1,20,500);__m.pos[1]=terrainH(__m.pos[0],__m.pos[2])+h;shrikeSet(__m,{air:1});flyCrash(__m,9,[9,0,0]);let c=0;for(let i=0;i<900&&!c;i++){__drive(1,{q:press&&i%10==0?1:0},__m);if(wingOf(__m).air)c=1;else if(__m.ground)break}n+=c}return n})`);
-  ok(t[0] == 0 && t[1] > 8 && t[1] < 23 && t[2] < t[1] && t[3] > 21, `beating its wings as it falls: from 30 m it catches itself ${t[1]} times in 24, from 14 m ${t[2]}, from 300 m ${t[3]}; never without`, t);
+  ok(t[0] > 5 && t[1] >= t[0] && t[2] < t[1] && t[3] > 21, `beating its wings as it falls: from 30 m it catches itself ${t[1]} times in 24, from 14 m ${t[2]}, from 300 m ${t[3]}; without a press ${t[0]} (it fights for the air by itself: owner message 480)`, t);
 }
 if (P('claws')) {
   const c = J(`(()=>{domeLine();const o=[];for(const b of [.9,2.2,4.1]){const R=domeAt(b,-2),q=domeAt(b,2),y=terrainH(...R)+1.5,h=wallHit([R[0],y,R[1]],[q[0],y,q[1]]);o.push(h?[+h.t.toFixed(2),+(h.n[0]*cos(b)+h.n[2]*sin(b)).toFixed(1)]:0)}const k=domeAt(1,-9);return[o,wallHit([k[0]*.9,9,k[1]*.9],[k[0]*.91,9,k[1]*.91])]})()`);

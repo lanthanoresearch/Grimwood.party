@@ -48,7 +48,7 @@ const POSES = [null,
     const m = mix3(L, R, .5), o = C.i ? 1 : -1; return {t: add(m, add([C.fw[0] * (.0 + .012 * o), .055 + .012 * o, C.fw[2] * (.0 + .012 * o)], mul(C.lf, C.sg * .085))), p: C.dc(1, -.35, -.3), f: C.dw(-.72, -.30, .63), n: C.dw(-.62, C.i ? .30 : -.3, -.65), c: .45};
   }},
   {k: 'kneel', name: 'Kneel', b: C => ({st: 0, kn: 1, lean: .10, twist: -.06, roll: .025, fwd: .02, hp: -.08, ft: [[.05, .33, .06], [.02, -.43, .0]]}), a: C => {
-    if (C.held && C.kd != 'light') return POKE[C.kd] || C.kd == 'shotgun' ? {t: C.gr(.36, .20, C.kd == 'shotgun' ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: onEnd(C, C.kd == 'shotgun' ? .58 : .86)} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
+    if (C.held && C.kd != 'light') return POKE[C.kd] || LONGG[C.kd] ? {t: C.gr(.36, .20, LONGG[C.kd] ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: onEnd(C, LONGG[C.kd] ? .58 : .86)} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
     if (C.held) return null;
     if (C.i) return {t: C.pl(.245 + C.S, .985, .085 + C.F * .5), p: C.dc(.9, -.15, -.6), f: C.dw(-.16, -.92, .36), n: C.dw(-.95, -.05, -.25), c: .33};
     const K = C.P.knL; return K ? {t: add(K, [-C.fw[0] * .06, .11, -C.fw[2] * .06]), p: C.dc(1, -.4, -.5), f: C.dw(-.25, -.55, .80), n: C.dw(-.1, -.85, -.5), c: .25} : null;
@@ -111,8 +111,8 @@ const POSES = [null,
 ];
 /* what goes over a shoulder (how much higher than the least the hand is), and what one can lean on:
    [the hand's height over the ground, from there to its lower end, +1 its far end up or -1 down] */
-const SHOULDERED = {shotgun: .02, axe: .001, bat: .001, bar: .001, stick: .001, fork: .001, spear: .001, machete: .001};
-const LEANED = {shotgun: [.94, .25, 1], fork: [1.16, .75, 1], spear: [1.16, .85, 1], axe: [.79, .52, -1]};
+const SHOULDERED = {shotgun: .02, rifle: .02, axe: .001, bat: .001, bar: .001, stick: .001, fork: .001, spear: .001, machete: .001};
+const LEANED = {shotgun: [.94, .25, 1], rifle: [1.02, .25, 1], fork: [1.16, .75, 1], spear: [1.16, .85, 1], axe: [.79, .52, -1]};
 /* how far the hand goes along it so that its lower end stands on the ground, the hand at height y */
 const onEnd = (C, y) => { const L = LEANED[C.kd]; return L ? L[2] * (y * C.k - L[1] - .012) : 0 };
 const poseN = v => { v = Math.floor(+v); return v > 0 && v < POSES.length ? v : 0 };   // (what comes from somebody else is checked: 0 is no choice)
@@ -159,7 +159,7 @@ Rig.prototype.poseStep = function (e, dt, v, gy) {
   if (id != X.id || X.key != (e.psx && e.psx.key)) { if (id != X.id) X.t = 0; X.id = id; X.key = e.psx && e.psx.key; X.sw = 1 }
   X.t += dt * (.92 + .16 * (e.psx && e.psx.r || 0)); X.k = damp(X.k, id ? 1 : 0, 6, dt); X.gy = gy;   // (everybody at a pace of their own)
   if (X.ap !== e.ap) { X.ap = e.ap; const b = typeof buildOf == 'function' && e.ap ? buildOf(e.ap) : 0, ol = e.ap ? e.ap.ol | 0 : 0; X.lo = ol == 1 || ol == 6; X.bB = max(0, b) * .045 + (e.ap && e.ap.sx > .5 ? .012 : 0) + (HIPOL[ol] || 0) + (ol == 1 || ol == 6 ? .03 : 0); X.bF = hipR(0, b, ol) - HIPR[0]; X.bS = hipR(PI / 2, b, ol) - HIPR[6] }
-  const H = e.hold || [], busy = i => H[i] && H[i].r != 'off'; X.G = !busy(1) && (busy(0) || (e.psx && e.psx.r || 0) < .6) ? 1 : !busy(0) ? 0 : 1; X.T = H[1] && H[1].r == 'tool' ? 1 : 0; X.H = busy(1) ? 1 : 0; X.kd = H[X.H] ? H[X.H].k : '';
+  const H = e.hold || [], busy = i => H[i] && H[i].r != 'off', m = handI(e), o = 1 - m; X.G = !busy(m) && (busy(o) || (e.psx && e.psx.r || 0) < .6) ? m : !busy(o) ? o : m; X.T = H[1] && H[1].r == 'tool' ? 1 : 0; X.H = busy(m) ? m : o; X.kd = H[X.H] ? H[X.H].k : '';
   const D = POSES[id], C = D && this.P.Rc ? this.poseCtx(e, X, X.G) : null, b = C ? D.b(C) : {}; X.sit = D && D.seat; if (C) this.poseStand(X, b, C, dt);
   /* the body follows softly: it sets off and arrives with ease, quicker once it is in the pose (what sways or dances is kept up with) */
   for (const n of PXB) { const t = b[n] || 0, V = X.v || (X.v = {}); if (this.first) { X.b[n] = t; V[n] = 0; continue }
@@ -171,7 +171,7 @@ Rig.prototype.poseArm = function (e, i, sh, t, pole, grip, X, dt) {
   const P = this.P, Rc = P.Rc, D = POSES[X.id], C = D ? this.poseCtx(e, X, i) : null, q = D ? D.a(C) : null, sg = i ? -1 : 1, inv = m3t(Rc), S = X.A[i] || (X.A[i] = {u: 1, R: null, w: 0, sl: 0});
   let w = {t: q ? q.t : t, p: q ? q.p : pole, g: q ? q.g || null : grip}, R = q && q.f ? handR(i, q.f, q.n) : null;
   const own = (t, p, g) => ({t: m3v(inv, sub(t, P.che)), p: m3v(inv, p), g: g ? m3v(inv, g) : null});
-  if (X.sw) { S.u = this.first ? 1 : 0; S.o = S.last || own(P['wr' + (i ? 'R' : 'L')] || t, pole, grip); if (i == 0) X.sw = 0 }   // (out of no pose: from where the arm is)
+  if (X.sw) { S.u = this.first ? 1 : 0; S.o = S.last || own(P['wr' + (i ? 'R' : 'L')] || t, pole, grip); if (i == (this.armZ ?? 0)) X.sw = 0 }   // (out of no pose: from where the arm is)
   S.u = min(1, S.u + dt / ((i ? .56 : .64) + .36 * clamp((S.far || 0) / .8))); const u = smooth(0, 1, S.u);
   if (u < 1 && S.o) {
     const a = add(P.che, m3v(Rc, S.o.t)), far = clamp((S.far = dist(a, w.t)) * 1.6), arc = sin(PI * u) * far;
@@ -210,5 +210,5 @@ function poseHold(e, id) {
   if (put && K.tool) { e.tool = null; e.wt = K.tool; if (x && K.tool.k == 'rock') x.stuck = 'rock' }
   if (put == 'all' && K.lt) { e.lt = null; if (K.lt.k == 'torch') { if (x) x.stuck = 'torch' } else e.wt = {k: 'flash'} }
   refreshHold(e);
-  if (D && (D.one || D.fit) && (e.hold[0] || {}).r == 'off') e.hold[0] = null;   // the second hand lets go of a long thing
+  if (D && (D.one || D.fit)) e.hold = e.hold.map(h => h && h.r == 'off' ? null : h);   // the second hand lets go of a long thing
 }

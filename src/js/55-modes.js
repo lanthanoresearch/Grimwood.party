@@ -174,7 +174,7 @@ function modeStart(s) {
   if (noMon()) for (const x of G.mp.S) if (x.say) x.say = x.say.replace(/ It will hear (it|you)\./, '');
   /* the monsters start plenty far away (owner msg 88), each somewhere else */
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
-  for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
+  for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]); m.sp0 = [q[0], q[1]] /* (where it began: 55j) */ } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
   for (const e of G.ents) e.cold = e.frz = e.wet = e.wk = e.wkA = 0; coldFx(0);
 }
@@ -489,7 +489,7 @@ function modeNote(t, s = 5) { say(t, min(s, 6)) }
 function modeHud(dt) {
   let o = $('mobj');
   const me = G.me, M = modeOf(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md), st = !live ? '' : me.out ? 'out' : !alive(me) && comingBack(me) ? 'dead' : '';
-  if (paused && G.phase == 'play' && (modeHud.p = (modeHud.p || 0) + dt) > .5) { modeHud.p = 0; pauseInfo() }
+  if (paused && G.phase == 'play' && (modeHud.p = (modeHud.p || 0) + dt) > (ROUGH.g ? .07 : .5)/* (the count of people glitches: 88x) */) { modeHud.p = 0; pauseInfo() }
   if (!o) {
     if (!st) return;
     o = document.createElement('div'); o.id = 'mobj';
@@ -509,7 +509,7 @@ function pauseInfo() {
   const a = MODES[modeId()].n, b = modePause() + ' Nothing stops while you are in here.';
   const g = $('pgoal'), t = G.me ? G.me.out ? 'You got out. Wait for the others.' : goalOf(G.me) : ''; if (g.textContent != t) g.textContent = t;
   pcList();
-  if ($('pt').textContent != a) $('pt').textContent = a; if ($('pinfo').textContent != b) $('pinfo').textContent = b;
+  if ($('pt').textContent != a) $('pt').textContent = a; roughPut($('pinfo'), b);
   carryShow(G.me);
 }
 /* (the host) Hunt: a hit tells everyone where it is, now and then */
@@ -605,7 +605,7 @@ function modeClock() {
   if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the ' + (S.veh || 'truck') + ' leaves' : 'help comes');
   /* Hunt, the monster's own HUD: when it howls next (they will hear where it is) */
   const me = G.me, hn = id == 'hunt' && me && me.mon && G.md.hn && G.md.hn[me.id], hw = hn && hn > G.t ? 'Howl in ' + ceil(hn - G.t) + ' s · ' : '';
-  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? pubEndT() ? '' : lastLeft() + ' still standing' : pcS() ? pcCount() + (pcAir() ? ' delivered' : ' pieces') : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' && !(id == 'classic' && pubEndT()) ? ' · ' : '') + p }
+  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? pubEndT() ? '' : roughTxt(lastLeft(), 'still standing') : pcS() ? pcCount() + (pcAir() ? ' delivered' : ' pieces') : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' && !(id == 'classic' && pubEndT()) ? ' · ' : '') + p }
   const t = max(0, G.len - G.t), h = floor(t / 3600);
   return hw + (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
@@ -613,7 +613,7 @@ function modeClock() {
 function modePause() {
   const id = modeId(), H = hunters(), S = curStage(), alive_ = H.filter(alive).length, out = H.filter(h => h.out).length;
   let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : id == 'classic' && lastN() ? '' : pcS() ? pcCount() + (pcAir() ? ' delivered.' : ' pieces.') : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' objectives done.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
-  t += (t ? ' ' : '') + alive_ + ' of ' + H.length + ' people ' + (livesOn() ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
+  t += (t ? ' ' : '') + roughTxt(alive_, 'of ' + H.length + ' people', H.filter(h => alive(h) && (h.out || h.left)).length) + ' ' + (livesOn() ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
   if (G.me && !G.me.mon && !G.me.out && livesTxt(G.me)) t += ' You: ' + livesTxt(G.me) + '.';
   if (S && S.k != 'jobs' && G.me && !G.me.mon) { /* what is to be done now, all of it: never which way or how far */ const n = S.need > 1 && S.T ? G.md.d.filter(v => v == 1).length : 0; t = (S.say || '') + (n ? ' ' + n + ' of ' + S.need + ' so far.' : '') + ' ' + t }
   return t;

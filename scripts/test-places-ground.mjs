@@ -10,10 +10,10 @@ E(`globalThis.__land=(code,o)=>{chunks.clear();tiles.clear();GONE.clear();reseed
 const OLD = [['OLDA', 1, 2], ['OLDB', 3, 4], ['OLDC', 4, 3], ['OLDD', 2, 0], ['OLDE', 0, 1]], sums = OLD.map(j => { E(`__land('${j[0]}',${JSON.stringify(wood(j, 1))});0`); return E('__sum()') });
 if (process.argv[2] == 'sums') { console.log(JSON.stringify(sums)); process.exit(0) }
 /* (the same for mark 2, the first that stands on its ground: a page from Dec 31 in the lobby, and everybody makes its woods) */
-const two = OLD.map(j => { E(`__land('${j[0]}',${JSON.stringify(wood(j, 2))});0`); return E('__sum()') }), WAS2 = [1303775314,183916145,-378353571,2021159723,1439356061];
+const two = OLD.map(j => { E(`__land('${j[0]}',${JSON.stringify(wood(j, 2))});0`); return E('__sum()') }), WAS2 = [697439188,-1581754566,1903246891,2021159723,-1842089544] /* (new on Jan 1: rifles among the loot, and the legendary finds as one setting: without the finds the sums are what they were) */;
 if (process.argv[2] == 'sums2') { console.log(JSON.stringify(two)); process.exit(0) }
 ok(two.join() == WAS2.join(), `and with mark 2 what it was with that (${two})`);
-const WAS = [901870794,-2016954928,1070530678,-90845761,1713361196];
+const WAS = [1116283458,873854666,1218331856,-90845761,-859069931];
 ok(sums.join() == WAS.join(), `with the mark of before a wood is what it was, to the last thing (${sums})`);
 /* ---- every thing in every wood ---- */
 const J_ = jobsOf(2, [0, 2, 3], 'TG'), R = await groundRun(J_, 3), pl = R.filter(r => r[1]), th = R.filter(r => !r[1] && !/^item/.test(r[0])), it = R.filter(r => /^item/.test(r[0])), say = L => L.slice(0, 6).map(r => `; ${r[0]} at ${r[2]},${r[3]} in ${r[4]} over ${r[5]} (seed ${r[9]})`).join('');
@@ -30,5 +30,5 @@ ok(r.n > 3 && r.silo < .1, `${r.n} silos on level ground (at worst ${r.silo.toFi
 ok(r.off < r.all * .02 && !r.lit, `${r.off} of ${r.all} things left out where nothing could stand, and nothing of them stays (${r.lit})`);
 ok(!r.walk, `no bank round any of them that one cannot walk up (${r.walk})`); ok(r.led == r.ends, `every old trail still ends where it led to (${r.led} of ${r.ends})`);
 const m = J(`(()=>{const P0=LB.players,s0=LB.solo;LB.solo=false;const c=(...d)=>{LB.players=[{id:Net.id,pid:'me',name:'Me',ap:{},role:'h',dn:DENS_V},...d.map((dn,i)=>({id:'p'+i,pid:'p'+i,name:'P'+i,ap:{},role:'h',dn}))];return castNight().setup.opt.dens||0},r=[c(),c(3),c(3,2),c(3,1),c(3,undefined)];LB.players=P0;LB.solo=s0;return[r.join(),[{nb:2,dens:3},{nb:0,dens:3},{nb:2,dens:2},{nb:0,dens:2},{nb:2,dens:1},{nb:0,dens:1},{}].map(densNeed).join()]})()`);
-ok(m[0] == '3,3,2,1,0' && m[1] == '3,3,2,2,1,0,0', `the host marks the night with what every page there can make (${m[0]}), and a page that cannot make it waits for the next (${m[1]})`);
+ok(m[0] == '4,3,2,1,0' && m[1] == '3,3,2,2,1,0,0', `the host marks the night with what every page there can make (${m[0]}), and a page that cannot make it waits for the next (${m[1]})`);
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

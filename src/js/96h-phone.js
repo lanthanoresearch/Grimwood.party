@@ -159,7 +159,7 @@ function phDraw() {
     for (const l of lines) {
       if (l.sys) { L.append(el('p', 'phe sys', l.x)); last = ''; continue }
       const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-      if (!l.me && l.id != last) b.append(el('b', null, th ? l.name : chatName(l)));
+      if (!l.me && l.id != last) b.append(frName(el('b', null, th ? l.name : chatName(l)), th ? (frById(th) || {}).fc : chatWho(l.id).fc || l.fc));
       last = l.id;
       b.append(el('span', null, chatText(l)));
       if (l.st == 'err') { b.append(el('small', null, (l.err || 'Not sent.') + (l.net && DEV == 'touch' ? ' Tap to try again.' : ''))); if (l.net) b.dataset.again = l.n }
@@ -493,7 +493,7 @@ function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one with the
    tool, which is put away first (phAway; a long gun with it); never the one with the light. -1: no hand for it */
 function phHand(e) {
-  const h = e.hold || [], has = r => [1, 0].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
+  const h = e.hold || [], m = handI(e), has = r => [m, 1 - m].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
   return has('') ?? has('tool') ?? has('off') ?? -1;
 }
 /* is that hand free: no map held open, and what it held put away (11-rig: rig.phD 0 in the hand, 1 at the belt) */

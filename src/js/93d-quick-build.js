@@ -321,7 +321,7 @@ function qbButton() {
    where to start. Nothing covers the sliders, and it happens once ever. qb0: that first person, as they were (0: shown) */
 if (store.get('apw', null) == null && store.get('qb0', null) == null) store.set('qb0', JSON.stringify(ME.ap));
 function qbOffer() {
-  if (QB.first || store.get('qb0', 0) !== JSON.stringify(ME.ap)) return;
+  let p = store.get('qb0', 0); if (QB.first || !p) return; try { p = JSON.stringify(cleanAp({...JSON.parse(p), lh: ME.ap.lh})) } catch (e) { return } /* (kept by a page that knew less of a person) */ if (p !== JSON.stringify(ME.ap)) return;
   store.set('qb0', 0); QB.first = true; qbFirstOn();
 }
 function qbFirstOn() { const b = QB.btn; if (b && !b.classList.contains('first')) { b.classList.add('first'); b.append(el('i', null, 'Start here')) } }

@@ -153,7 +153,8 @@ const BELT_KIT = [null, 'tq', 'med', 'fkit', 'walkie'];
 /* sim item kinds by their CARRY name */
 const CARRY_TO = {flashlight: 'flash'};
 /* guns: how many they hold, how long between two shots (s), and what their ammo is called (ammo is found in the woods, below) */
-const GUNS = {revolver: {cap: 6, cd: .75, one: 'round', many: 'rounds'}, shotgun: {cap: 2, cd: 1.1, one: 'shell', many: 'shells'}};
+const GUNS = {revolver: {cap: 6, cd: .75, one: 'round', many: 'rounds'}, shotgun: {cap: 2, cd: 1.1, one: 'shell', many: 'shells'}, rifle: {cap: 5, cd: .95, one: 'round', many: 'rounds'}};
+const LONGG = {shotgun: 1, rifle: 1};   // held and aimed from the shoulder
 
 /* ---------- things found in the woods (owner: "ammo for every gun found in the world", "medical kits that treat but
    never refill life", "a heat decoy") ----------
@@ -162,16 +163,16 @@ const GUNS = {revolver: {cap: 6, cd: .75, one: 'round', many: 'rounds'}, shotgun
    drawn on the body), never into your hands. A first-aid kit treats every wound (bleeding stops), but life only comes
    back with rest (43-health). The heat decoy is carried in a hand like a torch and set up with some
    work: 39i-decoy. */
-const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rounds: 'rv', shells: 'sg'};
+const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun', rrounds: 'rifle'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rifle: 'rf', rounds: 'rv', shells: 'sg', rrounds: 'rf'};
 const PK_MAX = {med: 2, rv: 6, sg: 2, tq: 2};
-const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
+const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8], rrounds: [0, 3, 5, 10]};   // a box, by the host's Ammunition setting
 const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
 /* (39c amounts: None is none at all, also in the guns that lie about; otherwise a box is a normal one) */
 const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2, 0, 3);
 /* the gun of yours that takes these, wherever you carry it */
 const gunFor = (e, gun) => { const w = whereIs(e, gun); return w == null ? null : atPlace(e, w) };
 /* what still fits in the gun: nothing without the gun, never more than it holds */
-function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) : 0 }
+function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : k == 'rf' ? 'rifle' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) : 0 }
 /* nothing more of it fits (the take is not offered) */
 function beltFull(e, it) { if (it.k == 'fshell' || it.k == 'flare') return flareFull(e, it); if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; if (it.k == 'fkit') return kitFull(e); return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
 function beltTake(e, it) {
@@ -195,17 +196,17 @@ function gearItems(o) {
   o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;
   /* found guns hold what the Ammunition setting says: a revolver found in the woods is full (6) from Normal up (owner
      message 83: "revolvers start with 6 bullets instead of 3"; 20-world), half with Scarce, empty with None */
-  for (const i of ITEMS) if (GUNS[i.k]) i.ammo = min(GUNS[i.k].cap, i.k == 'revolver' ? [0, 3, 6, 6][a] : [0, 1, 2, 2][a]);
+  for (const i of ITEMS) if (GUNS[i.k]) i.ammo = min(GUNS[i.k].cap, i.k == 'revolver' ? [0, 3, 6, 6][a] : i.k == 'rifle' ? [0, 3, 5, 5][a] : [0, 1, 2, 2][a]);
   let id = 30000;
   const put = (r, k, x, z, y, ex) => { if (its[k] === false) return; const c = cos(r.yaw), s = sin(r.yaw); ITEMS.push({id: id++, k, p: [r.x + x * c + z * s, r.h + y, r.z - x * s + z * c], yaw: hsh(id, 3, 5) * TAU, ...ex}) };
   const box = (r, k, x, z, y) => { if (a > 0 && !gunsOff) put(r, k, x, z, y, {n: AMMO_N[k][a]}) };
   const ch = [0, .45, .7, .95][a];
   for (const r of REGL) {
     if (!r.S) continue; const q = k => hsh(r.i, r.j, 140 + k), inner = max(abs(r.i), abs(r.j)) == 1;
-    if (r.t == 'barn') { if (inner || q(1) < ch) box(r, 'shells', 3.1, -3.45, .52); if (q(2) < ch * .7) box(r, 'rounds', 2.65, -4.2, .52); if (q(3) < .45) put(r, 'med', 2.6, -3.0, .52); if (q(4) < .3) put(r, 'decoy', 3.15, -4.15, .52) }
+    if (r.t == 'barn') { if (inner || q(1) < ch) box(r, 'shells', 3.1, -3.45, .52); if (q(2) < ch * .7) box(r, 'rounds', 2.65, -4.2, .52); if (q(6) < ch * .6) box(r, 'rrounds', 3.3, -4.0, .52); if (q(3) < .45) put(r, 'med', 2.6, -3.0, .52); if (q(4) < .3) put(r, 'decoy', 3.15, -4.15, .52) }
     if (r.t == 'wreck') { if (q(1) < ch) box(r, 'rounds', -.2, -.25, .76); if (q(2) < .35) put(r, 'med', .1, -.5, .76) }
-    if (r.t == 'camp') { if (inner || q(1) < ch * .8) box(r, 'rounds', .6, .7, .08); if (q(2) < ch * .5) box(r, 'shells', -.7, .9, .08); if (q(3) < .4) put(r, 'med', -.6, .2, .08); if (q(4) < .35) put(r, 'decoy', 2.3, 1.5, .08) }
-    if (r.t == 'cabin') { if (q(1) < ch) box(r, 'shells', -1.75, -1.15, .79); if (q(2) < ch * .6) box(r, 'rounds', -1.85, -.45, .79); if (q(3) < .6) put(r, 'med', 1.75, -1.95, .58); if (q(4) < .25) put(r, 'decoy', -1.55, -1.75, .79) }
+    if (r.t == 'camp') { if (inner || q(1) < ch * .8) box(r, 'rounds', .6, .7, .08); if (q(2) < ch * .5) box(r, 'shells', -.7, .9, .08); if (q(6) < ch * .35) box(r, 'rrounds', -.3, 1.1, .08); if (q(3) < .4) put(r, 'med', -.6, .2, .08); if (q(4) < .35) put(r, 'decoy', 2.3, 1.5, .08) }
+    if (r.t == 'cabin') { if (q(1) < ch) box(r, 'shells', -1.75, -1.15, .79); if (q(2) < ch * .6) box(r, 'rounds', -1.85, -.45, .79); if (q(6) < ch * .6) box(r, 'rrounds', -1.6, -.75, .79); if (q(3) < .6) put(r, 'med', 1.75, -1.95, .58); if (q(4) < .25) put(r, 'decoy', -1.55, -1.75, .79) }
   }
   /* one pair of heat vision goggles in the whole woods, a good walk out, never where the night vision goggles are (20-world) */
   const far = REGL.filter(r => r.S && r.t != 'lamp' && hypot(r.x, r.z) > 200 && hypot(r.x, r.z) < 640).sort((p, q) => hsh(p.i, p.j, 90) - hsh(q.i, q.j, 90));
@@ -234,7 +235,7 @@ function gearMeshes() {
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
   const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
   tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
-  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes(), ...doingMeshes(), walkie: walkieMesh()};
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), rrounds: rifleRounds().build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes(), ...doingMeshes(), walkie: walkieMesh()};
 }
 
 /* what you carry out of sight, small in a corner while playing. Not what is in your hands, and never how many bullets

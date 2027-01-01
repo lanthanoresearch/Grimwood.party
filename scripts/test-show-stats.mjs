@@ -34,13 +34,13 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
   h.vel=[0,0,5];o.noise=noiseOf(h);h.vel=[0,0,0];
   /* the blow as you set out, with the gun still empty (you start with none to load it with): hit() below plays both */
   const g0=h.tool&&h.tool.ammo;o.ammo0=h.tool&&GUNS[h.tool.k]?g0:0;
-  const held=h.tool,hit=(d,gun)=>{m.pos=__at(d);m.state='ok';m.pain=0;m.life=1e6;h.pitch=gun?atan2(m.pos[1]+1.6-h.pos[1]-1.45,d):0;h.cd=0;h.en=enMax(h);h.anim={n:'swing',t:0,len:1};if(gun){h.tool.ammo=1;fire(h)}else{if(h.tool&&h.tool.k=='decoy')h.tool=null;else if(h.tool&&h.tool.ammo>0)throw Error('a gun you start with is loaded');melee(h);if(held){held.use=0;h.tool=held}}return 1e6-m.life};
+  const held=h.tool,hit=(d,gun)=>{m.pos=__at(d);m.state='ok';m.pain=0;m.life=1e6;h.pitch=gun?atan2(m.pos[1]+1.6-h.pos[1]-1.45,d):0;h.cd=0;h.en=enMax(h);h.anim={n:'swing',t:0,len:1};if(gun){h.tool.ammo=1;h.azT=1;h.aim=h.tool.k=='rifle'/* (through its glass) */;fire(h)}else{if(h.tool&&h.tool.k=='decoy')h.tool=null;else if(h.tool&&h.tool.ammo>0)throw Error('a gun you start with is loaded');melee(h);if(held){held.use=0;h.tool=held}}return 1e6-m.life};
   /* how hard on average, and from how far (the creature's own body, .75, taken off a swing) */
   const avg=gun=>{let s=0;for(let i=0;i<160;i++)s+=hit(1.8,gun);return s/160},reach=gun=>__far(d=>{for(let i=0;i<(gun?12:1);i++)if(hit(d,gun)>0)return true;return false},min(__clear,90));
   o.hit=avg(0);o.reach=reach(0)-.75;
   /* a gun loads itself from a full pouch, and then it shoots */
-  if(h.tool&&GUNS[h.tool.k]){beltTake(h,{id:9e6,k:h.tool.k=='shotgun'?'shells':'rounds',n:12,p:[...h.pos]});o.cap=h.tool.ammo}else o.cap=0;
-  o.shot=o.cap?avg(1):0;o.range=o.cap?reach(1):0;h.anim=null;h.cd=0;h.pitch=0;m.pos=__at(130);
+  if(h.tool&&GUNS[h.tool.k]){beltTake(h,{id:9e6,k:{shotgun:'shells',rifle:'rrounds'}[h.tool.k]||'rounds',n:12,p:[...h.pos]});o.cap=h.tool.ammo}else o.cap=0;
+  o.shot=o.cap?avg(1):0;o.range=o.cap?reach(1):0;o.clear=__far(d=>{const a=add(h.pos,[0,1.45,0]),q=add(__at(d),[0,1.6,0]);return solidRay(a,norm(sub(q,a)),d-1)==null},min(__clear,90));h.anim=null;h.cd=0;h.pitch=0;m.pos=__at(130);
   /* a bite to the head and one to the neck: how often something turns it aside */
   let n=0;for(let i=0;i<600;i++){h.scarfT=0;const hm=h.helm;setState(m,'kill');m.vic=h.id;m.kv=0;if(scarfSave(m,h))n++;h.helm=hm}o.bite=n/600;
   /* the same rake of the claws on them and on bare skin; and what rough ground does to the feet */
@@ -84,7 +84,7 @@ for (const f of FIELDS) {
     const says = (k, got, tol, what2) => check(Math.abs(s[k].v - got) <= tol, ` ${what}: ${what2} says ${s[k].v.toFixed(2)}, the woods say ${got.toFixed(2)}`);
     says('health', m.life, .01, 'Toughness'); says('stamina', m.stamina, .01, 'Stamina'); if (f.look) continue;
     says('mag', m.cap, 0, 'Gun holds'); says('glow', m.fuel / 60, .001, 'Light lasts');
-    says('hit', m.hit, s.hit.v * .06, 'Hit'); says('far', m.reach, .12, 'Reach'); says('shot', m.shot, s.shot.v * .06, 'Gun hit'); says('range', m.range, s.range.v * .05 + (s.range.v ? 1 : 0), 'Gun reach');
+    says('hit', m.hit, s.hit.v * .06, 'Hit'); says('far', m.reach, .12, 'Reach'); says('shot', m.shot, s.shot.v * .06, 'Gun hit'); if (!(s.range.v > m.clear && m.range >= m.clear - 1)) /* (further than the open line here, up to the first trunk or rise: all of that it does reach) */ says('range', m.range, s.range.v * .05 + (s.range.v ? 1 : 0), 'Gun reach (open line ' + m.clear.toFixed(1) + ')');
     if (held) says('from', s.from.v ? m.from : 0, 1.5, 'Light shows'); says('guard', J(`guardOf(${m.claw},${m.feet},${m.bite})`), 4, 'Protection');
     says('ties', m.bindN + (f.k == 'so' && i == 2 ? 3 : 0), 0, 'Bandages'); says('tie', m.bindT, .15, 'Bandage time'); says('lure', m.decoy / 60, .05, 'Decoy lasts');
   }

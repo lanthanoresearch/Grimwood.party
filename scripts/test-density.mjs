@@ -23,7 +23,7 @@ E(`globalThis.__land=(code,o,all)=>{chunks.clear();tiles.clear();GONE.clear();re
 const OLD = [['OLD1', {map: 0, nb: 4, nw: 4, na: 4, nm: 4, ng: 4, nl: 4, loot: 1, fg: true}], ['OLD2', {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, loot: 1, fg: true}], ['OLD3', {map: 2, nb: 3, nw: 1, na: 2, nm: 3, ng: 4, nl: 2}], ['OLD4', {map: 4, nb: 4, nw: 3, na: 3, nm: 3, ng: 3, nl: 3, loot: 1}], ['OLD5', {map: 3, nb: 0, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, loot: 1}], ['OLD6', {map: 2, obj: 3, amt: 3, ammo: 3}], ['DUSK7', {}]];
 const sums = OLD.map(([c, o]) => { E(`__land('${c}',${JSON.stringify(o)},1)`); return J('__sum()').join(' ') });
 if (process.argv[2] == 'sums') { console.log(JSON.stringify(sums)); process.exit(0) }
-const WAS = ['441 1685 379 1518523845', '441 897 271 -850908221', '441 934 436 -1789085630', '441 1140 1457 -211313502', '441 865 125 485361040', '441 980 299 2012494546', '441 912 253 -1981181944'];
+/* (new sums on Jan 1: the marksman rifle lies among the loot, 39c, and the Gatling gun is there in two nights of five, 39q; the land itself is the same) */ const WAS = ['441 1685 379 235118716', '441 897 271 923646910', '441 934 436 474753885', '441 1140 1457 180054223', '441 865 125 1649176365', '441 985 299 2094359131', '441 919 253 673268556'];
 OLD.forEach(([c, o], i) => ok(sums[i] == WAS[i], `without the mark, ${c} on ${LAND[o.map ?? 1]}: the wood it always was (${sums[i]})`));
 
 /* ---- with it ---- */
@@ -77,7 +77,7 @@ ok(!shut.length, `${doors} doors tried: all can be walked in at${shut.length ? '
 { const o = JSON.stringify(N(4, {map: 3})), a = (E(`__land('TWICE',${o},1)`), J('__sum()').join(' ')); E(`__land('OTHER',${JSON.stringify(N(2, {map: 1}))},1);for(let i=0;i<4;i++)chunk(i,2)`); E(`__land('TWICE',${o},1)`); const b = J('__sum()').join(' '); ok(a == b, `the same seed and amounts: the same woods (${a})`);
   ok(E(`new Set(REGL.map(r=>r.i+','+r.j)).size==REGL.length&&REGL.every(r=>reg(r.i,r.j)===r)&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'every place and every thing has a number of its own');
   const r = J(`(()=>{const P0=LB.players,o=SET.opt,s0=LB.solo;LB.solo=false;const c=P=>{LB.players=[{id:Net.id,pid:'me',name:'Me',ap:{},role:'h',dn:DENS_V},...P];return castNight().setup.opt.dens||0},p=(id,dn)=>({id,pid:id,name:id,ap:{},role:'h',dn});const r=[c([]),c([p('a',DENS_V)]),c([p('a',DENS_V),p('b')])];LB.players=P0;LB.solo=s0;return r})()`);
-  ok(r.join() == '3,3,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
+  ok(r.join() == '4,4,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
 
 /* ---- another browser works out sin, cos and the like with another last digit now and then: still the same woods ---- */
 { const cm = `JSON.stringify([REGL.map(r=>[r.t,r.x,r.z,r.lamp||0,r.smk||0]),PROPS.map(p=>[p.k,p.x,p.z]),ITEMS.map(i=>[i.id,i.k,i.p[0],i.p[2]])])`, W = [['LIBM1', 1, 4], ['LIBM2', 3, 2], ['LIBM3', 0, 3]];

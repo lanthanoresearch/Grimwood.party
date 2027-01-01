@@ -10,7 +10,7 @@ window.__hold=(I,t,f)=>{const h=G.me,n=Math.round(t*30);for(let i=0;i<n;i++){sim
 
 console.log('To start with');
 for (const k of NEW) check(J(`(()=>{const e=G.me,a=START_KIT.indexOf('${k}');if(a<0)return null;const w=e.ap;e.tool=e.lt=null;e.ap=wornAp(cleanAp({...AP0,st:a}));const kept=e.ap.st==a;giveStartKit(e);const t=e.tool;e.ap=w;return kept&&t&&t.k})()`) == k, `you can start with: ${k}, and are given it`);
-check(J(`START_KIT.length==APN.st.length+1&&START_KIT[APN.st.length]=='map'`), 'as many names as things to start with, and the map on the belt');
+check(J(`START_KIT.length==APN.st.length&&START_KIT[15]=='map'&&START_KIT[16]=='rifle'`), 'as many names as things to start with, and the map on the belt');
 check(J(`${JSON.stringify(NEW)}.every(k=>NAMES[k]&&WPN[k]&&THROWD[k]&&MON_MELEE[k]&&MON_THROW[k]&&ROD[k]&&CARRY[k]&&GRIPS[k]&&SWLEN[k])`), 'each has its numbers everywhere');
 
 /* every point of each shape is a real one: a single bad number and that part is not drawn (the bat's wood was missing) */

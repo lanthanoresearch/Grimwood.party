@@ -68,9 +68,9 @@ const mapNear = () => !!(G.me && G.me.fpv && G.me.rig && (G.me.rig.mpK || 0) > .
 const mapNearer = f => { gl.depthRange(0, MAP_NEAR); try { f() } finally { gl.depthRange(0, 1) } };
 /* from your own shoulder to your own eyes and back, whichever way you play: the view glides, it does not jump */
 const MAPV = {fp: 0, k: 0, off: [0, 0, 0], last: null};
-const fpNow = e => !!S.fp || mapUp(e) && e === G.me;
+const fpNow = e => !!S.fp || mapUp(e) && e === G.me || scopeUp(e);   // (aiming the rifle your eye is behind it: 40g)
 function mapEase(e, cam, dt) {
-  const fp = !S.fp && mapUp(e) ? 1 : 0; if (fp != MAPV.fp) { const o = MAPV.last && sub(MAPV.last, cam); MAPV.fp = fp; if (o && len(o) < 5) { MAPV.off = o; MAPV.k = 1 } }
+  const fp = !S.fp && (mapUp(e) || scopeUp(e)) ? 1 : 0; if (fp != MAPV.fp) { const o = MAPV.last && sub(MAPV.last, cam); MAPV.fp = fp; if (o && len(o) < 5) { MAPV.off = o; MAPV.k = 1 } }
   if (MAPV.k > 0) { MAPV.k = max(0, MAPV.k - dt / .3); cam = madd(cam, MAPV.off, smooth(0, 1, MAPV.k)); if (fp ? MAPV.k < .5 : MAPV.k > .5) CAMV.hide = e }
   MAPV.last = [...cam]; return cam;
 }
@@ -92,11 +92,13 @@ function mapTex() {
 }
 function mapUpload() {
   const t = MAPT.tex || (MAPT.tex = gl.createTexture()), n = MAPT.cv.width; let T = MAPT.top; if (!T || T.width != n) { T = MAPT.top = document.createElement('canvas'); T.width = T.height = n }
-  const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, nightPlaces(G.me));
+  const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, mapList());
   gl.activeTexture(gl.TEXTURE0 + 14); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, T);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); MAPT.wc = MAPT.for; MAPT.mk = mapMarks(); MAPT.n++;
 }
-const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',' + round(q.p[2]) + (q.done ? 'x' : '')).join();
+/* tonight's places, and what somebody pencilled in (39q) */
+const mapList = () => [...nightPlaces(G.me), ...rareMarks()];
+const mapMarks = () => mapList().map(q => q.k + q.w + round(q.p[0]) + ',' + round(q.p[2]) + (q.done ? 'x' : '')).join();
 /* by hand on the sheet: tonight's places, and in the corner what the night is about. Bigger than the land's own signs, so that it can be
    read off a sheet no wider than a phone */
 function mapJot(c, L) {

@@ -33,7 +33,7 @@ A.ev(`for(const o of G.ents)o.ai=null;0`);
 /* it changes on its own page: the same on the host's, at the same pace, into the same person */
 B.ev(`IN.e.q=1;0`); run(1.3); a = mon(A); b = mon(B); ok(a.fo && b.fo && a.fm > .3 && Math.abs(a.fm - b.fm) < .15, `the change runs on both pages alike (${a.fm}, ${b.fm})`, [a, b]);
 run(1.6); a = mon(A); b = mon(B); ok(a.as && b.as && a.fm == 1 && b.fm == 1 && a.dis && a.dis == b.dis, 'and it is the same person on both', [a, b]);
-let worst = 0; B.ev(`IN.d={fwd:1,run:1};IN.yaw=G.me.yaw;0`);
+let worst = 0; B.ev(`{/* (the way that nothing stands in) */const p=G.me.pos,o=[p[0],p[1]+1,p[2]];let b=-1,y=G.me.yaw;for(let k=0;k<32;k++){const w=k/32*TAU;let v=1e9;for(const s of [-.5,0,.5])v=min(v,solidRay([o[0]+cos(w)*s,o[1],o[2]-sin(w)*s],[sin(w),0,cos(w)],16)??16);v-=abs(terrainH(p[0]+sin(w)*10,p[2]+cos(w)*10)-p[1])*2;if(v>b){b=v;y=w}}IN.d={fwd:1,run:1};IN.yaw=y}0`);
 run(3, (g, i) => { if (g === B && i > 20) worst = Math.max(worst, far(mon(A), mon(B))) }); const sp = B.ev(`hypot(G.me.vel[0],G.me.vel[2])`), snaps = B.ev(`NSY.st.snap`);
 ok(sp > 2.2 && sp < 4.4 && worst < 1.6 && !snaps, `as a person it runs where its player runs it (${sp.toFixed(1)} m/s, at most ${worst.toFixed(2)} m between the pages, ${snaps} jumps)`);
 /* nothing on another page says so: no name, no mark, no beat, no eye */

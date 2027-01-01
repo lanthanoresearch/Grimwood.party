@@ -32,7 +32,7 @@ for (const [what, L, K] of [['head and face', cross({sg: 4, fg: 3, hat: 9, f: 10
 const N = clean({}); ok(N.hp == 1 && N.pg == 0 && N.st == 0 && !N.bo && !N.so, 'somebody new: a torch rather than their revolver, nothing on the belt', N);
 ok(!['op', 'bp'].some(k => k in N), 'no second list is kept for the coat or the belt');
 { const bad = J(`(()=>{const B=[];for(let i=0;i<4000;i++){const a=randAp(random,i&1),b=JSON.stringify(a);
-   if(!(a.hp==1||a.hp==2))B.push('no gun');if(JSON.stringify(cleanAp(JSON.parse(b)))!=b)B.push(['changes when cleaned again',b,cleanAp(JSON.parse(b))]);
+   if(!(a.hp==1||a.hp==2||a.hp==4))B.push('no gun');if(JSON.stringify(cleanAp(JSON.parse(b)))!=b)B.push(['changes when cleaned again',b,cleanAp(JSON.parse(b))]);
    if(a.sg&&a.hat||a.fg&&a.f&&![2,3,4,9].includes(a.f))B.push(['two of a kind',b]);
    for(const o of [{},{kit:1},{kit:5},{hunt:1}]){const w=wornAp(a,o),z=wornAp(cleanAp(JSON.parse(JSON.stringify(w))),o);if(JSON.stringify(z)!=JSON.stringify(w))B.push(['a worn look sent and worn again',o,w,z])}
    for(const [k,v] of Object.entries(a))if(APN[k]&&!APN[k][v])B.push([k,v])}return B.slice(0,3)})()`);
@@ -53,8 +53,8 @@ ok(!['op', 'bp'].some(k => k in N), 'no second list is kept for the coat or the 
 const kit = (a, o) => J(`(()=>{const e={...G.me,id:9000,ap:cleanAp(${JSON.stringify(a)})};giveStartKit(e,${JSON.stringify(o)});return{m:[e.lt&&e.lt.k,e.tool&&e.tool.k].filter(x=>x),so:(e.pk.tq|0)+'/'+(e.pk.med|0),hd:[e.helm&&e.helm.k,e.nvg&&e.nvg.k],bo:e.ap.bo,fg:e.pk.fg??null,hf:e.pk.hf|0,w:Object.fromEntries(['hat','sg','f','ol','top','sh','gl','sc','fg'].map(k=>[k,e.ap[k]]))}})()`);
 const ST = J('START_KIT'), HAND = k => ({flashlight: 'flash', none: undefined})[k] ?? (k == 'none' ? undefined : k); let bad = [];
 const RULES = [[{}, 'any'], [{kit: 0}, 'any'], [{kit: 4}, 'any'], [{kit: 1}, 'no'], [{kit: 2}, 'no'], [{kit: 3}, 'no'], [{kit: 5}, 'none']];
-for (const st of ST.keys()) if (st < 5 || st > 7 && st != 15) for (const hp of [1, 2]) for (const pg of [0, 1]) for (const [o, r] of RULES) for (const hunt of [0, 1]) {
-  const a = {st, hp, pg, so: 2, bo: st % 4, sg: 2, ol: 2, f: 0, fg: 1, gl: 1, sc: 1}, k = kit(a, {...o, hunt}), gun = [0, 'revolver', 'shotgun'][hp];
+for (const st of ST.keys()) if (st < 5 || st > 7 && st < 15) for (const hp of [1, 2, 4]) for (const pg of [0, 1]) for (const [o, r] of RULES) for (const hunt of [0, 1]) {
+  const a = {st, hp, pg, so: 2, bo: st % 4, sg: 2, ol: 2, f: 0, fg: 1, gl: 1, sc: 1}, k = kit(a, {...o, hunt}), gun = [0, 'revolver', 'shotgun', 0, 'rifle'][hp];
   const want = r == 'none' ? undefined : r == 'any' && (pg || hunt) ? gun : HAND(ST[st]);
   if (k.m.length > 1 || k.m[0] !== want) bad.push([ST[st], gun, pg, o, hunt, k.m]);
   if (r != 'none' && (k.so != '0/1' || k.hd.join() != 'helm,nvg' || k.bo != st % 4)) bad.push(['the belt and the head come along', o, k]);
@@ -88,22 +88,22 @@ const night = (mode, o) => { g.ev(`SET.mode='${mode}';SET.max=12;SET.fill=true;S
 
 /* ---- 5. a game's options from before, and saved setups ---- */
 { const r = J(`[undefined,0,1,2,3,4,5].map(k=>optNow({kit:k,fg:false,leg:k===undefined?undefined:k}))`);
-  ok(r.map(o => o.kit).join() == '0,0,1,1,1,0,5', 'old rules become the nearest one', r.map(o => o.kit)); ok(r.every(o => o.fg === true) && r.map(o => o.leg).join() == '1,0,1,2,3,4,1', 'the flare switch of old setups changes nothing; the Gatling gun keeps its choice', r.map(o => o.leg));
+  ok(r.map(o => o.kit).join() == '0,0,1,1,1,0,5', 'old rules become the nearest one', r.map(o => o.kit)); ok(r.every(o => o.fg === true) && r.map(o => o.leg).join() == '1,1,1,2,3,4,1' && r.map(o => (o.items || {}).lmg === false).join() == 'false,true,false,false,false,false,false', 'the flare switch of old setups changes nothing; how many legendary things keeps its choice; an old Gatling gun Off is that one switched off (owner message 479)', r.map(o => [o.leg, o.items]));
   g.ev(`SET.opt=optNow({kit:5,leg:4});window.__p=presetOf();SET.opt=optNow({});LB.host=true;try{presetLoad({n:'x',s:JSON.parse(JSON.stringify(window.__p))})}catch(e){}0`); ok(J('[SET.opt.kit,SET.opt.leg]').join() == '5,4', 'a saved setup keeps both', J('SET.opt')); ok(J('[lobCfg().opt.kit,lobCfg().opt.leg]').join() == '5,4', 'and they are sent to everybody in the lobby') }
 
 /* ---- 6. the Gatling gun ---- */
-{ const n = 20000, m = J(`(()=>{const s=SEED,R={};let diff=0,sent=0;for(let i=0;i<${n};i++){const c='g'+i;SEED=codeSeed(c);const was=hsh(SEED&4095,(SEED>>12)&4095,77)<MG.chance;for(const [v] of MG_ODDS)R[v]=(R[v]||0)+mgLuck({nb:2,na:2,leg:v});if(mgLuck({nb:2,na:2})!=was)diff++;SEED=s;if((legNow({nb:2,na:2,leg:1},c)==2)!=was)sent++}SEED=s;return{R,diff,sent}})()`), pc = v => +(100 * m.R[v] / n).toFixed(1);
+{ const n = 20000, m = J(`(()=>{const s=SEED,R={};let sent=0;for(let i=0;i<${n};i++){const c='g'+i;SEED=codeSeed(c);const was=mgLuck({nb:2,na:2});for(const [v] of MG_ODDS)R[v]=(R[v]||0)+mgLuck({nb:2,na:2,leg:v});SEED=s;if((legNow({nb:2,na:2,leg:1},c)==2)!=was)sent++}SEED=s;return{R,sent}})()`), pc = v => +(100 * m.R[v] / n).toFixed(1);
   console.log('       of', n, 'nights: ' + J('MG_ODDS').map(([v, , t]) => t + ' ' + pc(v) + '%').join(', '));
-  ok(m.R[0] === 0 && m.R[2] == n && m.R[3] > 0 && m.R[3] < m.R[1] * .5 && m.R[1] < m.R[4] * .4 && m.R[4] < n * .6, 'each step is plainly more often than the one before; Off is none, Always is all', m.R); ok(!m.diff && !m.sent, 'left alone it is there on exactly the nights it always was, and so says the setup that is sent', m);
+  ok(m.R[0] === 0 && m.R[2] == n && m.R[3] > 0 && m.R[3] < m.R[1] * .5 && m.R[1] < m.R[4] * .7 && m.R[1] > n * .3 && m.R[4] < n * .75, 'each step is plainly more often than the one before; Off is none, All is every night', m.R); ok(!m.sent, 'the setup that is sent says the same', m);
   const lies = (o, n) => J(`(()=>{const out=[];for(let i=0;i<${n};i++){SET.opt=optNow(${o});const s=castNight().setup;loadWorld(s.seed,s.opt);out.push([s.opt.leg,G.items.filter(x=>x.k=='lmg').length])}return out})()`);
-  const off = lies('{leg:0}', 2), on = lies('{leg:2}', 2), mid = lies('{leg:4}', 4); ok(off.every(x => x.join() == '0,0') && on.every(x => x.join() == '2,1') && mid.every(x => x.join() == '0,0' || x.join() == '2,1'), 'and it really lies in the woods, once, on those nights and on no other', {off, on, mid});
+  const off = lies('{leg:0,lg:1}', 2), on = lies('{leg:2}', 2), mid = lies('{leg:4}', 4); ok(off.every(x => x.join() == '0,0') && on.every(x => x.join() == '2,1') && mid.every(x => x.join() == '0,0' || x.join() == '2,1'), 'and it really lies in the woods, once, on those nights and on no other', {off, on, mid});
   ok(J(`(()=>{SET.opt=optNow({kit:1,leg:2});return castNight().setup.opt.leg})()`) == 2, '"No guns" is about the start only') }
 
 /* ---- 7. the screen ---- */
 { const T = J('CTABS.map(t=>t[0])'); ok(T[0] == 'name' && T.indexOf('points') == 2 && !T.includes('over') && T.length <= 12, 'Name is first and Points is an early page; Top and Over it are one', T); ok(J(`tabKeys('points')`).join() == J('FEATK').join() && !J(`tabKeys('body')`).some(k => J('FEATK').includes(k)), 'the points are on it, and only there');
   const F = J(`lookFields().filter(f=>f.type=='gear'||f.type=='pref').map(f=>[f.k,f.group,[...(f.list||f.opts.map((_,i)=>i)).map(i=>f.k+i),...(f.also?f.also[1].map(i=>f.also[0]+i):[]),...((f.more||[]).flatMap(([k,a])=>a.map(i=>k+i)))]])`), of = t => F.filter(f => f[1] == t).map(f => f[0]).join();
   ok(of('top') == 'top,ol' && of('head') == 'hat' && of('mask') == 'f,sc' && of('held') == 'pg,hp,st' && of('belt') == 'so,bo', 'one list per kind; two picks in the hands and which you prefer; two lists on the belt', F.map(f => f.slice(0, 2)));
-  const all = new Set(F.flatMap(f => f[2])), need = J(`[...APN.hat.map((_,i)=>'hat'+i),'sg2',...APN.f.map((_,i)=>'f'+i),'fg1','fg2',...APN.ol.map((_,i)=>'ol'+i),...APN.top.map((_,i)=>'top'+i),...APN.st.map((_,i)=>'st'+i).filter((_,i)=>i<5||i>7),'hp1','hp2',...APN.so.map((_,i)=>'so'+i),...APN.bo.map((_,i)=>'bo'+i),...APN.gl.map((_,i)=>'gl'+i),...APN.sh.map((_,i)=>'sh'+i)]`).filter(k => !all.has(k));
+  const all = new Set(F.flatMap(f => f[2])), need = J(`[...APN.hat.map((_,i)=>'hat'+i),'sg2',...APN.f.map((_,i)=>'f'+i),'fg1','fg2',...APN.ol.map((_,i)=>'ol'+i),...APN.top.map((_,i)=>'top'+i),...APN.st.map((_,i)=>'st'+i).filter((_,i)=>i<5||i>7&&i<15),'hp1','hp2','hp4',...APN.so.map((_,i)=>'so'+i),...APN.bo.map((_,i)=>'bo'+i),...APN.gl.map((_,i)=>'gl'+i),...APN.sh.map((_,i)=>'sh'+i)]`).filter(k => !all.has(k));
   ok(!need.length && !all.has('hp0'), 'everything there was to pick can still be picked, and there is no "no gun"', need) }
 
 /* ---- 8. words ---- */

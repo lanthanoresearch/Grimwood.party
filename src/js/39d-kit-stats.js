@@ -26,7 +26,7 @@ STAT_DEF.push(...KIT_STATS);
 const TIE_T = {own: 8.5, tq: 4.5, med: 5.5}, TIES = {own: 2, tq: 1, med: 4};
 /* what a swing with this (or with nothing) does to the creature, before strength; and how far a gun's shot counts */
 const hitMon = k => MON_MELEE[k] ?? WPN[k].d;
-const GUN_R = {revolver: 70, shotgun: 26};
+const GUN_R = {revolver: 70, shotgun: 26, rifle: 900};
 /* how far round a torch, and how far down a flashlight's beam, somebody can be made out by it (53-sense senseLight) */
 const LIGHT_R = {torch: 12, flash: 32};
 /* adds them to a person's stats (39-stats heroStats). kit: CARRY keys. The body counts here too: eyesight in how far you

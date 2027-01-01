@@ -426,7 +426,7 @@ function grabStep(m, a) {
   const H = a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
   /* never through a wall (its hands stop at it) */
   /* a body: it takes hold of it like of anybody (46g); what is not whole, or an AI over the dead, it wrenches at and lets drop (88o) */
-  if (H && !alive(H)) { if (a.t < at) return; a.hit = 1; const q = bodyMid(H); if ((a.bod || canStrike(m, H)) && dist2(q, m.pos) < MC.grabReach + .4 && monCanTouch(m, H)) { if (bodyWhole(H) && (a.bod || !m.ai || m.human)) bodySeize(m, H); else bodyWrench(m, H) } else emit('snd', {n: 'whoosh', p: m.pos, v: 1}); return }
+  if (H && !alive(H)) { if (a.t < at) return; a.hit = 1; const q = bodyMid(H); if ((a.bod || canStrike(m, H)) && dist2(q, m.pos) < MC.grabReach + .4 && monCanTouch(m, H)) { if (bodyFresh(H) && (a.bod || !m.ai || m.human)) bodySeize(m, H); else bodyWrench(m, H) } else emit('snd', {n: 'whoosh', p: m.pos, v: 1}); return }
   const near = H && alive(H) && H.state != 'held' && H.state != 'pinned' && !(H.grabT > G.t) && monCanTouch(m, H);
   if (!m.ground && a.t > .1 && near && dist(add(H.pos, [0, .9, 0]), add(m.pos, [0, 1.6, 0])) < MA.grabAir * (snapMul(m, H) > 1 ? 1.12 : 1)) { a.hit = 1; monSeize(m, H); return }
   if (a.t < at || !m.ground && a.t < .6) return;

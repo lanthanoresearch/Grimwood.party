@@ -86,7 +86,7 @@ function flareFire(e) {
   e.pk.fg--; e.cd = FLG.cd; e.rl = 0; e.fgT = fgN(e) ? 0 : 1.6; e.anim = {n: 'shot', t: 0, len: .5}; if (!e.at) e.yaw = e.look; e.aim = true;
   const o = add(e.pos, [0, e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]), s = .012 + shakeAim(e) * .6, a = norm(add(aimFrom(e, o), [(random() - .5) * s, (random() - .5) * s, (random() - .5) * s]));
   /* out of the barrel, to where the eye aims; with the barrel in a wall, from the eye */
-  const W = e.rig && e.rig.w, i = okL(e, 1) ? 'R' : 'L', H = W && W['ha' + i]; let p = madd(o, a, .6);
+  const W = e.rig && e.rig.w, i = workI(e) ? 'R' : 'L', H = W && W['ha' + i]; let p = madd(o, a, .6);
   if (H && dist(H, o) < 1.4) { const q = madd(H, a, .3), v = sub(q, o), l = len(v), w = l > .05 ? solidRay(o, mul(v, 1 / l), l) : null; if (w == null || w > l) p = q }
   const d = norm(sub(madd(o, a, 45), p));
   flareLaunch(p, d, e.id); flareNews(e.pos, 'fgun', 420);
@@ -126,6 +126,7 @@ function flareStep(dt) {
       for (const m of monsters()) if (alive(m)) { const as = skinIs(m), [q, tt] = raySeg(a, d, ...(as ? [add(m.pos, [0, .5, 0]), add(m.pos, [0, 1.7, 0])] : monCol(m))); if (q < (as ? .45 : .7) && tt >= 0 && tt < ht) { hit = {m}; ht = tt } }
       const by = G.ents.find(x => x.id == f.id);
       if (by && ffOn()) { const h = shotHit(by, a, d, ht, 0); if (h && h.t < ht) { hit = h; ht = h.t } }
+      { const wa = wilRay(a, d, ht, .08); if (wa) { f.hit = 1; emit('snd', {n: 'thud', p: wa.p, v: .7}); wilHurt(wa, 45, by, d); flareSeg(f, 0, wa.p, [-d[0] * 3, 2.2, -d[2] * 3], 17, G.t + FLG.low - 2); continue } }   // an animal (88w)
       if (hit) {
         f.hit = 1; const p = madd(a, d, ht);
         if (hit.m) flareBurn(hit.m, by); else { friendly(by, hit.h); hit.h.killer = by.id; hit.h.fallK = mul(d, 1.6); blowTo(hit.h, FLG.hurt * (hit.part == 'head' ? 1.4 : 1), by, 'burn') }
@@ -192,8 +193,8 @@ function flareLies(it, dt) { if (it.k == 'flare' && it.lit) { it.fuel -= dt; if 
 /* ---------- the wire ----------
    A page from before the flares gets things it knows: a hand flare as a torch, a flare shell as shotgun shells, each with a
    mark by which a page of today turns it back (70-net itWire, putItem). */
-function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } else if (o.k == 'walkie') { o.k = 'tq'; o.wk = 1 } else if (o.k == 'armor') { o.k = 'helm'; o.am = 1 } else if (o.k == 'duo') { o.k = 'nvg'; o.du = 1 } /* (39q) */ return o }
-function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } else if (v && v.wk && v.k == 'tq') { v.k = 'walkie'; delete v.wk } else if (v && v.am && v.k == 'helm') { v.k = 'armor'; delete v.am } else if (v && v.du && v.k == 'nvg') { v.k = 'duo'; delete v.du } return v }
+function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } else if (o.k == 'walkie') { o.k = 'tq'; o.wk = 1 } else if (o.k == 'armor') { o.k = 'helm'; o.am = 1 } else if (o.k == 'duo') { o.k = 'nvg'; o.du = 1 } else if (o.k == 'rifle') { o.k = 'shotgun'; o.rf = 1 } else if (o.k == 'rrounds') { o.k = 'shells'; o.rf = 1 } /* (39q) */ return o }
+function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } else if (v && v.wk && v.k == 'tq') { v.k = 'walkie'; delete v.wk } else if (v && v.am && v.k == 'helm') { v.k = 'armor'; delete v.am } else if (v && v.du && v.k == 'nvg') { v.k = 'duo'; delete v.du } else if (v && v.rf && (v.k == 'shotgun' || v.k == 'shells')) { v.k = v.k == 'shells' ? 'rrounds' : 'rifle'; delete v.rf } return v }
 const flarePack = () => skyFlares().map(f => [f.u, f.id, f.t, f.w, f.end, f.S]);
 function flareUnpack(L) { skyFlares().length = 0; if (Array.isArray(L)) for (const a of L) if (Array.isArray(a) && Array.isArray(a[5]) && a[5].length) skyFlares().push({u: a[0], id: a[1], t: a[2], w: a[3] || [0, 0], end: a[4] || 0, S: a[5], nb: 5, roof: 0}) }
 /* the events: one shot, one turning somewhere, one struck (85 fxHook). Your own come at once, a moment before the clock of

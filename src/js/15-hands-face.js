@@ -39,7 +39,7 @@ Rig.prototype.fingers = function (e, dt) {
     if (e.cut && e.cut[s]) g = .5;
     /* reaching for something: open, then close on it */
     const A = e.act;
-    if (A && A.k == 'take' && s == (A.w ?? 1)) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
+    if (A && A.k == 'take' && s == (A.w ?? handI(e))) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
     if (e.use && e.use.k == 'branch' && !role) g = .2 + .7 * smooth(.25, .5, e.use.t || 0);
     if (a.n == 'claw' || (a.n == 'stab' && !role)) g = .95;
     const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }

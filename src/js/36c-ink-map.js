@@ -205,10 +205,18 @@ function* inkGen(c, V, u = 1) {
 /* beside a house or a camp? (no trees over it) */
 const regAt = (x, z, m) => { if (XS.on) return sitesAt(x, z).find(r => !r.gn && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) || null;/* (places everywhere: 20c) */ const i = round(x / REG), j = round(z / REG); for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) { const r = reg(a, b); if (r && r.S && hypot(x - r.x, z - r.z - m * .35) < (HOUSE[r.t] ? HOUSE[r.t].l : 3) + m) return r } return null };
 /* the landmarks worth a sign, of everything that stands about: its half sizes in metres, 0 for a round one */
-const INK_MARK = {silo: [2.6, 0], tractor: [.9, 1.5], pickup: [1, 2.3], wagon: [1, 2], car: [1, 2.2], carFlip: [1, 2.2], outhouse: [.8, .8], stand: [1, 1], tower: [2.5, 2.5], well: [1, 0], fence: [1.7, 0], fenceB: [1.7, 0]};
+const INK_MARK = {silo: [2.6, 0], tractor: [.9, 1.5], pickup: [1, 2.3], wagon: [1, 2], car: [1, 2.2], carFlip: [1, 2.2], outhouse: [.8, .8], stand: [1, 1], tower: [2.5, 2.5], well: [1, 0], fence: [1.7, 0], fenceB: [1.7, 0], den: [6, 0], crack: [4, 0], arch: [6.5, 0], pillar: [3.4, 0], cleft: [7, 0], slabs: [7, 0]};
 function inkThing(c, x, y, yaw, k, u, kind, hs) {
   if (kind == 'fence' || kind == 'fenceB') {/* a rail with its posts: lengths in a row make one line. (a broken length: only the posts) */
     const l = 1.75 * k, dx = cos(yaw) * l, dy = -sin(yaw) * l, p = 1.7 * u; c.beginPath(); if (kind == 'fence') { c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy) } if (l > 2 * u || (hs ?? hsh(x | 0, y | 0, 3)) < .5) { c.moveTo(x - dy / l * p, y + dx / l * p); c.lineTo(x + dy / l * p, y - dx / l * p) } c.lineWidth = .7 * u; c.stroke(); return;
+  }
+  if (CRAG[kind]) {/* rock (22i): a crooked outline with its shaded side hatched; a cave shows its black mouth, a way through stays open */
+    const w = max(INK_MARK[kind][0] * k, 2.6 * u), S = CRAG[kind], P = []; for (let i = 0; i <= 9; i++) { const q = i % 9, A = q / 9 * TAU, r = w * (.8 + .34 * frac(sin(q * 7.3 + S.seed) * 43.7)); P.push(sin(A) * r, cos(A) * r) }
+    c.save(); c.translate(x, y); c.rotate(-yaw); inkCut(c, () => { c.beginPath(); for (let i = 0; i < P.length; i += 2) c.lineTo(P[i], P[i + 1]); c.lineWidth = 2.5 * u; c.stroke(); c.fill() });
+    inkFill(c, () => { inkPen(c, P, 1.15 * u, 0, 0, S.seed); for (let i = 0; i < 4; i++) { const q = (i - 1.2) * w * .36; inkPen(c, [q + w * .05, -w * .62, q + w * .34, -w * .12], .7 * u) } });
+    if (kind == 'den' || kind == 'crack') { const m = w * (kind == 'den' ? .46 : .3); c.beginPath(); c.arc(0, w * .82, m, PI, TAU); c.fill() }
+    else if (S.ends) inkCut(c, () => { c.beginPath(); c.moveTo(0, -w * 1.15); c.lineTo(0, w * 1.15); c.lineWidth = max(1.3 * u, w * .22); c.stroke() });
+    c.restore(); return;
   }
   const [a, b] = INK_MARK[kind], w = max(a * k, (kind == 'silo' ? 3.4 : b ? 1.7 : 2) * u), l = b && w * b / a;
   c.save(); c.translate(x, y); c.rotate(-yaw); const box = f => { c.beginPath(); b ? c.rect(-w * f, -l * f, 2 * w * f, 2 * l * f) : c.arc(0, 0, w * f, 0, TAU) };

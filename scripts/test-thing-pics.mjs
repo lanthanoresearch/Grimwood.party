@@ -33,5 +33,5 @@ const on = k => F.find(f => f.k == k);
 const has = (k, L) => L.every(x => on(k).C.some(c => c.pic == x));
 check(on('f').g == 'mask' && has('f', ['nvg', 'thg']) && !has('f', ['f2', 'f3', 'f4', 'f9']), 'night vision and heat goggles are in the list with the masks and glasses, not the whole-head masks');
 check(on('hat').g == 'head' && has('hat', ['helm', 'hat1', 'f2', 'f3', 'f4', 'f9']) && !has('hat', ['nvg']), 'the helmet and the whole-head masks are in the list with the hats, and no goggles there');
-check(on('ol').g == 'top' && has('ol', ['ol2', 'ol6']) && has('bo', ['flaregun', 'flare', 'decoy']) && !has('st', ['decoy']) && on('hp').C.map(c => c.pic).join() == 'revolver,shotgun', 'the ghillie suit and the cloak with the coats, three things to pull out on the belt, two guns');
+check(on('ol').g == 'top' && has('ol', ['ol2', 'ol6']) && has('bo', ['flaregun', 'flare', 'decoy']) && !has('st', ['decoy']) && on('hp').C.map(c => c.pic).join() == 'revolver,shotgun,rifle', 'the ghillie suit and the cloak with the coats, three things to pull out on the belt, three guns');
 await G.close(); console.log(fails ? `FAILED (${fails})` : 'all ok'); process.exit(fails ? 1 : 0);

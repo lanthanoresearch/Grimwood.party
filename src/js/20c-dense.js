@@ -11,7 +11,7 @@
    The host marks the night (opt.dens, castNight 94). A night without the mark is made exactly as it always was: nothing here runs. */
 /* the mark of a night's woods (opt.dens). 3: the land itself is the same at every amount (20g-same-land); 2: everything stands on its ground (22g);
    1: more places (this file), as pages from before make them. densOn: which of them a night is, 0 for none of it */
-const DENS_V = 3, densOn = o => !amtOn(o) ? 0 : o.dens >= 3 ? o.dens : o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
+const DENS_V = 4 /* 4: with rock formations and caves (22i) */, densOn = o => !amtOn(o) ? 0 : o.dens >= 3 ? o.dens : o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
 /* which mark a page must know to make these woods */
 const densNeed = o => o && o.dens >= 2 ? o.dens : densOn(o) ? 1 : 0;
 /* at None, Few, Normal, Many, A lot.  b: metres to the nearest building, on average over the woods; p: to the nearest place of any kind;
