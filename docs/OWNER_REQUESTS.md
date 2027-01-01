@@ -1187,3 +1187,8 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > It shouldnt camp an area after rescuing a person or 2, and flares should be the only reliable way to get rescued.
 > And the monsters on the ground can camp the flares. Its realistic and right. But that doesn't trap everyone. If its being camped, the helicopter can go search the woods or soemthing. The only deterant is the wind and the flying monster.
+
+**412.** (Jan 1, about 12:25 AM Central, while update 3 was in its last tests)
+
+> Make sure objectives, you have to retrieve the peices and return them to any of 5 drop off points around the map. The drop off points should be like red flares and quickly a helicopter lowers a thing for you to put it in. Then pulls it up and flies off to check the other flare areas. In this mode it doesn't check woods, it wants peices so it only knows to check the drop points. And keep it 1 to 8 objectives. Its still 2 steps at a minimum.
+> You can collect 1 peice and drop it off, or multiple and drop them all off at once. But if someone dies, the peices are there and theres no flare to tell you where to retrieve it.
