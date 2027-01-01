@@ -1453,3 +1453,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **471.** (Jan 1, 12:35 PM Central)
 
 > And you can glitch out the customization and use a gas mask, nightvission and helmet all at once.
+
+**472.** (Jan 1, 12:45 PM Central; right after 471, about the customization glitch)
+
+> And lag and glitches

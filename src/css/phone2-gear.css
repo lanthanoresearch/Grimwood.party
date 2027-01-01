@@ -26,7 +26,7 @@
  .st .sb0{background:rgba(236,229,214,.6)}.st.good .sb1{color:var(--good)}.st.bad .sb1{color:var(--bad)}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .cfw{font-size:12px}
+ .cfw{font-size:11.5px}
  .kc,.kc.wc{min-height:42px;padding:5px 9px}.kc b{font-size:15px}.kc svg{width:21px;height:21px}
 }
 @media(max-aspect-ratio:4/5){
@@ -56,12 +56,12 @@
 .tpic.worn canvas{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent);mask-image:radial-gradient(closest-side,#000 68%,transparent)}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  /* sideways on a phone: a whole list in sight at once */
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:12px}.kc .bar{width:23px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.kc .bar{width:23px}
  .kit .cfh{min-height:16px}.gear .kc.pf[aria-checked=true]::after{width:18px;height:17px;background-size:12px}
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:12px;letter-spacing:-.04em}}
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:12px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gear .cfh{gap:4px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:8.6px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gear .cfh{gap:4px}}
 @media(max-aspect-ratio:4/5){
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.kc .bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
