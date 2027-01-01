@@ -60,7 +60,7 @@
 - Every browser works out sin, cos and the like with its own last digit: with those digits shaken in a second copy of the game, three woods
   came out the same to the centimetre (checked in test-density), so players on different phones share one wood.
 
-## Everything stands on its ground (owner message 390: "a whole camp and stuff is into the ground because the ground is a hill"): 22g-stand.js
+## Everything stands on its ground (owner, Dec 31: "a whole camp and stuff is into the ground because the ground is a hill"): 22g-stand.js
 - Cause: the ground of every place is levelled (siteH), but for a camp, lamp or wreck of the 150 m regions on a hillside densePlaces chose
   no level ground at all when the slope round it could not have been walked up. It was drawn flat all the same: up to 3.9 m in the hill.
   Woodpiles had no lie of their own, silos stood on the lowest ground under them, crates hung over the edge of a slope.
