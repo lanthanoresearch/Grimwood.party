@@ -5,7 +5,7 @@
    The times and numbers of its blows are here. Which movement shows each of them is said by the file that has the movements, so that a
    blow never asks for one that is not there. */
 for (const k in MFIGHT) MFIGHT[k][3] = {...MFIGHT[k][0]};
-Object.assign(MFIGHT.claw[3], {from: .24, at: ['che', 'che', 'nec'], t0: [0, .04, .04], chain: [.42, .42, .74], len: [.7, .7, .98], kn: [.45, .5, .9], D: [.72, .72, 1.05]});
+Object.assign(MFIGHT.claw[3], {from: .24, at: ['che', 'che', 'nec'], t0: [0, .04, .04], chain: [.42, .42, .74], len: [.7, .7, .98], kn: [.6, .6, 1.25], D: [.72, .72, 1.05]});
 MFIGHT.hit[3] = {snd: ['tear', 'stab'], v: .8, stop: .03};
 Object.assign(MON_DIE, {sky: 'Crushed from the sky', dropped: 'Dropped from the sky', peck: 'Pecked to death', wing: 'Slashed by its wings'});
 { const f = mfHow; mfHow = (m, how) => isShrike(m) ? ({claw: 'wing', backhand: 'peck'}[how] || how) : f(m, how) }

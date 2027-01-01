@@ -45,7 +45,7 @@ What every kind has already is used as it is: speed and climb `m.vel` (climb is 
 On the wire: `wg` in its snapshot (packEnt), nothing on foot, one number in the air, `[number, from, at]` in a fall: 2 to 12 characters, only when it changes. A new field goes into this table first.
 Only one of `dive`, `stun`, `hit`, `perch` at a time. Everything is 0 when it dies, swims or climbs.
 
-Its numbers: `MTYPES[3]`, and `fly` in it (metres, seconds): run 10.7, walk 5.5, up 5.5, down 7, drift .5, off .7, land .5, high 45, dive 30, crush [3, 20], miss 1.6, hurt [34, 88], hit 1.1, struck 50, carry (run 5.2, up 3, high 8, t 7).
+Its numbers: `MTYPES[3]`, and `fly` in it (metres, seconds): run 22 (an AI one between the trees: low 10.7), walk 5.5, up 5.5, down 7, drift .5, off .7, land .5, high 45, dive 30, crush [3, 20], miss 1.6, hurt [34, 88], hit 1.1, struck 50, carry (run 5.2, up 3, high 8, t 7).
 
 **Blows**: `MFIGHT` (46e) has a column for it in 46f. Times and numbers there are the rules' (start: `claw` from .24, len .7, chain .42; the third in a row is the peck). The body says which movement shows
 a blow: it adds its movements to `FMOV` in its own file and then sets `MFIGHT.claw[3].mv` and so on, so nobody asks for a movement that is not there. `m.anim.n` keeps the names there are (claw, grab, lift, slam, stomp, ...):

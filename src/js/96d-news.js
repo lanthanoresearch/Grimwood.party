@@ -6,6 +6,16 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01b', date: '2027-01-01', title: 'Monsters with real power', items: [
+    'Every monster hits with real power: whoever runs and is struck goes flying. The Beast hits hardest and throws farthest. Each of the others has its own strength.',
+    'Even looking like a person, the Skinwalker hits harder than anybody and throws people a few feet.',
+    'The faster a monster comes at you, the harder it hits.',
+    'Every step a monster takes on somebody lying down crushes them, also when it turns on the spot.',
+    'Nothing tells a monster that somebody is dead any more. It has to decide for itself whether to go on or to leave.',
+    'The Shrike flies twice as fast at full speed. Slowly it hovers as before.',
+    'The Pale One only clicks when you press the button. Its clicks are sharper, and what they show is gone sooner. Without a click it is silent, and nearly blind.',
+    'The Get up button is gone while your legs or arms cannot lift you.'
+  ]},
   {id: '2027-01-01', date: '2027-01-01', title: 'The Shrike flies for real', items: [
     'Playing the Shrike, you fly where you look: no more buttons for up and down. Its ability beats its wings, to climb and go faster. Attack dives at your dot.',
     'Fly into a tree, a wall or the ground at full speed and the Shrike wipes out: it is hurt and dazed. Slow down to land. A dive that ends on its feet does no harm.',

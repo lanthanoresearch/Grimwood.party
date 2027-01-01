@@ -5,7 +5,7 @@
    own way: add its column here, and its movements to FMOV.
    0 The Beast: the huge ape. Its movements are in the rig itself (11-rig), its times and numbers in MC (46c).
    2 The Skinwalker has no column yet: as itself it fights as the Beast does, with the arms its own rig gives it (11g); as a person
-     it does not come here at all, it hits as people do (53e-skin-form).
+     it does not come here at all, it hits as people do, only harder (53e-skin-form).
    1 The Pale One: starved, long-armed, sudden. It coils, whips, and is dead still. It is never a weight coming down on them: it
      slashes with stretched fingers, springs on them with all fours, crouches over whoever is down, clings and bites.
    Only the movement, the times and the sound are the kind's; on the wire an attack keeps the name it always had, so a page of
@@ -16,7 +16,7 @@ const MFIGHT = {
   claw: [{from: .26, at: ['che', 'che', 'che'], t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35], D: [1, 1, 1]},
     /* the three together last as long as the Beast's three and take as much, but the first two come quick and only stagger;
        after the third it is still for a moment */
-    {mv: ['rise', 'face', 'rake'], t0: [0, .06, .04], chain: [.5, .5, .9], len: [.86, .86, 1.12], kn: [.5, .42, 1.05], D: [.88, .74, .76], from: .36, at: ['che', 'nec', 'nec']}],
+    {mv: ['rise', 'face', 'rake'], t0: [0, .06, .04], chain: [.5, .5, .9], len: [.86, .86, 1.12], kn: [.6, .6, 1.3], D: [.88, .74, .76], from: .36, at: ['che', 'nec', 'nec']}],
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */

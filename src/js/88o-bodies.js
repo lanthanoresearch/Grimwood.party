@@ -4,8 +4,9 @@
    struck often enough comes off. Nobody gains anything by it. AI people leave the dead alone; an AI monster cannot tell (50d-over-the-dead).
    Host: bodyStruck. Every page: the event 'bhit' (blood, and the push on that page's own rag body). */
 const BODY = {limb: 55, head: 130, r: .62};
-/* a body that lies somewhere it can be reached */
-const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && (h.deadT || 0) > .5 && !(h.under > .6) && !rimOver(h.pos);
+/* a body that lies somewhere it can be reached: from the very moment they die, or the dot would let go of them for half a second and
+   say so (owner message 429) */
+const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && !(h.under > .6) && !rimOver(h.pos);
 /* may this one strike that one: the living always, a body only by somebody's own hand, or by an AI
    monster that has not had enough of it (50d) */
 const canStrike = (by, h) => alive(h) || (!by.ai || by.human || by.ai.mu && by.ai.mu.h === h) && bodyThere(h);

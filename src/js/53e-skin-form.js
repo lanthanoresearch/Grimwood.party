@@ -16,6 +16,8 @@ const SKW = {
   stop: .6,     // seconds a blow holds up the change back into itself
   wait: 2,      // seconds after a blow before it can take a person's shape again
   hum: [40, 45], // as a person: seconds from one hum or call to the next, at least and up to so many more
+  hit: 1.9,     // how much harder than a person it hits while it looks like one
+  toss: 3.2,    // and how fast whoever it throws goes, m/s
   life: 66      // a person this well neither limps nor drags: what every rule for people is told about its health, at least
 };
 /* the things it picks up as a person: only what one hits with or throws, never a gun */
@@ -198,7 +200,11 @@ function skinInteract(p) {
 for (const k of ['none', ...SKW_HOLD]) MON_DIE['sk_' + k] = k == 'none' ? 'Beaten to death' : 'Struck down with ' + (k == 'axe' ? 'an ' : 'a ') + NAMES[k];
 function skinBlow(p) {
   const m = p.of, t = p.tool, k = t && WPN[t.k] ? t.k : 'none', W = WPN[k], f = dirOf(aimYaw(p)), H = meleePick(p, W); if (!H) return;
-  H.fallK = mul(f, 1.6); emit('snd', {n: EDGED[k] ? 'stab' : 'thud', p: H.pos}); blowTo(H, W.d * 1.25, m, 'sk_' + k); if (alive(H) && BONEBR[k] && random() < .4) breakLimb(H, floor(random() * 4));
+  H.fallK = mul(f, 1.6); const ran = hypot(H.vel[0], H.vel[2]) > 2.8 || (H.skB || 0) > G.t;
+  emit('snd', {n: EDGED[k] ? 'stab' : 'thud', p: H.pos}); blowTo(H, W.d * SKW.hit, m, 'sk_' + k);
+  /* there is more behind it than a person has: who runs, or still reels from the blow before, is thrown a few feet (owner message 426) */
+  if (alive(H) && H.state == 'ok' && canStand(H)) { if (ran) { fall(H, 'hit'); H.vel = add(mul(f, SKW.toss), [0, 1.7, 0]); H.ground = false; if (H.state == 'down') H.fallK = add(mul(f, 1.8), [0, .4, 0]) } else { H.vel = add(mul(H.vel, .3), mul(f, 2)); H.stum = max(H.stum || 0, 1.1); H.skB = G.t + 2 } }
+  if (alive(H) && BONEBR[k] && random() < .4) breakLimb(H, floor(random() * 4));
 }
 { const f = melee; melee = e => e.of ? nsLagged(e.of, () => skinBlow(e)) : f(e) }
 /* what it throws is meant for people */

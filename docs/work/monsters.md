@@ -13,7 +13,7 @@ The Skinwalker has its own notes: skinwalker.md. The flying one (four-monsters.m
 | Locks on to somebody from | 5.2 m | the same; sight on 6.8 m (1.3), and only to somebody who stirs |
 | Plain sight (`see`, people 1) | 1.25 | .625: half as far, dimmer and blurred (message 363) |
 | Life, blows, stagger | 1 | life .8, blows .85, staggers 1.35 times as far |
-| Special sight | heat; red eyes | sound; white eyes; it clicks every 3 to 6 s and people hear that |
+| Special sight | heat; red eyes | sound; white eyes; its player clicks to see (an AI one every 3 to 6 s) and people hear that |
 | R, touch button, right stick press | roars | clicks at will (a night without special sight: shrieks) |
 | Hearing | noiseOf | 1.5 times as far, places it over 3 times as well |
 | Heat decoy | fooled with its sight on | never fooled |

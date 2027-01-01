@@ -35,7 +35,7 @@ B.ev(`IN.e.q=1;0`); run(1.2); a = mon(A); b = mon(B); ok(a.air && b.air, 'it tak
 let worst = 0, dy = 0; const cmp = k => (g, i) => { if (g === B && i > 12) { const x = mon(A), y = mon(B); worst = Math.max(worst, far(x, y)); dy = Math.max(dy, Math.abs(x.p[1] - y.p[1])) } };
 B.ev(`IN.pitch=.9;IN.d={jump:1};0`); run(2.5, cmp()); b = high(B); B.ev(`IN.d={};IN.pitch=0;0`); run(1); ok(b > 9 && Math.abs(high(A) - high(B)) < .6, `its wings take it up where it looks, on both (${high(A).toFixed(1)} and ${high(B).toFixed(1)} m), at most ${dy.toFixed(2)} m apart on the way`);
 const s0 = B.ev(`NSY.st.snap`); worst = 0; B.ev(`IN.d={fwd:1,run:1};0`); run(1.5, cmp()); const sp = B.ev(`hypot(G.me.vel[0],G.me.vel[2])`); B.ev(`IN.d={};0`); const p0 = B.J('G.me.pos'); run(1); const dr = B.ev(`dist(G.me.pos,${JSON.stringify(p0)})`), s1 = B.ev(`NSY.st.snap`) - s0;
-ok(sp > 9.5 && worst < 2.2 && !s1, `flying it goes where its player goes (${sp.toFixed(1)} m/s, at most ${worst.toFixed(2)} m between the pages, ${s1} jumps)`); ok(dr < 6 && B.ev(`len(G.me.vel)`) < 1.5, `and it swings out softly (${dr.toFixed(2)} m on)`);
+ok(sp > 9.5 && worst < 2.2 && !s1, `flying it goes where its player goes (${sp.toFixed(1)} m/s, at most ${worst.toFixed(2)} m between the pages, ${s1} jumps)`); ok(dr < 9 && B.ev(`len(G.me.vel)`) < 1.5, `and it swings out softly (${dr.toFixed(2)} m on)`);
 /* somebody new comes in while it is up there */
 const C = await page('Cleo', 2); C.ev(`joinCode('${code}');0`); post(); run(1);
 let c = mon(C); a = mon(A); ok(C.ev(`G.phase`) == 'play' && c.k == 3 && c.air && far(a, c) < 1.5, 'somebody who comes in late sees it in the air, in the same place', [a, c]);

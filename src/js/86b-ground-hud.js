@@ -51,6 +51,6 @@ function groundHud(me) {
     document.body.classList.add('onground');
   }
   const i = GH.el.querySelector('i'); i.hidden = bar < 0; if (bar >= 0) i.firstChild.style.width = (clamp(bar) * 100).toFixed(1) + '%';
-  /* the button stays for a try at any time: a try that cannot work shows you why */
-  const sb = !TOUCH || g.k == 'fall'; if (GH.btn.hidden != sb) { GH.btn.hidden = sb; if (sb) GH.btn._off() }
+  /* the button stays while you may get up, also for a try too soon. Who cannot stand has none: it could not do anything (owner message 429) */
+  const sb = !TOUCH || g.k == 'fall' || me.state == 'crawl' || g.k == 'nostand'; if (GH.btn.hidden != sb) { GH.btn.hidden = sb; if (sb) GH.btn._off() }
 }

@@ -23,7 +23,7 @@ function skinTell(me, I) {
   const tell = (k, w, s) => { if (!(SKT.t[k] > T0)) { SKT.t[k] = T0 + s; say(w, 3) } };
   if (I.q && alive(me) && !monAsleep()) { const w = skinNo(me); if (w.trim()) say(w, 1.6); else if (!w && !me.form) tell('c', 'The change can be heard.', 90) }
   else if (skinHeld(me) && SKW_TRY.some(k => I[k])) tell('a', 'Not as a person.', 4);
-  const p = (me.fm || 0) >= 1; if (p && !SKT.p) tell('p', 'From afar you look like a person. You hit like one, too.', 90); SKT.p = p;
+  const p = (me.fm || 0) >= 1; if (p && !SKT.p) tell('p', 'From afar you look like a person. You hit harder than one.', 90); SKT.p = p;
 }
 /* planks, ropes and logs give under it, and creak, only as much as under whoever it looks like (88-crossings, 88d) */
 { const f = spansStep; spansStep = dt => skinSeen(() => f(dt)) }

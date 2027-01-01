@@ -1238,3 +1238,45 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **423.** (Jan 1, 12:15 AM Central, about the X's and blood on the map at the end of a night)
 
 > They should be drawn smaller than now so you can see details and stuff and distinguish people and places. Unless their too close, not much you can do then. They shouldnt be clickable, their just markings on a map. And the control scrolls and moves at the same time
+
+**424.** (Jan 1, about 1:00 AM Central, after update 3)
+
+> Monster doesn't seem to hurt players? I hit them but they keep running. They don't go flying anymore?
+
+**425.** (Jan 1, about 1:15 AM Central)
+
+> The monsters are still powerful. Beats is the strongest and throws and hits the hardest making people fly the farthest. Everything else has its own strength levels and stuff. But each one (apart from sw in human form) can throw/knock people off their feet.
+> Makebsure the human can call and 'roar" too. But it says stuff like who's there and creepy stuff.
+> Sounds should all be legit sounds. The Rian on roofs and other computer generated sounds sound off.
+
+**426.** (Jan 1, about 1:20 AM Central)
+
+> Each monster is different, but they all have an feeling of power. Some more than others, especially the beast, but all way out do a human. Even the human form sw can throw people a few feet and hit harder than a person. Just not the full form strength.
+
+**427.** (Jan 1, about 1:25 AM Central)
+
+> And organize the way monster settings are. I should have the full customization I want. So I can even chose random monsters and pick random out of which I select (at least 2). And make sure the menus are easy to navigate. And put stuff in popups as needed
+
+**428.** (Jan 1, about 1:30 AM Central)
+
+> And you should have monster health settings simple by default, so a toggle for them all the same, then a single level selector buttons or whateever, and it shouldnt show health numbers. Just the level, it effects each monster and the monsters arent all the same so fix the issue by not showing a health number. And make sure that you can set all the monster(s) stats simply or all separately, but simple by default and stuff. Jus5 make it aaa good.
+
+**429.** (Jan 1, about 2:15 AM Central)
+
+> Monsters hit harder with speed and movment. And they should crush a person with every step. It seems I can spin in circles, step on them a lot, but it won't count unless I'm running them over in a line of something. And the dot should still lock to a dead body for a while. So theres nothing that tells a monster that the persons dead. More realistic. It makes it where they either spend more time than they need to, or they leave one alive. And if you can't walk, don't have the getup button on screen. And make sure its all fun and realistic and good
+
+**430.** "Stats and update now too"
+
+**431.** (Jan 1, about 1:45 AM Central)
+
+> Also, make the flying at full speed faster. Slow is fine cause its like hover and moving, but fullspeed should be faster. Like way faster. Not as fast as the helicopter, but fast
+
+**432.** (Jan 1, about 1:40 AM Central)
+
+> Clicks shouldnt show the map for as long as they do, they should sound sharper? And they should still stack up for a bit of time, but not as long and you can go completely quiet, no auto clicks, but you won't be able to see. 
+>
+> Update
+
+**433.** (Jan 1, about 2:10 AM Central)
+
+> Make sure that the monsters, whenever they're sleeping, they're like curled up on the ground or they're laying down in the sleeping position and stuff like that. And they can't physically rotate. You can rotate around them in third person or whatever. And you can view what they see in first person, but you really aren't awake.

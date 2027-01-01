@@ -64,9 +64,11 @@ const deepAt = p => { const L = waterAt(p[0], p[2]); return L != null && L - sur
    I.fd: its player's (88t): which way, up and down as well, 0 to 1. It goes where they look or pull, and swings into it and out of
    it softly; I.fl or I.q beats the wings: faster, and it climbs (owner message 399). An AI says mx, mz, jumpHeld and crouch.
    What it met is told in the answer: floor (its feet are on something), top (it is on the top of a crown), hit (something solid) */
+/* full speed: what its player asks for; an AI one only flies as fast as that over the tops of the trees */
+const flyFast = (m, I) => { const F = MTYPES[3].fly; return I.fd || m.human ? F.run : lerp(F.low, F.run, smooth(13, 24, m.pos[1] - terrainH(m.pos[0], m.pos[2]))) };
 function flyMove(m, I, dt, o = {}) {
   const F = MTYPES[3].fly, w = wingOf(m), sl = monRun(m) * (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
-  const sp = (o.run ?? (I.run ? F.run : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
+  const sp = (o.run ?? (I.run ? flyFast(m, I) : F.walk)) * sl, soft = I.fd && !o.v ? I.fd : null, off = w.k < 1, fast = soft && I.run && !o.run ? 1 : 0, down = soft ? !off && soft[1] < (fast ? -.15 : -.35) : I.crouch || w.ld, up = I.jumpHeld;
   m.flT = I.fd && (I.q || I.fl) ? .6 : max(0, (m.flT || 0) - dt); w.fl = m.flT > 0 ? 1 : 0;
   let want = o.v || soft && flyAsk(m, I, o, sl) || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];
   const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
@@ -82,7 +84,7 @@ function flyMove(m, I, dt, o = {}) {
   /* the end of the world is as far as it goes */
   if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
-  const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.run / F.drift; const a = 1 - exp(-(soft ? v1 > .3 ? 3.4 : 2.4 : v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
+  const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.low / F.drift; const a = 1 - exp(-(soft ? v1 > .3 ? 2.9 : 2.7 : v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
   const r = flyGo(m, dt, down); r.down = down; r.fast = fast; return r;
 }
