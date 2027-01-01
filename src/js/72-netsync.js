@@ -519,7 +519,8 @@ function nsSendIn(dt, I) {
   if (NSY.inT < .03 && !(now && NSY.inT > .012)) return;
   /* our own line is behind: a press and a letting go at once, the rest (what is held, where one looks) a few times a second. Never
      nothing: who is silent lets go of everything on the host (94c-leave LV_LOST) */
-  if (!now && NSY.inT < .15 && Net.late(700) || Net.sock && Net.sock.bufferedAmount > 65536) return;
+  const st = I.hf || (I.fd && L && I.fd.some((v, i) => abs(v - ((L.fd || [])[i] || 0)) > .15));   // (steering by looking)
+  if (!now && NSY.inT < (!st && Net.late(3000) ? .4 : .15) && Net.late(700) || Net.sock && Net.sock.bufferedAmount > 65536) return;
   NSY.inT = 0; NSY.lastIn = {...a};
   /* the input was used on this page during the frame that just ended (nsFrame): its place in our own clock is the
      start of that frame, the same moment of the movement the host will make when it uses it for that long */
