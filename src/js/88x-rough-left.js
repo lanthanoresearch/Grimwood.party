@@ -21,6 +21,37 @@ function roughTick() {
 }
 /* [fewest, most] of them, as far as anybody can tell by now */
 function roughLeft() { let a = 0, b = 0; for (const q of ROUGH.P.values()) { if (!q.say) continue; b++; if (!(q.u && G.t >= q.a)) a++ } return [max(1, a), max(1, b)] }
-/* n: how many there really are, for whoever only watches; more: to be counted as well (who got out, and is alive) */
-function roughTxt(n, w, more = 0) { const me = G.me; if (!me || !alive(me) || me.out || G.phase != 'play' || !ROUGH.P.size) return n + ' ' + w; const [a, b] = roughLeft().map(v => v + more); return a < b ? 'Roughly ' + a + ' to ' + b + ' ' + w : b + ' ' + w }
+/* what is shown meanwhile (owner message 483): one number that cannot make up its mind, any of those it could be, over and over, coarse and broken up.
+   As it settles the right one comes up more often, it changes more slowly and gets clearer, until it stays. {n: now, a, b, u: how settled, 0 to 1} */
+function roughNow() {
+  const [a, b] = roughLeft(); if (a >= b) { ROUGH.g = null; return {n: b, a, b, u: 1} }
+  let t0 = 1e9, t1 = 0, end = 0; for (const q of ROUGH.P.values()) { if (q.on) end++; if (q.say && q.u && G.t >= q.a) { t0 = min(t0, q.a); t1 = max(t1, q.b) } }
+  const u = clamp((G.t - t0) / max(1, t1 - t0)), g = ROUGH.g || (ROUGH.g = {n: b, at: -9, k: 0}); end = clamp(end, a, b); if (g.at > G.t + 2) g.at = G.t;
+  if (G.t >= g.at) { let n = end; if (Math.random() > u * u * .9) { const L = []; for (let i = a; i <= b; i++) if (i != g.n) L.push(i); n = L[Math.floor(Math.random() * L.length)] } g.n = n; g.k++; g.at = G.t + (S.calm ? .8 : lerp(.07, .5, u * u) * (.6 + .8 * Math.random())) }
+  return {n: clamp(g.n, a, b), a, b, u, k: g.k};
+}
+/* n: how many there really are, for whoever only watches; more: to be counted as well (who got out, and is alive). An unsure number stands between two
+   marks, for roughPut */
+function roughTxt(n, w, more = 0) {
+  const me = G.me; if (!me || !alive(me) || me.out || G.phase != 'play' || !ROUGH.P.size) return n + ' ' + w;
+  const r = roughNow(); return r.u < 1 || r.a < r.b ? '\x01' + (r.n + more) + ',' + (r.a + more) + ',' + (r.b + more) + ',' + r.u.toFixed(2) + ',' + r.k + '\x01 ' + w : r.n + more + ' ' + w;
+}
+/* such a line into the page: the number as a small picture of itself, drawn coarse and torn */
+function roughPut(el_, t) {
+  const P = String(t).split('\x01'); if (P.length < 3) { if (el_.rgC || el_.textContent != t) { el_.rgC = null; el_.textContent = t } return }
+  const [n, a, b, u, k] = P[1].split(',').map(Number); let c = el_.rgC;
+  if (!c || c.parentNode !== el_ || el_.firstChild.data !== P[0] || el_.lastChild.data !== P[2]) { c = el_.rgC = document.createElement('canvas'); c.className = 'glt'; c.setAttribute('role', 'img'); el_.replaceChildren(document.createTextNode(P[0]), c, document.createTextNode(P[2])) }
+  const lb = 'Somewhere from ' + a + ' to ' + b; if (c.getAttribute('aria-label') != lb) c.setAttribute('aria-label', lb);
+  const key = n + '|' + k + '|' + b; if (c.rgK === key) return; c.rgK = key; roughDraw(c, n, String(b).length, u);
+}
+function roughDraw(c, n, len_, u) {
+  const now = performance.now(); if (!c.rgS || now - c.rgS.t > 1000) { const q = getComputedStyle(c.parentNode); c.rgS = {t: now, c: q.color, f: q.fontFamily, h: parseFloat(q.fontSize) || 14} }
+  const st = c.rgS, dp = min(3, devicePixelRatio || 1), full = st.h * 1.25 * dp, h = round(lerp(13, max(13, full), u ** 1.5)), w = max(4, round(h * .5 * len_)), v = 1 - u, x = c.getContext('2d');
+  c.width = w; c.height = h; c.style.width = (.62 * len_).toFixed(2) + 'em'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = (u < .6 ? '700 ' : '400 ') + round(h * .86) + 'px ' + st.f;
+  const put = (col, dx, al) => { x.globalAlpha = al; x.fillStyle = col; x.fillText(n, w / 2 + dx, h * .54) }, o = max(.6, h * .09) * v;
+  if (v > .15 && !S.calm) { put('#ff3b4e', -o, .75 * v); put('#35d6ff', o, .75 * v) } put(st.c, 0, 1);
+  /* torn: a few of its rows pushed aside, some gone */
+  if (!S.calm) { const m = Math.round(3 * v); for (let i = 0; i < m; i++) { const y = Math.floor(Math.random() * h), t = max(1, Math.round(h * (.08 + .14 * Math.random()))), d = Math.round((Math.random() - .5) * w * .5 * v), im = x.getImageData(0, y, w, min(t, h - y)); x.clearRect(0, y, w, t); if (Math.random() > .25 * v) x.putImageData(im, d, y) } }
+  c.style.opacity = (.72 + .28 * u).toFixed(2);
+}
 { const f = hud; hud = dt => { fenced('rough count', roughTick); f(dt) } }

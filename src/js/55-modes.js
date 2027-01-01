@@ -509,7 +509,7 @@ function pauseInfo() {
   const a = MODES[modeId()].n, b = modePause() + ' Nothing stops while you are in here.';
   const g = $('pgoal'), t = G.me ? G.me.out ? 'You got out. Wait for the others.' : goalOf(G.me) : ''; if (g.textContent != t) g.textContent = t;
   pcList();
-  if ($('pt').textContent != a) $('pt').textContent = a; if ($('pinfo').textContent != b) $('pinfo').textContent = b;
+  if ($('pt').textContent != a) $('pt').textContent = a; roughPut($('pinfo'), b);
   carryShow(G.me);
 }
 /* (the host) Hunt: a hit tells everyone where it is, now and then */
