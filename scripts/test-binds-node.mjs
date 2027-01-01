@@ -25,13 +25,9 @@ E(`__fresh();jobSplit('punch');JUI.pend={id:'punch',dev:'kb',was:undefined};jobP
 /* ---------- what was set before ---------- */
 E(`S.keys={...KEYS0,act:'KeyJ',light:'KeyL'};S.vc={key:'KeyU',ckey:'KeyO'};S.padk={jump:3,talk:13,drop:-1};S.bv=0;S.shake=1;bindMove();bindSync();0`);
 ok(J(`[bindsOf('kb','act')[0],bindsOf('kb','light')[0],bindsOf('kb','grab')[0],bindsOf('kb','talk')[0],bindsOf('kb','phone')[0],bindsOf('pad','jump')[0],bindsOf('pad','talk')[0],bindsOf('pad','drop')[0]]`).join() == 'KeyJ,KeyL,KeyL,KeyU,KeyO,b3,b13,', 'own keys, voice and phone keys and controller buttons come along');
-/* the account's settings, saved by a page from before: its keys, but this device's own talk key, which was never the account's */
-const from = set => E(`adopt(${JSON.stringify({name: 'Ash', at: 9, set})});0`), old = k => J(`({...KEYS0,...${JSON.stringify(k)}})`);
-E(`__fresh();S.bv=1;S.vc={};setBind('kb','talk',0,'KeyU');0`); from({kbl: 'wasd', keys: old({drop: 'KeyP'})});
-ok(J(`[bindsOf('kb','drop')[0],bindsOf('kb','talk')[0],S.bv]`).join() == 'KeyP,KeyU,2', 'an older page\'s account: its keys, and the talk key here stays ' + J(`[bindsOf('kb','drop')[0],bindsOf('kb','talk')[0]]`));
-E(`__fresh();S.bv=1;S.vc={};setBind('kb','talk',0,'KeyU');0`); from({kbl: 'wasd', keys: old({drop: 'KeyU'})});
-ok(J(`bindsOf('kb','drop')[0]=='KeyU'&&bindsOf('kb','talk')[0]!='KeyU'`), 'unless that key does something else now');
-E(`__fresh();S.bv=1;0`); from({bv: 1, kbl: 'wasd', keys: old({}), kb: {drop: ['KeyP', 'M3']}, pb: {}, sep: {}}); ok(J(`bindsOf('kb','drop')`).join() == 'KeyP,M3', 'a new page\'s account: both keys of an action');
+/* the account's settings: the keys and buttons of a device are its own (owner messages 149, 394) */
+E(`__fresh();S.bv=1;S.vc={};setBind('kb','drop',0,'KeyP');adopt({name:'Ash',at:9,set:{bv:1,kbl:'wasd',keys:{...KEYS0,drop:'KeyU'},kb:{drop:['KeyU','M3']},pb:{},sep:{}}});0`);
+ok(J(`bindsOf('kb','drop')`)[0] == 'KeyP', 'another device\'s keys do not come along: this one keeps its own');
 
 /* ---------- aiming always stops ---------- */
 const gun = `G.me.mon=0;G.me.state='ok';G.me.tool={k:'revolver',id:91,ammo:4};bindFree();IN.e={};AIMS.key=null`;

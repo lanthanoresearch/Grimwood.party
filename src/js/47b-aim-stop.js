@@ -17,6 +17,7 @@ function aimDown(job) {
   if (job == 'athrow' && j == 'sight') { if (e.fh) return; /* (nobody throws the flare gun away) */ IN.rmb = 1; IN.thw = 1; IN.thT = performance.now(); return }
   if (job ? job != j : !jobHere(j)) return;
   IN.rmb = IN.ap = 1; throwAimDown();
+  IN.thE = !job && !e.mon && IN.thw && !!e.tool && !!GUNS[e.tool.k] && jobHere('sight');   // (an empty gun, held back only because it is empty)
 }
 function aimUp() { IN.rmb = 0; throwAimUp() }
 /* a person holding a gun up or a throw back */
@@ -40,6 +41,8 @@ function aimGuard() {
   if (!playing() || !e) { AIMS.key = null; return }
   if (navUi()) { if (held || [...BH.keys()].some(a => a != 'talk' && a != 'pause')) bindFree(); AIMS.key = null; return }
   if (!(IN.rmb && !e.mon || IN.thw || INM.aim)) { AIMS.key = null; return }
+  /* shells came while Aim was held on an empty gun: it comes up now, and letting go does not throw it away (owner message 389) */
+  if (IN.thw && IN.thE && gunUp(e)) { IN.thw = IN.thE = 0 }
   const k = aimKey(e); if (AIMS.key == null) AIMS.key = k; else if (AIMS.key != k) { AIMS.key = null; IN.thw = IN.rmb = 0; INM.aim = 0; if (IN.uk == 'gun' || IN.uk == 'throw') IN.uk = null }
 }
 /* a mouse button let go where the page never saw it (over another program): the next real move of the mouse says which

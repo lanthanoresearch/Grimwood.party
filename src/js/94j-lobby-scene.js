@@ -74,7 +74,7 @@ const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp
    whether they come or go. Places change, people walk there on their own feet (lobStep). */
 function lobDress(h, ap, sig) {
   h._apSig = sig; h.ap = wornAp(ap); h.lt = null; h.tool = null; h.act = null; h.useP = null; h._act = null;
-  menuEquip(h, h.ap.st, true); menuHeadGear(h); refreshHold(h); h.kit0 = {lt: h.lt, tool: h.tool}; if (h.psx) { h.psx.id0 = -1; h.psx.stuck = null; if (h._w) h._w.set = 1 }
+  menuEquip(h, h.ap.st, true); menuHeadGear(h); refreshHold(h); h.kit0 = {lt: h.lt, tool: h.tool}; if (h.psx) { h.psx.id0 = -1; h.psx.stuck = null; if (h._w) h._w.set = 1; if (!poseFits(START_KIT[h.ap.st | 0] || 'none', h.psx.id)) h.psx.id = 0 }   // (nobody goes on leaning on what they have just put away, not for one picture: the arm would have no place, and the whole body was lost)
 }
 function lobSceneSync() {
   if (!lobSceneActive()) { lobSceneClear(); return }
@@ -101,7 +101,7 @@ function lobSceneSync() {
         h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0]; const come = !open && !again && !S.calm, w = come ? lobWalker(L[i], 1 + 7.5 / lobRingR(P.length), 1) : null; h.pos = w ? lobAt(sin(w.a) * L[i].rx * w.k, cos(w.a) * L[i].rz * w.k) : lobAt(L[i].x, L[i].z);
         lobDress(h, ap, sig); G.ents.push(h); LOB_SC.ents.set(p.id, h);
         /* whoever was here when the lobby opened stands in it; who comes later walks in out of the dark */
-        if (w) { h._w = w; h.yaw = h.look = w.yaw }
+        if (w) { h._w = w; h.yaw = h.look = w.yaw; kitSoon(apOn(h)) }   // (what they wear on the head is made a little in each picture, and they step into the light once it is there: ten at once held the page up for seconds)
       } else if (h._apSig !== sig) lobDress(h, ap, sig);
     }
     h._p = p; h._i = i;
@@ -220,7 +220,7 @@ function lobCamTick(dt) {
   }
   MENU.camInfo = {cam, D, hx, hy}; lobNames(dt);
   /* (a phone draws those farther off as far as they are: 12-human) */
-  for (const h of G.ents) if (h._w) { const far = dist(h.pos, cam); h.show = Q !== QUAL.low || far < (h.show ? 6.3 : 5.9) ? 1 : 0 }
+  for (const h of G.ents) if (h._w) { const far = dist(h.pos, cam); h.show = h !== own && PACE.lite && far > 3 ? 0 : Q !== QUAL.low || far < (h.show ? 6.3 : 5.9) ? 1 : 0 }
   DOF.focus = d; DOF.amt = 0; DOF.on = 1;
   const m = G.ents[0]; if (m && typeof monTick == 'function') { try { monTick(m, cam, dt) } catch (e) {} }
   return {cam, D, fov, foc: {pos: lobAt(0, 0), id: -1, rig: own.rig}};

@@ -19,6 +19,8 @@ function stirNow(e, s, dt) {
     if (!!e.aim != s.a) s.k = max(s.k, .3);
   }
   if (e.anim) w = max(w, e.anim.n == 'shot' ? 1 : .75);
+  /* on a ladder the body has no speed of its own (45b): by the rungs */
+  if (e.lad && s.n && dt > 0 && s.h != null) w = max(w, .5 * smooth(.1, 1.1, abs(e.lad.h - s.h) / dt));
   if (e.act) w = max(w, .3);
   if (e.use && e.use.k != 'none') w = max(w, .26);
   if (e.rl > 0) w = max(w, .3);
@@ -32,7 +34,7 @@ function stirOf(e) {
   const dt = T0 - s.t;
   if (s.n && dt >= 0 && dt < .09) { if (dt - (s.g || 0) > .001) { const q = dt - s.g; s.g = dt; stirEase(s, q) } return s.v }
   /* (angles come over the network in hundredths: a tenth of a second between two looks keeps that from counting as turning) */
-  const g = s.g || 0, far = dt < 0 || dt > .6; s.w = stirNow(e, far ? {...s, n: 0} : s, dt) || 0; s.y = e.yaw || 0; s.l = e.look ?? s.y; s.p = e.pitch || 0; s.a = !!e.aim; s.t = T0; s.g = 0;
+  const g = s.g || 0, far = dt < 0 || dt > .6; s.w = stirNow(e, far ? {...s, n: 0} : s, dt) || 0; s.y = e.yaw || 0; s.l = e.look ?? s.y; s.p = e.pitch || 0; s.a = !!e.aim; s.h = e.lad ? e.lad.h : null; s.t = T0; s.g = 0;
   if (!s.n || far) { s.n = 1; s.k = 0; s.v = s.w } else stirEase(s, dt - g);
   return s.v;
 }

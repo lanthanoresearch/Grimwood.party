@@ -1082,3 +1082,38 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **386.** (Dec 31, about 4:42 PM Central)
 
 > Okay, go ahead and merge the AI people finding missions and different kills, monsters throwing bodies, and merge those into the next update. And then when that update is ready, push them all at once to avoid multiple updates. And then the next update, if there is another update, I'll tell you when to push it, or push them if there's no players playing right now.
+
+**387.** (Dec 31, about 5:05 PM Central, two messages)
+
+> The game has completely froze on my pc twice
+
+> With like 5 people it freezes my lobby or settings or whatever.
+
+**388.** (Dec 31, about 5:10 PM Central)
+
+> Also, boddies float in the air and act unnaturally. That can go in the update later. Or push it all as an update at once
+
+**389.** (Dec 31, about 5:24 PM Central)
+
+> Aiming with shotgun is broken too
+
+**390.** (Dec 31, about 5:30 PM Central)
+
+> Amd a whole camp and stuff is into the ground because the ground is a hill.
+> Fix the big issues first
+
+**391.** (Dec 31, about 5:40 PM Central; the freeze fix was not live yet)
+
+> Now lobby seems fine
+
+**392.** (Dec 31, about 5:42 PM Central)
+
+> Amd aiming too. So it was probably nothing? I did hit get newest update and it said I had it
+
+**393.** (Dec 31, about 5:47 PM Central; "the new 2": the Pale One and the Skinwalker)
+
+> And fix the Beast's head. Its mouth looks dislocated. The new 2 look great
+
+**394.** (Dec 31, about 7:05 PM Central)
+
+> Make sure devices sharing a profile keep the body and laodouts the same, but the settings for stuff can be changed. So like graphics quality, controls, etc.

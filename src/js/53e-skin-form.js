@@ -87,7 +87,7 @@ function skinNo(m) {
   return '';
 }
 /* what it had begun as the other one is dropped */
-function skinClean(m) { m.qAtk = 0; m.charge = 0; m.aq = 0; m.jp = 0; m.act = null; m.use = null; m.ov = null; m.anim = null; m.crouch = false; m.prone = false; m.pr0 = false; m.getup = 0 }
+function skinClean(m) { m.qAtk = 0; m.charge = 0; m.aq = 0; m.jp = 0; m.act = null; m.use = null; m.ov = null; if (m.state != 'kill' && m.state != 'hold') m.anim = null;/* (what it does with somebody in its hands goes on) */ m.crouch = false; m.prone = false; m.pr0 = false; m.getup = 0 }
 function skinTurn(m, to) {
   if (m.tool) dropItem(m, 'tool');
   if (to) { m.dis = skinLook(); const p = skinSelf(m); Object.assign(p, SKW_BARE(), {rig: p.rig}) }

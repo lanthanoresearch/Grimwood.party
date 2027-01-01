@@ -249,5 +249,5 @@ async function skinHairMesh(meshes, shr) {
   at(0, 3, gl.FLOAT, false, 0); at(1, 4, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(7, 4, gl.UNSIGNED_BYTE, true, 20);
   gl.enableVertexAttribArray(8); gl.vertexAttribIPointer(8, 4, gl.UNSIGNED_BYTE, HAIRV, 24); at(5, 4, gl.UNSIGNED_BYTE, true, 28); at(9, 4, gl.BYTE, true, 32);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
-  await skinInto(va, u8, nv, HAIRV, .004, root); return {va, n: ni, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
+  if (!shr) await skinInto(va, u8, nv, HAIRV, .004, root);/* (the Shrike turns into nobody, and without a Skinwalker there is no person to measure against: its body was never finished) */ return {va, n: ni, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
 }

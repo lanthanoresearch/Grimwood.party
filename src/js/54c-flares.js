@@ -19,6 +19,8 @@ const HFL = {n: 1, max: 3, T: 60, r: 42};
 /* what the hand they work with holds right now */
 const inHand = e => e.fh || e.tool;
 /* something in the hand that is brought up to the eye to aim (with the flare gun empty too: it only clicks) */
+/* a shot still kicks: the gun stays up for it, the last round's too (owner message 389: a shotgun came down with every second shot) */
+const kicks = e => { const t = e.anim && e.anim.n == 'shot' && inHand(e); return !!t && (t.k == 'flaregun' || !!GUNS[t.k]) };
 const gunUp = e => { const t = inHand(e); return !!t && (t.k == 'flaregun' || GUNS[t.k] && t.ammo > 0) };
 const fgHas = e => !e.mon && !!e.pk && e.pk.fg != null, fgN = e => fgHas(e) ? e.pk.fg | 0 : 0, hfN = e => e.pk && !e.mon ? e.pk.hf | 0 : 0;
 /* What somebody starts with: only what they picked to have on their belt (their look's bo, 39e-wear-rules). (opt.fg is from

@@ -59,3 +59,13 @@
   on another is left out (signsShown). At Normal and below nothing changed.
 - Every browser works out sin, cos and the like with its own last digit: with those digits shaken in a second copy of the game, three woods
   came out the same to the centimetre (checked in test-density), so players on different phones share one wood.
+
+## Everything stands on its ground (owner, Dec 31: "a whole camp and stuff is into the ground because the ground is a hill"): 22g-stand.js
+- Cause: the ground of every place is levelled (siteH), but for a camp, lamp or wreck of the 150 m regions on a hillside densePlaces chose
+  no level ground at all when the slope round it could not have been walked up. It was drawn flat all the same: up to 3.9 m in the hill.
+  Woodpiles had no lie of their own, silos stood on the lowest ground under them, crates hung over the edge of a slope.
+- Now, with the mark 2 (opt.dens): siteSettle gives such a place level ground and a slope up to 33 m long, else the nearest spot that can have both
+  (its trails bend with it); a silo has level ground of its own (PADS, part of terrainH); all else lies on the best plane under it, or is moved a few
+  steps to where it can, or is left out (p.off). Mark 1 and none make the woods they always made (sums in test-places-ground).
+- The host marks with the highest every page there can make (dn), so 1 when one of them is older; a page that comes later and cannot make it waits.
+- Measured: scripts/qa-places-ground.mjs [seeds] [mark] (50 woods, half a minute). Pictures: scripts/shots-ground.mjs. Test: scripts/test-places-ground.mjs.

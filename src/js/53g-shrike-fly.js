@@ -78,6 +78,7 @@ function flyMove(m, I, dt, o = {}) {
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
   return flyGo(m, dt, down);
 }
+const flySlip = (p, free) => { for (const R of [.5, 1, 1.7, 2.4]) for (let i = 0; i < 12; i++) { const x = sin(i * PI / 6) * R, z = cos(i * PI / 6) * R, t = [p[0] + x, p[1], p[2] + z]; if (free(p, t) && free(t, [t[0], t[1] - .9, t[2]])) return [x, z, R] } return null };
 function flyGo(m, dt, down) {
   const r = {floor: 0, top: 0, hit: 0}, n = clamp(ceil(len(m.vel) * dt / .3), 1, 12), d = dt / n, C = p => add(p, [0, flyMid, 0]), rad = .75;
   const free = (a, b) => sweep(C(a), C(b), rad) >= 1 && !flyRoofed(b), cut = i => { m.vel[i] = 0 };
@@ -88,6 +89,8 @@ function flyGo(m, dt, down) {
       r.hit = 1; const s = [[q[0], p[1], q[2]], [p[0], q[1], p[2]], [q[0], q[1], p[2]], [p[0], q[1], q[2]], [q[0], p[1], p[2]], [p[0], p[1], q[2]]].find(s => dist(s, p) > 1e-4 && free(p, s)); g = s || [...p];
       if (abs(g[0] - q[0]) > 1e-5) cut(0); if (abs(g[1] - q[1]) > 1e-5) cut(1); if (abs(g[2] - q[2]) > 1e-5) cut(2);
     }
+    /* (coming down right over an eave: it is too wide to go by and has nothing to stand on, so it slips off outwards) */
+    if (down && !stuck && g[1] == p[1] && q[1] < p[1] && dist2(g, p) < 1e-3) { const o = flySlip(p, free); if (o) { const k = min(1, 2.6 * d / o[2]); g = [p[0] + o[0] * k, p[1], p[2] + o[1] * k] } }
     const c = C(g); collide(c, rad); if (collide.n && !collide.thin) { r.hit = 1; const k = collide.n, vn = m.vel[0] * k[0] + m.vel[2] * k[1]; if (vn < 0) { m.vel[0] -= k[0] * vn; m.vel[2] -= k[1] * vn } }
     const N = crownPush(c, .7); if (N) { const vn = dot(m.vel, N); if (vn < 0) m.vel = madd(m.vel, N, -vn); r.crown = 1; if (N[1] > .75) r.top = 1 }
     m.pos[0] = c[0]; m.pos[1] = c[1] - flyMid; m.pos[2] = c[2];

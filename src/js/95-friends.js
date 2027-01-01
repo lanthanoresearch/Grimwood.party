@@ -31,7 +31,7 @@ const DEV_ID = store.get('dv', '') || (() => { const d = rid(20); store.set('dv'
 function acctHello(adopt) {
   if (Net.kind != 'online') return;
   ACCT.adopt = !!adopt;
-  acct('hello', {name: ME.name, ap: outAp(ME.ap), set: S, at: ME.at, dv: DEV_ID});
+  acct('hello', {name: ME.name, ap: outAp(ME.ap), lo: {at: ME.lat || ME.at || 1, ...lookAll()}, set: S, at: ME.at, dv: DEV_ID});
 }
 function acctSet(k, v) { ME[k] = v; if (v == null) store.del(k == 'st' ? 'acst' : k); else store.set(k == 'st' ? 'acst' : k, v) }
 /* what the server says about the account */
@@ -42,25 +42,24 @@ function meFrom(me) {
   if (me.pv && typeof me.pv == 'object') ME.pv = me.pv; if (me.made) ME.made = me.made;   // for your profile (95b-profiles)
   if (me.nm && typeof me.nm == 'object') { ME.nm = me.nm; store.set('nm', ME.nm) }   // name change allowance (95a-name)
 }
-/* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
+/* the account's name, when it is newer than this device's (or after signing in to another account). The person and the loadouts have a
+   time of their own (95a-same-look). Controls, graphics, sound and the rest stay as this device has them (owner messages 149, 394) */
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
-  if (me.ap) { ME.ap = cleanAp(me.ap); if (typeof lookAdopt == 'function') lookAdopt() }
-  const mine = a => bindMine('kb', a) && bindsOf('kb', a)[0] || '', talk = mine('talk'), phone = mine('phone');   // as this device has them now
-  if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys};
-    /* saved by a device that still had one key for each action: moved over again (81-binds) */ if (!me.set.bv) { S.bv = 0; S.padk = me.set.padk; const v = me.set.vc || {}, free = t => Object.values(S.keys).includes(t) ? '' : t;
-      /* the talk and phone keys were each device's own then: the account's if it has them, else the ones here stay */ S.vc = {...S.vc, key: v.key || free(talk), ckey: v.ckey || free(phone)} } else S.bv = min(S.bv || 0, me.set.bv); bindMove(); bindSync() }
+  if (me.ap && !me.lo) { ME.ap = cleanAp(me.ap); if (typeof lookAdopt == 'function') lookAdopt(); ME.lks = lookSig() }
+  if (me.set && typeof me.set == 'object') for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k];
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   /* messages with friends on or off is the account's too: the server tells friends they are closed (server/chat.js) */
   if (me.set && me.set.vc && typeof me.set.vc == 'object' && 'dm' in me.set.vc) S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), dm: me.set.vc.dm ? 1 : 0};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
-  store.set('set', S); store.set('name', ME.name); store.set('ap', outAp(ME.ap));
+  store.set('set', S); store.set('name', ME.name); lookStore();
   if (typeof menuSync == 'function') menuSync();
 }
 function syncData(me) {
-  if (ACCT.adopt || me.at && me.at > (ME.at || 0)) adopt(me);
-  else if ((ME.at || 0) > (me.at || 0)) acct('save', {name: ME.name, ap: outAp(ME.ap), set: S, at: ME.at});
-  ACCT.adopt = false;
+  const sign = ACCT.adopt, mine = ME.at || 0, newer = me.at && me.at > mine; ACCT.adopt = false;
+  if (sign || newer) adopt(me);
+  const send = lookSync(me, sign, !newer && mine > (me.at || 0));
+  if (send || !sign && mine > (me.at || 0)) acctSave();
 }
 /* other accounts this device has used, to switch back to */
 function accsSave() { ACCT.accs = ACCT.accs.filter((a, i, L) => a && a.tok && a.id != ME.id && L.findIndex(b => b.id == a.id) == i).slice(0, 6); store.set('accs', ACCT.accs) }
@@ -72,6 +71,7 @@ Net.on.acct = m => {
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
   if (m.op == 'play') { if (m.other) twoOut(); return }   // the account plays on another device now (98b)
+  if (m.op == 'lo') { if (m.ok && m.lo) lookTake(m.lo); return }   // changed on another device of yours
   const op = m.op;
   if (op == 'age' || op == 'forget') return;   // 96a-age.js, and accounts removed for good
   if (m.err) {
@@ -88,7 +88,8 @@ Net.on.acct = m => {
     if (m.me && m.me.name && m.me.name !== ME.name && typeof nameCommitLocal == 'function') nameCommitLocal(m.me.name, m.me.nm || nameState());
     else if (typeof nameUIUpdate == 'function') nameUIUpdate();
     DEV2.in = 0; ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
-  } else if (op == 'login' || op == 'signin') signedIn(m);
+  } else if (op == 'save') { if (m.me && m.me.lo && m.me.lo.at > (ME.lat || 0)) lookTake(m.me.lo) }   // this device had older ones
+  else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
   else if (op == 'others') { ACCT.msg = m.n ? (m.n == 1 ? 'One other device was' : m.n + ' other devices were') + ' signed out.' : 'No other device was signed in.'; meFrom(m.me) }
@@ -145,12 +146,12 @@ function signinErr(t) { if (signinAsk.msg && signinAsk.msg.isConnected) { signin
 function signedIn(m) {
   const prev = signinAsk.prev && signinAsk.prev.tok ? signinAsk.prev : null; signinAsk.prev = null;
   if (prev && prev.id != m.me.id) { ACCT.accs.unshift(prev); }
-  acctSet('tok', m.tok); acctSet('rc', null); meFrom(m.me); adopt(m.me); accsSave();
+  acctSet('tok', m.tok); acctSet('rc', null); meFrom(m.me); adopt(m.me); if (lookSync(m.me, 1)) acctSave(); accsSave();
   ACCT.ready = true; ACCT.msg = ''; frStart(); pushMove(true);
   const nm = cleanName(m.me.name) || 'your account';
   const btns = [['Done', 'big']];
   if (prev && prev.id != m.me.id) btns.unshift(['Remove the other one', 'txt', () => { accForget(prev) }]);
-  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name and person are on this device now. Screen, sound and controls are this device\'s own.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
+  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name, person and loadouts are on this device now. Screen, sound and controls are this device\'s own.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
   accRedraw();
 }
 /* switch to another account this device has used */

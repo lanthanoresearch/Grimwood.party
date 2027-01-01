@@ -1,6 +1,6 @@
 // How each kind of monster fights, as strips to judge by eye: eight moments of an attack in a row, from the side, from the
-// victim's eyes and from its own, the Beast's (upper rows) over the Pale One's (lower rows).
-// Usage: node scripts/build.mjs && node scripts/shots-fights.mjs [only=quick,run,down,held,grab,bite,throat,shake,fling,drag,hit,leap,stab,hurl] [kinds=b,p] [views=side,vic,own] [out=.shots-gp/fights] [fov=.42] [w=300 h=270] [n=8] [q=low]
+// victim's eyes and from its own, the Beast's (upper rows) over the Pale One's (lower rows). The Shrike's own ends: only=spear,shroud,hack,pluck,pin,rip kinds=f
+// Usage: node scripts/build.mjs && node scripts/shots-fights.mjs [only=quick,run,down,held,grab,bite,throat,shake,fling,drag,hit,leap,stab,hurl] [kinds=b,p] [views=side,vic,own] [out=.shots-gp/fights] [fov=.42] [w=300 h=270] [n=8] [q=low] [day=0: the night as it is]
 //   one picture a scene: out/<scene>.png
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
@@ -22,7 +22,7 @@ const SC = {
   hit: {r: 5, at: [0, 42], I: {1: `hurtMon(G.me,40,h,'revolver')`}},
   leap: {r: 9, js: lie, wait: 90, at: [18, 90], I: {0: 'IN.d.jump=1', 14: 'IN.d.jump=0'}},
   /* the finishing moves (46f): a tap or the control held down, from the front, from behind, off the ground */
-  ...Object.fromEntries([['choke', 'f', 0, 110], ['swipe', 'f', 1, 105], ['pull', 'b', 0, 86], ['crush', 'b', 1, 105], ['snap', 'b', 0, 60], ['nape', 'b', 0, 90], ['knee', 'l', 0, 70], ['rend', 'l', 1, 105], ['press', 'l', 0, 90], ['lthroat', 'l', 0, 100]].map(([k, g, big, to]) =>
+  ...Object.fromEntries([['choke', 'f', 0, 110], ['swipe', 'f', 1, 105], ['pull', 'b', 0, 86], ['crush', 'b', 1, 105], ['snap', 'b', 0, 60], ['nape', 'b', 0, 90], ['knee', 'l', 0, 70], ['rend', 'l', 1, 105], ['press', 'l', 0, 90], ['spear', 'f', 0, 95], ['shroud', 'f', 1, 115], ['hack', 'b', 0, 95], ['pluck', 'b', 1, 105], ['pin', 'l', 0, 105], ['rip', 'l', 1, 105], ['lthroat', 'l', 0, 100]].map(([k, g, big, to]) =>
     [k, {r: g == 'l' ? 1.9 : 2.3, js: g == 'l' ? lie : g == 'b' ? 'h.yaw=h.look=0' : '', wait: g == 'l' ? 90 : 14, at: [80, 80 + to], I: {0: 'IN.e.grab=1', 80: `m.ai=null;IN.e.grab=1;IN.d.grab=${big}`, 110: 'IN.d.grab=0'}}])),
   dash: {r: 2.3, js: `h.yaw=h.look=PI;window.__tr={i:991,x:m.pos[0]+.1,y:m.pos[1],z:m.pos[2]+4.2}`, tree: 1, at: [66, 130], I: {0: 'IN.e.grab=1', 64: 'IN.e.atk=1'}},
   body: {r: 2.0, js: lie + `;h.life=1`, wait: 90, at: [10, 300], I: {0: `killH(h,'claw')`, 60: 'IN.e.grab=1', 130: 'IN.d.fwd=1', 200: 'IN.d.fwd=0', 230: 'IN.e.thr=1'}},
@@ -32,7 +32,8 @@ const SC = {
 };
 const strips = {};
 await Promise.all(KINDS.map(async kind => {
-  const g = await boot({out, role: 'm', w: W, h: H, day: true, seed: 7, quality: arg('q', 'low'), pre: `SET.mon=1;SET.mk='${kind}';SET.wake=0`});
+  const g = await boot({out, role: 'm', w: W, h: H, day: arg('day', '1') != '0', seed: 7, quality: arg('q', 'low'), pre: `SET.mon=1;SET.mk='${kind}';SET.wake=0`});
+  if (kind == 'f') await g.p.waitForFunction(() => window.__E('MS.shr>0'), null, {timeout: 200000, polling: 300}).catch(() => {});
   if (kind == 'p') await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 200000, polling: 300}).catch(() => {});
   await g.E(`window.__NOPOST=1;window.__O0=null;(()=>{const m=G.me;for(const h of hunters())h.ai=null;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=m.pos[0]+(i%30-15)*7,z=m.pos[2]+(floor(i/30)-15)*7;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<12)c++});const sl=abs(terrainH(x+4,z)-terrainH(x-4,z))+abs(terrainH(x,z+6)-terrainH(x,z-4));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],7)?20:0)+(structAt(x,z)?50:0)-5*max(maskAt(x,z,0),maskAt(x,z,2),maskAt(x,z,3))+([[0,0],[5,0],[-5,0],[0,5],[0,-5]].some(q=>waterAt(x+q[0],z+q[1])!=null)?50:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
     window.__cam=()=>{const m=G.me,y=IN.yaw,p=IN.pitch,f=[sin(y),0,cos(y)],lf=[cos(y),0,-sin(y)];CAMV.force=null;CAMV.pos=add(m.pos,add(add(mul(f,-5.8),mul(lf,-2.1)),[0,3.5,0]));CAMV.D=[sin(y)*cos(p),sin(p),cos(y)*cos(p)]};

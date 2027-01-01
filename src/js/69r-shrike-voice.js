@@ -67,6 +67,8 @@ function shrikeWings() {
   for (const e of G.ents) {
     if (!isShrike(e) || e.state == 'dead' || !e.wing) continue; const w = e.wing, h = SHR_HEARD.get(e), me = e === G.me, at = () => { const W = e.rig && e.rig.w, p = W && W.che; return p ? [...p] : add(e.pos, [0, 1.4, 0]) };
     if (h) { const o = {id: e.id};
+      const cue = n => hearNote({type: 'snd', n, id: e.id, p: at()});   // (88-hear-cue: for whoever wants to see sounds)
+      if (w.air && w.n > h.n && w.k > .2) cue((w.hard || 0) > .35 ? 'shflap' : 'shwaft'); if (w.dive && !h.dive) cue('shstoop');
       if (w.air && w.n > h.n && w.k > .2) sfx((w.hard || 0) > .35 ? 'shflap' : 'shwaft', at(), (.35 + .65 * (w.hard || 0)) * (me ? .45 : 1), o);
       if (w.air != h.air) sfx('shfold', at(), me ? .6 : 1, o); if (w.dive && !h.dive) sfx('shstoop', at(), me ? .5 : 1, o); if (w.stun && !h.stun) sfx('shcrash', [...e.pos], 1, o);
     }

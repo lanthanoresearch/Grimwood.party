@@ -549,6 +549,13 @@ function pushLobby() {
   Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...secRow(p), po: p.id == Net.id ? lobPo() : poseN(p.po), st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), mk: LB.mk || undefined, pids: night ? G.pids : undefined, mid: night ? G.setup.mid : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
   secSend(lobCfgAll());
 }
+/* somebody in the lobby changed something: told and shown at once; what follows within a tenth of a second goes together in one
+   more. (Each change draws the list anew here and on every page it is told to: a page that sent them without end stopped the timers of all the others for seconds) */
+function lobSoon() {
+  const go = () => { lobSoon.at = performance.now(); pushLobby(); if (LB.host && G.phase == 'menu') lobbyUI() };
+  if (lobSoon.t) return; if (!(performance.now() - lobSoon.at < 120)) return go();
+  lobSoon.t = setTimeout(() => { lobSoon.t = 0; go() }, 120);
+}
 /* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
 const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
@@ -642,7 +649,7 @@ function castNight() {
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: {...seaPick(SET.opt, seaOf(SET.opt)), lives: LB.pub ? 0 : setLives(SET)}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo, sec: secOn() ? 1 : undefined};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
   /* and how many places there are in them (20c-dense). Somebody here on a page from before cannot make those: then the woods of before */
-  if (P.every((p, i) => !i || p.dn >= DENS_V)) setup.opt.dens = DENS_V; else delete setup.opt.dens;
+  { const v = P.reduce((v, p, i) => i ? min(v, p.dn | 0) : v, DENS_V); if (v >= 1) setup.opt.dens = v; else delete setup.opt.dens }
   pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   Object.assign(setup.opt, {fg: true, leg: legNow(setup.opt, setup.seed)});   // is the Gatling gun out there tonight? (40b)
   return {setup, pids};
@@ -789,7 +796,7 @@ Object.assign(Net.on, {
     if (!G.setup || G.setup.code != LB.code) return;
     const back = roleBack(whoseBack(m), m);   // (in the public game they may let go of who they were, 94f)
     /* a page from before does not know these woods (20c): it waits, and is brought up to date meanwhile (99-update) */
-    if (densOn(G.setup.opt) && !(p.dn >= DENS_V)) { Net.send('hold', {to: m.from, why: 'next', ...pubCfg()}); return }
+    if (!((p.dn | 0) >= densNeed(G.setup.opt))) { Net.send('hold', {to: m.from, why: 'next', ...pubCfg()}); return }
     /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
@@ -862,13 +869,13 @@ Object.assign(Net.on, {
       const out = m.why == 'kicked' || m.why == 'booted', c = m.code || Net.room; toMenu(1); if (out) { store.del('party'); if (m.from == 'server') gameRemoved(c) }
       toast(out ? WHY[m.why] : 'That night is over.', out ? 5 : 3) }
   },
-  role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); pushLobby(); lobbyUI() } },
+  role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); lobSoon() } },
   load(m) {
     const p = LB.players.find(p => p.id == m.from);
     if (!LB.host || !p) return;   // (on the results too: the public game goes straight into the next night)
     if (m.ap && typeof m.ap == 'object') p.ap = cleanAp(m.ap);
     const nm = limitText(cleanName(m.load || ''), TITLE_MAX); if (nm) p.load = nm; else delete p.load;
-    pushLobby(); if (G.phase == 'menu') lobbyUI();
+    lobSoon();
   },
   cd(m) {
     if (LB.host || !LB.in || LB.hold || G.phase != 'menu') return;
@@ -1055,7 +1062,7 @@ function admitBack(from, e, m) {
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap || d && d.pap, role: 'e', mk: mkKnows(m && m.mk), st: lobStClean(m && m.st), fc: d && d.fc || undefined, dn: +(m && m.dn) || (densOn(G.setup.opt) ? DENS_V : 0), ...roleOf(m || {}, pidFrom(m || {from}))});   // (with their friend code: their profile)
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap || d && d.pap, role: 'e', mk: mkKnows(m && m.mk), st: lobStClean(m && m.st), fc: d && d.fc || undefined, dn: +(m && m.dn) || densNeed(G.setup.opt), ...roleOf(m || {}, pidFrom(m || {from}))});   // (with their friend code: their profile)
   Net.send('resume', {to: from, setup: G.setup, full: {...fullState(), K: trkPack()}, eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */

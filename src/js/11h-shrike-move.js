@@ -16,6 +16,7 @@ const SHR_CLAW = [[.485, .425, .010], [.485, .345, .025]], SHR_TOE = [.15, .040,
 /* the wing fingers, from the leading edge to the body: how long, how far they stand from the line of the forearm when the wing is open and
    when it is folded (then they lie back along the forearm), and where along them they bend */
 const SHR_FIN = [{l: 1.52, o: .24, f: 2.70}, {l: 1.36, o: .66, f: 2.80}, {l: 1.14, o: 1.10, f: 2.90}, {l: .92, o: 1.62, f: 3.00}], SHR_PH = [.44, .31, .25];
+const SHR_BEAK = [-.045, .34];   // the point of its beak from the joint of its head: down, forward
 const SHR_W0 = {air: 0, k: 0, dive: 0, stun: 0, hit: 0, perch: 0, t: 9, b: 0, n: 0, hard: 0};
 
 /* on its knuckles: the hips low, the trunk half upright, so that the shoulders stand high on the straight forearms */
@@ -52,8 +53,12 @@ class ShrikeRig extends Rig {
     const Rc = boneF(B, 2), Rh = this.Rh_ && any > .001 && !low ? this.Rh_ : boneF(B, 4), LN = dist(J.nec, J.hea);
     if (!low) { const T = this.neckTwitch(e, dt, FK || any > .6 && !pk ? 1 : 0), np = X.np = low ? X.np : D('np', X.np, FK ? 34 : 12), hd = yaw + (this.nyw = D('ny', clamp(wrapA((e.look ?? yaw) - yaw), -1.2, 1.2) * .45, 10)) + T[0] * .5;
       const Rh1 = m3m(Rh, rotYXZ(T[0], T[1], T[2])), nd = [sin(hd) * sin(np), cos(np), cos(hd) * sin(np)];
-      P.hea = madd(P.nec, nd, LN * .97); P.Rh = Rh1; this.set(4, Rh1, J.hea, P.hea);
-      const jw = FK ? clamp(FK.jaw ?? 0, 0, 1.2) : clamp((e.jaw || 0) + (e.state == 'kill' ? .4 : 0) + .05 + .035 * sin(c * 1.5) + X.jaw, 0, 1.15); this.set(17, m3m(Rh1, rotYXZ(0, jw * .62, 0)), J.jaw, add(P.hea, m3v(Rh1, sub(J.jaw, J.hea)))) }
+      let Rb = Rh1; P.hea = madd(P.nec, nd, LN * .97);
+      const bk = FK ? fNum(FK, 'bk', 0) : 0, C = FK && (FK.c1.bk ? FK.c1 : FK.c0), Tb = bk > .001 && this.fightAt(C.bp || 'nec');
+      if (Tb && dist(Tb, P.nec) < 1.3) {/* (46g bk, bp, bl) neck and beak as two bones of one arm: the point of the beak is there */ const bl = C.bl || SHR_BEAK[1], h = ik(P.nec, Tb, LN * .97, bl, [-fw[0] * .5, 1, -fw[2] * .5])[0], q = norm(mix3(nd, norm(sub(h, P.nec)), bk)); P.hea = madd(P.nec, q, LN * .97);
+        const v = m3v(Rh1, norm([0, SHR_BEAK[0], SHR_BEAK[1]])), d = mix3(v, norm(sub(Tb, P.hea)), bk); if (len(d) > .1) Rb = m3m(rotTo(v, norm(d)), Rh1) }
+      P.Rh = Rb; P.tip = add(P.hea, m3v(Rb, [0, SHR_BEAK[0], SHR_BEAK[1] - .04])); this.set(4, Rb, J.hea, P.hea);
+      const jw = FK ? clamp(FK.jaw ?? 0, 0, 1.2) : clamp((e.jaw || 0) + (e.state == 'kill' ? .4 : 0) + .05 + .035 * sin(c * 1.5) + X.jaw, 0, 1.15); this.set(17, m3m(Rb, rotYXZ(0, jw * .62, 0)), J.jaw, add(P.hea, m3v(Rb, sub(J.jaw, J.hea)))) }
     else if (e.state == 'dead' || e.state == 'down') {
       /* nothing holds so long a neck up any more: it sinks to the ground, and the beak lies on it, not in it */
       const nd = this.nd = min(1, (this.nd || 0) + dt * 1.1), d = norm(sub(P.hea, P.nec)), h = min(d[1] * LN, clamp(G(P.hea[0], P.hea[2], P.hea[1] + .3) + .085 - P.nec[1], -.95 * LN, .95 * LN)), a_ = norm([d[0] + Rc[3] * .4 + 1e-3, 0, d[2] + Rc[5] * .4]), a = [a_[0], a_[2]], q = Math.sqrt(LN * LN - h * h);
@@ -68,7 +73,10 @@ class ShrikeRig extends Rig {
       const put = (b, j, a, z, k) => this.set(b, m3m(skinAim(turnMix(Rc, R4, k), norm(sub(z, a))), A0), j, a);
       put(3, J.nec, P.nec, few ? P.hea : p1, few ? .5 : .15); put(SHRB.n2, SHR_N2, p1, p2, .5); put(SHRB.n3, SHR_N3, p2, P.hea, .85); P.n2 = p1; P.n3 = p2 }
     /* the ground under it, as a plane: for the wings here and for their skin (19v) */
-    { const k = this.k || 1, p = P.pel, g = (x, z) => G(p[0] + x, p[2] + z, p[1] + .5), a = .8, X0 = g(-a, 0), X1 = g(a, 0), Z0 = g(0, -a), Z1 = g(0, a); this.wg = [(X0 + X1 + Z0 + Z1) / 4 * k, (X1 - X0) / (2 * a), (Z1 - Z0) / (2 * a), p[0] * k, p[2] * k]; }
+    { const k = this.k || 1, p = P.pel, ft = e.ground && !w.air && !tree ? e.pos[1] / k + .3 : 1e9, g = (x, z) => { const y = min(p[1] + .5, ft); return min(G(p[0] + x, p[2] + z, y), y) }, a = .8, o = g(0, 0);
+      /* the gentler of the two sides, and level where they do not agree: at a bank or beside a bridge one side is metres down, and a plane through that stood as high as its head on the other. On its feet: what is no higher than they are, not the deck or the rock beside it */
+      const sl = (l, r) => { const u = (o - l) / a, v = (r - o) / a; return u * v <= 0 ? 0 : clamp(abs(u) < abs(v) ? u : v, -1, 1) };
+      this.wg = [o * k, sl(g(-a, 0), g(a, 0)), sl(g(0, -a), g(0, a)), p[0] * k, p[2] * k]; }
     /* ---- the wings ---- */
     const body = [X.Rc[3] * -1, X.Rc[4] * -1, X.Rc[5] * -1];
     for (let i = 0; i < 2; i++) {

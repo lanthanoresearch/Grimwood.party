@@ -12,7 +12,9 @@ function beastBody(){const{p,c,m}=prims(),J=MJ;
  m(J.wrL,J.haL,.092,.10,7,0,.04,{});m([.87,.43,-.02],[.88,.41,.14],.06,.058,7,0,.03);for(let i=0;i<4;i++){const z=-.045+i*.066,f=i==0?.85:1,a=[.885,.41,z],b=[.925,.29*1,z+(i-1.5)*.012+.02],d=[.905,.19+(i==0?.03:0),z+(i-1.5)*.02+.05],e=[.875,.09+(i==0?.03:0),z+(i-1.5)*.022+.085];m(a,b,.039*f,.034*f,7,0,.015);m(b,d,.035*f,.028*f,7,0,.008);m(d,e,.026*f,.0016,7,11,.004)}m([.84,.50,.10],[.82,.37,.19],.042,.033,7,0,.02);m([.82,.37,.19],[.80,.26,.235],.028,.0016,7,11,.004);
  m(J.hiL,[.225,.82,.07],.165,.135,11,0,.08);m([.21,.9,-.08],[.23,.75,-.02],.10,.08,11,0,.06);m([.225,.82,.07],J.knL,.135,.085,11,0,.05);m([.25,.61,.2],[.25,.59,.2],.045,.045,11,0,.03);m(J.knL,[.255,.43,-.02],.085,.095,12,0,.03);m([.255,.43,-.02],J.anL,.09,.052,12,0,.04);
  m([.25,.24,-.15],[.25,.2,-.13],.05,.05,13,0,.03);m(J.anL,[.26,.08,.06],.055,.062,13,0,.03);for(let i=0;i<4;i++){const x=.2+i*.04,q=(i-1.5)*.024;m([x,.06,.08],[x+q,.04,.19],.036,.026,13,0,.018);m([x+q,.04,.19],[x+q*1.3,.012,.26],.021,.002,13,11,.004)}
- c([0,1.82,-.04],J.hea,.17,.125,2,0,.08);return p}
+ /* the neck: its upper end goes with the neck, and stays behind and under the head (tied to the chest it came forward as a bare ball between the teeth whenever it stooped: owner message 393) */c([0,1.82,-.05],[0,1.9,.01],.17,.14,2,0,.08);c([0,1.9,.01],[0,1.97,.06],.14,.105,3,0,.08);return p}
+/* how far the jaw hangs open in the sculpt (radians): what the rig takes off for a shut mouth */
+const BJAW=.43;
 function beastHead(){const{p,c,m}=prims(),H=4,W=17;
  c([0,2.0,-.02],[0,2.17,.03],.11,.085,3,0,.04);m([.04,2.33,.05],[.09,2.28,.02],.03,.035,H,0,.04);
  c([0,2.29,.05],[0,2.27,.13],.098,.085,H,0,.05,{s:[.84,1,1.1]});c([0,2.235,.17],[0,2.2,.29],.062,.042,H,0,.05,{s:[.95,.9,1]});m([.03,2.292,.19],[.082,2.275,.12],.03,.028,H,0,.025);m([.062,2.22,.14],[.06,2.2,.07],.02,.024,H,0,.03);
@@ -20,15 +22,18 @@ function beastHead(){const{p,c,m}=prims(),H=4,W=17;
  c([0,2.165,.19],[0,2.15,.27],.034,.028,H,12,.02,{sub:1});
  m([.05,2.175,.09],[.043,2.09,.15],.02,.018,W,0,.02);m([.043,2.09,.15],[.018,2.06,.285],.018,.014,W,0,.02);c([0,2.062,.285],[0,2.065,.28],.018,.018,W,0,.015);c([0,2.085,.15],[0,2.07,.25],.026,.018,W,12,.015);
  for(let i=0;i<7;i++){const t=i/6,x=.009+.038*t,z=.318-.15*t,l=(i%2?.032:.05)*(1-t*.45);m([x,2.178+.004*t,z],[x*.95,2.178-l,z+.004],.0052,.0007,H,11,.003);const z2=.288-.13*t,l2=(i%2?.04:.027)*(1-t*.4);m([.006+.034*t,2.075+.016*t,z2],[.006+.033*t,2.075+.016*t+l2,z2+.004],.0048,.0007,W,11,.003)}
- m([.08,2.27,.04],[.125,2.31,-.04],.018,.004,H,0,.01,{s:[.5,1,1]});const h=MJ.hea,f=1.24,t=v=>[(v[0])*f+h[0],(v[1]-2.2)*f+h[1],(v[2]-.09)*f+h[2]];const zz=v=>v[2]>.165?[v[0]*(1+min(.22,(v[2]-.165)*1.6)),v[1],.165+(v[2]-.165)*.6]:v;for(const q of p){q.a=zz(q.a);q.b=zz(q.b);if(q.mat==11)q.ra*=1.35;q.a=t(q.a);q.b=t(q.b);q.ra*=f;q.rb*=f;q.k*=f}return p}
+ m([.08,2.27,.04],[.125,2.31,-.04],.018,.004,H,0,.01,{s:[.5,1,1]});
+ /* the flesh at the back of the mouth: without it one saw the wood between its teeth */c([0,2.19,.07],[0,2.15,.115],.05,.042,H,12,.02);m([.05,2.185,.085],[.047,2.15,.11],.02,.018,H,0,.02);
+ /* the jaw is laid out hanging open, so that no tooth grows together with one across from it; the rig (11-rig, jaw) shuts it. A little shorter than the snout */
+ const h=MJ.hea,f=1.24,t=v=>[(v[0])*f+h[0],(v[1]-2.2)*f+h[1],(v[2]-.09)*f+h[2]];const zz=v=>v[2]>.165?[v[0]*(1+min(.22,(v[2]-.165)*1.6)),v[1],.165+(v[2]-.165)*.6]:v;for(const q of p){q.a=zz(q.a);q.b=zz(q.b);if(q.bone==W)for(const v of[q.a,q.b])v[2]=.09+(v[2]-.09)*.92;if(q.mat==11)q.ra*=1.35;q.a=t(q.a);q.b=t(q.b);q.ra*=f;q.rb*=f;q.k*=f}return p}
 const beastVS = nb => `
 layout(location=0)in vec3 cP;layout(location=1)in vec4 cN;layout(location=2)in vec4 cM;layout(location=7)in vec4 cW;layout(location=8)in uvec4 cI;
 uniform mat4 uVP,uB[${nb}];uniform float uSh,uTime;out vec3 vP,vN,vR;out vec4 vM;out float vAO,vHd;
 void main(){
- float hd=0.;mat4 m=mat4(0);
- for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;m+=uB[b]*w;}
+ float hd=0.,jw=0.;mat4 m=mat4(0);
+ for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];if(b==17u)jw+=w;if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;m+=uB[b]*w;}
  vec4 P=m*vec4(cP,1.);vN=normalize(mat3(m)*cN.xyz);vHd=hd;
- if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;P.xyz+=vN*l*uSh*1.1+vec3(sin(uTime*1.7+cP.y*5.)*.006,-l*.75*uSh*uSh*(1.-.6*hd),0.);}
+ if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;l*=1.-.88*jw;/* (a bare chin with short bristles: it wore the coat of the chest) *//* where there is no hair its layers stay under the skin: they lay in it and swayed out of it, so the bare face was furred one moment and not the next */float bare=1.-smoothstep(.003,.010,l);P.xyz+=vN*(l*uSh*1.1-.012*bare)+vec3(sin(uTime*1.7+cP.y*5.)*.006*(1.-bare),-l*.75*uSh*uSh*(1.-.6*hd),0.);}
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;gl_Position=uVP*P;}`;
 const beastFS = () => `in vec3 vP,vN,vR;in vec4 vM;in float vAO,vHd;out vec4 o;
 uniform vec3 uPal[16];uniform float uSh,uBlood,uEye,uRw,uLess;uniform sampler2D uNo;uniform vec4 uSee[3];
@@ -47,7 +52,8 @@ void main(){
 #else
  vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;int M=int(vM.x*255.+.5);vec3 N=Ng,gN=Ng;
  vec3 A=vec3(.1);float R=.8,sp=.045,ao=mix(.3,1.,vAO),tr=0.;vec3 em=vec3(0),g=vec3(0);
- {int Mm=M;if(Mm==8&&length(vec3(abs(vR.x)-.044,vR.y-2.251,vR.z-.192))>.032)Mm=11;/* only its eyes glow: between a claw or a fang (11) and the skin (0) the numbers run through the eyes' (8), which lit a red band on every one (owner msg 168) */
+ {int Mm=M;float eR=length(vec3(abs(vR.x)-.0546,vR.y-2.083,vR.z-.274));/* (measured on the sculpt as it is worn, 1.24 times its first size: with the old numbers it had no eyes at all) */if(Mm==8&&eR>.032)Mm=11;
+  /* round the sockets and the nostrils the numbers run from the hide (0) to dark flesh (12) through all the others: a rim the colour of teeth */if(Mm>0&&Mm<12&&!(Mm==8&&eR<.022)&&(eR<.055||length(vec3(abs(vR.x)-.016,vR.y-2.047,vR.z-.372))<.026))Mm=12;/* only its eyes glow: between a claw or a fang (11) and the skin (0) the numbers run through the eyes' (8), which lit a red band on every one (owner msg 168) */
   if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
   else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
