@@ -33,8 +33,11 @@ const startShown = c => { const r = startRule(c.opt); return c.mode == 'hunt' &&
 const gogOnAp = a => a.fg > 0;
 /* the face things that cover the whole head: hockey mask, gas mask, balaclava, sack. They are picked on the Head tab with
    the hats and the helmet (93-customize), and a hat cannot go on with any of them. The eye and lower-face things stay on
-   the Mask tab and work over them; goggles sit up on top too. */
+   the Mask tab. */
 const HEAD_F = [2, 3, 4, 9];
+/* what is over the eyes already, so no goggles with it: everything on the face but a balaclava. (A gas mask, goggles and a
+   helmet all at once went on before, each pair being allowed: owner message 471) */
+const NO_GOG = [1, 2, 3, 5, 6, 7, 8, 9];
 const NOT_WITH = [
   {by: 'sg', on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
   /* the sack's knot stands up through any helmet */
@@ -43,9 +46,9 @@ const NOT_WITH = [
      when an old look is cleaned, so a whole-head outfit keeps its face covering and loses the hat */
   {by: 'f', on: a => HEAD_F.includes(a.f | 0), off: 'hat', why: 'Not with a face mask'},
   {by: 'hat', on: a => a.hat > 0, off: 'f', of: HEAD_F, why: 'Not with headwear'},
-  /* one face thing at a time among the eye and lower-face pieces; the whole-head ones leave the eyes free for goggles */
-  {by: 'fg', on: gogOnAp, off: 'f', of: [1, 5, 6, 7, 8], why: 'Not with goggles'},
-  {by: 'f', on: a => [1, 5, 6, 7, 8].includes(a.f | 0), off: 'fg', why: 'Not with that on the face'},
+  /* one thing over the eyes at a time; only a balaclava leaves them free for goggles */
+  {by: 'fg', on: gogOnAp, off: 'f', of: NO_GOG, why: 'Not with goggles'},
+  {by: 'f', on: a => NO_GOG.includes(a.f | 0), off: 'fg', why: 'Not with that on the face'},
   {by: 'fg', on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
 ];
 const clash = (r, a) => a[r.off] > 0 && (!r.of || r.of.includes(a[r.off])) && r.on(a);

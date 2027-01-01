@@ -16,6 +16,7 @@ const NEWS = [
     'AI people who are cold or in the dark make a fire if they have what it takes.',
     'Bodies lie and move better.',
     'The phone comes up after the map or what you hold is put away.',
+    'Goggles no longer go on over a gas mask, a hockey mask or a sack.',
     'On small phones nothing is cut off any more, and no words are tiny.'
   ]},
   {id: '2027-01-01f', date: '2027-01-01', title: 'The dome, much better', items: [

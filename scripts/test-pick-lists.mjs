@@ -13,7 +13,7 @@ const clean = a => J(`cleanAp(${JSON.stringify(a)})`), worn = (a, o = {}) => J(`
 
 /* ---- 1. looks from before ---- */
 /* what the game before made of a look on an ordinary night (39e-wear-rules as it was, every power item allowed) */
-const OLD = `(L=>{const P={sg:['hat',null],fg:['f',null],op:['ol',[0,2,6]],hp:['st',[0,5,6,7]],bp:['so',[0,2]]},N=[['sg',a=>a.sg==2,'hat'],['sg',a=>a.sg==2,'f',[9]],['f',a=>[2,3,4,9].includes(a.f),'hat'],['fg',a=>a.fg>0,'f',[1,5,6,7,8]],['fg',a=>a.fg>0,'hat',[2,4,6,7]]];
+const OLD = `(L=>{const P={sg:['hat',null],fg:['f',null],op:['ol',[0,2,6]],hp:['st',[0,5,6,7]],bp:['so',[0,2]]},N=[['sg',a=>a.sg==2,'hat'],['sg',a=>a.sg==2,'f',[9]],['f',a=>[2,3,4,9].includes(a.f),'hat'],['fg',a=>a.fg>0,'f',[1,2,3,5,6,7,8,9]],['fg',a=>a.fg>0,'hat',[2,4,6,7]]];
  return L.map(x=>{const o={hat:0,sg:0,f:0,fg:0,ol:0,op:0,st:0,hp:0,so:0,bp:0,...x};
   if(o.sg==1||o.sg==3){if(!o.fg)o.fg=o.sg==1?1:2;o.sg=0}
   for(const f in P){const [k,as]=P[f];if(!as)continue;const i=as.indexOf(o[k]);if(i>0){if(!o[f])o[f]=i;o[k]=0}}
@@ -46,7 +46,7 @@ ok(!['op', 'bp'].some(k => k in N), 'no second list is kept for the coat or the 
    if((w.hp>0)!=(a.pg>0)||w.hp&&w.hp!=a.hp)B.push(['old page',a.hp,a.pg,w.hp]);const {pg,bo,gn,...o}=w,c=cleanAp(o);if(c.pg!=a.pg||a.pg&&c.hp!=a.hp||c.st!=a.st)B.push(['back from an old page',a,c])}return B.slice(0,3)})()`);
   ok(!bad.length, 'saved, sent, and through an older page and back: the same thing in their hands', bad) }
 { const r = J(`(()=>{const B=[],pick=(a,k,i)=>cleanAp(putOn(a,k,i));let a=cleanAp({hat:2});a=pick(a,'sg',2);B.push([a.sg,a.hat]);a=pick(a,'hat',4);B.push([a.sg,a.hat]);a=pick(a,'fg',1);B.push([a.hat,a.fg]);a=pick(a,'hat',6);B.push([a.hat,a.fg]);a=pick(a,'fg',2);a=pick(a,'f',3);B.push([a.f,a.fg]);a=pick(a,'sg',2);a=pick(a,'f',9);B.push([a.f,a.sg,a.fg]);a=pick(a,'hat',1);a=pick(a,'fg',1);B.push([a.hat,a.fg,a.f]);return B})()`);
-  ok(JSON.stringify(r) == '[[2,0],[0,4],[0,1],[6,0],[3,2],[9,0,2],[1,1,0]]', 'picking one puts away the others of its kind, and what cannot be worn with it (goggles still fit over a whole-head mask)', r); }
+  ok(JSON.stringify(r) == '[[2,0],[0,4],[0,1],[6,0],[3,0],[9,0,0],[1,1,0]]', 'picking one puts away the others of its kind, and what cannot be worn with it (no goggles over a mask that is over the eyes: owner message 471)', r); }
 
 /* ---- 2. what they start with ---- */
 /* one main thing at the most: [light, thing in the hands], the belt, the head */

@@ -125,6 +125,7 @@ Where this page says otherwise, that one is right.** Corrected here to match.
 
 ## Correction by owner message 145 (newest wins)
 - **Night vision goggles (and heat goggles) belong with the face things**: glasses, sunglasses, masks. One on the face at a time.
+  (Owner message 471: gas mask, goggles and helmet all at once was a glitch. Goggles go with nothing over the eyes; only a balaclava, a hat without a brim or a helmet.)
 - **The helmet belongs with the hats**, as the better one, in the same list. One on the head at a time. Goggles and a
   hat or helmet go together (face and head are two places) unless the two really cannot be worn at once.
 - Every place that lists them follows: the character screen, the things to find, what you carry, the

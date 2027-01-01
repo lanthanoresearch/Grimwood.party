@@ -1449,3 +1449,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **470.** (Jan 1, 12:40 PM Central)
 
 > Actually, that does depend on how you set them. If you set them to normal, then they're going to be average. If you set them to bad, they're going to be worse than the average player. But if you set them to good, they're going to be better. So, like, they'll actually be going and completing stuff and doing things and actually be worth something if you have them set to competent or whatever.
+
+**471.** (Jan 1, 12:35 PM Central)
+
+> And you can glitch out the customization and use a gas mask, nightvission and helmet all at once.
