@@ -195,7 +195,7 @@ function rimSkyStar(cam) {
 }
 /* the passes: after the scene is put together (30-render), into its picture R.f2. Skipped entirely at 0 */
 function rimSkyPass(S, R, SU, cam) {
-  const k = RSK.k; rimSkySound(RSK.q, S.time);
+  const k = RSK.k * (1 - FLND.k)/* from high up it goes with everything below (34f) */; rimSkySound(RSK.q, S.time);
   if (k <= .001) return;
   rimSkyWarm();
   const low = Q === QUAL.low, b = R.bl[low ? 1 : 0];

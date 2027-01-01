@@ -172,7 +172,9 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [ ] (ui-phone) Everything sized for phones, especially sideways, with little scrolling (msg 48)
 - [ ] (perf) Lower settings so phones don't heat up and the game runs well (msg 55)
 - [ ] (ui-phone) Leaving the app mutes sound and pauses (msg 49)
-- [x] As you hold the phone is how it goes into the game, and it stays that way (sunset, death, results, lobby, next night, next time) until you turn it; Settings, Display can force sideways or upright; menus stay as you hold the phone (msgs 58, 59, 123) [81-screen-turn.js; scripts/test-screen-turn.mjs]
+- [x] The game never turns the screen: it is as you hold the phone, in menus and in play. Only with 'Turn my screen for me' (Settings, Display; off as it comes) it goes sideways or upright, whichever you picked there (msg 487) [81-screen-turn.js]
+- [x] Every action has a key and a controller button from the start, in every ready-made layout (msg 488) [81-binds.js]
+- [x] A game's setup stays on each device as you left it; only 'Reset' puts the main or the advanced options back (msg 489) [94o-setup-reset.js]
 - [x] After play, restores your own setup (upright, not full screen) (msg 59) [81-screen-turn.js notePre/restorePre]
 - [x] Tries to go full screen in gameplay (msg 59) [80-settings.js S.full]
 

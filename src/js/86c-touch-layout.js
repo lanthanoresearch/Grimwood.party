@@ -138,13 +138,13 @@ function grpHud() {
    Each has a place it belongs, and moves to the nearest free one: never on a button, never on another line.
    [id, across (0 left, .5 middle, 1 right), where it belongs from the top (how high it is, the screen)] */
 const HUDT = [
-  ['gup', .5, (h, o) => o.H * .76 - o.sb - h], ['turnB', .5, (h, o) => o.H * .3 + o.st - h / 2], ['gnd', .5, (h, o) => o.H * .57 - o.sb - h], ['pr', .5, (h, o) => o.H * (o.H <= 500 ? .66 : .7) - h],
+  ['gup', .5, (h, o) => o.H * .76 - o.sb - h], ['gnd', .5, (h, o) => o.H * .57 - o.sb - h], ['pr', .5, (h, o) => o.H * (o.H <= 500 ? .66 : .7) - h],
   ['mobj', 0, (h, o) => o.st + 14], ['vT', 0, (h, o) => o.H * .34 + o.st], ['toast', .5, (h, o) => o.H - o.sb - 20 - h], ['phP', 1, (h, o) => o.st + 20 + o.hit], ['mlb', .5, (h, o) => o.H - o.sb - 16 - h], ['stall', .5, (h, o) => o.st + 14], ['tip', .5, (h, o) => o.st + 14],
   ['msg', .5, (h, o) => o.H * .22], ['spName', .5, (h, o) => o.H - o.sb - 18 - h], ['kitr', .5, (h, o) => o.st + 10],
   /* the card of an achievement; what the game is, for somebody who joined in the middle of it (322) */
   ['achT', .5, (h, o) => o.st + 12], ['mwC', .5, (h, o) => o.H * .94 - o.sb - h]];
 /* the ones you press: there is always a place for them */
-const HUDB = {gup: 1, turnB: 1};
+const HUDB = {gup: 1};
 const HUDP = {s: '', on: 0}, HUDW = ['pz', 'chT', 'vB', 'spP', 'bfc'];
 const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
 /* how wide its words are; the ones cut off with dots, or a list that is cut, stay as they are */

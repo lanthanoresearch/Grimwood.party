@@ -11,6 +11,11 @@ const bad = J(`(()=>{const o=[];for(const l in KBL){S.kbl=l;for(const A of ACTS)
 ok(!bad.length, 'no ready-made layout has two things on one input ' + bad);
 ok(J(`(()=>{const o=[];for(const l in KBL){S.kbl=l;o.push(...jobsDead('kb'))}for(const l in PLY){S.ply=l;o.push(...jobsDead('pad'))}__fresh();return o})()`).length == 0, 'and none leaves a job of the night undone');
 
+/* everything has a control from the start (owner message 488); a controller walks and looks with its sticks */
+ok(!J(`(()=>{const o=[];for(const [d,Y,k] of [['kb',KBL,'kbl'],['pad',PLY,'ply']])for(const l in Y){S[k]=l;for(const A of ACTS)if(!A.job&&!bindsOf(d,A.id).some(Boolean)&&!(d=='pad'&&padStickN(A.id)))o.push(d+' '+l+' '+A.id)}__fresh();return o})()`).length, 'every action has a key and a button in every ready-made layout');
+ok(J(`(()=>{const pr=HOLD_OF.prone[1],n=performance.now;let t=1000;performance.now=()=>t;const o=[],w=(k,m)=>{DEV='pad';bindTok('pad',k,1);t+=m;bindTick(.016);o.push(IN.st);bindTok('pad',k,0);t+=50};G.phase='play';const a0=actLive;IN.st=0;w('b1',80);IN.st=0;w('b1',pr+50);w('b1',80);performance.now=n;__fresh();return o})()`).join() == '1,2,0', 'Crouch on a controller: a tap crouches, held it lies you down, a tap gets you up');
+{ const mine = J(`(()=>{const o=[];for(const [d,a,t] of [['kb','drop','KeyU'],['pad','roar','b5']]){__fresh();S[d=='kb'?'kb':'pb']={[a]:[t,null]};S.bv=2;bindMove();bindSync();const L=ACTS.filter(A=>!A.job).flatMap(A=>bindsOf(d,A.id).filter(t=>t&&bindClash(d,A.id,t).length).map(()=>A.id)),n=ACTS.filter(A=>!A.job&&!bindsOf(d,A.id).some(Boolean)&&!(d=='pad'&&padStickN(A.id))).map(A=>A.id);o.push([bindsOf(d,a)[0]==t,L.join('+'),n.join('+')])}__fresh();return o})()`); ok(mine.every(q => q[0] && !q[1] && !q[2]), 'and the new ones keep off what a player had picked: ' + JSON.stringify(mine)) }
+
 /* ---------- taken ---------- */
 E(`BCON={dev:'kb',a:'bind',slot:0,tok:'KeyE',cl:bindClash('kb','bind','KeyE')};bindResolve('swap');0`);
 ok(J(`[bindsOf('kb','bind')[0],bindsOf('kb','act')[0]]`).join() == 'KeyE,KeyH', 'a taken key trades places');
@@ -62,8 +67,8 @@ E(`__fresh();S.keys={...KEYS0,act:'Digit1',flare:'KeyR',flare2:'KeyO'};S.vc={};S
 ok(J(`[bindsOf('kb','act')[0],bindsOf('kb','flare')[0],bindsOf('pad','view')[0]]`).join() == 'Digit1,KeyR,b16', 'old keys stay where they were');
 /* a page from before Belt and Back (S.bv 1): whatever had been picked stays, and the two new ones keep off it */
 const mv = o => J(`(()=>{__fresh();Object.assign(S,${JSON.stringify(o)});S.bv=1;bindMove();bindSync();const r=[bindsOf('kb','flare')[0],bindsOf('kb','sback')[0],bindsOf('pad','flare')[0],bindsOf('pad','sback')[0],S.bv,ACTS.filter(A=>!A.job&&['kb','pad'].some(d=>bindsOf(d,A.id).some(t=>bindClash(d,A.id,t).length))).map(A=>A.id).join('+')];__fresh();return r})()`).join();
-ok(mv({}) == 'KeyR,KeyY,b15,b14,2,', 'Belt and Back come to R and Y, right and left'); ok(mv({kb: {drop: ['KeyR', null], talk: ['KeyY', null]}}).startsWith('KeyU,KeyO,b15,b14,2,'), 'not onto keys you had given to something else');
-ok(mv({kb: {flare: ['KeyU', null], hflare: ['KeyO', null]}}).startsWith('KeyU,KeyY'), 'your own key for the flare gun is Belt now'); ok(/^KeyR,KeyY,b1[^5],b14,2,$/.test(mv({pb: {view: ['b15', null]}})), 'the same on a controller: ' + mv({pb: {view: ['b15', null]}}));
+ok(mv({}) == 'KeyR,KeyY,b15,b14,3,', 'Belt and Back come to R and Y, right and left'); ok(mv({kb: {drop: ['KeyR', null], talk: ['KeyY', null]}}).startsWith('KeyU,KeyO,b15,b14,3,'), 'not onto keys you had given to something else');
+ok(mv({kb: {flare: ['KeyU', null], hflare: ['KeyO', null]}}).startsWith('KeyU,KeyY'), 'your own key for the flare gun is Belt now'); ok(/^KeyR,KeyY,b1[^5],b14,3,$/.test(mv({pb: {view: ['b15', null]}})), 'the same on a controller: ' + mv({pb: {view: ['b15', null]}}));
 ok(J(`(()=>{__fresh();S.sep={sling:1,tq:2};S.bv=1;bindMove();return [Object.keys(S.sep).length,jobHere('sling')]})()`).join() == '0,true', 'jobs that are no more do no harm');
 E(`S.padk={};S.keys={...KEYS0};__fresh();DEV='kb';bindFree();IN.e={};G.me.fh=G.me.tool=null;0`);
 

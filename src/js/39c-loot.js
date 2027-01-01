@@ -28,16 +28,17 @@ const LOOT_N2 = {
   wild: [12, 45, 130, 380],
 };
 let LOOT_T = LOOT_N;
-/* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1) */
+/* what a place's things are: weapons, ammunition, medical, gear, lights. (Ammunition came up by half when there was a third kind of gun to feed:
+   owner message 487) */
 const LOOT_G = {
-  house: [.21, .19, .23, .13, .24], cabin: [.21, .19, .23, .13, .24], barn: [.41, .18, .12, .10, .19],
-  camp: [.21, .20, .20, .13, .26], wreck: [.20, .23, .21, .12, .24], lamp: [.14, .14, .26, .12, .34], silo: [.75, .1, .05, .05, .05], farm: [.45, .1, .15, .1, .2],
-  0: [.14, .13, .26, .13, .34], wild: [.13, .08, .29, .14, .36],
+  house: [.21, .275, .23, .13, .24], cabin: [.21, .275, .23, .13, .24], barn: [.41, .261, .12, .10, .19],
+  camp: [.21, .29, .20, .13, .26], wreck: [.20, .334, .21, .12, .24], lamp: [.14, .203, .26, .12, .34], silo: [.75, .145, .05, .05, .05], farm: [.45, .145, .15, .1, .2],
+  0: [.14, .189, .26, .13, .34], wild: [.13, .116, .29, .14, .36],
 };
 /* of each group: how often each kind (a thing of its own kind's number as near as can be, counted over all the woods), and
    where it rather lies */
 const LOOT_K = {
-  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: .8, fshell: .45}, nm: {tq: 1.1, med: 1},
+  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: 1.1, fshell: .45}, nm: {tq: 1.1, med: 1},
   ng: {decoy: 6, helm: 2.6, nvg: .7, thg: .7}, nl: {torch: 1.25, flash: 1, flare: .75},
 };
 const LOOT_LIKE = {barn: {fork: .7, machete: .4, axe: .3, shells: .3, knife: -.4, bat: -.4}, house: {knife: .7, bat: .5, shotgun: .4, med: .2, flash: .2, fork: -1.2, spear: -1.2}, cabin: {rifle: .5, rrounds: .4, axe: .5, knife: .4, machete: .3, shells: .2, fork: -.8, spear: -.4}, wreck: {bat: .5, bar: .5, flare: .5, revolver: .3, flash: .4, fork: -2, spear: -2}, car: {bar: .6, bat: .4, flare: .5, flash: .4, fork: -2, spear: -2},

@@ -5,4 +5,4 @@ const g = await boot({out: arg('out', '.shots-air'), role: 'h', w: 800, h: 450, 
 await E(`for(const e of G.ents)e.ai=null;$('tip').hidden=true;$('hud').hidden=true;WX.force=1;camFor=()=>{CAMV.hide=null;return[[-120,terrainH(-120,150)+(window.__h||2),150],norm([.5,-.45,.6])]};0`);
 await g.tick(20); const a = JSON.parse(await E(`(()=>{const t=performance.now();tick(.016);gl.finish();return JSON.stringify({tri:ST.tri|0,dc:ST.dc})})()`));
 await E(`window.__h=300;0`); const t = await E(`(()=>{const t=performance.now();for(let i=0,z=0;i<1;i++)farLand([-120,300,150]);return performance.now()-t})()`); await g.tick(6); await g.shot('1-' + arg('q', 'low'));
-console.log('on the ground', a, 'looking all trees up, ms in all', Math.round(t), 'from the air', await E(`JSON.stringify({tri:ST.tri|0,dc:ST.dc,trees:FLND.n,left:FLND.q&&FLND.q.length})`), 'errors', g.errs.length, g.errs.slice(0, 2)); await g.close();
+console.log('on the ground', a, 'looking all trees up, ms in all', Math.round(t), 'from the air', await E(`JSON.stringify({tri:ST.tri|0,dc:ST.dc,dark:FLND.k})`), 'errors', g.errs.length, g.errs.slice(0, 2)); await g.close();

@@ -18,7 +18,7 @@ const ACTS = [
   {id: 'run', g: 'Move', n: 'Run', c: 'a', k: ['ShiftLeft'], p: ['b10']},
   {id: 'jump', g: 'Move', n: 'Jump', c: 'a', k: ['Space'], p: ['b0']},
   {id: 'crouch', g: 'Move', n: 'Crouch, crawl, stand', c: 'a', k: ['KeyC'], p: ['b1']},
-  {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ']},
+  {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ'], p: ['b1']},
   {id: 'use', g: 'Hands', n: 'Use', c: 'a', k: ['M0', 'Slash'], p: ['b7']},
   {id: 'aim', g: 'Hands', n: 'Aim', c: 'a', k: ['M2', 'ShiftRight'], p: ['b6']},
   {id: 'cancel', g: 'Hands', n: 'Cancel', c: 'a', k: ['Tab'], p: ['b11']},
@@ -27,15 +27,15 @@ const ACTS = [
   {id: 'sback', g: 'Hands', n: 'Back', c: 'h', k: ['KeyY', 'M3'], p: ['b14'], d: 'Swap what you hold with what is on your back.'},
   {id: 'flare', g: 'Hands', n: 'Belt', c: 'h', k: ['KeyR'], p: ['b15'], d: 'Take out what you used last, or put it away. Hold it to choose. 1 to 5 take one too.'},
   {id: 'bind', g: 'Hands', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
-  {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
+  {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: ['KeyU'], p: ['b2']},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
   {id: 'torch', g: 'Light and gear', n: 'Torch or flashlight higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
-  {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD']},
+  {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD'], p: ['b3']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Ability', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'What your monster can do. The Beast sees heat. The Pale One sees sound. The Skinwalker changes shape.' + (MTYPES[3].soon ? '' : ' The Shrike takes off and lands.')},
-  {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
+  {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], p: ['b5'], d: 'Aim with empty hands grabs too.'},
   {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars, the Shrike screeches. The Pale One clicks: the sound shows it the woods. The Skinwalker as a person calls out.'},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', g: 'Look', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12']},
@@ -57,12 +57,14 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
 /* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
-   long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down, the phone or your voice (owner message 358) */
-const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240]};
+   long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down, the phone or your voice (owner message 358),
+   your light on or off or held lower. Crouch and Pick up do their own part at once; held on, the one lies you down and the other asks the teammate before you (owner message
+   488: nothing is without a control) */
+const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240], torchDn: ['light', 400], prone: ['crouch', 420], ask: ['act', 500]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
 const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
-const holdHas = (a, e) => a == 'talk' ? !!vcs('voice') : a == 'head' ? !!e.nvg : a == 'torch' ? !!lvKind(e) : !!e.lt;
+const holdHas = (a, e) => /^(prone|ask)$/.test(a) ? false : a == 'talk' ? !!vcs('voice') : a == 'head' ? !!e.nvg : /^torch/.test(a) ? !!lvKind(e) : !!e.lt;
 /* is this action held on this input, because the one it is tapped for is on it too */
 const bindHeld = (dev, a, t) => !!t && !!HOLD_OF[a] && bindHas(dev, HOLD_OF[a][0], t);
 
@@ -90,7 +92,7 @@ function bindSync() { const K = {}; for (const a in KEYS0) { const b = bindsOf('
    added since then keeps off the keys they had picked */
 function bindMove() {
   S.kb = S.kb && typeof S.kb == 'object' ? S.kb : {}; S.pb = S.pb && typeof S.pb == 'object' ? S.pb : {}; S.sep = S.sep && typeof S.sep == 'object' ? S.sep : {};
-  if (S.bv >= 1) { bindMove2(); return } S.bv = 2; S.kb = {}; S.pb = {}; S.vib = S.shake ?? 1;   // (the shaking of a controller was the camera's setting)
+  if (S.bv >= 1) { bindMove2(); bindMove3(); return } S.bv = 3; S.kb = {}; S.pb = {}; S.vib = S.shake ?? 1;   // (the shaking of a controller was the camera's setting)
   const K = {...KEYS0, ...(KBL[S.kbl] || KBL.wasd)[1], ...S.keys}, V = S.vc || {}, had = Object.keys(KEYS0), old = new Set(had.map(a => K[a])), mine = new Set;
   /* Belt and Back came later than many of these keys: they keep off a key you had picked yourself */
   if (/^Digit/.test(K.flare) && !/^(ijkl|arrows)$/.test(S.kbl)) K.flare = KEYS0.flare;
@@ -112,11 +114,21 @@ function bindMove() {
    new ones keep off everything you had changed */
 const SLOT_KEYS = ['KeyR', 'KeyY', 'KeyU', 'KeyO', 'KeyJ', 'KeyK', 'KeyL', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
 function bindMove2() {
-  if (S.bv >= 2) return; S.bv = 2; delete S.kb.hflare; delete S.pb.hflare;
+  if (S.bv >= 2) return; S.bv = 2; const later = !S.kb.ask; if (later) S.kb = {...S.kb, ask: [null, null]};/* (it came after these two: bindMove3) */ delete S.kb.hflare; delete S.pb.hflare;
   for (const j of ['sling', 'tq']) { if (S.sep[j]) { S.sep = {...S.sep}; delete S.sep[j] } const o = j == 'tq' ? 'oTq' : 'oSling'; delete S.kb[o]; delete S.pb[o] }
   for (const [dev, F] of [['kb', SLOT_KEYS], ['pad', ['b15', 'b14', 'b13', 'b12', 'b11']]]) for (const a of ['flare', 'sback']) {
     const b = bindsOf(dev, a), n = b.map(t => t && bindClash(dev, a, t).length ? null : t); if (n[0] == b[0] && n[1] == b[1]) continue;
     if (!n[0]) n[0] = F.find(t => !bindClash(dev, a, t).length) || null; bindSet_(dev, a, n);
+  }
+  if (later) { S.kb = {...S.kb}; delete S.kb.ask }
+}
+
+/* and then (S.bv 3, owner message 488) everything got a control from the start: the ones that had none keep off what you had changed */
+function bindMove3() {
+  if (S.bv >= 3) return; S.bv = 3;
+  for (const [dev, a, F] of [['kb', 'ask', SLOT_KEYS], ['pad', 'grab', ['b5', 'b15', 'b14', 'b13']], ['pad', 'torchDn', ['b3', 'b13', 'b15']], ['pad', 'prone', ['b1', 'b13']], ['pad', 'ask', ['b2', 'b15']]]) {
+    const b = bindsOf(dev, a); if (!b.some(t => t && bindClash(dev, a, t).length)) continue;
+    const t = F.find(t => !bindClash(dev, a, t).length); bindSet_(dev, a, [t || null, null]);
   }
 }
 
@@ -179,6 +191,7 @@ function bindTok(dev, tok, on) {
     if (HOLD_OF[a] && L.includes(HOLD_OF[a][0]) && (holdHas(a, G.me) || a != 'head') || a == 'gogg' && hd && !wait) continue;
     let h = BH.get(a); if (!h) BH.set(a, h = new Set);
     const first = !h.size || h.has(key)/* its going up was never seen */; h.add(key); any = true;
+    if (first && a == 'crouch') IN.cp = dev == 'pad' && hd == 'prone' ? performance.now() : 0;
     if (first) if (wait) IN.hp = {...IN.hp, [a]: [hd, performance.now(), tok]}; else actOn(a, dev, tok);
   }
   /* dead: the keys you walked left and right with go from one person to the next */
@@ -243,7 +256,7 @@ function actOff(a, dev) {
   /* let go before it was held long enough: the tap */
   if (IN.hp && a in IN.hp) { const t = IN.hp[a][2]; delete IN.hp[a]; actOn(a, dev, t) }
   switch (a) {
-    case 'crouch': if (dev != 'pad') crUp(); else IN.d.crouch = 0; break;
+    case 'crouch': IN.cp = 0; if (dev != 'pad') crUp(); else IN.d.crouch = 0; break;
     case 'use': useUp(); break;
     case 'flare': beltUp(); break;
     case 'aim': aimUp(); break;
@@ -261,6 +274,8 @@ function bindTick(dt) {
   beltTick();   // the row of things on the belt (86d)
   keyLook(dt);  // turning with keys or buttons (97e)
   for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; if (h == 'talk') { const k = (/^b\d/.test(tok) ? 'pad:' : 'kb:') + tok; BH.set('talk', new Set([k])) }/* (it lasts until that button is let go) */ actOn(h, DEV, tok) } }
+  /* Crouch held on, where lying down is on it too: from crouched on down (47 crStep has done the first step) */
+  if (IN.cp && performance.now() - IN.cp > HOLD_OF.prone[1]) { IN.cp = 0; if (BH.has('crouch') && G.me && !G.me.mon && IN.st == 1) stanceSet(2) }
   padTalkTick();
 }
 
@@ -386,7 +401,7 @@ function drawBinds(p, dev) {
   /* a controller walks and looks with its sticks: buttons for that come last */
   const stick = A => dev == 'pad' && /^(fwd|back|left|right|look.)$/.test(A.id), L = ACTS.filter(A => !A.job && jobShown(A));
   for (const A of [...L.filter(A => !stick(A)), ...L.filter(stick)]) {
-    const h = stick(A) ? 'Walk and look without the sticks' : A.g; if (h != g) { g = h; p.append(setHead(h)) }
+    const h = stick(A) ? 'Walk and look (the sticks do it; add buttons if you like)' : A.g; if (h != g) { g = h; p.append(setHead(h)) }
     row(A); if (JUI.open[A.id] && jobMany(A.id, dev)) p.append(jobList(A.id, dev));
     for (const O of jobRows(A.id)) row(O, 1);
   }
@@ -398,13 +413,15 @@ function bindTaken() {
   b(old ? 'Trade places' : 'Move it here', 'sm', () => bindResolve('swap')); b('Use it for both', 'sm', () => bindResolve('both')); b('Cancel', 'txt', bindEnd);
   w.append(r); return w;
 }
+/* a controller walks and looks with its sticks */
+const padStickN = a => /^(fwd|back|left|right)$/.test(a) ? padSwap() ? 'Right stick' : 'Left stick' : /^look/.test(a) ? padSwap() ? 'Left stick' : 'Right stick' : '';
 /* one action's row: its name with what it does (81a), its two inputs, and the arrow that puts it back. sub: a job with a
    control of its own, under the one it came from */
 function bindRow(A, dev, sub) {
   const r = el('div', 'sr kr2' + (sub ? ' sub' : '')), b = bindsOf(dev, A.id), on_ = BCAP && BCAP.dev == dev && BCAP.a == A.id;
   r.append(jobHead(A.id, dev, A.n));
   for (const s of [0, 1]) {
-    const on = on_ && BCAP.slot == s, cl = bindClash(dev, A.id, b[s]), k = el('button', 'key' + (on ? ' w' : '') + (b[s] ? '' : ' none') + (cl.length ? ' clash' : ''), on ? dev == 'kb' ? 'Press a key' : 'Press a button' : b[s] ? tokName(dev, b[s]) : s ? 'Add' : 'Not set');
+    const on = on_ && BCAP.slot == s, cl = bindClash(dev, A.id, b[s]), k = el('button', 'key' + (on ? ' w' : '') + (b[s] ? '' : ' none') + (cl.length ? ' clash' : ''), on ? dev == 'kb' ? 'Press a key' : 'Press a button' : b[s] ? (bindHeld(dev, A.id, b[s]) ? 'Hold ' : '') + tokName(dev, b[s]) : s ? 'Add' : dev == 'pad' && padStickN(A.id) || 'Not set');
     k.dataset.a = A.id; k.dataset.s = s; k.setAttribute('aria-label', `${A.n}, ${s ? 'second' : 'first'}: ${tokName(dev, b[s])}`); k.onclick = () => bindCapture(dev, A.id, s); r.append(k);
   }
   const z = el('button', 'kz'); z.innerHTML = svg('undo');

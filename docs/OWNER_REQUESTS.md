@@ -1501,3 +1501,18 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **486.** (Jan 1, about 4:09 PM Central)
 > And make sure while zooming in, it's not adding anything to your light. Like, you can see what you can see. It's zoomed in, but there's no added light. You're just zooming in. If you have night vision, that's going to be a huge bonus, and heat vision will let you see targets, but it's not making light.
+
+**487.** (Jan 1, about 5:25 PM Central, after the caves and rifle release)
+> make sure that the monster's wings unfold. It's like they didn't unfold all the way until I was actually like flying fast. And also make sure that when you get way high, like really, really high up, that underneath you pretty much turns black. And like consistent black, realistic black. And you lose sense of direction. Like, not really, but it's like you don't see the ground, and you certainly don't get to see the whole map the way you do right now. It's like then you come back down and it gets darker again. It's like that's dumb. It should be really dark. The higher you go, you just start seeing no detail whatsoever. And then like you don't know the difference between dome and land until you're getting closer. Stuff like that. It should just be realistic. And also, in settings, add a toggle for this, but it's really dumb how it switches your screen sideways and stuff. It should keep your screen the orientation you have it. So if you play it upright, you keep it upright. If you play it sideways, you keep it sideways. It doesn't switch your screen unless you turn on the toggle and tell it you want it to switch you into one or another orientation. Pretty much say you have a preferred. Otherwise, it will automatically detect which one. And make sure that there is rifle ammo around the map and stuff as well.
+
+**488.** (Jan 1, about 5:30 PM Central)
+> And then something I've noticed for controller specifically, there's so many different things. There are some actions that don't have a key bound to them. So make sure that by default, that mouse and keyboard and controller have every action bound to something. It should make sense and stuff.
+
+**489.** (Jan 1, about 5:45 PM Central)
+> and then make sure that whatever game you've been playing on whatever device last is saved. So like the settings you have for the game mode you were setting up. So like if I have an account on multiple devices and I set up a game mode on one account and then on the other account, they should have those respective settings still set on each device. That doesn't need to sync, but it does need to be remembered. There should be a button inside settings to reset normal settings to defaults and advanced settings to defaults, but it shouldn't ever reset the default without you telling it to.
+
+**490.** (Jan 1, about 5:55 PM Central)
+> And then let me know how long this is going to take and what the progress is.
+
+**491.** (Jan 1, about 7 PM Central)
+> I want ammo and object distribution, including legendary guns and stuff like that, to be evenly distributed. I don't need it clumped around anywhere. The legendary equipment can be spread out or whatever. It might just have a few, and that can show up on a map, and that's its advantage. The guns and stuff and things can show up in houses. So you don't need to clump it around places or make it unfair. Like, it should just be native to buildings and stuff like that.
