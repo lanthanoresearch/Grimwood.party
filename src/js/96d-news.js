@@ -6,6 +6,20 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31v', date: '2026-12-31', title: 'The helicopter, falling trees, and Realistic mode', items: [
+    'Escape has a search helicopter. It flies over the woods with its light and has to see you: wait by the flares, in the open, with a light. It lowers a rope and comes back for the rest.',
+    'Every way a night can end has its own closing scene.',
+    'Chop a tree with an axe and it falls, and it kills what it lands on. It takes half a minute or more, and goes faster with more people chopping.',
+    'Monsters can knock over dead, weak trees when they charge into them, and bring whole houses down. A tree is no safe place any more, for them or for you.',
+    'Objectives: the lost station\'s recorder lies in pieces, one under each blue smoke. Find them in any order, 2 to 10 of them, and put the smoke out by hand. You can pick up what somebody else was carrying.',
+    'Realistic mode, in Settings: nothing on the screen but the woods. You see and hear everything you need. Monsters keep their display.',
+    'Things you can pick up no longer light up, unless you turn that on. What you take is shown for a moment, so you always know what it was.',
+    'The woods hide legendary things: body armor, goggles that see heat and the dark, the Gatling gun. One in a night, sometimes two. You can only find them.',
+    'Climb onto cars, or crawl under them to hide. Monsters can climb after you and reach in.',
+    'Friendly fire has two switches when you set up a game: people can hurt each other (on), and monsters can hurt each other (off).',
+    'More or fewer buildings no longer changes the woods themselves, only what people built there.',
+    'Choose what each friend may notify you about, and set quiet hours.'
+  ]},
   {id: '2026-12-31u', date: '2026-12-31', title: 'More ways to die, and a monster from the sky', items: [
     'Monsters kill in many more ways: into trees and walls, over cliffs, from above, and nine new finishing moves. Playing the monster, tap or hold Finish for a different ending.',
     'Monsters pick up bodies, carry them, throw them and slam them. A thrown body knocks people over.',
