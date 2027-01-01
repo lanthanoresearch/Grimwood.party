@@ -73,7 +73,12 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - `node scripts/test-heli-woods.mjs`: in the open with a light about half are found within five minutes, in the dark hardly any.
 
 ## The drop-offs of Objectives (owner message 412)
-- `G.md.hl.dp` 1: the same helicopter, another job. It goes round the five flares of `pcAir()` (55f) one after the other, never over the woods, looks for people who have pieces on them, and lets a box
-  down within seconds. Measured: 10 to 56 s from getting there to the box on the ground, about 5 s later it goes up again. `hl.bx` is how many are in it.
+- `G.md.hl.dp` 1: the same helicopter, another job. It goes round the five flares of `pcAir()` (55f) one after the other, never over the woods, looks for people who have pieces on them, and lets a canister
+  down within seconds. Measured: 10 to 56 s from getting there to the canister hanging there, about 5 s later it goes up again. `hl.bx` is how many are in it.
 - Pieces: `G.md.dl[i]`. `setup.pcs` 2. A host from before (pcs 1) plays on by the older rule.
-- `node scripts/test-pieces.mjs`, pictures `node scripts/shots-pieces.mjs out vp=dt only=drop,box,boxwin`.
+- The canister (owner message 418; `PCAN`, `pcTin`, `pcBox`, `pcWhy` in 55f): round, its bottom pulls out. It opens only with room under it, within reach (standing or on a
+  knee) and while it moves slower than `PCAN.fast`; else a line says why. Hands: `T.k == 'can'` in 11d; it is drawn as far out as `D.op` says.
+- The cord is physical but never wild (owner messages 415, 416; `heliSway`, `heliKick` in 54h, `heliTouch` in 54k): blows by monsters, the Shrike, deer and people set it
+  swinging and yank it up. The swing is a formula of the clock and the last three blows (`hl.kk`), the same on every page, bounded (`ROPE.most`, `ROPE.up`), still after seconds.
+- `node scripts/test-pieces.mjs`, `node scripts/test-rope.mjs`, two real pages `node scripts/test-drop-online.mjs`, pictures `node scripts/shots-pieces.mjs out vp=dt only=drop,box,boxwin`
+  (`fast=1`: the hands and a blow; `fast=kn`: on a knee).

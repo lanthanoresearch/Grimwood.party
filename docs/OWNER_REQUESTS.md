@@ -1201,3 +1201,19 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > After all this. Work on hyperrealism. This should be update x. It can be worked on off and on, and you can pause it for any updates and stuff. It takes last priority.
 > Perfect lighting, great graphics. Perfect modles and animations. Go find whatever you need. Whatever prompts get the best realistic results.
+
+**415.** (Jan 1, about 1:10 AM Central, while the drop-offs were being tested)
+
+> Just to clarify, in case there was any confusion, the way the drop-offs should work is pretty much you grab all the pieces you want, you can carry as many of them as you want at a time, and then you have to go to a flare and wait for the helicopter to lower down the box for you to put them in. And there should be an animation for that. The cord should be physical, so like if an animal or something interacts with your thing, then it should interact and everything. It might get yanked way above your head or something. You might have to wait for it to come down before you can do anything. But pretty much everything should be physical. If you're climbing the rope and it hits the rope and it yanks it around, you might fall off because of that or something like that in the escape mode and stuff. So just realism.
+
+**416.** (Jan 1, about 1:15 AM Central, about the rope)
+
+> The rope shouldnt be buggy or do wierd physics things. It should react but not to insane
+
+**417.** (Jan 1, about 1:45 AM Central)
+
+> Make sure you test, quality check and everything. Your still at 86%
+
+**418.** (Jan 1, about 1:50 AM Central, about what the helicopter lowers in Objectives)
+
+> And the box should be a round canister you pull the bottom out of and insert your computer chips or whateveer and then close. And it only allows y0u to do it within certain hieghts. You can neel or stand but if its higher than you can reach or too close to the ground to open then you can't. Along with if its moving to fast.

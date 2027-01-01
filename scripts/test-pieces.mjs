@@ -21,7 +21,8 @@ const night = (goals, seed, o = {}) => {
     globalThis.doIt=(e,i,sm)=>{const S=pcS();put(e,sm?S.T[i].sg:S.T[i].p);const q=interact(e);if(!q||q.a!='mode'||q.i!==i||!!q.sm!=!!sm)return q&&q.s||'nothing';doUse(e,q);return ''};
     /* the helicopter's box stands at drop-off k; somebody puts in what they have */
     globalThis.boxAt=k=>{const s=heliSite(pcAir().T[k]);G.md.hl={dp:1,k:'hover',t:G.t-9,T:60,i:k,i0:-1,rm:0,lv:[0,0,0,0,0],up:[],ab:[],q:[],n:0,rs:G.t-8,r:0,sn:0,a:[s.f[0],s.f[2]],va:[0,0],b:[s.f[0],s.f[2]],vb:[0,0],yb:0,last:G.t}};
-    globalThis.give=(e,k=0)=>{boxAt(k);put(e,pcBox().p);const q=interact(e);if(!q||!q.bx)return q&&q.s||'nothing';doUse(e,q);return ''};0`);
+    /* (it drifts up and down: they wait until it hangs so that it opens) */
+    globalThis.give=(e,k=0)=>{boxAt(k);for(let n=0;n<80;n++){const B=pcBox();put(e,[B.p[0],terrainH(B.p[0],B.p[2]),B.p[2]],.7);if(!pcWhy(e,B))break;G.t+=.25}const q=interact(e);if(!q||!q.bx)return q&&q.s||'nothing';doUse(e,q);return ''};0`);
   return S;
 };
 const part = async (k, f) => { if (ONLY.includes(k)) { const t = Date.now(); await f(); console.log(`     (${k}: ${((Date.now() - t) / 1000).toFixed(0)} s)`) } };
@@ -46,7 +47,7 @@ await part('rules', () => {
   E('doIt(H(0),1);doIt(H(0),2);__step(.2)'); ok(!E('G.winner') && J('G.md.d.slice(0,5)').every(Boolean), 'all the work is done, one piece still on the ground: not over');
   ok(E('doIt(H(2),5+0)') == '', 'somebody picks it up'); E('__step(.5)'); ok(!E('G.winner') && E('pcHave()') == 5 && E('pcIn()') == 0, 'the living have all five: that is half of it');
   ok(J('pcAir().T.length') == 5 && E('hunters().filter(alive).every(h=>!interact(h)?.bx)'), 'five drop-offs, and no box there by itself');
-  ok(E('give(H(2),3)') == '' && E('pcIn()') == 2, 'who has two puts both in at once: ' + (E('__step(.2)'), J('__said').pop())); ok(/2 pieces in the box. 2 of 5 delivered/.test(J('__said').pop()), '  everybody is told'); ok(E('pcLoad(H(2)).length') == 0 && E('pcHeld(0)===null') && E('give(H(2),3)') != '', '  they have them no more, and nobody puts in nothing');
+  ok(E('give(H(2),3)') == '' && E('pcIn()') == 2, 'who has two puts both in at once: ' + (E('__step(.2)'), J('__said').pop())); ok(/2 pieces in the canister. 2 of 5 delivered/.test(J('__said').pop()), '  everybody is told'); ok(E('pcLoad(H(2)).length') == 0 && E('pcHeld(0)===null') && E('give(H(2),3)') != '', '  they have them no more, and nobody puts in nothing');
   ok(J('pcRows()').filter(r => r.t == 'Delivered' && r.d).length == 2, '  and the list says so'); ok(E('give(H(0),1)') == '', 'the other three at another one'); ok(E('__step(.5)') && E('G.winner') == 'set', 'all in the box: won, though somebody died');
   const R = J(`(()=>{const R=G.R||result('set');return{a:riseHead(R),b:riseLine(R),ok:R.P.map(p=>p.ok),lv:R.P.map(p=>lvWon?lvWon(R,p.id):1)}})()`.replace('lvWon?lvWon(R,p.id):1', '1')); ok(R.ok.filter(Boolean).length == 2 && /All 5/.test(R.b), `the end: "${R.a}. ${R.b}"`);
   /* the body at each kind of work, at a can, at a fallen piece, at the box */ const kinds = new Set();
@@ -84,7 +85,7 @@ await part('net', () => {
   ok(JSON.stringify(J('pcS().T.map(x=>[x.j,x.p,x.sg])')) == JSON.stringify(B.J('pcS().T.map(x=>[x.j,x.p,x.sg])')), 'a second page makes the same list by itself');
   E(`doIt(H(0),0);doIt(H(1),1);doIt(H(1),2);doIt(H(2),4);doIt(H(2),4,1);give(H(0),1);killH(H(1),'claw');__step(.5)`);
   const w = J('modeWire()'); B.E(`G.host=0;killH(H(1),'claw');modeApply(${JSON.stringify(w)});0`);
-  E('box_=0;boxAt(3);put(H(2),pcBox().p);0'.replace('box_=0;','')); B.E(`G.t=${E('G.t')};modeApply(${JSON.stringify(J('modeWire()'))});put(H(2),${JSON.stringify(J('pcBox().p'))});0`); ok(B.E('(interact(H(2))||{}).bx') == 1 && B.E('pcBox().i') == 3, 'a guest sees the box stand there and may use it'); E('G.md.hl=null;0');
+  E('box_=0;boxAt(3);{const B=pcBox();put(H(2),[B.p[0],terrainH(B.p[0],B.p[2]),B.p[2]],.7)}0'.replace('box_=0;','')); B.E(`G.t=${E('G.t')};modeApply(${JSON.stringify(J('modeWire()'))});{const B=pcBox();put(H(2),[B.p[0],terrainH(B.p[0],B.p[2]),B.p[2]],.7)}0`); ok(B.E('(interact(H(2))||{}).bx') == 1 && B.E('pcBox().i') == 3, 'a guest sees the box stand there and may use it'); E('G.md.hl=null;0');
   const see = S => JSON.stringify(S.J('[pcHave(),pcIn(),G.md.dl,G.md.d,G.md.sm,G.md.cr,G.md.cs,pcS().T.slice(6).map((x,i)=>G.md.d[6+i]?0:x.p),pcRows().map(r=>[r.n,r.d])]'));
   ok(see(A) == see(B), 'who comes in late sees the same: ' + B.E('pcCount()') + ' delivered, two on the ground, one smoke out'); ok(w.st == 99, '  a page from before is sent past its last stage');
   /* the host leaves: the other page goes on from there */

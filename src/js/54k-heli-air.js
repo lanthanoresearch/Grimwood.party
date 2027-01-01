@@ -5,6 +5,8 @@
    - its blades, and the small ones at the tail, kill;
    - its hull is solid: brushed it is pushed off, hit at speed it is a crash like any other;
    - its rope winds round a wing: out of hand for a moment (wing bit tan), and it falls meanwhile;
+   - the rope itself, and the canister at its end, swing and are yanked up when something hits them, in the air or on the ground (heliKick,
+     heliTouch; 54h heliSway), and hang still again after some seconds;
    - somebody on the rope who is struck by its body is knocked off when the blow is harder than their grip, and falls with what
      is left of its speed. A jerk on the rope goes along it, weaker further off. Who is at the door is out of reach.
    An AI keeps well away from all of it. The wind is the same on its own player's page (flyMove); what it meets is the host's. */
@@ -64,6 +66,30 @@ function deadDrop(m, p0, dt) {
   const v = m.drp; v[1] = max(-30, v[1] - 20 * dt); v[0] *= exp(-.25 * dt); v[2] *= exp(-.25 * dt); const c = collide([p0[0] + v[0] * dt, p0[1], p0[2] + v[2] * dt], .6), s = surf(c[0], c[2], p0[1] + .3), y = p0[1] + v[1] * dt;
   m.pos = [c[0], max(s, y), c[2]]; m.vel = [...v]; if (y <= s) { m.drp = 0; m.vel = [0, 0, 0]; emit('snd', {n: 'land', p: m.pos, v: 1, id: m.id}) }
 }
+/* a jerk v on the rope at pt goes along it, weaker further off: who cannot hold on falls */
+function heliJerk(h, m, pt, v) { for (const x of [...h.up]) { const e = G.ents.find(e => e.id === x[0]), r = e && heliRise(x, G.t); if (r && !(r.in > 0) && r.g >= .5 && e.state == 'ok') heliKnock(e, m, mul(v, exp(-dist(r.p, pt) / 5)), HAIR.jerk) } }
+/* whatever runs into the rope or strikes at it on the ground sets it swinging: monsters, a deer, people a little (host, every step while it hangs) */
+const RTOUCH = {r: .8, blow: 11, reach: 2.6, at: {claw: .3, bash: .4, slam: .5, barge: .15, stomp: .5}};
+function heliTouch(h, dt) {
+  if (!h.rs || h.r) return; const Q = heliRope(G.t, h); if (!Q || Q.q < .8) return;
+  const low = h.dp ? Q.foot = pcTin(G.t, h, Q).bot : Q.foot;   // (the canister too)
+  const meet = (p, v, R) => { const a = [p[0] - v[0] * dt, p[1], p[2] - v[2] * dt], [d, at] = segSeg(a, p, Q.top, Q.foot); return d < R ? at : -1 };
+  const hit = (v, at, m) => { if (!heliKick(v, at)) return; const pt = mix3(Q.top, Q.foot, at); emit('snd', {n: 'crackb', p: pt, v: .35}); if (m) heliJerk(h, m, pt, v) };
+  for (const m of monsters()) {
+    if (!alive(m) || m.state == 'down' || dist2(m.pos, low) > 7 || isShrike(m) && wingOf(m).air) continue; const A = m.anim, w = A && RTOUCH.at[A.n], k = sizeOf(m);
+    if (w != null && !A.rk && A.t > w * (A.len || 1)) { A.rk = 1; const d = [low[0] - m.pos[0], 0, low[2] - m.pos[2]], l = hypot(d[0], d[2]), y = m.yaw; if (l < RTOUCH.reach * k && low[1] - m.pos[1] < 2.6 * k && (l < .7 || (d[0] * sin(y) + d[2] * cos(y)) / l > .4)) { hit([sin(y) * RTOUCH.blow, 0, cos(y) * RTOUCH.blow], 1, m); continue } }
+    if (hypot(m.vel[0], m.vel[2]) > 2) { const at = meet(add(m.pos, [0, 1.1 * k, 0]), m.vel, RTOUCH.r * k); if (at >= 0) hit(m.vel, at, m) }
+  }
+  if (typeof WIL == 'object') for (const g of WIL.g) for (const q of g && g.an || []) { const o = q.o; if (q.gone || !o || !(o.v > 2) || hypot(o.x - low[0], o.z - low[2]) > 2) continue; const v = [sin(o.yaw) * o.v, 0, cos(o.yaw) * o.v], at = meet([o.x, terrainH(o.x, o.z) + .7, o.z], v, .7); if (at >= 0) hit(mul(v, g.an[0].k == 'rabbit' ? .1 : .55), at) }
+  /* (people brush past it: a small nudge, never one that puts it out of reach) */
+  if (h.dp && !h.kk?.some(k => G.t - k[0] < 4)) for (const e of hunters()) if (alive(e) && !e.kst && dist2(e.pos, low) < 2 && hypot(e.vel[0], e.vel[2]) > 3) { const at = meet(add(e.pos, [0, 1.2, 0]), e.vel, .45); if (at >= 0) { heliKick(mul(e.vel, .2), at); break } }
+}
+/* whoever waits under it is told why */
+{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me, k = h && h.kk && h.kk[h.kk.length - 1]; if (!k || h.k != 'hover' || G.phase != 'play' || heliFrame.k === k[0]) return; heliFrame.k = k[0]; if (!me || me.mon || me.out || !alive(me) || heliUp(me) || hypot(k[1], k[2]) < 1.5) return;
+  const s = heliPlace(h.i); if (s && dist2(s.f, me.pos) < 14 && !h.dp) say('The rope was hit. Wait until it hangs still.', 4) } }
+/* at the canister with something for it, and it cannot be opened just now: why */
+{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me; if (!h || !h.dp || h.k != 'hover' || G.phase != 'play' || !me || me.mon || me.out || !alive(me) || me.use) return; const B = pcBox(), w = B && dist2(B.p, me.pos) < 4.5 && pcLoad(me).length ? pcWhy(me, B) : '';
+  if (!w) { heliFrame.wt = 0; return } if (!heliFrame.wt) heliFrame.wt = T0; if (T0 - heliFrame.wt < .15 || T0 - (heliFrame.ws ?? -9) < 2.2) return; heliFrame.ws = T0; say(w, 2) } }
 function heliMeet(m, p0, dt) {
   const H = heliAt(G.t), h = G.md && G.md.hl; if (!H || dist(H.p, m.pos) > 60 && h.k != 'hover' || dist2(H.p, m.pos) > 60) return;
   const D = heliDims(), H0 = heliAt(G.t - dt) || H, a = add(p0, [0, flyMid, 0]), b = add(m.pos, [0, flyMid, 0]), q0 = heliBack(H0, a), q1 = heliBack(H, b), n = clamp(ceil(dist(q0, q1) / .25), 1, 60), R = HAIR.body, w = wingOf(m), hub = heliW(H, D.hub);
@@ -77,13 +103,15 @@ function heliMeet(m, p0, dt) {
     }
   }
   const Q = heliRope(G.t, h, H); if (!Q || Q.q < .05 || !(w.air || w.hit)) return; const sp = len(m.vel), wide = R + HAIR.wing * w.k; let hit = 0;
+  /* (a wing or the body in the rope, or in somebody on it: that sets it swinging) */
+  { const [d, at] = segSeg(a, b, Q.top, Q.foot); if (d < wide && sp > 3) heliKick(m.vel, at) }
   for (const x of [...h.up]) {
     const e = G.ents.find(e => e.id === x[0]), r = e && !(m.hkN && m.hkN[e.id] > G.t) && heliRise(x, G.t); if (!r || r.in > 0 || r.g < .5 || e.state != 'ok' || m.state == 'hold' && m.vic == e.id) continue;
     if (segSeg(a, b, add(r.p, [0, .5, 0]), add(r.p, [0, 1.6, 0]))[0] > wide + .25) continue; (m.hkN ||= {})[e.id] = G.t + .6; hit = 1; if (heliKnock(e, m, m.vel, HAIR.grip)) m.vel = mul(m.vel, .6);
   }
   if (w.tan || m.tanC > G.t || !w.air || m.state == 'hold' && hit) return; const [d, at] = segSeg(a, b, Q.top, Q.foot); if (d > wide) return;
   const pt = mix3(Q.top, Q.foot, at); emit('snd', {n: 'crackb', p: pt, v: .5}); emit('snd', {n: 'growl', p: m.pos, id: m.id, v: 1});
-  for (const x of [...h.up]) { const e = G.ents.find(e => e.id === x[0]), r = e && heliRise(x, G.t); if (r && !(r.in > 0) && r.g >= .5 && e.state == 'ok') heliKnock(e, m, mul(m.vel, exp(-dist(r.p, pt) / 5)), HAIR.jerk) }
+  heliJerk(h, m, pt, m.vel);
   m.vel = mul(m.vel, .3); heliTangle(m, HAIR.tan);
 }
 { const f = monsterStep; monsterStep = (m, I, dt) => {
