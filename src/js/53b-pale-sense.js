@@ -56,7 +56,7 @@ let monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) 
    goes a little further than its own; each one more in a row reaches further, shows more and stays longer (87c clickR), up to row of them.
    With its sight off the white comes up for those clicks and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed and
    no longer reach than its poor eyes have, so switching it on still pays.
-   Each one outlines whoever its wave meets in plain view, still or not (message 440: pinged, 53e), so the way to hide from it is behind something.
+   Each one shows whoever its wave meets in plain view, still or not (message 440: pinged, 53e), so the way to hide from it is behind something.
    People hear every click: that is the price, and one at will is heard far off (hear: how far an AI person makes out where it came from). It frightens no
    scream out of anybody.
    gap: seconds between two at will, whatever is pressed (the host says when: more never goes over the network); a press up to early before that is

@@ -43,7 +43,7 @@ const wildHS = () => `in vec3 vP,vN,vR,vT;in vec4 vC;in float vAO;out vec4 o;uni
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.22+zf*.012)discard;
  float leg=smoothstep(.5,.15,vR.y*uHot),h=mix(.52,.33,leg);if(vC.w<.5)h=.85;/* a thick coat keeps the warmth in: the face and eyes are the hottest, the legs cool */
- vec3 N=normalize(vN),V=normalize(uCam-vP);o=vec4(vec3(h*(.78+.22*abs(dot(N,V)))),1.);if(uStir>0.)o=vec4(uStir,uStir*abs(dot(N,V)),0.,1.);}`;
+ vec3 N=normalize(vN),V=normalize(uCam-vP);o=vec4(vec3(h*(.78+.22*abs(dot(N,V)))),1.);if(uStir>0.)o=${echoOut('uStir', 'N')};}`;
 
 /* called while the game loads its meshes, and again after a lost graphics context */
 function wilBuild() {

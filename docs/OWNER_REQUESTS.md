@@ -1314,3 +1314,19 @@ Then, here:
 **439.** (Jan 1, about 4:15 AM Central)
 
 > So the original settings like whats live now?
+
+**440.** (Jan 1, about 4:20 AM Central)
+
+> Make sure the pale only sees people if they are making noise. Or clicks and outlines them. But no bright red. Just outlines
+
+**441.** (Jan 1, about 4:35 AM Central)
+
+> But sight, hearing, and damgae and hits and stuff is set and stuff. You get the change the health and ai
+
+**442.** (Jan 1, about 4:22 AM Central)
+
+> Not darker outlines. The sound lets you see. It doesn't heat seek people
+
+**443.** (Jan 1, about 4:24 AM Central)
+
+> Update everything you can. And work on whats left

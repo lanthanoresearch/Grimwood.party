@@ -34,15 +34,15 @@ locks on (strike, grab, leaping grab, homing). How far its claws reach is the sa
 
 **Its sight** (87c-echo.js, drawn in the composite pass). The whole view is white, like fog or blank paper. Noise makes waves that draw
 what they wash over in dark ink, near things darker than far, and it sinks slowly back into the white (87b-echo-ink.js, below). Nothing is inked before the view is all white (`ECHO.i`), so switching it on
-never shows who stands still; walls close by stay pale, so a small room is white too. Whoever moves or makes a noise is a dark
-ember-red figure, the only colour there is. A noise off the screen darkens that edge. Light counts for nothing: it looks the same on every
+never shows who stands still; walls close by stay pale, so a small room is white too. Whoever makes a noise, or was just met by a click,
+is drawn in the same pencil as the wood round them, as light or dark as anything else at that distance (440, 442: no red, nothing darker; the sound shows them, it does not mark them). A noise off the screen darkens that edge. Light counts for nothing: it looks the same on every
 night and at every Brightness. The white comes up over .8 s and goes in .5 s, is never the screen's own white (`ECHO_W` .87, with Less
 motion .70), and what is drawn dries slowly: nothing flashes.
-**Who keeps still is not there** (message 342). `stirOf(e)` (53e-stir.js) says how much a body moves and makes itself heard, 0 to 1:
-walking, turning, aiming, reloading, using something, a cough or a cry, hard breathing after a run. The picture, its AI, the lock-on and
+**Who keeps still is not there** (message 342). `stirOf(e)` (53e-stir.js) says how loud a body is, 0 to 1:
+walking, climbing, reloading, using something (a person who only turns round or aims is quiet, 440), a cough or a cry, hard breathing after a run. The picture, its AI, the lock-on and
 the aiming dot all ask there. It goes up at once and down in about 1.5 s. At 0 there is nothing at all: with the white up, no body, held
 thing, loose thing, shadow or blood is drawn with the world (`echoHides`), and whoever stirs is drawn apart and laid on top
-(`echoBodies`). So there is never a gap where somebody stands. The dead who lie still are not there either. Nobody sees hearts any more.
+(`echoBodies`). So there is never a gap where somebody stands. The dead who lie still are not there either, until a click meets them: so a shape on the ground says nothing about who is alive. Nobody sees hearts any more.
 Whoever stands still when it comes close, even turning to look, does not scream with fright (46d-screams), as they do before the Beast; its roar can still get a
 scream out of them. The aiming dot goes through them as if they were not there. Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs; a sound nobody put there goes by its loudness in `SND`, so none is missing. Add a line to say it better
 and, if an AI Pale One should hear it, one in `PALE_LOUD` (53b-pale-sense.js).
@@ -77,7 +77,8 @@ Each quick one after another reaches further (38 m to 68 m), inks darker and sta
 needs nothing new on the network; `clickHard(e)` (over 1.2) knows one. The first sounds as `pclack` with echoes off the rocks, the next as `pclacks`: softer, higher or lower.
 The button never dims. With the sight off the white comes up for the clicks (`ECHO.pk`), the ink sinks first, then the white goes. No speed and no longer
 reach meanwhile: switching it on pays. It costs: people hear every one far off, and AI people within 44 m know roughly where it is
-(`m.clkT`, 50-ai). It frightens no scream out of anybody, so whoever stands still and quiet stays unseen, clicked at or not. The touch button is there for the
+(`m.clkT`, 50-ai). Since message 440 each one shows whoever its wave meets in plain
+view, still, quiet or dead, for about a second (`pinged`, 53e), so people hide behind something. It frightens no scream out of anybody. The touch button is there for the
 Pale One without turning it on in Settings. Its AI (`paleCalls`) clicks two or three times when it has just lost somebody and now and then on a search; with its sight off a click shows
 it for two seconds what its sight would. Its shriek stays: after a kill, as it wakes, as it gets up after being knocked down, and in its AI's feints.
 `callOf(m)`, `callWord()` (55c) are the name, picture and words of the button everywhere.

@@ -71,6 +71,9 @@ vec3 monSight(vec3 c,vec2 u){
  return redSight(T);}`;
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
+/* the same programs draw the bodies for the Pale One's sight (87c-echo), when how warm they are is given below nothing: how strong, how much it faces the eye, and how
+   far off it is (of 130 m, in two bytes) */
+function echoOut(k, n) { return `vec4((${k}),(${k})*abs(dot(${n},normalize(uCam-vP))),floor(clamp(length(uCam-vP)/130.,0.,.9999)*255.)/255.,fract(clamp(length(uCam-vP)/130.,0.,.9999)*255.))` }
 const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
 uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uTorn;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
@@ -95,7 +98,7 @@ void main(){
   h*=1.-.18*leg*(1.-head);/* blood keeps the core warm; legs and feet run cooler */
   h*=mix(.96,1.03,head);}
  vec3 N=normalize(vN),V=normalize(uCam-vP);h*=.78+.22*abs(dot(N,V));/* grazing surfaces read a little cooler */
- o=vec4(h*zone*uHeat.w,0.,0.,1.);if(uHeat.w<0.)o=vec4(-uHeat.w,-uHeat.w*abs(dot(N,V)),0.,1.);/* (the Pale One's sight: how strong, how much it faces the eye: 87c-echo) */}`;
+ o=vec4(h*zone*uHeat.w,0.,0.,1.);if(uHeat.w<0.)o=${echoOut('-uHeat.w', 'N')};}`;
 
 /* how hot a body is: [head, torso, limbs, overall] */
 const HEATB = new WeakMap();
@@ -223,7 +226,7 @@ vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){vec3 P=iP.xyz+qr(iQ,(aP+aN*.018)*iS.xyz);vP=P;vN=qr(iQ,aN);gl_Position=uVP*vec4(P,1.);}`;/* (a little fuller than the foil: clothes and flesh, not a dummy) */
 const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
+void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);if(uH<0.)o=${echoOut('-uH', 'normalize(vN)')};}`;
 function heatDecoys(U, cam) {
   for (const it of G.items) {
     if (it.k != 'decoy' || !it.up || it.fly) continue; const h = decoyHeat(it) * wxHeat(); if (h < .02 || dist(it.p, cam) > 160) continue;

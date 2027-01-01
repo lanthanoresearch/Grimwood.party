@@ -65,7 +65,7 @@ const t0 = Date.now(); try {
   await A.E(`{const L=mcNow();L[0]={w:'p',p:'${await idOf(A, 'Bram')}',n:'Bram',k:'p',x:{l:3}};L[1]={w:'m',k:'s',x:{l:2}};SET.each=true;mcSet(L)}0`);
   /* the server keeps the plan, for the next host alone */
   await sleep(300); await clear(B); await clear(C); await A.E(`lobbyLeave();0`); await B.until(`LB.host&&LB.players.length==2`, 'the host leaves in the lobby: Bram hosts');
-  ok(await B.E(`SET.sec===true&&mcNow().map(s=>s.w+s.k+JSON.stringify(s.x||0)).join()+LB.players.find(p=>p.name=='Cleo').role`) == 'mp{"l":3},ps{"l":2}h', 'and has the plan, the strength and what Cleo would like', await B.E(`mcNow().map(s=>s.w+s.k+JSON.stringify(s.x||0)).join()+LB.players.find(p=>p.name=='Cleo').role`));
+  ok(await B.E(`SET.sec===true&&mcNow().map(s=>s.w+s.k+JSON.stringify(s.x||0)).join()+LB.players.find(p=>p.name=='Cleo').role`) == 'mp{"h":3,"t":3},ps{"h":2,"t":2}h', 'and has the plan, the strength and what Cleo would like', await B.E(`mcNow().map(s=>s.w+s.k+JSON.stringify(s.x||0)).join()+LB.players.find(p=>p.name=='Cleo').role`));
   ok(!(await B.J(`window.__toasts`)).some(t => /lost/.test(t)), 'nothing was lost'); await sleep(400); const mg = await got(C); ok(mg.some(m => m.t == 'mig') && !mg.some(m => m.t == 'mig' && (m.sec || m.who)) && !leaks(mg).length && !KIND.test(await text(C)), 'Cleo hears that Bram hosts, and no more', leaks(mg));
   /* the plan is lost: by chance, and only the new host reads so */
   await A.E(`joinCode('${code}');0`); await B.until(`LB.players.length==3`, 'Ada is back'); await B.E(`Net.send=(f=>function(t,d){if(t!='sec')return f.call(this,t,d);return f.call(this,t,{...d,S:null})})(Net.send);pushLobby();0`); await sleep(300); await clear(A); await clear(C); await B.E(`lobbyLeave();0`);

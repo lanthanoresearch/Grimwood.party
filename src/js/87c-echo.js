@@ -1,10 +1,10 @@
-/* ===== The Pale One's own sight: sound made visible (39b-monsters, docs/work/monsters.md; owner messages 113, 168, 342, 345, 363, 378, 432, 440) =====
+/* ===== The Pale One's own sight: sound made visible (39b-monsters, docs/work/monsters.md; owner messages 113, 168, 342, 345, 363, 378, 432, 440, 442) =====
    With it off the Pale One sees the night as the Beast does without its heat. With it on there is no light and no dark, only
    white: soft, like fog or blank paper. Every noise there is sends a wave out into it, and what the wave washes over is drawn there
    as if in charcoal (ground, trunks, rocks, houses), the near darker than the far. Whoever moves keeps a little of the wood round them
    drawn as they go, itself too, the louder the wider; so do fires and running water. All of it sinks back into the white slowly
    and evenly, the louder it was the later (87b-echo-ink): nothing goes out at once.
-   Whoever makes themselves heard stands in it as an outline, drawn in the same charcoal (owner message 440: no red), as strong
+   Whoever makes themselves heard stands in it drawn in the same charcoal as the wood round them (owner messages 440, 442: no red, nothing darker: the sound shows them, it does not mark them), as clear
    as they are loud (stirOf, 53e-stir); and for about a second so does whoever a click at will meets, still, quiet or dead (pinged, 53e). Nobody else
    is there at all: no figure, no gap, no shadow; nor are things lying about. It clicks with its tongue as often as its player likes, never by itself (53b paleClicks): each
    click in a row shows more, from further off, and for longer. With the sight off the white comes up for those clicks and goes again
@@ -157,20 +157,20 @@ function echoFig(e, a) {
   let s = ECHO.fig.get(e); if (!s) ECHO.fig.set(e, s = {v: 0, t: T0}); const dt = T0 - s.t; s.t = T0;
   if (dt < 0 || dt > 1) return s.v = a; return s.v = a > s.v ? damp(s.v, a, 14, dt) : max(a, s.v * exp(-dt / 1.3) - .03 * dt);
 }
-/* the bodies, each as strong as it stirs, into a picture of their own: red how strong, green how much it faces the eye. Same programs as heat sight (35-heat) */
+/* the bodies, each as strong as it is heard, into a picture of their own: how strong, how much it faces the eye, how far off (echoOut, 35-heat). Same programs as heat sight */
 function echoBodies(S, R, VP) {
   if (!(S.post.echo > .01)) return; heatPrograms();
-  if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
+  if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8, {near: 1}); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); const d = gl.createRenderbuffer(); R.rb.push(d); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, b); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); R.ebw = [w, b] }
   /* (leaves and branches between the camera and its own back hide nobody: without ink there is nothing to see that they are in the way) */
-  const [W, H] = R.ebw, cam = S.cam, me = G.me, thru = clamp(dist(cam, add(me.pos, [0, 2, 0])) * .85, .6, 5); maskOpen(R.ebf, W, H);
+  const [W, H] = R.ebw, cam = S.cam, me = G.me, thru = clamp(dist(cam, add(me.pos, [0, 2, 0])) * .85, .6, 5); maskOpen(R.ebf, W, H); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT);
   const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => max(echoFig(e, echoAmt(echoStir(e), dist(e.pos, me.pos))), .95 * pinged(me, e, null, 1)); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {
     if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
     HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
-    if (e.echoL && e.echoL.length && dist(e.pos, cam) < 60) maskProps(e.echoL, () => a, HU);
+    if (e.echoL && e.echoL.length && dist(e.pos, cam) < 60) maskProps(e.echoL, () => -a, HU);
   }
   fenced('wild echo', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, HU, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110, (q, d) => max(echoFig(q, echoAmt(echoWild(q), d)), .95 * pinged(me, q, [q.o.x, terrainH(q.o.x, q.o.z), q.o.z], 1))) });
-  maskShut();
+  maskShut(); gl.disable(gl.DEPTH_TEST);
 }
 /* what the composite pass is told: nothing at all for anybody else (uEcho 0) */
 function echoU(S, R) {
@@ -253,14 +253,13 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
   /* off the screen: that edge darkens */
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.),sd=sq/max(length(sq),.001);
   float es=0.;for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];es+=pow(max(dot(sd,a.xy),0.),12.)*a.z;}col=mix(col,vec3(.10,.12,.17),.42*(1.-exp(-es*1.1))*smoothstep(.55,1.,ed));/* (many at once: no darker than one loud one) */
-  /* who is heard, or met by a click: an outline in charcoal, the paper clean inside it, trembling a little as sound does. b.x how strong, b.y how much it faces the eye:
-     a line where the figure ends, and a finer one where an arm or a leg turns away from the eye */
-  if(uEbK>.5){vec2 e=1.2/vec2(textureSize(uEb,0));vec2 tr=(texture(uNo,v*vec2(3.1,2.3)+uTime*vec2(.9,.7)).rg-.5)*uPx*4.;vec2 u=v+tr;
-   vec2 b=(2.*texture(uEb,u).rg+texture(uEb,u+e).rg+texture(uEb,u-e).rg+texture(uEb,u+vec2(e.x,-e.y)).rg+texture(uEb,u+vec2(-e.x,e.y)).rg)/6.;
-   float lo=9.,hi=0.;vec2 lw=uPx*(uPx.y>.0016?1.3:2.4);for(int i=0;i<8;i++){float an=float(i)*.7854+.3,q=texture(uEb,u+vec2(cos(an),sin(an))*lw).r;lo=min(lo,q);hi=max(hi,q);}
-   float s=max(hi,b.x),bk=smoothstep(.03,.5,s),ln2=smoothstep(.25,.75,(hi-lo)/max(hi,.02)),in_=smoothstep(.3,.8,b.x/max(hi,.02));
-   float f=b.y/max(b.x,.01),rm=in_*smoothstep(.60,.22,f);
-   col=mix(col,pap*.93,in_*bk*.85);col=mix(col,vec3(.040,.052,.078),max(ln2,rm*.72)*bk);}
+  /* who is heard, or met by a click: drawn by the same rule as the ground and the trees, as light and as dark as those are at that distance, a line where a body, an
+     arm or a leg ends. The sound shows them, nothing marks them (440, 442) */
+  if(uEbK>.5){ivec2 sz=textureSize(uEb,0),at=clamp(ivec2(v*vec2(sz)),ivec2(1),sz-2);vec4 b=texelFetch(uEb,at,0);
+   if(b.x>.004){float zb=(b.z*255.+b.w)/255.*130.,e=0.;for(int i=0;i<4;i++){vec4 q=texelFetch(uEb,at+ivec2(i<2?i*2-1:0,i<2?0:i*2-5),0);float zq=q.x>.004?(q.z*255.+q.w)/255.*130.:zb+2.;e=max(e,zq-zb);}
+    float f=b.y/b.x,pb=mix(.16,1.,exp(-zb*.030)),db=exp(-zb*.045),nb=mix(.45,1.,smoothstep(1.,9.,zb));
+    float tb=((.20+.34*(1.-f))*nb+.62*smoothstep(.05,.22,e)*(.35+.65*db))*pb;
+    col=mix(col,mix(pap,vec3(.045,.060,.090),clamp(tb*1.5,0.,1.)),smoothstep(0.,.55,b.x));}}
   /* (a glint can be brighter than the picture can hold: infinity times nothing is not nothing) */c=mix(min(c,vec3(60.)),echoTone(col)/max(uEk,1e-4),uEcho);}
 #endif
 `;
