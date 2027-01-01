@@ -14,7 +14,13 @@ const Net={id:rid(9),tr:null,kind:'offline',on:{},room:null,
   if(m.from=='server'||m.t=='acct'||m.t=='dup'||m.t=='who'){const f=this.on[m.t];f&&f(m);return}const f=this.on[m.t];if(f&&m.code==this.room)f(m)},
  /* round trip to the server in ms (Net.rtt), measured now and then */
  ping(){if(this.kind=='online')this.send('ping',{c:performance.now()})},
- init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=this.atO=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.nf=0;this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
+ /* is what we sent last still waiting on the way (a weak line, or busy with something else)? Then nothing more is put behind it: the game goes
+    on collecting, and what is sent next says it all (72 nsSend, nsSendIn; owner message 482: on a line that had fallen behind everything
+    piled up, and whatever one did came half a minute late). flow() after something was sent: asks the server for an answer, one at a time */
+ flow(){if(this.kind=='online'&&!this.flT){this.flT=performance.now();this.send('ping',{c:this.flT})}},
+ /* (once the host's line was behind, one at a time, until some answers in a row came quickly: as the server does, server.js lineBehind) */
+ late(ms){if(this.kind!='online')return false;const s=this.sock;if(s&&s.bufferedAmount>65536)return true;if(!(this.flT>0))return false;if(this.flS&&ms<500)return true;const l=performance.now()-this.flT>max(ms,(this.flB||200)+ms*.7);if(l){const n=performance.now();this.flN=n-(this.flO||-1e9)<30000?min(160,(this.flN||5)*2):5;this.flG=0;this.flS=1}return l},
+ init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=this.atO=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.nf=0;this.flT=this.flS=0;this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
   /* a link that is not there any more without saying so (a phone that changed masts or networks): the server speaks at
      least every 4 s ('who'), so an open connection silent for 20 s is closed here and opened again, instead of the page
      waiting for the system to notice (minutes). One that is still opening is given time, more each try (20 s, 40 s,

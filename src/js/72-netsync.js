@@ -65,6 +65,8 @@ function nsDiff(L, o) {
 function nsSend(dt) {
   nsHist(); nsInDue();
   NSY.acc += dt; if (NSY.acc < NS_RATE) return;
+  /* our own line is behind: this one waits, and the next says it all (70 Net.late) */
+  if (Net.late(250)) { NSY.acc = NS_RATE; return }
   NSY.acc = min(NSY.acc - NS_RATE, NS_RATE);
   const key = NSY.full || G.t - NSY.kT > NS_KEY || G.t < NSY.kT;
   if (key) { NSY.kT = G.t; NSY.full = 0 }
@@ -81,7 +83,7 @@ function nsSend(dt) {
   if (NSY.last.size > G.ents.length + 4) for (const id of [...NSY.last.keys()]) if (!G.ents.some(e => e.id == id)) NSY.last.delete(id);
   const m = {gt: round(G.t * 1000) / 1000, n: ++NSY.n, E, D: [...G.dirty].map(([i, v]) => [i, v && itWire(v)]), V: G.ev};
   if (key) m.k = 1;
-  Net.send('s', m); NSY.sentAt = performance.now();
+  Net.send('s', m); Net.flow(); NSY.sentAt = performance.now();
   G.ev = []; G.dirty.clear();
 }
 /* a player missed something (a gap in the snapshots, a person it does not know): the next snapshot is whole */
@@ -206,15 +208,15 @@ function nsClock(gt, now) {
   if (NSY.lastGt && (gt < NSY.lastGt - .3 || gt > NSY.lastGt + 3)) { NSY.off = null; NSY.hr = [] }   // another host, or a long stall
   if (NSY.off != null && gt > NSY.lastGt) {
     const dg = gt - NSY.lastGt, dn = now - NSY.lastNow;
-    NSY.gap = lerp(NSY.gap, clamp(dg, .02, .2), .05);
+    NSY.gap = lerp(NSY.gap, clamp(dg, .02, .7), .05);
     NSY.jit += (min(abs(dn - dg), .1) - NSY.jit) / 16;   // a long stall is not jitter: it would hold the delay up for many seconds
   }
   NSY.lastGt = gt; NSY.lastNow = now;
   /* how fast the host's clock runs against ours, over the last two seconds or so */
   const H = NSY.hr; H.push([now, gt]); while (H.length > 2 && H[0][0] < now - 2.5) H.shift();
   const dn = now - H[0][0]; NSY.rate = dn > .6 ? clamp((gt - H[0][1]) / dn, .3, 1.5) : 1;
-  const want = clamp(NSY.gap + 2 * NSY.jit + .01, .06, .3);
-  NSY.D = want > NSY.D ? lerp(NSY.D, want, .3) : max(want, NSY.D - .0005);
+  const want = clamp(NSY.gap + 2 * NSY.jit + .01, .06, NSY.gap > .2 ? .75 : .3);   // (a line that only now and then lets something through: rather a little later than in jerks)
+  NSY.D = want > NSY.D ? lerp(NSY.D, want, .3) : max(want, NSY.D - (NSY.D > want + .08 ? .004 : .0005));
   if (NSY.off == null) { if (NSY.lastGt) NSY.cj = 1; NSY.off = 1; NSY.rt = gt - NSY.D; NSY.lead = NSY.D; return }
   NSY.lead = lerp(NSY.lead, gt - NSY.rt, .1);
 }
@@ -225,7 +227,7 @@ const nsWhole = d => ['p', 'v', 'y', 'l', 'q', 's', 'f', 'g', 'go'].every(k => k
 function nsRecv(m) {
   if (!Array.isArray(m.E)) return;
   const now = nsNow(), gt = +m.gt || 0;
-  if (NSY.seq >= 0 && m.n != NSY.seq + 1 && !m.k) nsKeyAsk();
+  if (NSY.seq >= 0 && m.n != NSY.seq + 1 && !m.k && !(m.f <= NSY.seq + 1)/* (several in one, from a line that was behind: server.js snapJoin) */) nsKeyAsk();
   NSY.seq = m.n | 0;
   nsClock(gt, now);
   const me = G.me, mine = [];
@@ -508,12 +510,12 @@ function nsSendIn(dt, I) {
   /* a leap let go this frame: how strong it was on this screen (nsUseIn on the host) */
   if (NSY.lc != null) { a.lc = round(NSY.lc * 1000) / 1000; NSY.lc = null; now = true }
   NSY.inT = (NSY.inT || 0) + dt;
-  if (NSY.inT < .03 && !(now && NSY.inT > .012)) return;
+  if (NSY.inT < .03 && !(now && NSY.inT > .012) || Net.late(700)) return;
   NSY.inT = 0; NSY.lastIn = {...a};
   /* the input was used on this page during the frame that just ended (nsFrame): its place in our own clock is the
      start of that frame, the same moment of the movement the host will make when it uses it for that long */
   NSY.inStart = (NSY.ct || 0) - (NSY.dct || 0);
-  Net.send('in', nsTag({eid: me.id, I: a, to: LB.hostId || undefined}));   // only the host needs it (94: LB.hostId)
+  Net.send('in', nsTag({eid: me.id, I: a, to: LB.hostId || undefined})); Net.flow();   // only the host needs it (94: LB.hostId)
   G.acc = {};
 }
 /* the input as it goes to the host: a number for each, when it was made (c, this page's clock) and the host time we
