@@ -19,4 +19,8 @@ await E(`window.__st=[];{const f=inkStain;inkStain=(c,x,y,r,...a)=>{if(c.canvas.
 const at = async z => { await E(`endWhole();__st.length=0;endZoom(${z},EN.V0.F.x+EN.V0.F.w/2,EN.V0.F.y+EN.V0.F.h/2);clearTimeout(EN.zt);endDraw();0`); return JSON.parse(await E(`JSON.stringify([EN.V.k,EN.V.pu/EN.V.k,__st[0]||0])`)) };
 const A = await at(1), B = await at(2.5), C = await at(.6); ok(B[0] / A[0] > 2.4 && Math.abs(B[1] / A[1] - 1) < .001 && Math.abs(C[1] / A[1] - 1) < .001, `strokes and trees: the same size on the paper at ${[A, B, C].map(q => q[0].toFixed(2)).join(', ')} px a metre`);
 ok([B, C].every(q => !q[2] || !A[2] || Math.abs(q[2] / A[2] - 1) < .001) && (A[2] || B[2]), 'the blood too');
+/* the crosses are ink: no buttons, and no bigger when somebody's row is lit */
+ok(await E(`(()=>{const m=[...document.querySelectorAll('.enm')],w=()=>m.map(b=>b.querySelector('svg').getBoundingClientRect().width.toFixed(1)).join();endWhole();endMarks();const a=w();endHi(EN.L.find(q=>q.mk).i);const b=w();endHi(-1);return m.length&&a==b&&m.every(b=>getComputedStyle(b).pointerEvents=='none')&&m.every(b=>parseFloat(b.style.getPropertyValue('--ew'))<40)})()`), 'the crosses: small, never bigger when lit, and nothing to press');
+/* the right stick of a controller pushes the map, and the list beside it stays */
+ok(await E(`(()=>{const a=EN.V.wx,g={buttons:Array.from({length:17},()=>({value:0,pressed:false}))};endZoom(3,300,300);const x=EN.V.wx;endPad([],[],g,[0,0],[1,0],.1);return endPushes()&&EN.V.wx!=x})()`), 'the right stick is the map\'s alone');
 await g.close(); console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

@@ -17,13 +17,13 @@
 #enK{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 #end.fly #enK,#end.look #enK{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
 /* a mark: jet black, with a little clean paper round it so that it stands out on hatching and trees */
-.enm{position:absolute;width:var(--ew,40px);height:var(--ew,40px);margin:calc(var(--ew,40px)/-2) 0 0 calc(var(--ew,40px)/-2);transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
+.enm{position:absolute;width:var(--ew,40px);height:var(--ew,40px);margin:calc(var(--ew,40px)/-2) 0 0 calc(var(--ew,40px)/-2);transition:opacity .15s;display:grid;place-items:center;pointer-events:none}
 .enm svg,.eng svg{width:23px;height:23px;fill:var(--k);overflow:visible}
 .enm svg{width:calc(var(--ew,40px)*.575);height:calc(var(--ew,40px)*.575)}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng svg{fill:#c9bfa8}.eng .o{display:none}
 #enK.one .enm:not(.on){opacity:.32}
-.enm.on{z-index:3;transform:scale(1.36)}
+.enm.on{z-index:3}
 /* the lives before the last one (55e): a smaller X, and the button on the row that goes through them (92e endLives) */
-.enm.old{transform:scale(.68);opacity:.85}.enm.old.on{transform:scale(1.05);opacity:1}
+.enm.old{transform:scale(.68);opacity:.85}.enm.old.on{opacity:1}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
 /* closer, further, the whole night: at the lower right of the map, for a thumb (92e enQ) */
 #enQ{position:absolute;z-index:3;display:none;transform:translateY(-100%);border:1.500px solid var(--k);border-radius:12px;background:var(--pp);box-shadow:0 0 0 3px rgba(232,220,193,.55),0 2px 10px rgba(20,16,11,.35);overflow:hidden}#end.thumb #enQ:not([hidden]){display:grid}#end.thumb #enZ{display:none}

@@ -1234,3 +1234,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > And then one other fix is the map at the end of the night still has X's and blood and stuff, but they readjust with scale. It needs to be more like the way it is at one scale, and then it looks like it's just drawn there. It doesn't scale differently or whatever when you zoom in and stuff. It should just be the same at any level. You zoom in, it gets bigger. You zoom out, it gets smaller.
 > And make sure everything is good. If theeres a toggle and text with it describing what it does in either mode. It should say what it does right in its current mode, then toggle it, it can describe the current toggled placement. That way you never try to cram in any "on: " or multiple descriptions
+
+**423.** (Jan 1, 12:15 AM Central, about the X's and blood on the map at the end of a night)
+
+> They should be drawn smaller than now so you can see details and stuff and distinguish people and places. Unless their too close, not much you can do then. They shouldnt be clickable, their just markings on a map. And the control scrolls and moves at the same time

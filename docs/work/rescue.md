@@ -82,3 +82,9 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
   swinging and yank it up. The swing is a formula of the clock and the last three blows (`hl.kk`), the same on every page, bounded (`ROPE.most`, `ROPE.up`), still after seconds.
 - `node scripts/test-pieces.mjs`, `node scripts/test-rope.mjs`, two real pages `node scripts/test-drop-online.mjs`, pictures `node scripts/shots-pieces.mjs out vp=dt only=drop,box,boxwin`
   (`fast=1`: the hands and a blow; `fast=kn`: on a knee).
+
+## After the review of update 3
+- Pieces can never be locked away: whoever has no hand left, or whose player has been gone for 15 s, lets go of them (55f pcStep). Who can only crawl still gets theirs into the canister (40-sim interact).
+- Somebody who stands under the canister and puts nothing in does not keep the helicopter from people who wait at other flares (54h heliWatch, h.sk).
+- The Skinwalker as a person is a person to the rope and the canister (54k). Nobody is struck while the crew lets the canister down.
+- The end map: the whole sheet fills in within about two seconds (36c: the heights on a grid of 8 m); marks 10 to 14 px as the night opens (92e endMk).

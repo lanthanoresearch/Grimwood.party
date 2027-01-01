@@ -248,17 +248,21 @@ function heliStep(dt) {
   if (h.k == 'fly' && h.rm > 0 && !h.q.some(q => G.t - q[1] > 20)) { h.rm--; return heliRoam(h) }   // (flames and torches at the flares are seen from afar: it does not leave people there for long)
   heliLook(h, heliNext(h, S));
 }
+/* somebody with pieces who can put them in: with a hand to do it, and their player there */
+const heliDrops = e => heliCan(e) && !e.away && arms(e) > 0 && pcLoad(e).length > 0;
 /* a few times a second: who waits where, and does it see anybody it can take? Then: which place it goes down at (9: beside the flares) */
 function heliWatch(h, S) {
   let ch = 0; const H = heliAt(G.t);
+  /* (who stood under the canister and put nothing in does not keep it there while others wait at other flares) */
+  const held = e => G.t < ((h.sk ||= {})[e.id] || 0), W = h.dp ? hunters().filter(heliDrops) : [], D = W.some(e => !held(e) && heliFlares(e.pos)[1] < 16) ? W.filter(e => !held(e)) : W;
   S.T.forEach((x, i) => {
-    const s = heliSite(x), n = hunters().some(e => heliCan(e) && dist2(e.pos, s.f) < 16 && (!h.dp || pcLoad(e).length)), q = h.q.find(q => q[0] == i);
+    const s = heliSite(x), n = (h.dp ? D : hunters()).some(e => heliCan(e) && dist2(e.pos, s.f) < 16), q = h.q.find(q => q[0] == i);
     if (n && !q) { h.q.push([i, r2(G.t), r2(G.t)]); ch = 1 } if (q) { if (n) q[2] = r2(G.t); else if (G.t - q[2] > 12) { h.q = h.q.filter(v => v !== q); ch = 1 } }
   });
   let to = null, best = 1e9;
   if (h.dp) {
     if (H && !(h.k == 'fly' && h.go && h.sn) && !(h.k == 'hover' && (h.rs || h.r))) for (const e of hunters()) {
-      const on = pcLoad(e).length && heliSees(H, h, e); e.hsn = on ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos); if (e.hsn > 3 && d < 24 && d < best) { best = d; to = i } }
+      const on = D.includes(e) && heliSees(H, h, e); e.hsn = on ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos); if (e.hsn > 3 && d < 24 && d < best) { best = d; to = i } }
   } else {
   /* (with people aboard and room for more: it stops for somebody it sees as it goes, but not for ever) */
   const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)); let tr = null;
@@ -316,9 +320,9 @@ function heliRoam(h) {
 /* with people aboard: straight out over the edge that is nearest ahead of it, and far beyond */
 function heliAway(h) { const p = heliXZ(h, G.t), b = heliFar(atan2(p[1], p[0]) + (random() - .5) * .9), u = norm([b[0] - p[0], 0, b[1] - p[1]]), sp = HC.away; heliGo(h, b, [u[0] * sp, u[2] * sp], sp, {i: -1}) }
 /* over a drop-off with the canister down: for who has pieces and is there or comes, not for ever; then up with it and on to the next */
-const heliLoads = (s, R) => hunters().filter(e => heliCan(e) && dist2(e.pos, s.f) < R && pcLoad(e).length);
+const heliLoads = (s, R) => hunters().filter(e => heliDrops(e) && dist2(e.pos, s.f) < R);
 function heliDrop(h, S) {
-  const s = heliPlace(h.i), next = () => { h.bx = 0; heliLook(h, heliNext(h, S, 1)) };
+  const s = heliPlace(h.i), next = () => { if (!h.bx) for (const e of heliLoads(s, 30)) (h.sk ||= {})[e.id] = G.t + 60; h.bx = 0; heliLook(h, heliNext(h, S, 1)) };
   if (!h.rs) { if (G.t > h.t + h.T) next(); return }
   if (h.r) { if (G.t - h.r > 3.1) next(); return }
   if (G.t < h.rs + heliRopeT(h, s)) { h.last = G.t; return }
