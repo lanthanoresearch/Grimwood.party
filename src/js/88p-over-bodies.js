@@ -46,7 +46,8 @@ function bodyTop(x, z, y, h) {
     for (const [a, b, r] of s.C) {
       const X = b[0] - a[0], Z = b[2] - a[2], t = clamp(((x - a[0]) * X + (z - a[2]) * Z) / (X * X + Z * Z || 1)), d = hypot(x - a[0] - X * t, z - a[2] - Z * t), q = a[1] + (b[1] - a[1]) * t;
       if (M === 1) { if (d > r + BODF.reach || q > y + .75 || q + r < h + .02) continue; o = max(o, h + min(BODF.most, q + r - h) * BODF.up * smooth(r + BODF.reach, r * .4, d)) }
-      else if (d < r && q < (M ? y - M : y + .3)) o = max(o, q + sqrt(r * r - d * d));
+      /* (a sole is broad: beside the top of it a foot stands on that already, its toes do not go into the side) */
+      else { const D = M ? d : max(0, d - .05); if (D < r && q < (M ? y - M : y + .3)) o = max(o, q + sqrt(r * r - D * D)) }
     }
   }
   return o;
