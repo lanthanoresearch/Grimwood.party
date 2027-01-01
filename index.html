@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="1c487376470b">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="f86ce7eb4b71">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -15,7 +15,7 @@
  /* type */--fs-xs:12px;--fs-s:14px;--fs-m:16px;--fs-l:19px;--fs-xl:23px;--fs-h2:30px;--fs-big:24px;
  /* space */--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--pad:20px;
  /* touch targets */--hit:46px;--hit-big:56px;--hit-s:38px;--r:6px}
-@media (max-height:500px),(max-width:500px){:root{--fs-xs:11px;--fs-s:13px;--fs-m:15px;--fs-l:17px;--fs-xl:19px;--fs-h2:23px;--fs-big:20px;--s4:12px;--s5:16px;--s6:22px;--pad:12px;--hit:40px;--hit-big:46px;--hit-s:34px}}
+@media (max-height:500px),(max-width:500px){:root{--fs-xs:12px;--fs-s:13px;--fs-m:15px;--fs-l:17px;--fs-xl:19px;--fs-h2:23px;--fs-big:20px;--s4:12px;--s5:16px;--s6:22px;--pad:12px;--hit:40px;--hit-big:46px;--hit-s:34px}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:var(--fs-m)/1.4 var(--sans);font-feature-settings:'lnum';overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -99,14 +99,14 @@ body.mapup :is(#pr,#atp,#nah){visibility:hidden}
 #edit .tb{background:rgba(30,33,28,.92);z-index:2}#edit .tb.mv{border-color:var(--em);z-index:3}#edit .tb.sel{border-color:var(--em);box-shadow:0 0 0 3px rgba(232,105,43,.35)}#eSt{min-width:96px;max-width:150px;text-align:right}#edit .tb.no{border-color:#ff6a4a;background:rgba(140,40,20,.75)}
 .tgh{position:absolute;display:grid;place-items:center;border:1.5px dashed rgba(235,228,214,.28);border-radius:10px;font:400 var(--fs-xs)/1 var(--sans);color:var(--dim);pointer-events:none}
 /* a few calm buttons behind one (86c-touch-layout.js) */
-.tfb{position:absolute;display:grid;place-content:center;justify-items:center;gap:4px;border-radius:14px;background:rgba(14,16,13,.9);border:1.5px solid rgba(235,228,214,.42);color:#f1ead9;touch-action:none;animation:tfb .14s ease-out both;z-index:3}.tfb svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tfb span{font:600 11.5px/1 var(--sans);letter-spacing:.02em}.tfb.on{background:rgba(232,105,43,.6)}.tfb.off{opacity:.45}@keyframes tfb{from{opacity:0;transform:scale(.7)}}
-.tb[data-n]:not([data-n=""])::before{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--em);color:#160802;font:700 11.5px/19px var(--sans);text-align:center}
+.tfb{position:absolute;display:grid;place-content:center;justify-items:center;gap:4px;border-radius:14px;background:rgba(14,16,13,.9);border:1.5px solid rgba(235,228,214,.42);color:#f1ead9;touch-action:none;animation:tfb .14s ease-out both;z-index:3}.tfb svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tfb span{font:600 12px/1 var(--sans);letter-spacing:.02em}.tfb.on{background:rgba(232,105,43,.6)}.tfb.off{opacity:.45}@keyframes tfb{from{opacity:0;transform:scale(.7)}}
+.tb[data-n]:not([data-n=""])::before{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--em);color:#160802;font:700 12px/19px var(--sans);text-align:center}
 /* Belt and Back (86d-belt-pick): the picture of what they would bring, and the row held up to choose from */
 .spc{display:block;aspect-ratio:4/3;width:100%;background:var(--things) no-repeat;filter:brightness(1.25) drop-shadow(0 0 2px #000)}.spc.ic{all:unset;display:grid;place-items:center;aspect-ratio:4/3;width:100%}.spc.ic svg{width:56%!important;height:auto!important;min-width:0!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tb>.spc{width:46px;width:calc(var(--tz,56px)*.8)}.tb.aw>.spc{opacity:.55}.tb .sg{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:rgba(10,12,10,.85);border:1px solid rgba(235,228,214,.4);display:grid;place-items:center}.tb .sg svg{width:13px;height:13px;min-width:0;min-height:0;stroke-width:2.2}
 .bti{position:absolute;display:grid;place-items:center;border-radius:14px;background:rgba(14,16,13,.86);border:1.5px solid rgba(235,228,214,.36);color:#f1ead9;touch-action:none;z-index:3;transition:transform .08s,border-color .08s}.bti .spc{width:86%}.bti.on{border-color:var(--em2);background:rgba(120,52,20,.92);transform:scale(1.12);box-shadow:0 0 16px rgba(232,105,43,.5)}.bti i{position:absolute;left:5px;top:3px;font:700 12px/1 var(--sans);color:var(--dim)}.bti.on i{color:#fff}
 body.blt #pr,body.blt #atp,body.blt #atc{opacity:0!important}
-.pcr{display:flex;align-items:center;gap:10px}.pcr b{width:48px;font:600 var(--fs-s)/1.2 var(--sans);color:var(--dim)}.pcr>span{display:flex;flex-wrap:wrap;gap:4px}.pci{position:relative;width:46px;border-radius:6px;background:rgba(255,255,255,.05)}.pci i{position:absolute;right:3px;bottom:1px;font:700 11.5px/1.2 var(--sans)}#pcar{display:grid;gap:4px}#pcar[hidden]{display:none}
+.pcr{display:flex;align-items:center;gap:10px}.pcr b{width:48px;font:600 var(--fs-s)/1.2 var(--sans);color:var(--dim)}.pcr>span{display:flex;flex-wrap:wrap;gap:4px}.pci{position:relative;width:46px;border-radius:6px;background:rgba(255,255,255,.05)}.pci i{position:absolute;right:3px;bottom:1px;font:700 12px/1.2 var(--sans)}#pcar{display:grid;gap:4px}#pcar[hidden]{display:none}
 body.gchat.tc #chT,body.gmic.tc #vB{display:none!important}
 /* down on the ground: Get up takes the place of what your legs would do */
 body.onground .tb[data-k=jump],body.onground .tb[data-k=run],body.onground .tb[data-k=crouch],body.onground .tb[data-k=throw]{display:none}
@@ -115,7 +115,7 @@ body.onground .tb[data-k=jump],body.onground .tb[data-k=run],body.onground .tb[d
    the controls stay, so nothing reflows off the screen) */
 html.calm *{transition:none!important;animation:none!important}
 :root.tx2{--fs-xs:13px;--fs-s:16px;--fs-m:18px;--fs-l:21px;--fs-xl:25px}
-@media (max-height:500px),(max-width:500px){:root.tx2{--fs-xs:12.5px;--fs-s:15px;--fs-m:17px;--fs-l:19px;--fs-xl:21px}}
+@media (max-height:500px),(max-width:500px){:root.tx2{--fs-xs:13px;--fs-s:15px;--fs-m:17px;--fs-l:19px;--fs-xl:21px}}
 /* ---------- phones held sideways: everything a size down ---------- */
 @media (max-height:500px){
  h1{font-size:44px}.scr{place-items:center}
@@ -354,7 +354,7 @@ button:disabled{cursor:default}
 .mlo .mloB:hover:not(:disabled),.mlo .mloB:focus-visible{color:var(--em);background:rgba(255,248,235,.06)}
 .mlo .mloB:disabled{opacity:.25}
 .mloM{flex:1;min-width:0;text-align:center;line-height:1.15}
-.mloM small{display:block;color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.mloM small{display:block;color:var(--dim);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .mloM b{display:block;font:400 17px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* profile loadout buttons */
@@ -365,7 +365,7 @@ button:disabled{cursor:default}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .mlo{padding:1px 4px;gap:4px}
  .mlo .mloB{height:32px;width:32px;font-size:22px}
- .mloM small{font-size:9px}
+ .mloM small{font-size:12px}
  .mloM b{font-size:15px}
 }
 @media (max-height:400px) and (min-aspect-ratio:4/5){
@@ -513,7 +513,7 @@ button:disabled{cursor:default}
 #navH.mid{justify-content:center}
 #navH span{display:inline-flex;align-items:center;gap:5px}
 .pg{display:inline-grid;place-content:center;min-width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font:700 12px/1 var(--sans);color:var(--ink)}
-.pg.w{border-radius:6px;padding:0 5px;font-size:11px}.pg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.pg0{color:var(--em2)}
+.pg.w{border-radius:6px;padding:0 5px;font-size:12px}.pg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.pg0{color:var(--em2)}
 /* the keyboard for a controller */
 #osk{position:fixed;z-index:58;left:50%;bottom:calc(42px + var(--sb));transform:translateX(-50%);width:min(620px,calc(100vw - 16px));padding:10px;border-radius:12px;background:linear-gradient(180deg,#171814,#0d0f0d);border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.8);display:grid;gap:8px;pointer-events:none}
 .oskt{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:var(--r);background:rgba(0,0,0,.5);border:1px solid rgba(232,105,43,.55);font-size:var(--fs-l)}
@@ -587,7 +587,7 @@ body.pd:not(.cms) #c{cursor:none}
  /* results: the table fills what is left and scrolls inside itself */
  #end{padding:calc(10px + var(--st)) calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl));overflow:hidden;grid-template-rows:minmax(0,1fr)}
  .rp{width:min(420px,54vw);height:100%;max-height:100%;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:6px;align-content:center}
- #ek{font-size:11px;margin:0}
+ #ek{font-size:12px;margin:0}
  #end h1{font-size:clamp(30px,11vh,46px)}#es{font-size:14px;line-height:1.3}
  #tbl{max-height:none;min-height:0}.rw{padding:6px 10px;gap:1px}.ra b{font-size:16px}.ra span{font-size:13px}.rs{font-size:12px;gap:0 10px}
  #end .row .big,#hist .row .big{min-height:44px;font-size:20px}
@@ -856,7 +856,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .lnbox{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .lnbox>div{display:grid;gap:5px;align-content:center;padding:14px 10px}
 .lnbox>div+div{border-left:1px solid var(--line)}
-.lnbox span{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.lnbox span{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 #lnPos{font:400 54px/1 var(--serif);color:#fff}#lnEst{font:400 28px/1.1 var(--serif);color:#fff}
 .lnbox small{font-size:13px;color:var(--dim)}
 .lnbar{width:100%;height:4px;border-radius:2px;background:rgba(236,229,214,.1);overflow:hidden}
@@ -880,7 +880,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 
 /* --- the pause card: "Game code", the code in big letters, Share; for an open game a line under it --- */
 .pcbox{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l s" "c s" "o o";align-items:center;column-gap:var(--s3);row-gap:2px;padding:10px 10px 10px 16px}
-.pcbox .pcl{grid-area:l;flex:none;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.pcbox .pcl{grid-area:l;flex:none;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .pcbox .pcc{grid-area:c;font-size:clamp(34px,8vh,52px);letter-spacing:.16em}
 .pcbox #pcShare{grid-area:s}
 .pcbox .pco{grid-area:o;font-size:var(--fs-s);color:var(--dim);line-height:1.3;padding-top:4px}
@@ -970,7 +970,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 
 /* --- in a night: the task, top left (the hunted; the monster's map is there for the monster) --- */
 #mobj{position:absolute;left:calc(16px + var(--sl));top:calc(14px + var(--st));max-width:min(360px,46vw);display:grid;gap:4px;padding:9px 14px 10px 12px;border-left:2px solid var(--em);background:linear-gradient(90deg,rgba(6,8,7,.62),rgba(6,8,7,0));font-size:var(--fs-s);line-height:1.25}
-#mobj small{font:600 11px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--em)}
+#mobj small{font:600 12px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--em)}
 #mobj b{font:400 var(--fs-m)/1.15 var(--serif);color:var(--ink)}
 #mobj span{display:flex;align-items:center;gap:7px;color:var(--dim)}
 #mobj em{font-style:normal}
@@ -1001,7 +1001,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #ppcs{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px;font-size:var(--fs-s);line-height:1.25}
 #ppcs[hidden]{display:none}
 #ppcs li{display:grid;grid-template-columns:minmax(0,1fr);border-left:2px solid rgba(236,229,214,.2);padding-left:9px;min-width:0}
-#ppcs b{font-weight:600}#ppcs small{color:var(--dim);font-size:.9em;overflow-wrap:anywhere}
+#ppcs b{font-weight:600}#ppcs small{color:var(--dim);font-size:max(12px,.9em);overflow-wrap:anywhere}
 #ppcs .dn{border-color:var(--em)}#ppcs .dn small{color:var(--ink)}
 @media (max-height:440px){#ppcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-top:0;font-size:13px;line-height:1.2}}
 /* ===== Setting up a game: how the screen is laid out (owner messages 142 to 144) =====
@@ -1517,8 +1517,8 @@ body:has(>#bfc[data-at=watch]:not([hidden])) #toast{bottom:calc(192px + var(--sb
 .frtag{flex:none;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:var(--fs-xs);white-space:nowrap;letter-spacing:.02em}
 .frtag.ok{color:#bfe0a6;border-color:rgba(143,196,106,.35)}
 /* the lobby's list of people */
-/* a friend, in any list with other people in it: the name in gold, a small sign before it */
-.frn{color:#e9cd84}#plist li.mon .frn,#plist .prow[aria-pressed=true] .frn{color:var(--em)}.fmk{display:inline-block;width:.95em;height:.95em;margin-right:.36em;vertical-align:-.12em;font-style:normal}
+/* a friend, wherever a name is listed: the name in gold, a small sign before it */
+.frn.frn.frn{color:#e9cd84}#plist li.mon .frn,#plist .prow[aria-pressed=true] .frn{color:var(--em)}.fmk{display:inline-block;flex:none;width:.95em;height:.95em;margin-right:.36em;vertical-align:-.12em;font-style:normal}
 .fmk svg{display:block;width:100%;height:100%;fill:#e3bd62;stroke:none}.fmk svg .o{fill:none;stroke:#e3bd62;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #plist li>.frtag{margin-left:auto}#plist li>.dim+.frtag,#plist li>.pm+.frtag{margin-left:0}
 #plist li:has(.prow)>.frtag{margin-left:10px}
@@ -1547,7 +1547,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .fra{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .fra .sm{min-height:40px;padding:0 16px;font-size:var(--fs-s)}
 .fra .sm svg,.pfa .sm svg{width:17px;height:17px}
-.frmb{position:relative}.frmb .badge{top:-6px;right:-6px;min-width:19px;height:19px;font-size:11px;line-height:19px;padding:0 5px}.frmb.icn{padding:0 11px}.frmb.icn span{display:none}
+.frmb{position:relative}.frmb .badge{top:-6px;right:-6px;min-width:19px;height:19px;font-size:12px;line-height:19px;padding:0 5px}.frmb.icn{padding:0 11px}.frmb.icn span{display:none}
 .frmb.unread{border-color:var(--em)}
 .gosign{display:grid;place-content:center;width:28px;height:40px;color:var(--dim);opacity:.6;pointer-events:none}.gosign svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sm.go{background:var(--em);border-color:var(--em);color:#160802;font-weight:600}.sm.go:hover{background:var(--em2);border-color:var(--em2)}
@@ -1826,7 +1826,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
  #fr #frH.all{font-size:0}#fr #frH.all:after{content:"People";font-size:24px}
  .frtabs.frtabs{flex:1 1 100%;margin:0}
  #frTabs button{flex:1 1 auto;padding:0 6px;font-size:var(--fs-m);gap:6px}.frtabs :is(svg,.frav){display:none}
- .port.mini{width:22px;height:22px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:11px}
+ .port.mini{width:22px;height:22px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:12px}
  #codeRow:not(.open) #bShareG span{display:none}#codeRow:not(.open) #bShareG{padding:0 12px}
  .frq{flex-wrap:wrap}.frsort{width:100%}
  .frdl{grid-template-columns:minmax(0,1fr)}
@@ -1836,7 +1836,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
  .pf{display:grid;grid-template-columns:minmax(118px,.62fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:var(--s3) var(--s4);height:auto}
  .pf .pfi{display:contents}
  .pfi>*{grid-column:1/-1}
- .pfst{grid-column:1;grid-row:1/4;min-height:236px}.pfturn{font-size:11px}
+ .pfst{grid-column:1;grid-row:1/4;min-height:236px}.pfturn{font-size:12px}
  .pfi>.pfh{grid-column:2;align-self:end}.pfi>.pfc{grid-column:2}.pfi>.pfa{grid-column:2;align-content:start}
  .pfi>.frh{margin:var(--s3) 0 -2px}
  .pfl{align-items:baseline}
@@ -1864,7 +1864,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .pcc[hidden]+.pco{flex:1}
 
 /* ---------- AI people (95c-ai-profiles): a cool blue mark that no person's profile has ---------- */
-.aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 11px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}
+.aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 12px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}
 .pfn .aibadge{margin-left:12px;font-size:14px;padding:5px 8px 5px 9px}
 .pfainote{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;border-radius:8px;border:1px solid rgba(156,192,228,.42);background:rgba(156,192,228,.08)}
 .pfainote p{margin:0;font-size:var(--fs-s);line-height:1.4;color:#d5e2ee}
@@ -1876,7 +1876,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .port>.dot.ai{display:none}
 .rwfa>.rwp{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 9px;font-size:13px;border-radius:999px;border:1px solid var(--line2);background:rgba(14,12,10,.85);color:var(--ink)}
 .rwfa>.rwp:hover{border-color:rgba(236,229,214,.35)}.rwfa>.rwp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rwfa>.rwp .aibadge{font-size:10px;padding:2px 5px 2px 6px}
+.rwfa>.rwp .aibadge{font-size:12px;padding:2px 5px 2px 6px}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rwfa>.rwp{min-height:28px;font-size:12px}}
 /* ===== Achievements: the menu and pause buttons, the page, the toast (96c-ach-page) =====
    Same type and spacing scale as the Friends panel; unlocked medallions carry the ember ring, locked ones are dim. */
@@ -1932,23 +1932,23 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .achp{display:flex;align-items:center;gap:9px;margin-top:3px}
 .achp i{flex:1;height:3px;border-radius:2px;background:rgba(236,229,214,.12);overflow:hidden}.achp u{display:block;height:100%;background:var(--em);border-radius:inherit}
 .achp small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-.achnew{position:absolute;top:8px;right:9px;font:700 11px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#160802;background:var(--em);padding:3px 6px;border-radius:4px}
+.achnew{position:absolute;top:8px;right:9px;font:700 12px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#160802;background:var(--em);padding:3px 6px;border-radius:4px}
 
 /* ---------- the toast ---------- */
 #achT{position:fixed;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:12px;padding:7px 20px 7px 7px;border-radius:999px;background:linear-gradient(180deg,rgba(30,27,22,.96),rgba(13,13,11,.96));border:1px solid rgba(232,105,43,.42);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 26px rgba(232,105,43,.1);pointer-events:none;max-width:min(380px,calc(100vw - 150px));animation:achIn .4s var(--ease) both}
 #achT.out{animation:achOut .26s ease both}
 #achT .achm{width:40px;height:40px}#achT .achm svg{width:22px;height:22px}
 .achtt{display:grid;gap:2px;min-width:0}
-.achtt span{font:600 11px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
+.achtt span{font:600 12px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
 .achtt b{font:400 var(--fs-l)/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .achtt small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}/* as wide as the name: the list never widens the card */
 /* narrow screens: a long name takes a second line instead of being cut off, and the label gives up its wide spacing */
 @media (max-width:600px){#achT{border-radius:24px;width:max-content;max-width:min(380px,calc(100vw - 120px))}.achtt span{letter-spacing:.06em;white-space:normal}.achtt b{white-space:normal;text-wrap:balance;overflow:visible}}
 /* several at once: how many more on the medallion's rim */
-#achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 11px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
+#achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 12px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
 /* in the menus: the same card as the friends' ones, in their pile (95e-notices) */
 .notes #achT#achT#achT{transform:none;padding:10px 16px 10px 13px;gap:12px;max-width:none;animation:ncIn .28s var(--ease) both}.notes #achT#achT#achT.out{animation:ncOut .24s ease both}
-.notes #achT .achtt span{font-size:11px;letter-spacing:.1em}
+.notes #achT .achtt span{font-size:12px;letter-spacing:.1em}
 /* moving below the prompt that came while it was up */
 #achT.mv{transition:top .25s var(--ease)}
 @keyframes achIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
@@ -2033,7 +2033,7 @@ html.calm #chT.new svg{animation:none}
    movement and action buttons on the right (a held button there was too easy to confuse with them) */
 .vb{position:fixed;right:calc(14px + var(--sr) + 66px + var(--hit));top:calc(12px + var(--st));z-index:3;display:flex;align-items:center;gap:6px;height:var(--hit);padding:0 14px 0 10px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}
 .vb svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.vb span{font:600 11.5px/1 var(--sans);letter-spacing:.03em;color:var(--dim);white-space:nowrap}
+.vb span{font:600 12px/1 var(--sans);letter-spacing:.03em;color:var(--dim);white-space:nowrap}
 #chT[hidden]+.vb{right:calc(14px + var(--sr) + 56px)}
 .vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
 .vb.muted{color:var(--dim);border-style:dashed}
@@ -2063,7 +2063,7 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chpt button:hover{color:var(--ink);background:rgba(236,229,214,.06)}
 .chpt button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chpt button[aria-selected=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}.chpt button[aria-selected=true] svg{color:var(--em2)}
-.chpt .badge{position:static;margin-left:1px;min-width:19px;height:19px;font-size:11px;line-height:19px;box-shadow:none}
+.chpt .badge{position:static;margin-left:1px;min-width:19px;height:19px;font-size:12px;line-height:19px;box-shadow:none}
 .chpx{flex:none;width:40px;height:40px;border-radius:10px;border-color:transparent;background:none;color:var(--dim)}.chpx:hover{color:var(--ink);background:rgba(236,229,214,.07)}
 .chpx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 .chpb{display:flex;flex-direction:column;min-height:0;gap:10px;padding-top:10px}
@@ -2074,7 +2074,7 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chmh{display:flex;align-items:baseline;gap:8px;margin-bottom:1px}.chmh b,.chwho{color:var(--em2);font-weight:600}
 .chwho{position:relative;padding:0;min-height:0;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;text-align:left}.chwho:hover,.chwho:focus-visible{text-decoration:underline;text-underline-offset:3px}.chm.me .chmh b{color:var(--dim)}
 .chmh time{margin-left:auto;font-size:var(--fs-xs);color:var(--dim);opacity:.7}
-.chtag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb6c9}
+.chtag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb6c9}
 .chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
 .chcw{display:grid;gap:4px}
 .chcomp{display:flex;gap:8px}
@@ -2099,7 +2099,7 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chday{align-self:center;margin:8px 0 2px;font-size:var(--fs-xs);letter-spacing:.08em;color:var(--dim)}
 .chb{align-self:flex-start;max-width:82%;padding:8px 12px 6px;border-radius:14px 14px 14px 4px;background:rgba(236,229,214,.08);border:1px solid var(--line2)}
 .chb.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:rgba(232,105,43,.16);border-color:rgba(232,105,43,.32)}
-.chb p{margin:0;line-height:1.4;overflow-wrap:anywhere}.chb time{display:block;margin-top:2px;font-size:max(11px,var(--fs-xs));color:var(--dim);text-align:right}
+.chb p{margin:0;line-height:1.4;overflow-wrap:anywhere}.chb time{display:block;margin-top:2px;font-size:max(12px,var(--fs-xs));color:var(--dim);text-align:right}
 .chb.wait{opacity:.6}.chb.badm p{font-style:italic;color:var(--dim)}.chb.bad{border-color:var(--em)}
 /* the voice tab */
 .chv{display:grid;gap:8px}
@@ -2112,7 +2112,7 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chpr.talk{border-color:rgba(232,105,43,.45);background:rgba(232,105,43,.07)}
 .chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}.chwk svg{width:16px;height:16px;margin-right:4px;vertical-align:-3px;color:var(--em2);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .chpr .ic1.on{color:var(--em2)}
-.ic1.unread{position:relative;color:var(--em2)}.ic1 .badge{top:-6px;right:-6px;min-width:17px;height:17px;font-size:10px;line-height:17px;padding:0 4px}
+.ic1.unread{position:relative;color:var(--em2)}.ic1 .badge{top:-6px;right:-6px;min-width:17px;height:17px;font-size:12px;line-height:17px;padding:0 4px}
 /* the age question and reports */
 .agedlg .agebox,.repbox{display:grid;gap:10px}
 .agep{line-height:1.45}.agemsg{color:var(--em2);font-size:var(--fs-s)}.agemsg:empty{display:none}
@@ -2278,7 +2278,7 @@ html.calm .phpop{animation:none}
  background:linear-gradient(180deg,rgba(16,17,14,.74),rgba(8,10,9,.82));border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
  transition:border-color .18s,transform .18s var(--ease),background .18s;animation:up .9s .4s var(--ease) both}
 .mnews:hover,.mnews:focus-visible{border-color:rgba(232,105,43,.5);transform:translateY(-2px)}
-.mnk{display:flex;align-items:center;gap:8px;font:600 11px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+.mnk{display:flex;align-items:center;gap:8px;font:600 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
 .mndot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 0 3px rgba(232,105,43,.18),0 0 10px rgba(232,105,43,.8);animation:nwPulse 2.4s ease-in-out infinite}
 .mnews b{font:400 var(--fs-l)/1.22 var(--serif);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .mnews small{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
@@ -2293,7 +2293,7 @@ html.calm .phpop{animation:none}
 .nwd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
 .nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
 .nwr.top .nwd time{color:var(--em)}
-.nwnew,.nwlat{font:700 11px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
+.nwnew,.nwlat{font:700 12px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
 .nwnew{color:#160802;background:var(--em)}
 .nwlat{color:var(--em);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
 .nwb h3{margin:0 0 10px;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--ink)}
@@ -2333,7 +2333,7 @@ html.calm .phpop{animation:none}
  .mnews{right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));width:auto;max-width:42vw;padding:8px 12px 9px;gap:2px;border-radius:8px}
  .mnews b{font-size:var(--fs-s);-webkit-line-clamp:1}
  .mnews small{display:none}
- .mnk{font-size:10px}
+ .mnk{font-size:12px}
  .nwr{grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
  .nwd time{letter-spacing:.07em}
  .nwb h3{font-size:var(--fs-l);margin-bottom:8px}
@@ -2367,7 +2367,7 @@ html.calm .phpop{animation:none}
    join-with-code preview. One line that never runs out of its box. */
 .hby{display:inline;color:var(--dim)}
 .hby .hn{font:inherit;font-weight:600;color:var(--ink)}
-.hfr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid rgba(143,196,106,.4);color:#bfe0a6;font-size:.78em;line-height:1.35;font-weight:600;font-style:normal;letter-spacing:.03em;vertical-align:1px}
+.hfr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid rgba(143,196,106,.4);color:#bfe0a6;font-size:max(12px,.78em);line-height:1.35;font-weight:600;font-style:normal;letter-spacing:.03em;vertical-align:1px}
 /* a row of the list: a long name takes a second line and then is cut, never over the rest of the row; the button
    keeps its words whole. How long ago it started is the first thing to go on a phone. */
 .ogn{flex:1 1 auto;min-width:0}.ogm{flex:0 1 auto;min-width:0}
@@ -2449,7 +2449,7 @@ html.calm .phpop{animation:none}
 .lzh h3{font:400 var(--fs-l)/1.15 var(--serif);overflow-wrap:anywhere}
 .lzt{font-size:var(--fs-m);line-height:1.4;color:#cfc7b6}
 .lzk{display:flex;flex-wrap:wrap;gap:6px}
-.lzk em{font:600 11px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
+.lzk em{font:600 12px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
 .lzk em.w{color:#f0b98f;border-color:rgba(232,105,43,.5)}
 /* (the game's own orange button, .big, as high as in a dialog) */
 .lzgo{display:flex;align-items:center;justify-content:center;gap:9px;min-height:var(--hit);padding:6px 12px;text-align:center;text-decoration:none;font-size:var(--fs-l)}
@@ -2560,7 +2560,7 @@ html.calm .phpop{animation:none}
  #end:not(.look,.fly) .rp::before{inset:0 0 auto;height:calc(var(--enh,120px) + var(--st) - 5px);background-position:0 0}
  #end:not(.look,.fly) .rp::after{content:'';position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1;background-position:0 100%}
  #end .rp>.row,#tbl{pointer-events:auto}
- #end h1{font-size:clamp(30px,9.4vw,60px)}#es{font-size:14px;line-height:1.3}#ek{font-size:11px;margin:0}
+ #end h1{font-size:clamp(30px,9.4vw,60px)}#es{font-size:14px;line-height:1.3}#ek{font-size:12px;margin:0}
  #tbl{margin-top:auto;height:calc(var(--enb,300px) - 78px);flex:none;touch-action:pan-y}#end .row{margin-top:8px}
  #tbl .rw{padding:8px 10px 8px 42px}
  #end:not(.look) .row,#end.look .row{flex-wrap:nowrap;gap:8px;justify-content:center}#end .row .big{font-size:20px;min-height:46px;padding:0 18px;white-space:nowrap}#end .row .sm{min-height:46px;font-size:15px;padding:0 12px;white-space:nowrap}#end .row .txt{font-size:15px;white-space:nowrap}
@@ -2571,7 +2571,7 @@ html.calm .phpop{animation:none}
 }
 @media (min-width:900px) and (max-aspect-ratio:4/5){#tbl .rw{padding:12px 14px 12px 50px}}
 /* the smallest phones, sideways */
-@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}#ek{letter-spacing:.02em;font-size:11px}}
+@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}#ek{letter-spacing:.02em;font-size:12px}}
 #ek{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* short messages ("Mara disconnected.") and the card of an achievement: at the lower edge of the map, never over the heading,
    the list or the buttons; with one of them in view, the card at the top and the message over their name */
@@ -2602,7 +2602,7 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end:not(.look,.fly) .rwfa button{background:none;border-color:rgba(236,228,208,.24);color:#ece4d0}
 #end:not(.look,.fly) .aibadge{background:none;color:#ece4d0;box-shadow:inset 0 0 0 1px #e8dcc1}
 #end:not(.look,.fly) .rp :focus-visible{outline-color:#e8dcc1}
-@media(max-width:420px){#end:not(.look,.fly) #ek{letter-spacing:.02em;font-size:11px}}
+@media(max-width:420px){#end:not(.look,.fly) #ek{letter-spacing:.02em;font-size:12px}}
 
 /* on a phone held upright the map lives between the heading and the list: the panel itself must not paint over the paper,
    only the two dark bands behind the heading and the list do (owner: the map is visible and its buttons work) */
@@ -2631,8 +2631,8 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 /* ---------- names above heads (52u-names-above): plain, small, steady ---------- */
 #nah{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 #nah b{position:absolute;left:0;top:0;font:500 13px/1.15 var(--sans);white-space:nowrap;color:rgba(238,233,222,.94);text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.85);opacity:0;will-change:transform,opacity;letter-spacing:.01em}
-/* a friend: a small ember dot before the name */
-#nah b.fr::before{content:'';display:inline-block;width:.42em;height:.42em;margin-right:.38em;border-radius:50%;background:var(--em2);box-shadow:0 0 2px #000;vertical-align:.12em}
+/* a friend: the same small sign as in every list */
+#nah .fmk svg{filter:drop-shadow(0 0 1px #000)}
 body:has(#pause:not([hidden])) #nah{display:none}
 /* ---------- what you can do with somebody, at them (52v-at-person): the key, then two or three words ---------- */
 #atp,#atc{position:fixed;left:0;top:0;z-index:3;pointer-events:none;opacity:0;white-space:nowrap;will-change:transform;text-shadow:0 0 2px rgba(0,0,0,.95),0 1px 4px rgba(0,0,0,.9);color:#f2ede2}
@@ -2684,7 +2684,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
 .mtile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--em2)}
 .mtile>span{font:400 15px/1.1 var(--serif);white-space:nowrap}
 .mtile small{font-size:12px;line-height:14px;min-height:14px;color:var(--dim);letter-spacing:.03em;white-space:nowrap}
-.mtile .badge{top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;box-shadow:0 0 0 2px #0d0f0d}
+.mtile .badge{top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;font-size:12px;line-height:18px;box-shadow:0 0 0 2px #0d0f0d}
 #mHome #mloPick{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:flex;align-items:center;gap:4px;width:100%;margin:0;padding:3px 4px;border-radius:13px;border:1px solid rgba(236,229,214,.1);background:rgba(0,0,0,.28);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:up .9s .26s var(--ease) both}
 #mHome .mlo .mloB{flex:none;width:40px;height:38px;border:0;border-radius:9px;background:none;color:var(--ink);font:400 25px/1 var(--serif)}
 #mHome .mlo .mloB:hover:not(:disabled),#mHome .mlo .mloB:focus-visible{color:var(--em2);background:rgba(255,248,235,.07)}
@@ -2707,7 +2707,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
  .mtile{min-height:54px;grid-template-rows:19px auto;gap:2px;padding:5px 3px;border-radius:10px}
  .mtile svg{width:19px;height:19px}.mtile>span{font-size:13px}
  .mtile small{display:none}
- .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:11px;line-height:16px}
+ .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:12px;line-height:16px}
  #mHome #mloPick{padding:2px 3px;border-radius:10px}
  #mHome .mlo .mloB{width:34px;height:30px;font-size:21px}
  #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM small{flex:none}#mHome .mloM b{min-width:0;font-size:15px}
@@ -3782,6 +3782,51 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
 @media (max-height:500px) and (min-aspect-ratio:4/5){.pmain:has(#pcar:not([hidden])) .lsm{display:none}.pmain{gap:4px}}
 /* a switch realistic mode goes before */
 .sr.over>*{opacity:.5}.sr.over .srl,.sr.over .srl small{color:var(--dim)}.sr.over,.sr.over button{cursor:default}
+/* ===== The small phones, upright (320 to 430 px wide): what was cut off, hidden or hard against the edge there =====
+   Nothing here changes what a screen is or does; scripts/measure-small-phones.mjs looks at every one of them. Letters are never
+   under 12 px on a phone (--fs-xs in main.css). */
+/* the heading of a page is never cut by the buttons beside it: its letters give way (90a-one-line) */
+@media (max-width:430px) and (max-aspect-ratio:4/5){
+ :is(#play,#fr,#ach,#news,#more,#hist,#adv,#set,#how)>.card :is(.vh,.shead){gap:8px}
+ :is(#play,#fr,#ach,#news,#more,#hist,#adv,#set,#how) :is(.vh,.shead)>.back{padding-right:8px}
+ .pbt :is(.pb0,.pb2){white-space:normal;overflow-wrap:anywhere}   /* (what the public game plays next: two lines rather than half of it) */
+ .osh .osv{white-space:normal}
+}
+/* the results: three buttons share the whole width evenly, so that none of them, nor its words, ends at the edge */
+@media (max-width:430px) and (max-aspect-ratio:4/5){
+ #end:not(.look) .row>:is(.big,.sm,.txt){flex:1 1 auto;min-width:0;padding-inline:4px;justify-content:center;text-align:center}
+ #end:not(.look) .row .txt{border:1px solid rgba(236,229,214,.14);border-radius:var(--r)}
+}
+@media (max-width:345px) and (max-aspect-ratio:4/5){#end .row .big{font-size:17px}#end:not(.look) .row{gap:6px}}
+/* the lobby on a short one: less of the woods and the code on one line, so that the people who are here can be seen */
+@media (max-width:620px) and (max-height:700px) and (min-height:501px){
+ #lobby.inlobby{--wood:max(92px,17dvh)}
+ #lobby.inlobby .lside{padding:8px 12px 6px;gap:5px}
+ #lobby.inlobby .lside>#codeRow:not(.open){padding:3px 5px 3px 12px}#lobby.inlobby .lside>#codeRow:not(.open) .dim{display:none}
+ #lobby.inlobby .lbar{gap:8px;padding:6px 12px 10px}.lbar>.f{gap:3px}
+}
+@media (max-width:345px) and (min-height:501px){
+ #lobby.inlobby #pcount{font-size:17px}#lobby.inlobby #bInv{padding:0 9px;gap:5px}#lobby.inlobby button.mwho{padding:4px 22px 4px 6px}.mwho>.mcv{right:4px}
+ #lobby.inlobby .phead{gap:6px}#lobby.inlobby .phead .mwho:not([hidden])+.inv{margin-left:0}
+ #bPose{padding-inline:8px 4px}#bPoseAll{width:34px}.lbar .lobloadb{padding-inline:6px}
+ /* the main menu's three places: room at both sides of the longest word */
+ .mgrid{gap:5px}.mtile{padding-inline:1px}.mtile>span{font-size:13px}
+ /* the character screen: Person and Loadouts whole, and a part's name on one line */
+ #cust .ctabs .csec button{font-size:14px;padding:0 2px}#cust .ctabs{gap:2px;padding-inline:6px}
+}
+/* the narrowest lobby with chat and voice in its corner: the arrow alone says back, and the name of the game stays whole */
+@media (max-width:345px) and (min-height:501px){
+ #lobby.inlobby .lhead{gap:6px;padding-inline:4px}#lobby.inlobby #bLeave{min-width:40px;padding:0 4px;margin:0}#lobby.inlobby #bLeave span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ /* somebody who asks to be friends: Accept and Decline leave the name its room */
+ .frr .frt{gap:8px}.frr .av{width:32px;height:32px}.fra{gap:4px}.fra .sm{padding:0 8px}
+}
+@media (max-width:345px) and (min-height:501px){
+ .frr.pr .frt{grid-template-columns:32px minmax(0,1fr)}.frr.pr .port.av{width:32px;height:32px}
+ #cust .ctabs button[data-v]{height:44px;gap:0}#cust .ctabs button[data-v] svg{width:16px;height:16px}
+}
+/* held sideways: which monster, and who plays it, whole beside each other; each thing to be with room round its word */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:900px){.mwho .mcrt>span{display:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:641px) and (max-width:760px){.lbar #roleRow{flex-basis:160px}.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:70px}}
 </style></head><body>
 <canvas id="c"></canvas><div id="lids" hidden aria-hidden="true"><i></i><i></i></div>
 <div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p><button id="ldR" class="big" hidden>Reload</button></div>
@@ -5088,7 +5133,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
   if(!air&&!tree&&dw<.5&&!held&&!(dow>.3&&DO.kn>.3)&&sit<.3&&sk<.2&&lgk<.3&&sdk<.3&&ovk<.3&&!(PX_&&PX_.b.kn>.15)&&!(FK&&(FK.c0.FA||FK.c1.FA))){let lim=1e9,need=-1e9;for(let i=0;i<2;i++){const F=this.ft[i];const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*(PX_?lerp(.985,.994,PX_.k):.985)/* (who poses stands on a straight leg) */,Dm=(this.l[2]+this.l[3])*(FK&&!FK.end?.40:.62);/* a foot up on something high (a ledge, a log) lifts the hips with it: the leg folds no further than a big step up */need=max(need,(an[1]+sqrt(max(0,Dm*Dm-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1])-pel[1])*smooth(.12,.36,an[1]-this.hy));if(F.s>=0&&mv)continue;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}const up=max(0,need);this.rz=damp(this.rz||0,up,up>(this.rz||0)?14:5,dt);if(up>0)lim=1e9;{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */const d0=this.drop||0;this.drop=damp(d0,q,q>d0?9:(M?3:.9),dt);/* and never sinks faster than legs give way (a foot left down in a hole would drag the hips down a metre in a frame; the leg stretches and the foot comes up instead) */if(this.drop>d0)this.drop=min(this.drop,d0+(M?1.5:1.1)*dt)}pel[1]+=this.rz-this.drop}else{/* leaving the ground (or sitting, lying) lets the hips back up over a moment, not in a frame */this.drop=tele?0:damp(this.drop||0,0,7,dt);this.rz=damp(this.rz||0,0,6,dt);pel[1]+=this.rz-this.drop}
   /* round a heavy gun the body stands turned, the far shoulder forward; the head goes on looking ahead (40b mgBlade) */const mgk=M?0:this.mgK=damp(this.mgK||0,(mgBlade(e)||longBlade(e))*(e.hold&&e.hold[0]&&e.hold[0].r=='tool'?1:-1),7,dt);if(mgk){cy+=mgk;hipY+=mgk*.3}
   const sw_=WA?WA.sw:0,Rp=rotYXZ(hipY,cp*(SK?.68:M?.55:.4)+(dw>0?cp*(SK?.32:M?.45:.6)*dw:0)+cp*(SK?.32:M?.45:.6)*sw_,pr),Rc=rotYXZ(cy-sin(w2+.9)*.16*walk*(1-qd)+(a.tw||0),cp+br*2,-pr*.6),Rs=rotYXZ((hipY+cy)/2,cp*lerp(SK?.86:.75,1,max(dw,sw_)),pr*.3);if(LB&&abs(LB.lean)>.004){/* across a slope the trunk lies on the slope */const Q=turnM(norm(add(fw,[0,LB.up,0])),LB.lean);for(const R of[Rp,Rc,Rs]){const q=m3m(Q,R);for(let j=0;j<9;j++)R[j]=q[j]}}
-  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);/* the phone held up to read or type (96h-phone): the head bows to it */if(M)this.mpK=damp(this.mpK||0,0,9,dt);else mapRise(this,e,dt);/* a map open before them (36d): the head bows to it */if(this.mpK>.01&&!e.fpv)hp=lerp(hp,.30,smooth(0,1,this.mpK)*.8);this.phK=damp(this.phK||0,!M&&!e.fpv&&e.state=='ok'&&!e.prone&&typeof phUpOn=='function'&&phUpOn(e)?1:0,6,dt);if(this.phK>.01)hp=lerp(hp,.5,smooth(0,1,this.phK)*.85);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(DO&&DO.lkw>.01&&DO.lp!=null){/* the eyes on the work */hp=lerp(hp,DO.lp,DO.lkw);hy=lerp(hy,clamp(wrapA(DO.ly-cy+(mgk||0))/.9,-1.15,1.15),DO.lkw)}if(mgk)hy-=mgk/.9;hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
+  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);/* the phone held up to read or type (96h-phone): the head bows to it */if(M)this.mpK=damp(this.mpK||0,0,9,dt);else mapRise(this,e,dt);/* a map open before them (36d): the head bows to it */if(this.mpK>.01&&!e.fpv)hp=lerp(hp,.30,smooth(0,1,this.mpK)*.8);if(!M)phAway(this,e,dt);/* first what the hand holds goes down to the belt, then it comes up with the phone (owner msg 457) */this.phK=damp(this.phK||0,!M&&!e.fpv&&this.phU&&phFree(e)?1:0,6,dt);if(this.phK>.01)hp=lerp(hp,.5,smooth(0,1,this.phK)*.85);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(DO&&DO.lkw>.01&&DO.lp!=null){/* the eyes on the work */hp=lerp(hp,DO.lp,DO.lkw);hy=lerp(hy,clamp(wrapA(DO.ly-cy+(mgk||0))/.9,-1.15,1.15),DO.lkw)}if(mgk)hy-=mgk/.9;hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
   /* a nod, a shake of the head (52v) */if(e.nod&&!M){const q=nodOf(e);hp+=q[0];hy+=q[1]}/* toward what you could take, in realistic mode (86f) */{const q=!M&&lookOwn(e);if(q){hp+=q[0];hy+=q[1]}}if(PX_){hp+=PX_.b.hp;hy+=PX_.b.hy}
   if(M&&e.state=='kill'&&!FK){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
@@ -5182,6 +5227,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
     else{/* (a long coat stands out from the hips, and the hands hang outside it) */t=CR([sg*(.2+(e.ap?[0,0,0,.05,.05,.10][e.ap.ol]||0:0)),-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]);grip=m3v(Rc,[0,-.2,1]);pole=m3v(Rc,[sg*.6,-.5,-.8]);t[1]+=bob*.5;if(atk&&a.w==i&&!role){/* a fist: back past the hip, then straight out */const q0=smooth(0,.18,at2)*(1-smooth(.2,.3,at2)),q=smooth(.2,.3,at2)*(1-smooth(.36,.7,at2)),r_=e.atP&&dist(e.atP,sh)<1.2?madd(sh,norm(sub(e.atP,sh)),(this.l[0]+this.l[1])*.97):CR([sg*.02,.10,.62]);t=mix3(mix3(t,CR([sg*.32,-.02,-.10]),q0),r_,q);grip=norm(mix3(grip,fw,q));pole=mix3(pole,m3v(Rc,[sg*.7,-.55,-.4]),max(q0,q));this.fcSet&&this.fcSet(i,.95,.08)}}
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:POKE[k]?.42:.34;{/* the second hand goes to where the thing is held, not beside it: its palm on the shaft (its own turn a frame ago says where that is from the wrist) */const G0=GRIPS[k]||{},G2=GRIPOFF[k]||{},q=dirQM(norm(g)),c0=G0.c||[0,0,0],rc=(this.l[0]+this.l[1])*.95+.06,at_=z=>add(P.haR,m3v(q,sub([0,0,z],c0)));let z=(G2.z??sl)+c0[2];/* no further along it than the arm reaches */while(z>.12+c0[2]&&dist(at_(z),sh)>rc)z-=.02;/* (it slides along it, it does not change its hold in one go) */if(!M){z=this.ofZ=tele||this.ofZ==null||e.anim?z:damp(this.ofZ,z,9,dt)}const ax=at_(z),R0=P['hR'+s];t=R0?sub(ax,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,G2.r?G2:{r:.017}))):madd(P.wrR,g,sl)}grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(!M&&this.mpK>.01){/* the map, at its edges (36d) */const q=this.mapHand(e,i,P,fw);if(q){t=mix3(t,q.t,q.q);grip=norm(mix3(grip||fw,q.grip,q.q));pole=m3v(Rc,[sg*(q.low?.75:.95),-.85,-.15]);if(!q.lamp)this.fcSet(i,.95,.1)}}
+    if(this.phD>.01&&(i==phHand(e)||role=='off')){const q=smooth(0,1,this.phD);t=mix3(t,CR([sg*.23,-.42,.06]),q);if(grip)grip=norm(mix3(grip,[0,-1,0],q*.8))}
     if(this.phK>.01&&i==phHand(e)){/* the phone (96h-phone): in front of the chest, its screen turned up to the face */const q=smooth(0,1,this.phK);t=mix3(t,CR([sg*.06,.12+.008*sin(c*1.6),.33]),q);grip=norm(mix3(grip||fw,add([0,1,0],mul(fw,.75)),q));pole=m3v(Rc,[sg*.9,-.7,-.3])}else if(this.phK>.01&&role=='off'){/* the other hand lets go of the two-handed thing that is put away meanwhile */t=mix3(t,CR([sg*.2,-.36,.1]),smooth(0,1,this.phK));grip=null}
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.27,.31,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){/* over the shoulder, not through it */t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q);if(at<.31)t=add(t,m3v(Rc,[sg*.05,.26*sin(PI*q),0]));pole=mix3(norm(pole),m3v(Rc,[sg,-.25,.05]),max(q0,q))}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(POKE[k]||k=='shotgun'||k=='lmg'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
@@ -24412,8 +24458,11 @@ const startShown = c => { const r = startRule(c.opt); return c.mode == 'hunt' &&
 const gogOnAp = a => a.fg > 0;
 /* the face things that cover the whole head: hockey mask, gas mask, balaclava, sack. They are picked on the Head tab with
    the hats and the helmet (93-customize), and a hat cannot go on with any of them. The eye and lower-face things stay on
-   the Mask tab and work over them; goggles sit up on top too. */
+   the Mask tab. */
 const HEAD_F = [2, 3, 4, 9];
+/* what is over the eyes already, so no goggles with it: everything on the face but a balaclava. (A gas mask, goggles and a
+   helmet all at once went on before, each pair being allowed: owner message 471) */
+const NO_GOG = [1, 2, 3, 5, 6, 7, 8, 9];
 const NOT_WITH = [
   {by: 'sg', on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
   /* the sack's knot stands up through any helmet */
@@ -24422,9 +24471,9 @@ const NOT_WITH = [
      when an old look is cleaned, so a whole-head outfit keeps its face covering and loses the hat */
   {by: 'f', on: a => HEAD_F.includes(a.f | 0), off: 'hat', why: 'Not with a face mask'},
   {by: 'hat', on: a => a.hat > 0, off: 'f', of: HEAD_F, why: 'Not with headwear'},
-  /* one face thing at a time among the eye and lower-face pieces; the whole-head ones leave the eyes free for goggles */
-  {by: 'fg', on: gogOnAp, off: 'f', of: [1, 5, 6, 7, 8], why: 'Not with goggles'},
-  {by: 'f', on: a => [1, 5, 6, 7, 8].includes(a.f | 0), off: 'fg', why: 'Not with that on the face'},
+  /* one thing over the eyes at a time; only a balaclava leaves them free for goggles */
+  {by: 'fg', on: gogOnAp, off: 'f', of: NO_GOG, why: 'Not with goggles'},
+  {by: 'f', on: a => NO_GOG.includes(a.f | 0), off: 'fg', why: 'Not with that on the face'},
   {by: 'fg', on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
 ];
 const clash = (r, a) => a[r.off] > 0 && (!r.of || r.of.includes(a[r.off])) && r.on(a);
@@ -25331,7 +25380,7 @@ const fightVal = t => !t ? 0 : GUNS[t.k] && !(t.ammo > 0) ? 3 : FIGHT[t.k] || 0;
 /* the best weapon anywhere on them */
 const bestOn = e => max(fightVal(e.tool), fightVal(e.wt), fightVal(e.back), ...hipOf(e).map(fightVal), 0);
 function slotAI(e) {
-  const A = e.ai; if (!A || e.human || !slotsFree(e) || A.fgo || (A.slT || 0) > G.t) return; A.slT = G.t + .3;
+  const A = e.ai; if (!A || e.human || !slotsFree(e) || A.fgo || A.mfg/* (their hands are kept free for a fire: 54d) */ || (A.slT || 0) > G.t) return; A.slT = G.t + .3;
   if (e.fh) { if (e.fh.k == 'flaregun') slotStart(e, 1); return }
   const t = e.tool, h = fightVal(t), near = A.mad || A.threat && G.t - A.threat.t < 3 && dist(A.threat.p, e.pos) < 45;
   /* what waits is better than what is out (a stone, the decoy when the creature comes, a flashlight with the rifle on its strap) */
@@ -25394,7 +25443,7 @@ function beltProps(e, P, props) {
   if (p.rv > 0 || p.sg > 0) hang('ammo', {m: p.sg > 0 ? 'shells' : 'rounds', s: .9});
 }
 /* the main weapon while something else has the hands: from the belt, or the phone (96h) */
-const waitsOn = e => e.fh || e.rig.phK > .5 && e.tool ? e.tool : e.wt;
+const waitsOn = e => e.fh || e.rig.phD > .9 && e.tool ? e.tool : e.wt;
 /* across the back, flat on it: over the left shoulder, and a second one over the right */
 const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
 function backProps(e, props) {
@@ -25734,14 +25783,14 @@ function launchItem(it,by){delete it.o;/* (off the belt: 39m-slots) */it.fly=1;i
 /* taking something up, and where it goes: takeItem in 39m-slots */
 /* --- movement --- */
 function trySurf(e,step){const s=surf(e.pos[0],e.pos[2],e.pos[1]);return s}
-function moveBody(e,wx,wz,spd,acc,dt){const M=e.mon,step=M?1.5:.62*sizeOf(e)/* long legs step over more */,rad=M?.8:.3;/* the grade underfoot: slower uphill, sliding where it is too steep (42b-ground) */[wx,wz,spd]=slopeMove(e,wx,wz,spd,dt);/* legs push with limited force: speed builds, turns at speed are wide, stopping takes a step or two */
+function moveBody(e,wx,wz,spd,acc,dt){const M=e.mon,step=M?1.5:.62*sizeOf(e)/* long legs step over more */,rad=M?.8:.3;/* the grade underfoot: slower uphill, sliding where it is too steep (42b-ground) */[wx,wz,spd]=slopeMove(e,wx,wz,spd,dt);spd*=rockPace(e,wx,wz);/* legs push with limited force: speed builds, turns at speed are wide, stopping takes a step or two */
  {/* the water carries you a little (46-water-body) */const tx=wx*spd+(e.wdx||0),tz=wz*spd+(e.wdz||0),kw=1-exp(-(M?7:6.5)*dt);e.wv=e.wv||[0,0];e.wv[0]+=(tx-e.wv[0])*kw;e.wv[1]+=(tz-e.wv[1])*kw;const dx=e.wv[0]-e.vel[0],dz=e.wv[1]-e.vel[2],d=hypot(dx,dz),v=hypot(e.vel[0],e.vel[2]),slow=hypot(tx,tz)<v-.2;const A=e.wsw?(M?3.2:2.4):(!e.ground?(M?2.2:1.2):M?(slow?11:lerp(9,12.5,clamp(v/5))):(slow?7.2:lerp(5.6,3.7,clamp(v/5)))*acc)*(e.wA||1);const m=A*dt;if(d>m){e.vel[0]+=dx/d*m;e.vel[2]+=dz/d*m}else{e.vel[0]+=dx;e.vel[2]+=dz}}
- const n=clamp(ceil(hypot(e.vel[0],e.vel[2])*dt/.35),1,12);for(let i=0;i<n;i++){const p0=[...e.pos],d=dt/n;const yq=max(e.pos[1],e.liftY??-1e9);const tryP=(x,z)=>{collide.low=isLow(e)?LIEH:M?2.9:1.9;const p=collide([x,e.pos[1],z],rad),s=surf(p[0],p[2],yq);collide.low=null;if(s>e.pos[1]+(e.ground?step:.35))return false;if(M&&collide.n){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>6)treeRun(e,n,vn)/* a charge into a trunk (88t) */}if(collide.n&&!collide.thin&&!(e.crT>G.t)){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(M&&vn>4.4&&wallRun(e,n,vn))return tryP(x,z);/* through the boards (88h-walls) */if(M?!e.ground&&vn>7&&!(e.usedE||e.hg):!e.ground&&vn>2.4)crash(e,n,vn);else if(M&&e.ground&&vn>7.6){e.crT=G.t+1.2;e.blocked=1;/* (an AI creature takes it as a way blocked: 50-ai go() steps round) */e.stag=max(e.stag,.35);e.vel[0]+=n[0]*vn*1.02;e.vel[2]+=n[1]*vn*1.02;emit('snd',{n:'bump',p:e.pos,v:1})}}if(collide.n&&!M){/* shoulder into it: lose that part of the momentum and roll off */const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>0){const th=collide.thin;e.vel[0]+=n[0]*vn;e.vel[2]+=n[1]*vn;if(vn>1.3&&!(e.bmp>0)){e.bmp=1;e.bms=(e.vel[0]*n[1]-e.vel[2]*n[0])>0?1:-1;const k=th?.8:.62;e.vel[0]*=k;e.vel[2]*=k;emit('snd',{n:th?'rustle':'bump',p:e.pos,v:clamp(vn/5,.4,1),id:e.id});if(!th&&bonk(e,n,vn)){/* head first into a trunk (88e-bonk) */}else if(vn>4.3&&!th){e.fl=1;e.vel[0]+=n[0]*1.2;e.vel[2]+=n[1]*1.2;e.wv=[0,0];e.dis=max(e.dis||0,.35);jolt(e,(vn-3.6)/5,[n[0],0,n[1]],'hit');emit('snd',{n:'grunt',p:e.pos,id:e.id})}}}}e.pos[0]=p[0];e.pos[2]=p[2];e.sf=s;e.kind=surf.kind;return true};
+ const n=clamp(ceil(hypot(e.vel[0],e.vel[2])*dt/.35),1,12);for(let i=0;i<n;i++){const p0=[...e.pos],d=dt/n;const yq=max(e.pos[1],e.liftY??-1e9);const tryP=(x,z)=>{collide.low=isLow(e)?LIEH:M?2.9:1.9;const p=collide([x,e.pos[1],z],rad),s=surf(p[0],p[2],yq);collide.low=null;if(s>e.pos[1]+(e.ground?step:.35))return false;if(!M&&surf.kind=='rock'&&e.ground&&rockWall(e.pos[1],p0[0],p0[2],p[0],p[2],s))return false;/* steep rock is a wall (88rb) */if(M&&collide.n){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>6)treeRun(e,n,vn)/* a charge into a trunk (88t) */}if(collide.n&&!collide.thin&&!(e.crT>G.t)){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(M&&vn>4.4&&wallRun(e,n,vn))return tryP(x,z);/* through the boards (88h-walls) */if(M?!e.ground&&vn>7&&!(e.usedE||e.hg):!e.ground&&vn>2.4)crash(e,n,vn);else if(M&&e.ground&&vn>7.6){e.crT=G.t+1.2;e.blocked=1;/* (an AI creature takes it as a way blocked: 50-ai go() steps round) */e.stag=max(e.stag,.35);e.vel[0]+=n[0]*vn*1.02;e.vel[2]+=n[1]*vn*1.02;emit('snd',{n:'bump',p:e.pos,v:1})}}if(collide.n&&!M){/* shoulder into it: lose that part of the momentum and roll off */const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>0){const th=collide.thin;e.vel[0]+=n[0]*vn;e.vel[2]+=n[1]*vn;if(vn>1.3&&!(e.bmp>0)){e.bmp=1;e.bms=(e.vel[0]*n[1]-e.vel[2]*n[0])>0?1:-1;const k=th?.8:.62;e.vel[0]*=k;e.vel[2]*=k;emit('snd',{n:th?'rustle':'bump',p:e.pos,v:clamp(vn/5,.4,1),id:e.id});if(!th&&bonk(e,n,vn)){/* head first into a trunk (88e-bonk) */}else if(vn>4.3&&!th){e.fl=1;e.vel[0]+=n[0]*1.2;e.vel[2]+=n[1]*1.2;e.wv=[0,0];e.dis=max(e.dis||0,.35);jolt(e,(vn-3.6)/5,[n[0],0,n[1]],'hit');emit('snd',{n:'grunt',p:e.pos,id:e.id})}}}}e.pos[0]=p[0];e.pos[2]=p[2];e.sf=s;e.kind=surf.kind;return true};
   if(!tryP(p0[0]+e.vel[0]*d,p0[2]+e.vel[2]*d))if(!tryP(p0[0]+e.vel[0]*d,p0[2])){if(!tryP(p0[0],p0[2]+e.vel[2]*d)){e.vel[0]*=.2;e.vel[2]*=.2;e.blocked=(e.blocked||0)+d}else e.vel[0]*=.5}else e.vel[2]*=.5}
  collide.low=isLow(e)?LIEH:null;const s=e.sf??surf(e.pos[0],e.pos[2],max(e.pos[1],e.liftY??-1e9));collide.low=null;e.sf=undefined;
  if(e.wsw){swimFloat(e,dt);return}
  /* the ground falling away faster than a slope would is a drop: step off it and fall, never snap down (42-body) */if(e.ground){const drop=e.pos[1]-s;if(drop>stepDownMax(e,dt)){e.ground=false;e.fallY=e.pos[1];e.offEdge=1;e.vel[1]=min(e.vel[1],0)}else{const rise=s-e.pos[1];/* a step or a ledge is climbed onto over a moment, never popped onto (42-body) */if(rise>stepDownMax(e,dt)||e.liftY!=null)liftOnto(e,s,dt);else{e.slopeV=rise/dt;e.pos[1]=s}e.vel[1]=0}}
- if(!e.ground){e.liftY=null;e.upV=0;e.vel[1]=max(-TERMINAL,e.vel[1]-(M?20:17)*dt);e.pos[1]+=e.vel[1]*dt;if(wCatch(e))return;if(e.pos[1]<=s&&e.vel[1]<=0){const v=-e.vel[1];e.pos[1]=s;e.ground=true;e.vel[1]=0;emit('snd',{n:M?'land':'step',p:e.pos,v:clamp(v/12,.3,1),id:e.id});e.landed=v*wCush(e)}}tentMove(e);lieFit(e,dt)}
+ if(!e.ground){e.liftY=null;e.upV=0;e.vel[1]=max(-TERMINAL,e.vel[1]-(M?20:17)*dt);e.pos[1]+=e.vel[1]*dt;if(wCatch(e))return;if(e.pos[1]<=s&&e.vel[1]<=0){const v=-e.vel[1];e.pos[1]=s;e.ground=true;e.vel[1]=0;emit('snd',{n:M?'land':'step',p:e.pos,v:clamp(v/12,.3,1),id:e.id});e.landed=v*wCush(e)}}rockSlide(e,dt);tentMove(e);lieFit(e,dt)}
 /* nothing that lives goes faster than this, however it was thrown (m/s: a person who falls for as long as they like) */
 const TERMINAL=53;
 /* flying into something solid: people fold up, the creature drops and has to find its feet */
@@ -26041,7 +26090,7 @@ function blowWait(e, hit, dt) {
   else if (e.bwT) a.sp = 0;
 }
 /* who a person's swing lands on (melee in 40-sim, and the dot: the same answer): the creature before a person; of two,
-   the one nearest the dot */
+   the one nearest the dot. Nobody behind a wall, and the next one who can be reached instead (46c blowFree) */
 function meleePick(e, W) {
   const f = dirOf(aimYaw(e)), R = W.r * reachOf(e), score = (c, r) => e.at ? (1 - c) * 6 + r * .3 : r;
   let b = null, bs = 1e9;
@@ -26049,14 +26098,14 @@ function meleePick(e, W) {
     if (!alive(m)) continue;
     const v = sub(m.pos, e.pos), r = hypot(v[0], v[2]); if (r > R + (skinIs(m) ? .2 : .75) || abs(v[1]) > 2.4) continue;
     const c = r > 1 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .55) continue;
-    const s = score(c, r); if (s < bs) { bs = s; b = m }
+    const s = score(c, r); if (s < bs && blowFree(e, m)) { bs = s; b = m }
   }
   const own = e.ai && !e.human; if (b || !ffOn() || own && !e.ai.mad) return b;   // (the AI never hits its own, but for the one it has turned on: 50b-grudge)
   for (const h of hunters()) {
     if (h === e || own && !madAt(e, h) || !alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue;
     const v = sub(h.pos, e.pos), r = hypot(v[0], v[2]); if (r > R * .82 || abs(v[1]) > 1.8) continue;
     const c = r > .3 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .82) continue;
-    const s = score(c, r); if (s < bs) { bs = s; b = h }
+    const s = score(c, r); if (s < bs && blowFree(e, h)) { bs = s; b = h }
   }
   return b;
 }
@@ -27681,6 +27730,11 @@ function downSettle(e) {
   e.gwait = e.gw0 = e.mon ? .2 : (e.wL != null && e.wd > .3 ? .3 : .8)/* (the cold gets you moving) */ + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
 }
 
+/* a hand under the arm (52v helpStart, 52-ask): they are up in a good deal less time than alone, every time. The breath comes back sooner, each
+   step of the way is quicker, and a knee that gives is caught: they hang on that arm for a moment instead of going down again. (It was
+   half as fast again and no more, and one slip near the end made it slower than getting up alone: 4.9 s against 4.7) */
+const HELPUP = {k: 1.8, slip: .35, hang: .3, back: .05};
+const helperOf = e => e.helpBy ? G.ents.find(x => x.id == e.helpBy && alive(x) && x.state == 'ok' && dist2(x.pos, e.pos) < 1.6) : null;
 /* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
 function downStep(e, I, dt) {
   /* still in the air: the person goes where the body falls (42c-tumble) */
@@ -27704,7 +27758,7 @@ function downStep(e, I, dt) {
   if (R && G.host && !(e.gp > 0) && !(e.gf > 0)) { const p = e.rig.lieInfo().pel; if (dist2(p, [e.go[0], 0, e.go[1]]) > .45) { const w = [e.gwait, e.gw0]; downSettle(e); [e.gwait, e.gw0] = w } }
   /* where the struggle happens */
   e.pos[0] = damp(e.pos[0], e.go[0], 4, dt); e.pos[2] = damp(e.pos[2], e.go[1], 4, dt);
-  e.gwait -= dt;
+  const help = helperOf(e); e.gwait -= dt * (help ? HELPUP.k : 1);
   const path = getupPath(e.lie, false), tot = path.reduce((s, q) => s + q[1], 0) - path[path.length - 1][1];
   if (e.gf > 0) {/* a failed try: sink back */
     e.gf -= dt; e.gp = max(e.gpF ?? 0, e.gp - dt * .6);
@@ -27714,10 +27768,10 @@ function downStep(e, I, dt) {
   /* disconnected: they stay lying there (half way up, they sink back down) until their player is back (94c-leave) */
   if (e.away) { e.gp = max(0, e.gp - dt * .6); e.gmk = -1; return }
   const wl = hypot(I.mx || 0, I.mz || 0), push = e.ai || I.jumpHeld || I.jump || wl > .2 || e.st > 6 + (e.stun || 0);
-  const inj = injuryOf(e), dz = min(1, e.dz || 0), help = e.helpBy && G.ents.find(x => x.id == e.helpBy && alive(x) && dist2(x.pos, e.pos) < 1.6);
-  let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? 1.5 : 1);
+  const inj = injuryOf(e), dz = min(1, e.dz || 0);
+  let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? HELPUP.k : 1);
   if (!push) return;
-  vig = max(.18, vig);
+  vig = max(help ? .18 * HELPUP.k : .18, vig);
   /* mashing the button pushes harder, briefly */
   if (I.jump) { e.gmash = .35; emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .4}) }
   e.gmash = max(0, (e.gmash || 0) - dt);
@@ -27730,11 +27784,11 @@ function downStep(e, I, dt) {
     const m = getupMark(path, i);
     if (g0 < m && e.gp >= m && e.gmk < i) {
       e.gmk = i;
-      const pf = clamp(dz * .62 + inj * .5 - .18 * (footingOf(e) - 1) * 3 - .14 * (e.gtry || 0), 0, .78) * (e.gtr ? .55 : 1) * (help ? .35 : 1);
+      const pf = clamp(dz * .62 + inj * .5 - .18 * (footingOf(e) - 1) * 3 - .14 * (e.gtry || 0), 0, .78) * (e.gtr ? .55 : 1) * (help ? HELPUP.slip : 1);
       if (random() < pf) {
-        e.gtry = (e.gtry || 0) + 1; e.gmk = -1; e.gf = .7 + random() * .5;
+        e.gtry = (e.gtry || 0) + 1; e.gmk = -1; e.gf = help ? HELPUP.hang : .7 + random() * .5;
         /* badly dazed, the whole way back down; otherwise back a step */
-        e.gpF = dz > .65 && random() < .4 ? 0 : max(0, getupMark(path, max(0, i - 1)) + .02);
+        e.gpF = help ? max(0, m - HELPUP.back) : dz > .65 && random() < .4 ? 0 : max(0, getupMark(path, max(0, i - 1)) + .02);
         e.gp = m - .01; emit('snd', {n: random() < .5 ? 'grunt' : 'gasp', p: e.pos, id: e.id});
         return;
       }
@@ -29783,6 +29837,20 @@ function wallHit(a, b) {
   return best;
 }
 const wallCut = (a, b) => !!wallHit(a, b);
+/* a thing that stands taller than a person and has closed sides (an outhouse, a silo, a shelf) between two places close together:
+   its real boards, so its door and the hole in a silo are open */
+const tallSide = k => { const T = PT[k]; return T.tall ??= T.hf || T.col.some(q => Array.isArray(q) && q[4] > 1.8 && q[5] != 2) ? 1 : 0 };
+function sideCut(a, b) {
+  const L = new Set(); for (const p of [a, b]) for (const P of propsAt(p[0], p[2])) if (tallSide(P.k)) L.add(P); if (!L.size) return false;
+  const n = ceil(dist(a, b) / .05); for (let i = 1; i < n; i++) { const p = mix3(a, b, i / n); for (const P of L) {
+    const T = PT[P.k], [u, w] = pL(P, p[0], p[2]), y = p[1] - propY(P, u, w); if (T.hf ? T.hf(u, w, y, .02, null, P) : T.col.some(q => Array.isArray(q) && q[4] > 1.8 && q[5] != 2 && abs(u - q[0]) < q[2] + .02 && abs(w - q[1]) < q[3] + .02 && y < q[4] && y > (q[7] || -9))) return true } } return false;
+}
+/* can a person's blow reach H (a fist, a stick, an axe; 40b-aim-turn meleePick)? From the chest to theirs, or from the shoulder to
+   their head: one free line is enough, so a blow goes in at a window, over a sill and through an open door, never through boards */
+function blowFree(e, H) {
+  const k = sizeOf(e), a = lowBody(e) ? .35 : e.crouch ? .85 : 1.2, q = H.mon ? H.state == 'down' ? [.6] : skinIs(H) ? [1.1, 1.55] : [1.5, 2] : lowBody(H) ? [.35] : H.crouch ? [.7, 1.05] : [1.1, 1.55];
+  return q.some((y, i) => { const f = add(e.pos, [0, (a + i * (lowBody(e) ? .15 : .25)) * k, 0]), t = add(H.pos, [0, y * (H.mon ? 1 : sizeOf(H)), 0]); return !wallCut(f, t) && !sideCut(f, t) });
+}
 /* the creature's body against a wall: its head, shoulders, chest and feet stay on its side of it. The body is a
    long, heavy thing on a .8 m circle (40-sim moveBody), so leaning in or reaching forward could put its head
    through the boards: whatever went past the wall pushes the whole body back by that much. */
@@ -29854,9 +29922,9 @@ function trunkStop(o, t, k, rad) {
   });
   return u >= 1 ? t : mix3(o, t, u);
 }
-/* can the creature's blow or hands reach H without going through a wall? (chest to chest, or to the body on the ground) */
+/* can the creature's blow or hands reach H without going through a wall or the closed side of a tall thing (an outhouse, a silo: first the boards, then whoever is behind them)? (chest to chest, or to the body on the ground) */
 function monCanTouch(m, H, from) {
-  return !wallCut(from || add(m.pos, [0, 1.7, 0]), alive(H) || H.mon ? add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]) : add(bodyMid(H), [0, .25, 0]));
+  const a = from || add(m.pos, [0, 1.7, 0]), b = alive(H) || H.mon ? add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]) : add(bodyMid(H), [0, .25, 0]); return !wallCut(a, b) && !sideCut(a, b);
 }
 
 /* ---------- choosing the blow ---------- */
@@ -29930,8 +29998,8 @@ function swipeStep(m, a) {
     const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]); if (r > MC.rake + .3 || abs(v[1]) > 2.3) continue;
     const hb = atan2(v[0] * lf[0] + v[2] * lf[2], v[0] * fw[0] + v[2] * fw[2]), pad = atan2(.38, max(r, .45));
     if (hb + pad < lo || hb - pad > hi) continue;
-    /* the claw stops at a wall: whoever is behind it is safe */
-    if (!monCanTouch(m, H)) continue;
+    /* the claw stops at a wall: whoever is behind it is safe (behind the boards of an outhouse too, also when this very swing breaks them) */
+    if (a.bh && a.bh.includes(H.id)) continue; if (!monCanTouch(m, H)) { if (sideCut(add(m.pos, [0, 1.7, 0]), add(H.pos, [0, 1.1, 0]))) (a.bh || (a.bh = [])).push(H.id); continue }
     a.hits.push(H.id); a.hit = 1;
     /* the blow has its full weight only on the line the creature drives along (its lunge's heading), where its body
        goes in behind the arm: someone within a body's width of that line (MC.core) takes it fully. Off the line the
@@ -30221,7 +30289,7 @@ function monRelease(m, v, how) {
     monHitH(m, v, MC.slamD * rnd(.9, 1.15), [0, -1, 0], .3, 'slam', at);
     if (alive(v)) { v.stun = max(v.stun || 0, 2); v.dz = min(1.5, (v.dz || 0) + .7); if (random() < .3) breakLimb(v, floor(random() * 4)) }
     /* anyone right beside where they come down goes over too */
-    for (const o of hunters()) if (o !== v && alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
+    for (const o of hunters()) if (o !== v && alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6 && monCanTouch(m, o)) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
   } else {
     v.vel = [f[0] * 1.2, 0, f[2] * 1.2]; v.fallK = [f[0] * .6, .2, f[2] * .6]; v.dz = max(v.dz || 0, .5);
     emit('snd', {n: 'gasp', p: v.pos, id: v.id});
@@ -30237,7 +30305,7 @@ function thrownStep(m, dt) {
     const R = h.rig && h.rig.rag, H = h.flyH; if (R && H) { let u = 0, n = 0; for (const k in R.p) { u += (R.p[k][0] - R.o[k][0]) * H[2] - (R.p[k][2] - R.o[k][2]) * H[0]; n++ } u /= n; for (const k in R.p) { R.o[k][0] += u * H[2]; R.o[k][2] -= u * H[0] } }
     for (const o of hunters()) {
       if (o === h || !alive(o) || o.state != 'ok' || (o.bowl || 0) > G.t) continue;
-      if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2) {
+      if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2 && !wallCut(add(h.pos, [0, .6, 0]), add(o.pos, [0, 1, 0]))) {
         o.bowl = G.t + 2; const d = norm([h.vel[0] || o.pos[0] - h.pos[0], 0, h.vel[2] || o.pos[2] - h.pos[2]]);
         monHitH(m, o, 14, d, 1.1, 'bowled', add(o.pos, [0, 1, 0])); emit('snd', {n: 'thud', p: o.pos, v: 1});
       }
@@ -31602,7 +31670,7 @@ function bodyRelease(m, v, how) {
   else if (how == 'slam') {
     const g = add(m.pos, [f[0] * 1.7, 0, f[2] * 1.7]); g[1] = surf(g[0], g[2], m.pos[1] + .5); const fx = mfOf(m, 'slam').fx ?? 1, P = v.rig && v.rig.w;
     emit('fling', {id: v.id, v: [f[0] * 1.5, -7, f[2] * 1.5]}); emit('smash', {p: g, r: 1.6 * fx, n: .7 * fx, id: m.id}); m.hs = .09; m.ate = G.t; bodyStruck(m, v, MC.slamD * .7, [0, -1, 0], P && P.che ? [...P.che] : g, 1, .6);
-    for (const o of hunters()) if (alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
+    for (const o of hunters()) if (alive(o) && o.state == 'ok' && dist(o.pos, g) < 1.6 && monCanTouch(m, o)) monHitH(m, o, 12, norm([o.pos[0] - g[0], 0, o.pos[2] - g[2]]), 1, 'slam', add(o.pos, [0, 1, 0]));
   } else { m.anim = null; emit('snd', {n: 'rustle', p: bodyMid(v), v: .6}) }
 }
 /* the throw: to the dot, as with the living (the same speed: a body weighs what a person does) */
@@ -31618,7 +31686,7 @@ function bodyFly(m, h, dt) {
   const v = sub(c, o), sp = len(v) / dt; if (sp > 40) return;
   for (const p of hunters()) {
     if (p === h || !alive(p) || p.state != 'ok' || (p.bowl || 0) > G.t || sp < 3.5) continue; const x = W.pel || c;
-    if (min(hypot(p.pos[0] - c[0], p.pos[2] - c[2]), hypot(p.pos[0] - x[0], p.pos[2] - x[2])) < .75 && c[1] - p.pos[1] > -.3 && c[1] - p.pos[1] < 2.2) { p.bowl = G.t + 2; monHitH(m, p, 14, norm([v[0], 0, v[2]]), 1.1, 'bowled', add(p.pos, [0, 1, 0])); emit('snd', {n: 'thud', p: p.pos, v: 1}) }
+    if (min(hypot(p.pos[0] - c[0], p.pos[2] - c[2]), hypot(p.pos[0] - x[0], p.pos[2] - x[2])) < .75 && c[1] - p.pos[1] > -.3 && c[1] - p.pos[1] < 2.2 && !wallCut(c, add(p.pos, [0, 1, 0]))) { p.bowl = G.t + 2; monHitH(m, p, 14, norm([v[0], 0, v[2]]), 1.1, 'bowled', add(p.pos, [0, 1, 0])); emit('snd', {n: 'thud', p: p.pos, v: 1}) }
   }
   if (sp < 5 || G.t - (h.flyA || 0) < .06) return; const q = madd(c, v, .5), w = collide([...q], .3); if (!collide.n || collide.thin) return;
   h.flyT = 0; h.flyP = null; emit('snd', {n: 'thud', p: c, v: 1}); emit('snd', {n: 'knock', p: c, v: .8}); bodyStruck(m, h, clamp((sp - 4) * 3, 4, 34), norm(v), madd(c, v, .3), .6, .4);
@@ -32963,7 +33031,7 @@ const r01=()=>random(),pick=a=>a[floor(random()*a.length)];
 const COVER=[3,6,7,8];
 function lightOf(h){return h.fh&&h.fh.lit?1:h.lt&&h.lt.lit?(h.lt.k=='torch'?1:.8):0}
 function los(a,b){return!rayTree(a,b)}
-function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;/* nor is it out of the question on land once the gentle ways got nowhere (A.nogo): a scramble up the ground itself, not up a rock */const scr=!M&&(e.ai.nogo>G.t-12||!!(e.ai.dto&&e.ai.dto.q));const ok=o=>{/* a fence is thinner than the gaps between the probes below: right up against one they all landed behind it, the way looked clear, and people pushed at it for half a minute */if(!M)for(const d of[.55,1.7])if(propHit([e.pos[0]+sin(ang+o)*d,y0+.35,e.pos[2]+cos(ang+o)*d],.2,y0))return false;for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 3 m, the creature jumps down 7 m */let h=worldAvoid(x,z,d<3?e.pos[1]-(M?4:0):null)||wAvoid(e,x,z)||d<3&&fitAt(x,y0,z,M?.62:.34,M)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}/* the side of a bridge, a fence, a crate: things in the way, not only trees */if(d<3&&!h&&propHit([x,y0+(M?1:.35),z],M?.5:.2,M?null:y0,M&&e.ai.gr))h=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);const r=(y-y0)/max(1,d/1.2);if(r>(M?1.45:up)&&!(scr&&r<.95&&y-terrainH(x,z)<.1))return false}}return true};const s=e.ai.side||1;
+function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;/* nor is it out of the question on land once the gentle ways got nowhere (A.nogo): a scramble up the ground itself, not up a rock */const scr=!M&&(e.ai.nogo>G.t-12||!!(e.ai.dto&&e.ai.dto.q));const ok=o=>{/* a fence is thinner than the gaps between the probes below: right up against one they all landed behind it, the way looked clear, and people pushed at it for half a minute */if(!M)for(const d of[.55,1.7])if(propHit([e.pos[0]+sin(ang+o)*d,y0+.35,e.pos[2]+cos(ang+o)*d],.2,y0))return false;for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 2 to 3 m, of whatever they stand on (below; 50g), the creature jumps down 7 m */let h=worldAvoid(x,z,M&&d<3?e.pos[1]-4:null)||wAvoid(e,x,z)||d<3&&fitAt(x,y0,z,M?.62:.34,M)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}/* the side of a bridge, a fence, a crate: things in the way, not only trees */if(d<3&&!h&&propHit([x,y0+(M?1:.35),z],M?.5:.2,M?null:y0,M&&e.ai.gr))h=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);if(!M&&e.wL==null&&y0-y>max(1.9,d*1.28))return false;const r=(y-y0)/max(1,d/1.2);if(r>(M?1.45:up)&&!(scr&&r<.95&&y-terrainH(x,z)<.1))return false}}return true};const s=e.ai.side||1;
  for(const o of[0,.3*s,-.3*s,.65*s,-.65*s,1.1*s,-1.1*s,1.6*s,-1.6*s,2.2*s,-2.2*s])if(ok(o)){if(abs(o)>.2)e.ai.side=o>0?1:-1;return ang+o}return ang+PI*.8}
 function via(e,T){/* turn: a spot it has to turn at; thru: lined up with an opening, straight on */via.turn=via.thru=0;const sv=siloVia(e,T);if(sv){if(!e.ai||e.ai.wst==G.t)return sv;T=sv}/* up, down and round a silo by its stairs (22e) */{const hp=holePass(e,T);if(hp){via.thru=1;return hp}const hv=houseVia(e,T);if(hv)return hv}/* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&!(e.mon&&r.t=='camp')&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;if((a?s:q).t=='house')return T;/* (22f) */const r=a?s:q,B=HOUSE[r.t],wv=wallVia(e,T,r,a);if(wv)return wv;const dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
  /* inside, going out: onto the door's centre line first, then straight out (no dithering at the frame) */if(a)return abs(u)<dc&&w>B.l-1.8||abs(u)<dq&&w>B.l-.6?(via.thru=1,P(0,B.l+2.6)):(via.turn=1,P(0,B.l-1.2));
@@ -32971,7 +33039,7 @@ function via(e,T){/* turn: a spot it has to turn at; thru: lined up with an open
 /* the straight way got nowhere (a bank too steep, a gully, a hollow): somewhere 7-16 m off that can be walked to in a
    straight line and gets closer, or at least out of here; go() walks there first, then tries again */
 function aiDetour(e,T){const M=e.mon,up=M?1.15:e.ai&&e.ai.nogo1>G.t-40?.85:.5,a0=atan2(T[0]-e.pos[0],T[2]-e.pos[2]),D0=dist2(T,e.pos);let best=null,bs=-1e9;
- for(let k=0;k<20;k++){const a=a0+(k/20)*TAU+(r01()-.5)*.25,R=7+r01()*9;let y=e.pos[1],ok=true;for(let s=1;s<=R&&ok;s+=1){const x=e.pos[0]+sin(a)*s,z=e.pos[2]+cos(a)*s,q=surf(x,z,y+1.5);if(q-y>up||worldAvoid(x,z)||wAvoid(e,x,z))ok=false;y=q}
+ for(let k=0;k<20;k++){const a=a0+(k/20)*TAU+(r01()-.5)*.25,R=7+r01()*9;let y=e.pos[1],ok=true;for(let s=1;s<=R&&ok;s+=1){const x=e.pos[0]+sin(a)*s,z=e.pos[2]+cos(a)*s,q=surf(x,z,y+1.5);if(q-y>up||!M&&y-q>1.5||worldAvoid(x,z)||wAvoid(e,x,z))ok=false;y=q}
   if(!ok)continue;const x=e.pos[0]+sin(a)*R,z=e.pos[2]+cos(a)*R,sc=D0-hypot(T[0]-x,T[2]-z)+r01()*3;if(sc>bs){bs=sc;best=[x,y,z]}}
  return best&&{p:best,T:[...T],t:G.t+8}}
 function go(e,I,T,run,stop=.8){/* round deep or fast water by a ford or a bridge (49-water-ai); 'there' only at the real goal, never at a waypoint on the way */const Tg=T;e.ai.gT=Tg;T=wRoute(e,e.ai,T);/* (no fast crawl on the way over: it costs breath three times as fast) */if(e.ai.wx&&e.ai.wx.in&&(e.wL!=null||e.ai.wx.nar))run=0;
@@ -32979,7 +33047,7 @@ function go(e,I,T,run,stop=.8){/* round deep or fast water by a ford or a bridge
  if(e.ai.way)aiWayStep(e,Tg);/* on a detour (below): to its end first, while the goal stays where it was */{const A=e.ai,O=A.dto;if(O){/* (a way round of several points, aiWay: on to the next) */if(O.q&&O.q.length&&dist2(O.p,e.pos)<2.2){O.p=O.q.shift();O.t=G.t+14}if(G.t>O.t||dist2(O.T,Tg)>6||dist2(O.p,e.pos)<1.5)A.dto=null;else T=O.p}}const t=via(e,T),dx=t[0]-e.pos[0],dz=t[2]-e.pos[2],d=hypot(dx,dz);if(d<(T===Tg?stop:.3)&&t===T){I.mx=I.mz=0;return T===Tg}const A=e.ai;
  /* going nowhere (pushing into a wall, a fence, a rock, a slope too steep): try a way round, and after ~4 s tell the caller (A.nogo) so it drops that goal */{const W=A.wdg||(A.wdg={c:-9});if(G.t-W.c>.4){W.t=G.t;W.p=[e.pos[0],e.pos[2]];W.n=0}W.c=G.t;if(G.t-W.t>.8){const mv=hypot(e.pos[0]-W.p[0],e.pos[2]-W.p[1]);W.n=mv<.25?W.n+1:0;W.t=G.t;W.p=[e.pos[0],e.pos[2]];if(W.n==2||W.n==4)e.blocked=1;if(W.n>=5){A.nogo1=A.nogo;A.nogo=G.t;A.nogoP=[...T];W.n=0;A.dto=A.dto?null:aiUnstick(e,Tg)}}
   /* ...or shuffling about without getting any closer (a corner, a doorway, a slope it slides back down) */const dT=dist2(T,e.pos),Q=()=>({T:[...T],p:[e.pos[0],e.pos[2]],t:G.t,c:G.t});/* (a goal that walks, a leader, stays the same goal: progress is my own way made toward it, not the gap, which they change) */if(!W.q||dist2(W.q.T,T)>max(2,dT*.7)||G.t-W.q.c>.4)W.q=Q();W.q.c=G.t;if(G.t-W.q.t>6){const u=norm([T[0]-e.pos[0],0,T[2]-e.pos[2]]),pr=(e.pos[0]-W.q.p[0])*u[0]+(e.pos[2]-W.q.p[1])*u[2];/* on the way round a building it does not come nearer for a while: moving along is getting on, for as long as such a way can take (or it turned round and went back in) */const rnd=t!==T&&pr<1.2&&hypot(e.pos[0]-W.q.p[0],e.pos[2]-W.q.p[1])>3&&(W.rn||0)<4;W.rn=rnd?(W.rn||0)+1:0;if(!rnd&&pr<1.2&&dT>stop+1){A.nogo1=A.nogo;A.nogo=G.t;A.nogoP=[...T];W.n=0;A.dto=A.dto?null:aiUnstick(e,Tg)}W.q=Q()}}
- if((e.blocked||0)>.5){e.blocked=0;A.unst=.9;A.ua=atan2(dx,dz)+(r01()<.5?1.5:-1.5);if(e.ground&&!e.mon)I.jump=1}/* the creature shot past the spot in front of a door or a hole where it has to turn, and swung to and fro there for seconds: it comes up to that spot at a walk */if(run&&e.mon&&via.turn&&t!==T&&d<1.7&&e.ground)run=0;let a;/* up on a log or a footbridge: straight along it (49-water-ai) */if((A.wst==G.t||e.mon&&via.thru&&!(A.unst>0))&&!A.dto)a=atan2(dx,dz);else if(A.unst>0)a=A.ua;else{if(!(A.stT>0)){A.gr=run;A.sa=steer(e,atan2(dx,dz),min(d,run?5:3.2));A.stT=.12}a=A.sa}if(run&&!e.mon){/* a run over a slope that turns ankles: only with it close behind (42b-ground) */if(!(A.skT>G.t)){A.skT=G.t+.2;const[gx,gz]=slopeAt(e.pos[0]+sin(a)*1.5,e.pos[2]+cos(a)*1.5),R=slopeRisk(abs(gx*cos(a)-gz*sin(a)),5.5,slipK(e));A.sk=R>.005}/* and downhill it eases off in time (nobody runs till they fall) */if((e.rush||0)>.62)A.ez=1;else if((e.rush||0)<.2)A.ez=0;if(A.ez)run=0;if(A.sk&&!G.ents.some(m=>m.mon&&monShown(m)&&alive(m)&&dist2(m.pos,e.pos)<18))run=0}I.mx=sin(a);I.mz=cos(a);I.run=run;return false}
+ if((e.blocked||0)>.5){e.blocked=0;A.unst=.9;A.ua=atan2(dx,dz)+(r01()<.5?1.5:-1.5);if(e.ground&&!e.mon)I.jump=1}/* the creature shot past the spot in front of a door or a hole where it has to turn, and swung to and fro there for seconds: it comes up to that spot at a walk */if(run&&e.mon&&via.turn&&t!==T&&d<1.7&&e.ground)run=0;let a;/* up on a log or a footbridge: straight along it (49-water-ai) */if((A.wst==G.t||e.mon&&via.thru&&!(A.unst>0))&&!A.dto)a=atan2(dx,dz);else if(A.unst>0)a=A.ua;else{/* (another goal is another way: two wishes in one moment, warm at a far fire and a stick right here, walked the way of the first) */if(!(A.stT>0)||!A.saT||dist2(A.saT,T)>2.5){A.saT=[T[0],0,T[2]];A.gr=run;A.sa=steer(e,atan2(dx,dz),min(d,run?5:3.2));A.stT=.12}a=A.sa}if(run&&!e.mon){/* a run over a slope that turns ankles: only with it close behind (42b-ground) */if(!(A.skT>G.t)){A.skT=G.t+.2;const[gx,gz]=slopeAt(e.pos[0]+sin(a)*1.5,e.pos[2]+cos(a)*1.5),R=slopeRisk(abs(gx*cos(a)-gz*sin(a)),5.5,slipK(e));A.sk=R>.005}/* and downhill it eases off in time (nobody runs till they fall) */if((e.rush||0)>.62)A.ez=1;else if((e.rush||0)<.2)A.ez=0;if(A.ez)run=0;if(A.sk&&!G.ents.some(m=>m.mon&&monShown(m)&&alive(m)&&dist2(m.pos,e.pos)<18))run=0}I.mx=sin(a);I.mz=cos(a);I.run=run;return false}
 /* does the straight line a-b (local coordinates) cross the box |u|<W, |w|<L? (Liang-Barsky clipping) */
 function segBox(a,b,W,L){let t0=0,t1=1;const d=[b[0]-a[0],b[1]-a[1]];for(const[p,q]of[[-d[0],a[0]+W],[d[0],W-a[0]],[-d[1],a[1]+L],[d[1],L-a[1]]]){if(p==0){if(q<0)return false}else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return t0<t1}
 /* outside a building, going to the far side of it: via the corner that makes the shortest way round */
@@ -33055,7 +33123,7 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-mod
   const dt_=e.lt&&e.lt.k=='torch'&&e.lt.lit&&e.lt.fuel>60&&item(i=>i.k=='torch'&&!i.lit&&i.fuel>20,22*ir);/* a cold campfire near enough, and a good flame to light it with (54-fires) */const kc=!s1&&!dt_&&e.lt&&e.lt.k=='torch'&&e.lt.lit&&e.lt.fuel>40&&REGL.find(r=>campCold(r)&&!helpCold(e,r)&&!(A.bad&&A.bad.get(r)>G.t)&&hypot(r.x-e.pos[0],r.z-e.pos[2])<(e.fw?25:45)*ir);if(s1)A.goal={k:'item',it:s1};else if(dt_){A.goal={k:'lightit',it:dt_};A.gt=G.t+20}else if(kc){A.goal={k:'kindle',r:kc};A.gt=G.t+35}else if(e.lt&&e.lt.k=='torch'&&(!e.lt.lit||e.lt.fuel<75)){/* a torch burning low or out: a flame close by (a teammate's torch, a fire), else the nearest campfire if it is not far; else the group makes for a lit place next (51-team) instead of one person trekking off alone */const f=fireNear(e,45);const r=FIRES().filter(f=>!(A.bad&&A.bad.get(f)>G.t)).map(f=>[hypot(f.x-e.pos[0],f.z-e.pos[2]),f]).sort((a,b)=>a[0]-b[0])[0];if(f&&(!e.lt.lit||f.full)){A.goal={k:'lit'};A.gt=G.t+25}else if(r&&r[0]<(e.fw?40:110)){A.goal={k:'fire',r:r[1]};A.gt=G.t+25+r[0]*1.2}else{A.fireW=G.t;A.gt=G.t+8}}
   else if(!e.tool&&cur==0&&r01()<.6){/* a real branch within reach of the ground */const b=branchesNear(add(e.pos,[0,1.5,0]),10).find(q=>q.h>1.1&&q.h<2.3&&!GONE.has(q.id)&&!(A.bad&&A.bad.get(q.id)>G.t));if(b)A.goal={k:'branch',b,t0:G.t}}
   /* nothing worth going for: look again in a moment */if(!A.goal)A.gt=G.t+1+r01()}
- const gunr=H.find(o=>o!==e&&legs(o)==2&&!lightOf(o)&&o.tool&&TWO[o.tool.k]&&dist(o.pos,e.pos)<25&&(o.ai?o.ai.cr===A.cr:e.fw===o.id));/* (never the group's leader: the gunner walks behind the leader, and the two would chase each other round in circles) */const brg=gunr&&H.filter(o=>o!==gunr&&o.ai&&legs(o)==2&&arms(o)&&!(o.tool&&TWO[o.tool.k])&&!(crewOf(o)&&crewOf(o).lead===o.id)).sort((a,b)=>dist(a.pos,gunr.pos)-dist(b.pos,gunr.pos))[0]===e?gunr:null;
+ const gunr=H.find(o=>o!==e&&legs(o)==2&&!lightOf(o)&&o.tool&&TWO[o.tool.k]&&dist(o.pos,e.pos)<25&&(o.ai?o.ai.cr===A.cr&&A.fk!='cmd'/* (51c) */:e.fw===o.id));/* (never the group's leader: the gunner walks behind the leader, and the two would chase each other round in circles) */const brg=gunr&&H.filter(o=>o!==gunr&&o.ai&&legs(o)==2&&arms(o)&&!(o.tool&&TWO[o.tool.k])&&!(crewOf(o)&&crewOf(o).lead===o.id)).sort((a,b)=>dist(a.pos,gunr.pos)-dist(b.pos,gunr.pos))[0]===e?gunr:null;
  if(brg&&!lightOf(e)&&!(A.goal&&A.goal.lt)){const i=item(i=>LIGHTK[i.k]&&(i.fuel??99)>15,22);if(i){A.goal={k:'item',it:i,lt:1};A.gt=G.t+12}}else if(brg&&A.goal&&!A.goal.lt&&A.goal.k!='fire')A.goal=null;
  /* passing a campfire with a torch that is out: light it now, the errand can wait */if(e.lt&&e.lt.k=='torch'&&!e.lt.lit&&!(A.litT>G.t)&&(!A.goal||A.goal.k=='item'||A.goal.k=='branch')&&fireNear(e,3,1)){A.goal={k:'lit'};A.gt=G.t+8;A.litT=G.t+20}
  const g=A.goal;if(g){const aim=(p,stop)=>{const near=dist2(p,e.pos)<stop+3;near?face(p,.2):scan();return go(e,I,p,0,stop)};
@@ -33070,7 +33138,7 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-mod
   else if(g.k=='flare'){/* a flare went up there: somebody may need them (54c) */if(aim(g.p,6)||dist2(g.p,e.pos)<9){g.nr=(g.nr||0)+dt;scan();if(g.nr>5)A.goal=null}return}
   else if(g.k=='branch'){/* (beside it and still not got it after a few seconds: out of reach after all) */if(dist2(g.b.pos,e.pos)<3)g.nr??=G.t;if(e.tool||GONE.has(g.b.id)||G.t-g.t0>14||g.nr&&G.t-g.nr>6&&!e.brb){if(!e.tool&&!GONE.has(g.b.id))aiBad(A,g.b.id,300);A.goal=null}else if(e.brb)return;else{const p=[g.b.pos[0],e.pos[1],g.b.pos[2]];if(aim(p,1.2)){face(p,1.8);const x=interact(e);if(x&&x.a=='branch')I.use=1;else A.goal=null}return}}}
  /* someone is patching someone up: whoever is armed stands over them and watches the dark */
- const med=H.find(o=>o!==e&&o.use&&(o.use.k=='treat'||o.use.k=='self')&&dist(o.pos,e.pos)<26&&(o.ai?o.ai.cr===A.cr:e.fw===o.id||dist(o.pos,e.pos)<10));if(med&&A.loyal>.35){A.why='guard';const a=A.off+med.id,T=[med.pos[0]+sin(a)*2.6,med.pos[1],med.pos[2]+cos(a)*2.6];if(dist2(T,e.pos)>1.3)go(e,I,T,dist2(T,e.pos)>8&&e.en>20,.6);const w=a+sin(A.clk*.5)*.9;A.wy=th&&age<20?lookAt(e,tp)[0]:w;A.wp=0;return}
+ const med=H.find(o=>o!==e&&o.use&&(o.use.k=='treat'||o.use.k=='self')&&dist(o.pos,e.pos)<26&&(o.ai?o.ai.cr===A.cr&&A.fk!='cmd'/* (51c) */:e.fw===o.id||dist(o.pos,e.pos)<10));if(med&&A.loyal>.35){A.why='guard';const a=A.off+med.id,T=[med.pos[0]+sin(a)*2.6,med.pos[1],med.pos[2]+cos(a)*2.6];if(dist2(T,e.pos)>1.3)go(e,I,T,dist2(T,e.pos)>8&&e.en>20,.6);const w=a+sin(A.clk*.5)*.9;A.wy=th&&age<20?lookAt(e,tp)[0]:w;A.wp=0;return}
  /* carry the light where their hands are full: beside the shoulder, looking where they look */
  if(brg){A.why='buddy';if(A.bl==null)A.bl=brg.look;if(abs(wrapA(brg.look-A.bl))>1.1)A.blT=(A.blT||0)+dt;else A.blT=0;if(A.blT>.9||hypot(brg.vel[0],brg.vel[2])>.8)A.bl=dampA(A.bl,brg.look,2.2,dt);const b=A.bl+1.05,T=[brg.pos[0]+sin(b)*1.7+brg.vel[0]*.4,brg.pos[1],brg.pos[2]+cos(b)*1.7+brg.vel[2]*.4],d=dist2(T,e.pos);if(d>(A.bm?.5:1.2)){A.bm=1;go(e,I,T,d>4.5&&e.en>8,.4)}else A.bm=0;A.wy=A.bl+sin(A.clk*.8)*.35;A.wp=brg.pitch*.6;return}
  /* a player at work: stand by them (55i); a map to read (55h) */
@@ -33834,6 +33902,150 @@ function wayWait(m, A, I, H, h, K, tp, d, set) {
   if (D > .5) { if (go(m, I, P, D > 5 ? 1 : 0, .3) || A.nogo > G.t - .1) { if (D > 3) { aiBad(A, 't' + t.x + ',' + t.z, 120); set('prowl', {rest: 0}) } } if (D > 4) A.wy = atan2(I.mx, I.mz) } else I.mx = I.mz = 0;
   I.crouch = D < 12 ? 1 : 0;
 }
+/* ===== AI hunters with guns, in Hunt: hands and nerves like people (docs/work/balance.md) =====
+   Four of them with full revolvers won every Normal hunt. Measured: caught by it, they fired into its face a third of a second later,
+   every time, which alone took half of its life; outside its hands they hardly missed, a shot every .75 s from the first moment they
+   saw it; and each of them looked for it alone, 40 m from the next. So, for AI people:
+   - what they see they first have to take in, then the gun comes up, and it wanders: more when they are scared, moving, or it comes at
+     them, less once they have had it in their sights for a while. A shot kicks, and the next one takes a moment;
+   - in its hands it is all arms and legs at first; some of them never get the gun up at all;
+   - with nothing in the gun they fall back behind somebody who has, and go for the shells they know of;
+   - they search as a group, wait for who is behind, and do not go for it alone.
+   Nothing about the guns, the creature or a player is changed. */
+const NERVE = {
+  see: [.55, .75],        // seconds to take in that it is there: at least, and up to so much more
+  gap: [.95, .95],         // from one shot to the next, the same way
+  wob: .085,              // how far the aim wanders off (radians), calm and standing
+  fear: .06, run: .045, rush: .055,
+  grip: [.8, 1.3],        // in its hands: before the gun could come up
+  shoot: [.25, .4, .6],   // how many of them manage to, by their wits
+};
+const nerveOn = e => !!modeOf().howl && !e.human && !e.mon;
+/* Set to Decent, AI people are average and never better than whoever plays: one who has hurt the monster more than the players have on
+   average shoots worse and slower from then on, the more the worse, until the players have caught up. Clueless: from the start, and
+   more so. Capable: they are good, and stay it (owner messages 469, 470). 1: as they are.
+   This and the aim itself hold in every mode; the grip, the empty gun and the group are for Hunt */
+function nerveOver(e) {
+  const c = compOf(), R = c > 1 ? [] : realOnes(hunters()); if (!R.length) return 1;
+  return [1.3, 1][c] + 1.4 * clamp(((e.sd || 0) - [.5, 1][c] * R.reduce((n, h) => n + (h.sd || 0), 0) / R.length - [0, 60][c]) / 240);
+}
+const gunLoaded = e => !!e.tool && !!GUNS[e.tool.k] && e.tool.ammo > 0;
+const gunEmpty = e => !!e.tool && !!GUNS[e.tool.k] && !(e.tool.ammo > 0);
+/* roughly normal, -3..3 */
+const nerveG = () => (r01() + r01() + r01() + r01() - 2) * 1.73;
+{ const f = humAI; humAI = (e, A, I, dt) => {
+  f(e, A, I, dt); if (!alive(e) || e.human || e.mon) return; const H = nerveOn(e);
+  if (e.state == 'held' || e.state == 'pinned') { if (H) nerveHeld(e, A, I) }
+  else if (gunLoaded(e) && e.tool.k != 'lmg' && (I.aim || I.atk) && A.threat) nerveAim(e, A, I, dt);
+  else if (H && gunEmpty(e) && A.why == 'fight' && e.state == 'ok') nerveEmpty(e, A, I);
+} }
+/* caught: kicking and twisting. The gun goes off in there only when they have got it up, and once */
+function nerveHeld(e, A, I) {
+  if (!gunLoaded(e) || !I.atk) return;
+  let g = A.ngr; if (!g || g.k !== e.grabT0) { const c = compOf(); g = A.ngr = {k: e.grabT0, at: G.t + (NERVE.grip[0] + NERVE.grip[1] * r01()) * [1.25, 1, .8][c] + .5 * A.fear, ok: r01() < NERVE.shoot[c] * (1.15 - .5 * A.fear)} }
+  if (!g.ok || G.t < g.at) I.atk = 0; else g.ok = 0;
+}
+function nerveAim(e, A, I, dt) {
+  const c = compOf(), m = G.ents.find(o => o.id === A.threat.id); let n = A.nrv;
+  if (!n || G.t - n.t > 1.6) n = A.nrv = {t: G.t, on: G.t, x: 0, y: 0, X: nerveG() * .1, Y: nerveG() * .05, nx: 0, go: G.t + (NERVE.see[0] + NERVE.see[1] * r01()) * [1.3, 1, .75][c] + .4 * A.fear};
+  n.t = G.t;
+  const mv = hypot(e.vel[0], e.vel[2]) > .6, v = m ? [m.vel[0], 0, m.vel[2]] : [0, 0, 0], d = m ? dist2(m.pos, e.pos) : 20, sp = hypot(v[0], v[2]);
+  const rush = m && sp > 4 && (v[0] * (e.pos[0] - m.pos[0]) + v[2] * (e.pos[2] - m.pos[2])) / sp / max(d, 1) > .7;
+  if (G.t > n.nx) {
+    n.nx = G.t + .3 + .4 * r01();
+    const s = (NERVE.wob + NERVE.fear * A.fear + NERVE.run * (mv ? 1 : 0) + NERVE.rush * (rush ? 1 : 0) + NERVE.run * min(1, sp / 8)) * [1.35, 1, .7][c] * lerp(1, .6, clamp((G.t - n.on) / 3.5)) * nerveOver(e) * lerp(1.5, 1, clamp(d / 8));
+    n.X = nerveG() * s; n.Y = nerveG() * s * .6;
+  }
+  const k = 1 - exp(-5 * dt); n.x += (n.X - n.x) * k; n.y += (n.Y - n.y) * k; A.wy += n.x; A.wp += n.y;
+  /* it is right in front of them all of a sudden: some of them falter */
+  if (d < 6 && !n.fl) { n.fl = 1; if (r01() < .3 + .4 * A.fear - .25 * A.brave) n.go = max(n.go, G.t + .5 + .6 * r01()) } else if (d > 9) n.fl = 0;
+  const on = abs(wrapA(A.wy - I.yaw)) + abs(A.wp - I.pitch) < .09; I.atk = 0;
+  if (on && G.t > n.go && e.cd <= 0 && A.threat.see && G.t - A.threat.t < .5) { I.atk = 1; n.go = G.t + (NERVE.gap[0] + NERVE.gap[1] * r01()) * nerveOver(e) + .4 * A.fear; n.Y += .05; n.y += .03; n.nx = G.t + .35 }
+}
+/* an empty gun: not at it with the butt, but back to somebody whose gun is loaded (or simply away), facing it */
+function nerveEmpty(e, A, I) {
+  const m = G.ents.find(o => o.id === A.threat.id); if (!m || bestOn(e) > 3.5) return; const d = dist2(m.pos, e.pos); if (d < 3) return;   // (right on top of them there is nothing else left)
+  const o = hunters().filter(h => h !== e && alive(h) && h.state == 'ok' && gunLoaded(h) && dist2(h.pos, e.pos) < 45).sort((a, b) => dist2(a.pos, e.pos) - dist2(b.pos, e.pos))[0];
+  const q = o || m, s = o ? 1 : -1, a = atan2(q.pos[0] - m.pos[0], q.pos[2] - m.pos[2]), T = o ? [o.pos[0] + sin(a) * 3.5, e.pos[1], o.pos[2] + cos(a) * 3.5] : [e.pos[0] * 2 - m.pos[0], e.pos[1], e.pos[2] * 2 - m.pos[2]];
+  I.atk = I.mx = I.mz = 0; A.why = 'fall back';
+  if (d < 20 || o && dist2(T, e.pos) > 4) go(e, I, T, d < 16 && e.en > 8, 1); if (s > 0 && dist2(T, e.pos) < 4) { const [y, p] = lookAt(e, m.pos, 1.6); A.wy = y; A.wp = clamp(p, -.7, .9) }
+}
+/* ---------- the group ---------- */
+{ const f = wantCrews; wantCrews = (n, was) => modeOf().howl ? n <= 5 ? 1 : 2 : f(n, was) }
+{ const f = huntAI; huntAI = (e, A, I, face, scan) => nerveOn(e) && huntPack(e, A, I, scan, () => f(e, A, I, face, scan)) || f(e, A, I, face, scan) }
+function huntPack(e, A, I, scan, own) {
+  const th = A.threat, hot = th && G.t - th.t < 15;
+  /* nothing in the gun and nothing about: the shells they saw lying */
+  if (!hot && e.tool && GUNS[e.tool.k] && e.tool.ammo < 2 && !A.goal && !(A.nsh > G.t)) {
+    A.nsh = G.t + 5; const i = G.items.filter(i => AMMO_FOR[i.k] && !i.fly && dist2(i.p, e.pos) < 70 && !beltFull(e, i) && takePlan(e, i) && !(A.bad && A.bad.get(i.id) > G.t)).sort((a, b) => dist2(a.p, e.pos) - dist2(b.p, e.pos))[0];
+    if (i) { A.goal = {k: 'item', it: i}; A.gt = G.t + 12 + dist2(i.p, e.pos) * .6 }
+  }
+  const c = crewOf(e); if (!c) return false;
+  const M = c.m.map(ent).filter(h => h && h !== e && alive(h) && h.state == 'ok' && !h.fw && dist2(h.pos, e.pos) < 110), L = ent(c.lead); if (!M.length) return false;
+  const nd = min(...M.map(h => dist2(h.pos, e.pos)));
+  /* it is known where it is: together, and nobody goes in with the others far behind (but not for ever) */
+  if (hot) {
+    const d = dist2(th.p, e.pos); if (nd < 13 || d > 60) { A.nwt = 0; return false }
+    A.nwt = (A.nwt || 0) + 1; if (A.nwt > 240) return false;
+    const o = M.sort((a, b) => dist2(a.pos, e.pos) - dist2(b.pos, e.pos))[0]; A.why = 'hunt'; go(e, I, o.pos, d < 30 && e.en > 20, 5); const [y, p] = lookAt(e, th.p, 1.5); if (nd < 20) { A.wy = y; A.wp = clamp(p, -.7, .9) } else scan(); return true;
+  }
+  if (L === e) {
+    const far = max(...M.filter(h => dist2(h.pos, e.pos) < 70).map(h => dist2(h.pos, e.pos)), 0); if (far < 13) { A.nwl = 0; return false }
+    /* (somebody is behind: slower, and then a stop, for as long as anybody would wait) */
+    A.nwl = (A.nwl || 0) + 1; if (A.nwl > 400) { if (A.nwl > 900) A.nwl = 0; return false }
+    own(); I.run = 0; if (far > 20) { I.mx = I.mz = 0; A.why = 'hunt' } return true;
+  }
+  if (!M.includes(L)) return false;
+  /* beside and a little behind whoever leads, a few steps apart */
+  const k = c.m.filter(id => id !== c.lead).indexOf(e.id), s = k % 2 ? 1 : -1, w = 3 + 2.2 * floor(k / 2), v = hypot(L.vel[0], L.vel[2]) > .7; if (v || A.nhd == null) A.nhd = v ? atan2(L.vel[0], L.vel[2]) : L.yaw;
+  const a = A.nhd, T = [L.pos[0] + cos(a) * s * w - sin(a) * 2 + L.vel[0] * .5, L.pos[1], L.pos[2] - sin(a) * s * w - cos(a) * 2 + L.vel[2] * .5], d = dist2(T, e.pos);
+  A.why = 'hunt'; if (d > (A.nmv ? .8 : 2.2)) { A.nmv = 1; go(e, I, T, (d > 6 || L.ai && L.ai.I && L.ai.I.run && d > 2.5) && e.en > 12, .7) } else A.nmv = 0;
+  scan(); return true;
+}
+/* ===== AI people look where they put their feet =====
+   They ran away, stepped back from it with a gun, or followed somebody over the lip of a cliff, a roof or a big rock and broke their legs: only
+   the way planned in steer() knew of drops, and that only on bare ground. So this is the last word on where an AI person goes, whatever
+   sent them there: is there nothing under the feet a few steps on (more when they run), they turn along the edge, the same way for as
+   long as it goes on, or they stop. Right behind them, somebody takes a jump that hardly hurts.
+   Not on a silo's stairs, a log, a footbridge or a ladder: those ways are walked along their own line. The creature is not touched. */
+const LIP = {
+  step: .4, grade: 1.3,     // looked at every so many metres; steeper than this is not walked down but fallen down
+  max: 2.1, chased: 2.6,    // metres of it that are still all right (it hurts from 2.6 on, 42b-ground); and with it right behind them
+  near: .9, run: .42,       // how far on they look, and how much further for every metre a second
+  stuck: 10, last: 3.7,     // no way down anywhere for so many seconds: then the lowest side, if it is no higher than this
+};
+/* how far it is to a drop of more than lim going a from here, looking R metres on; 0: none */
+function edgeAhead(e, a, R, lim = LIP.max) {
+  const sx = sin(a), sz = cos(a); let y = e.pos[1], f = 0;
+  for (let s = LIP.step; s <= R + .01; s += LIP.step) {
+    const q = surf(e.pos[0] + sx * s, e.pos[2] + sz * s, y + .6), d = y - q; f = d > LIP.step * LIP.grade ? f + d : 0; if (f > lim) return s; y = q;
+  }
+  return 0;
+}
+/* how deep it goes down that way */
+function edgeDepth(e, a) { let y = e.pos[1]; for (let s = LIP.step; s <= 2; s += LIP.step) y = min(y, surf(e.pos[0] + sin(a) * s, e.pos[2] + cos(a) * s, y + .3)); return e.pos[1] - y }
+const edgeFree = (e, A) => e.state != 'ok' && e.state != 'crawl' || !e.ground || e.wsw || e.lad || e.clg || e.seat || e.ov || A.wst > G.t - .25 || A.wok > G.t || A.why == 'lookout' || A.why == 'ladder' && !!highOn(e);
+function edgeMind(e, A, I) {
+  const m = hypot(I.mx, I.mz), v = hypot(e.vel[0], e.vel[2]); if (m < .05 && v < 1.5 || edgeFree(e, A)) return;
+  const a = m < .05 ? atan2(e.vel[0], e.vel[2]) : atan2(I.mx, I.mz), E = A.edg || (A.edg = {t: 0, s: r01() < .5 ? 1 : -1, n: 0});
+  /* (looked at some eight times a second, and at once when they turn) */
+  if (!(E.t > G.t && abs(wrapA(a - E.a)) < .2)) {
+    E.t = G.t + .12; E.a = a; E.o = 0; const x = e.pos[0], y = e.pos[1], z = e.pos[2], R = LIP.near + LIP.run * v;
+    /* open ground that does not fall away: nothing to look at closely */
+    const g = s => terrainH(x + sin(a) * s, z + cos(a) * s); if (y - terrainH(x, z) < .5 && y - g(R) < 1.4 && y - g(R * .5) < 1.2) { if (E.hi < G.t - 4) E.n = 0; return }
+    const c = A.threat && G.t - A.threat.t < 2 && dist2(A.threat.p, e.pos) < 7, lim = E.go > G.t ? LIP.last : c ? LIP.chased : LIP.max;
+    if (!edgeAhead(e, a, R, lim)) { if (v < 2 || !edgeAhead(e, atan2(e.vel[0], e.vel[2]), .5 + .3 * v, lim)) return }
+    E.o = 9; E.hi = G.t; if (!(E.st > G.t)) E.s = r01() < .5 ? 1 : -1;
+    for (const o of [.4, .8, 1.2, 1.6, 2.1, 2.6]) { let w = 0; for (const s of [E.s, -E.s]) if (!edgeAhead(e, a + o * s, max(1.3, R * .7), lim) && !fitAt(x + sin(a + o * s) * .7, y, z + cos(a + o * s) * .7, .34, 0)) { w = s; break } if (w) { E.s = w; E.st = G.t + 2.5; E.o = o * w; break } }
+    /* nowhere at all, for a good while: down on the side where it is lowest (a big rock, a low roof) */
+    if (E.o == 9) { if (!E.n) E.n = G.t; if (G.t - E.n > LIP.stuck) { let b = 0, bd = LIP.last; for (let i = 0; i < 12; i++) { const q = i / 12 * TAU, d = edgeDepth(e, q); if (d < bd) { bd = d; b = q } } if (bd < LIP.last) { E.go = G.t + 2.5; E.ga = b } E.n = G.t } }
+  }
+  if (E.go > G.t) { I.mx = sin(E.ga); I.mz = cos(E.ga); I.run = 0; return }
+  if (!E.o) return; I.jump = 0; I.dodge = null;
+  if (E.o == 9) { I.mx = I.mz = 0; if (v > 1.5) { I.mx = -e.vel[0] / v; I.mz = -e.vel[2] / v } I.run = 0; return }
+  const b = a + E.o, k = max(m, .5); I.mx = sin(b) * k; I.mz = cos(b) * k; if (abs(E.o) > .9 && v > 3) I.run = 0;
+}
+{ const f = aiThink; aiThink = (e, dt) => { const I = f(e, dt); if (!e.mon && e.ai && I && alive(e)) edgeMind(e, e.ai, I); return I } }
 /* ===== AI teammates with minds of their own (docs/work/ai.md) =====
    Every AI hunter has a personality (bold, cautious, curious or loyal: mkHumAI seeds the traits) and belongs to a
    crew: a small group of AI that travels, searches and rests together. A crew picks its own goals from what the
@@ -34353,6 +34565,41 @@ function highRing(e, I, P, a) {
   const x = e.pos[0] - P.x, z = e.pos[2] - P.z, r = hypot(x, z) || 1, b = atan2(x, z), d = wrapA(a - b), s = Math.sign(d); if (abs(d) < .12) return; const k = clamp((2.97 - r) * 1.5, -.6, .6), v = min(.55, abs(d) * 1.5 + .15);
   I.mx = (z / r * s + x / r * k) * v; I.mz = (-x / r * s + z / r * k) * v;
 }
+/* ===== "Follow": asked is asked =====
+   Somebody asked to come along said yes and then went on with what they were at: to a torch they had seen lying, a body to look at, a
+   lamp to hold for somebody of their own group, hiding, making a fire. And while they were being asked they walked on, out of reach of
+   the question. Now they stand still for whoever turns to them, drop what they were doing, and for the first while, and whenever they
+   are far behind, nothing small takes them away again. What still comes first: danger, blood, somebody on the ground, water. */
+const FOLLOW = {look: .22, stand: 4.5, fresh: 22, far: 15};
+const followsCmd = (e, A = e.ai) => !!(e.fw && A && A.fk == 'cmd');
+/* has to keep close now: just asked, or fallen behind */
+function followClose(e, A) { if (!followsCmd(e, A)) return false; const P = ent(e.fw); return !!P && alive(P) && !P.mon && (G.t - A.fs < FOLLOW.fresh || dist2(P.pos, e.pos) > FOLLOW.far) }
+/* the player who has stopped beside them and looks at them, or is asking right now */
+function followAsker(e, A) {
+  for (const P of humansH()) {
+    if (P.fw || e.fw === P.id || P.state != 'ok' || dist2(P.pos, e.pos) > FOLLOW.stand || abs(P.pos[1] - e.pos[1]) > 1.8) continue;
+    if (P.use && P.use.k == 'team' && teamFor(P) === e) return P;
+    const v = sub(e.pos, P.pos), d = hypot(v[0], v[2]), f = dirOf(P.look);
+    if (hypot(P.vel[0], P.vel[2]) < 1.2 && d > .3 && (v[0] * f[0] + v[2] * f[2]) / d > .93 && teamFor(P) === e) { A.fla = A.flp === P.id && G.t - A.flt < .3 ? A.fla : G.t; A.flp = P.id; A.flt = G.t; /* (a few seconds: somebody who only looks is not waited for) */ if (G.t - A.fla > FOLLOW.look && G.t - A.fla < 5) return P }
+  }
+  return null;
+}
+{ const f = startFollow; startFollow = (h, P, kind) => {
+  const A = h.ai; f(h, P, kind); if (kind != 'cmd') return;
+  A.goal = null; A.gt = max(A.gt || 0, G.t + 3); A.gone = 0; A.mfr = null; if (A.mfg && !(h.use && h.use.k == 'mkfire')) { A.mfg = null; if (kitHeld(h)) { h.tool = null; settle(h) } A.mfn = G.t + 30 }
+  if (!(A.threat && G.t - A.threat.t < 6)) A.hide = 0; if (A.lo) A.lo.up = 0; A.dto = A.way = null; if (A.tagG != null) { const b = entById(A.tagG); if (b && b.tagW == h.id) b.tagW = null; A.tagG = null } A.tagC = G.t + FOLLOW.fresh;
+  if (h.use && h.use.k != 'treat' && h.use.k != 'self' && h.use.k != 'mkfire') h.use = null; if (h.seat) h.seat = null;
+} }
+{ const f = humAI; humAI = (e, A, I, dt) => {
+  if (e.state == 'ok' && alive(e) && !e.human) {
+    if (followClose(e, A) && !(A.goal && /^(lit|fire)$/.test(A.goal.k) && dist2(ent(e.fw).pos, e.pos) < 9)) { A.goal = null; A.gt = max(A.gt || 0, G.t + .4); A.tagC = max(A.tagC || 0, G.t + 1) }
+    const th = A.threat, P = !e.wsw && !e.act && !e.use && !e.lad && !(A.gone > G.t) && !(A.hide > 0) && !A.mad && !(th && G.t - th.t < 6 && dist2(th.p, e.pos) < 30) && !bleeding(e) && followAsker(e, A);
+    if (P) { f(e, A, I, 0); if (/treat|help|fight|water/.test(A.why)) return; I.mx = I.mz = I.run = I.use = I.x = I.g = I.jump = 0; A.why = 'ask'; const [y, p] = lookAt(e, P.pos, 1.5); A.wy = y; A.wp = clamp(p, -.5, .5); return }
+  }
+  f(e, A, I, dt);
+} }
+/* a job of the night near by can wait until they have caught up */
+{ const f = helpFw; helpFw = e => !(e.ai && followClose(e, e.ai)) && f(e) }
 /* ===== Asking a teammate for something, and teammates who help =====
    Walk up to someone who carries what you have not got, and under the place of their name it says "Hold E  Ask for the
    flashlight" (52v-at-person). A player gets a clear prompt (E to give, G to refuse, it lapses after a few seconds); an AI weighs it up:
@@ -35632,7 +35879,7 @@ function skinInteract(p) {
   if (!e.of) return f(e, W); const d0 = dirOf(aimYaw(e)), R = W.r; let b = null, bs = 1e9;
   for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue; const v = sub(h.pos, e.pos), r = hypot(v[0], v[2]); if (r > R * .82 || abs(v[1]) > 1.8) continue;
-    const c = r > .3 ? (v[0] * d0[0] + v[2] * d0[2]) / r : 1; if (c < .82) continue; const s = e.at ? (1 - c) * 6 + r * .3 : r; if (s < bs) { bs = s; b = h }
+    const c = r > .3 ? (v[0] * d0[0] + v[2] * d0[2]) / r : 1; if (c < .82) continue; const s = e.at ? (1 - c) * 6 + r * .3 : r; if (s < bs && blowFree(e, h)) { bs = s; b = h }
   }
   return b;
 } }
@@ -36934,36 +37181,83 @@ function mfStomp(m, f) { const lf = dirOf(m.yaw + PI / 2), v = sub(f.p, m.pos); 
 function mfStamped(p) { for (const f of mfAll()) if (mfState(f) == 2 && dist2(f.p, p) < .7) { f.end = G.t; f.out = G.t + 25; mfTell(f, 'st'); emit('snd', {n: 'snuff', p: f.p}) } }
 
 /* ---------- AI people ----------
-   One with a kit, on their own in the dark or cold, may make themselves a fire: a stick from the ground if they hold nothing, then
-   down on their knees where it can be done. Hardly more than one a couple of minutes in the whole woods. */
+   One with a kit lights a fire when there is a reason to: they are getting cold, or they and everybody round them stand in the dark
+   without a light. First the hands are emptied (a gun goes to the belt or the back), then a stick: one that lies there, else a branch off
+   a tree; a cold campfire close by is lit rather than a new one made. Then down on their knees where it can be done. Somebody cold does
+   it every time; for the light alone there is hardly more than one a couple of minutes in one part of the woods. */
+/* why they would: 2 cold, 1 dark, 0 no reason */
+function mfReason(e) {
+  if ((e.cold || 0) > .35 && shelterAt(e) < 2) return 2;
+  if (wxUnder(e.pos) || senseMoon(e.pos) >= .5) return 0;
+  /* (a light in anybody's hand near by is light enough, and of several with a kit one does it) */
+  for (const h of hunters()) if (alive(h) && dist2(h.pos, e.pos) < 18 && (lightOf(h) || h !== e && h.ai && !h.human && h.id < e.id && kitN(h) > 0 && h.state == 'ok' && !(h.ai.mfn > G.t))) return 0;
+  return 1;
+}
+/* the stick to walk to within R m: no climb, no water, nothing they gave up on. {p, r: one of the ground's own, it: one somebody dropped} */
+function mfStickNear(e, A, R) {
+  let b = null, bd = R; const P = e.pos, no = (x, z) => A.bad && A.bad.get('st' + round(x) + '|' + round(z)) > G.t;
+  const see = (x, y, z, o) => { const d = hypot(x - P[0], z - P[2]) + 2.5 * max(0, abs(y - P[1]) - .6); if (d < bd && abs(y - P[1]) < 5 && !no(x, z) && !worldAvoid(x, z) && !wQ(x, z)) { bd = d; b = {p: [x, y, z], ...o} } };
+  looseNear(P, R, o => { if (o[0] == 3) see(o[1], o[2], o[3], {r: 1}) });
+  for (const i of G.items) if (i.k == 'stick' && !i.fly && i.p) see(i.p[0], i.p[1], i.p[2], {it: i});
+  return b;
+}
+/* or a branch to break off */
+const mfBranchNear = (e, A, R) => arms(e) < 1 ? null : branchesNear(add(e.pos, [0, 1.5, 0]), R).filter(q => q.h > 1.1 && q.h < 2.3 && !GONE.has(q.id) && !(A.bad && A.bad.get(q.id) > G.t)).sort((a, b) => dist2(a.pos, e.pos) - dist2(b.pos, e.pos))[0] || null;
+const mfWoodNear = (e, A, R) => { if (hasStick(e)) return {h: 1}; const s = mfStickNear(e, A, R); if (s) return {s}; const b = mfBranchNear(e, A, min(R, 14)); return b ? {b} : null };
+/* somebody they go along with is on the move: not now */
+const mfLeft = e => { const L = e.fw != null && G.ents.find(h => h.id === e.fw); return !!L && alive(L) && (hypot(L.vel[0], L.vel[2]) > .8 || dist2(L.pos, e.pos) > 9) };
 function mfAI(e, A, I, dt) {
   const T = G.t, q = A.mfg;
   if (q) {
-    /* (never got as far as the kit: another try soon, further on) */const end = () => { A.mfg = null; if (q.u || kitHeld(e)) A.mfn = T + 150 + r01() * 120; else { A.mfn = T + 8; G.mfAI = T + 8 } };
-    if (T > q.t + 26 || T > q.t + 11 && !hasStick(e) && !kitHeld(e) && !q.u && !e.act || e.state != 'ok' || A.threat && T - A.threat.t < 3 || q.u && !e.tool && !e.use && !hasStick(e) || kitN(e) < 1 && !torchLit(e)) { end(); return }
-    I.run = I.atk = I.thr = I.h = 0; A.why = 'make a fire';
-    if (kitN(e) > 0 && !kitHeld(e)) {
-      /* the stick first (in the hand), then the kit off the belt; the stick waits in the other hand while the kit is out */
+    q.n ??= kitN(e); q.e ??= T + 30;
+    const made = kitN(e) < q.n, end = bad => {
+      A.mfg = null; if (made) { A.mfn = T + 150 + r01() * 120; G.mfAI = T + 90; G.mfAP = [...e.pos]; if (q.w == 2) A.mfr = {t: T + 50, p: q.c ? fireP(q.c) : [...(q.g || e.pos)]}; return }
+      /* (it came to nothing: another try soon, with another stick) */
+      A.mfn = T + 8 + 6 * (A.mff = min(9, (A.mff || 0) + 1)); if (bad && q.s) aiBad(A, 'st' + round(q.s.p[0]) + '|' + round(q.s.p[2]), 120); if (bad && q.b) aiBad(A, q.b.id, 200);
+    };
+    if (made) { A.mff = 0; end(); return }
+    if (e.state != 'ok' || e.wL != null || A.threat && T - A.threat.t < 3 || kitN(e) < 1) { end(); return }
+    if (T > q.e) { end(1); return }
+    I.run = I.atk = I.thr = I.h = I.use = I.g = I.x = I.f = I.mx = I.mz = 0; I.stance = undefined; A.why = 'make a fire';
+    if (!kitHeld(e)) {
+      /* both hands free first, then the stick (in the hand), then the kit off the belt; the stick waits in the other hand while the kit is out */
+      if (e.use || e.act || e.anim || e.brb) return;
       if (!hasStick(e)) {
-        if (e.act) { I.mx = I.mz = 0; return } const s = looseFor(e, 9, 3); if (!s || e.tool) { end(); return }
-        const x = interact(e), p = [s.x, s.y, s.z], d = dist2(p, e.pos); if (d > .8) go(e, I, p, 0, .5); else I.mx = I.mz = 0; A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]); A.wp = -.7;
-        if (d < 1.1 && x && x.a == 'rock' && x.r.loose == 3) I.use = e.usedE ? 0 : 1; return;
+        const t = e.tool;
+        if (t || e.wt) {
+          if (T < (q.fn || 0)) return; q.fn = T + .5; if ((q.f = (q.f || 0) + 1) > 7) { end(); A.mfn = T + 60; return }
+          if (t && t.k == 'rock') I.g = 1; else slotStart(e, t && t.o && OUTK.includes(t.k) ? beltCode(t.k) : 0); return;
+        }
+        if (!q.s && !q.b) { const w = mfWoodNear(e, A, 26); if (!w || w.h) { end(); return } q.s = w.s; q.b = w.b }
+        const p = q.b ? [q.b.pos[0], e.pos[1], q.b.pos[2]] : q.s.p, d = dist2(p, e.pos), x = d < 2.6 && interact(e);
+        if (d > (q.b ? 1.1 : .7)) go(e, I, p, d > 12 && e.en > 40 ? 1 : 0, .4);
+        A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]); A.wp = q.b ? .2 : d < 3 ? -.7 : 0; if (d < 1.6 && (q.nr = (q.nr || 0) + dt) > 5) { end(1); return }
+        if (x && (q.b ? x.a == 'branch' : x.a == 'rock' && x.r.loose == 3 || x.a == 'take' && x.it.k == 'stick')) I.use = e.usedE ? 0 : 1; return;
       }
-      I.mx = I.mz = 0;
-      if (e.use || e.act || e.anim) return;
-      if (slotStart(e, beltCode('fkit'))) return;
-      end(); return;
+      if (q.s || q.b) { q.s = q.b = null; q.e = max(q.e, T + 20) }
+      if (q.c) { const c = fireP(q.c), d = dist2(c, e.pos); if (!campCold(q.c)) { q.c = null; return } if (d > 1.9) { q.e = max(q.e, T + 12); if ((q.cw = (q.cw || 0) + dt) > 30) { q.c = null; return } go(e, I, c, 0, 1.5); A.wy = atan2(I.mx, I.mz); A.wp = 0; return } }
+      if (!slotStart(e, beltCode('fkit')) && (q.kn = (q.kn || 0) + dt) > 3) end();
+      return;
     }
-    I.mx = I.mz = 0;
     const x = interact(e);
-    if (x && x.a == 'mkfire') { q.u = 1; I.use = 1; A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 } else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 9) end() }
+    if (x && x.a == 'mkfire') { q.g = x.g; I.use = 1; q.e = max(q.e, T + 3); A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 }
+    /* not here: turn about, and after a few looks some steps further on */
+    else if (q.mv) { if (T > q.mv.t || dist2(q.mv.p, e.pos) < .8) q.mv = null; else { go(e, I, q.mv.p, 0, .5); A.wy = atan2(I.mx, I.mz) } }
+    else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 20) end(); else if (q.k % 5 == 0) { const a = r01() * TAU; q.mv = {t: T + 3, p: [e.pos[0] + sin(a) * 3.5, e.pos[1], e.pos[2] + cos(a) * 3.5]}; q.e = max(q.e, T + 12) } }
     return;
   }
+  /* made because it was cold: they warm themselves at it before they go on */
+  if (A.mfr) {
+    const p = A.mfr.p; if (T > A.mfr.t || (e.cold || 0) < .1 || e.state != 'ok' || A.threat && T - A.threat.t < 6 || dist2(p, e.pos) > 9 || /fight|treat|help|ask/.test(A.why) || mfLeft(e)) A.mfr = null;
+    else { const d = dist2(p, e.pos); I.run = I.mx = I.mz = 0; A.why = 'warm'; if (d > 2.2) go(e, I, p, 0, 1.9); else if (d < 1.1) { I.mx = (e.pos[0] - p[0]) / max(d, .1) * .5; I.mz = (e.pos[2] - p[2]) / max(d, .1) * .5 } A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]) + sin(A.clk * .4) * .8; A.wp = -.2; return }
+  }
   if ((A.mfq = (A.mfq ?? 3 + r01() * 5) - dt) > 0) return; A.mfq = 2 + r01() * 2;
-  if (T < 30 || T < (A.mfn || 0) || T < (G.mfAI || 0) || !(kitN(e) > 0) || e.state != 'ok' || e.use || e.act || e.seat || e.wL != null || e.tool && e.tool.k != 'stick' || bleeding(e) || A.threat && T - A.threat.t < 30 || A.goal && A.goal.k != 'item') return;
-  const cold = (e.cold || 0) > .35, dark = !(e.lt && e.lt.lit) && senseMoon(e.pos) < .5; if (!cold && !(dark && !hunters().some(h => h !== e && alive(h) && dist2(h.pos, e.pos) < 18))) return;
-  if (fireNear(e, 45, 1) || mfRain(e.pos) > .5 || wxUnder(e.pos) || !hasStick(e) && !looseFor(e, 9, 3) || r01() > .5) return;
-  G.mfAI = T + 90; A.mfg = {t: T}; A.goal = null;
+  if (T < 20 || T < (A.mfn || 0) || !(kitN(e) > 0) || e.state != 'ok' || !e.ground || e.use || e.act || e.anim || e.brb || e.seat || e.fh || e.carry || e.wL != null || arms(e) < 1 || bleeding(e) || A.hide > 0 || A.lo || A.mad || e.human) return;
+  const w = mfReason(e), C = w && (e.cold || 0); if (!w || A.threat && T - A.threat.t < (w == 2 ? 15 : 30) || /fight|treat|help|ask|still/.test(A.why) || A.goal && A.goal.k == 'branch') return;
+  if (w == 1 && (T < (G.mfAI || 0) && !(G.mfAP && dist2(G.mfAP, e.pos) > 130) || A.goal && A.goal.k != 'item' || A.why == 'task' || A.why == 'guard') || C < .7 && mfLeft(e)) return;
+  if (fireNear(e, 45, 1) || mfRain(e.pos) > (w == 2 ? .8 : .5) || G.ents.some(o => o !== e && o.ai && o.ai.mfg && dist2(o.pos, e.pos) < 40) || !mfWoodNear(e, A, w == 2 ? 26 : 16)) return;
+  const r = structNear(e.pos[0], e.pos[2], 45), c = r && campCold(r) && !helpCold(e, r) && hypot(r.x - e.pos[0], r.z - e.pos[2]) < (w == 2 ? 40 : 25) ? r : null;
+  A.mfg = {t: T, w, c}; A.goal = null;
 }
 /* ---------- light ---------- */
 /* what the eyes of the AI make of it (53-sense), and how bright it is all around (31 nightLights) */
@@ -39526,7 +39820,7 @@ function pcMay(e, S, x, i) {
   /* what somebody dropped: a player close by takes it themselves if they want it */
   if (x.k == 'piece') return !HELP.in || G.t - ((G.md.ct || {})[x.i] || 0) > 20;
   if (!HELP.in) return G.t - (HELP.la > HELP.gone ? HELP.la : HELP.gone) > (HELP.la > HELP.gone ? 25 : HELP_T.gone[hardOf()]);   // (nobody real left: slowly on, one after the other)
-  if (HELP.me > 0 && HELP.ai <= HELP.me || (HELP.mT > 0 || HELP.far > 150) && HELP.aT <= HELP.mT || HELP.ownI === i || (HELP.near.get(i) || 0) >= HELP_T.near) return true;
+  if (helpFree() || HELP.me > 0 && HELP.ai < helpUpTo(HELP.me) || (HELP.mT > 0 || HELP.far > 150) && HELP.aT < helpUpTo(HELP.mT) || HELP.ownI === i || (HELP.near.get(i) || 0) >= HELP_T.near) return true;
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && ((HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7 && G.t - HELP.la > 25) }
   if (G.t - HELP.t0 > HELP_T.left[hardOf()] && HELP.own < helpShare()) { HELP.own++; HELP.ownI = i; return true }
   return false;
@@ -39975,14 +40269,15 @@ const TKM = (() => {
    While somebody real is in the woods as one of the hunted, AI people know of a job (55h) and still leave it: they tell, stand guard
    by whoever works, light it, and look round. They do a part of it themselves when
    - a player did a part of this one already, or is at one of its places working, or players do their part of the night, or are out looking for it
-     (HELP.far: not those who stand where the night began). Never more parts than the players did, plus one;
+     (HELP.far: not those who stand where the night began). How many: helpUpTo;
    - a player has stood at it for some seconds with nothing in hand (HELP.near);
    - a player they follow brought them there;
    - it has been left for minutes: that is their own doing, slow, and at most a third of the night's goals.
    Escape: who has found the flares comes and tells, or waits near them, and goes out with the players, or when it is after them there.
    Nobody real left in the woods: they carry on by themselves, slowly, so that the night still ends. A person as the monster, or nobody
    real at all: they do what the night asks as well as they can.
-   The last of the monster's life takes a player too: helpMon. */
+   The last of the monster's life takes a player too: helpMon.
+   All this unless they are set to Capable: then they do what the night asks as well as they can. */
 const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, go: -1, far: 0, mT: 0, aT: 0, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map(), ownI: -1, la: 0};
 const HELP_T = {near: 6, left: [170, 240, 330, 430], third: 3, gone: [110, 150, 190, 230], out: 240};
 const realOnes = H => H.filter(h => !h.ai && h.own && !h.away && !h.left);
@@ -39998,11 +40293,15 @@ function helpStep(H) {
 }
 /* somebody did a part (55-modes modeDo, modeStep) */
 function helpDid(h) { if (HELP.md !== G.md) return; const k = h && !h.ai; if (pcS()) { HELP.t0 = HELP.la = G.t; HELP.ownI = -1 } k ? HELP.mT++ : HELP.aT++; if (HELP.st === G.md.st) k ? HELP.me++ : HELP.ai++ }
+/* How much AI people do beside the players goes by what they are set to (owner messages 469, 470; compOf):
+   Clueless: worse than the players, half of what they did and nothing by themselves; Decent: average, as much as they did and no more;
+   Capable: good at it, they go and do what has to be done without waiting for anybody */
+const helpUpTo = n => compOf() ? max(1, n) : n >> 1, helpFree = () => compOf() > 1;
 /* how many of the night's goals they may do all by themselves with players in it */
-const helpShare = () => modeId() == 'roam' ? 1e9 : floor(goalsOf() / HELP_T.third);
+const helpShare = () => compOf() < 1 ? 0 : modeId() == 'roam' ? 1e9 : floor(goalsOf() / HELP_T.third);
 /* may AI person e do task i of stage S now? */
 function helpMay(e, S, x, i) {
-  if (!HELP.any) return true;
+  if (!HELP.any || helpFree() && HELP.in) return true;
   if (S.k == 'jobs') return pcMay(e, S, x, i);
   const open = G.t - (HELP.gone > HELP.t0 && HELP.gone || HELP.t0);
   if (!HELP.in) return open > HELP_T.gone[hardOf()] || S.k == 'reach' && S.esc || S.k == 'board';
@@ -40012,7 +40311,7 @@ function helpMay(e, S, x, i) {
     /* (the few who go by themselves in the end) */
     const A = hunters().filter(h => h.ai); return open > HELP_T.out && A.filter(h => h.out).length < floor(A.length / 3);
   }
-  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai <= HELP.me || (HELP.mT > 0 || HELP.far > 150) && HELP.aT <= HELP.mT) return true;
+  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai < helpUpTo(HELP.me) || (HELP.mT > 0 || HELP.far > 150) && HELP.aT < helpUpTo(HELP.mT)) return true;
   if ((HELP.near.get(i) || 0) >= HELP_T.near) return true;
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && (S.T.length > 1 || (HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7) }
   if (HELP.ownSt === HELP.st) return true;
@@ -40031,7 +40330,7 @@ function helpGuard(e, A, I, face) {
    it cornered, they do little more than keep it busy. Nobody real in the woods: they fight for themselves */
 const HELP_LAST = 1 / 3;
 function helpMon(m, src) {
-  if (!src || src.mon || !src.ai || HELP.md !== G.md || !HELP.any || !HELP.in) return 1;
+  if (!src || src.mon || !src.ai || HELP.md !== G.md || !HELP.any || !HELP.in || helpFree()) return 1;
   return lerp(.06, 1, smooth(HELP_LAST, HELP_LAST + .12, m.life / m.maxLife));
 }
 /* a cold camp that is one of the night's jobs: not lit in passing by those who may not do it */
@@ -42562,7 +42861,8 @@ function nsInDue() {
 }
 function nsUseIn(e, I, q) {
   /* a button pressed in an input that is replaced before the game saw it still counts */
-  const o = G.rin[e.id] || {}; for (const k of EDGE) if (o[k] && !I[k]) I[k] = 1;
+  const o = G.rin[e.id] || {}; if (o.us && !I.us && o.jm && !I.jm) I.jm = o.jm; for (const k of EDGE) if (o[k] && !I[k]) I[k] = 1;
+  if (I.us) I.use = 1;   // (a tap that is over already: it picks the thing up all the same)
   /* a leap: as strong as on the player's screen (how long jump was held there; the host's own count is off by the
      jitter), within reason */
   if (e.mon && !I.jumpHeld && isFinite(I.lc) && e.charge > 0 && e.ground) e.charge = clamp(+I.lc, max(0, e.charge - .25), min(1, e.charge + .25));
@@ -44465,7 +44765,7 @@ function camFor(e,dt){const m=e.mon,gl=m?null:doGlance(e,dt)/* down at the work 
  const zm=alive(e)?lerp(zoomOf(m?'zoomm':'zoomp'),1,m?0:CAMV.ai)/* (aiming stays as it is) */:1,want=held?3.1:own&&underCar(e)?3.6:m?lerp(5.4,6.4,e.rig.quad)*(ev?ev[1]:1)*zm:zm*lerp(2.65+.25*smooth(3,5.5,e.rig.sp)-(mg?.45:0),mg?2.05:1.35,CAMV.ai),sd=held?.2:m?2.1/* the creature sits left of the middle, clear of what it goes for */:mg?lerp(.84,.9,CAMV.ai)*lerp(.66,1,smooth(.5,1.1,canvas.clientWidth/max(1,canvas.clientHeight)))/* (an upright phone sees less to the side: whoever carries it stays in the picture) */:lerp(.52,.46,CAMV.ai)+.3*su;const as=min(1,canvas.clientWidth/max(1,canvas.clientHeight)*1.05);const T0_=[T[0],max(T[1],terrainH(T[0],T[2])+.35+snowQ(T[0],T[2])),T[2]];let A=madd(T0_,rt,sd*as);if(over){/* falling: there is only the rock of the face to keep out of */CAMV.dst=want;const O=rimChase(madd(A,D,-want),dt,e.id);return[O,rimBow(D,dt)]}/* (down beside or under a log: the camera stays out where it was, with the log between, it does not jump in onto the body; it is only kept from being in the wood itself) */const lg=!m&&lowd;sweep.thru=lg;sweep.car=own&&underCar(e)/* (under a car: it is no wall to a camera that looks on from outside, 88u) */;const ka=sweep(T0_,A,.2);A=mix3(T0_,A,ka);const O=madd(A,D,-want);const k=sweep(A,O,.2);const d=max(.12,want*k-.03);sweep.thru=sweep.car=false;CAMV.dst=d<CAMV.dst?d:damp(CAMV.dst,d,2.6,dt);if(own&&!m&&CAMV.dst<.55)CAMV.hide=e;const O2=madd(A,D,-CAMV.dst);O2[1]=max(O2[1],terrainH(O2[0],O2[2])+.16);/* (eased: from under a log to over it is a moment, not a frame) */const lo=lg?sub(offLogs(O2,.14),O2):[0,0,0];CAMV.lo=jx||!CAMV.lo?lo:CAMV.lo.map((q,i)=>damp(q,lo[i],10,dt));return[add(O2,CAMV.lo),D]}
 /* converge the character's aim on what the crosshair covers */
 /* crouch button: tap goes standing, crouched, crawling, standing. Held, it goes one lower until you let go */
-function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);if(S.fp)IN.yaw=lookHold(e,IN.yaw);/* (40c) */const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&((k.crouch||IN.cr)&&(e.state!='tree'||jobHere('letgo'))||k.letgo)?1:0;if(I.jump&&(IN.st||INM.prone)&&!e.mon){const low=crouchToggles()?IN.st:INM.prone;stanceSet(0);if(low)I.jump=0/* (it gets you up) */}I.use=k.act?1:0;if(I.use){const m=jobMask();if(m!=JALL)I.jm=m}if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&(!IN.jd||IN.jd.has('act')&&jobHere('self'))&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);/* aiming was the newer press: you walk (47b runDown the other way round) */if(I.aim&&!e.mon)I.run=0;I.th=torchInput(e);I.fp=fpNow(e)&&!e.mon?1:0;
+function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);if(S.fp)IN.yaw=lookHold(e,IN.yaw);/* (40c) */const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&((k.crouch||IN.cr)&&(e.state!='tree'||jobHere('letgo'))||k.letgo)?1:0;if(I.jump&&(IN.st||INM.prone)&&!e.mon){const low=crouchToggles()?IN.st:INM.prone;stanceSet(0);if(low)I.jump=0/* (it gets you up) */}/* (us: pressed since the last frame, and perhaps let go again before this one: on a phone that stutters a tap at a thing was lost, owner message 473) */I.use=k.act||I.us?1:0;if(I.use){const m=k.act?jobMask():IN.tm;if(m!=JALL)I.jm=m}if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&(!IN.jd||IN.jd.has('act')&&jobHere('self'))&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);/* aiming was the newer press: you walk (47b runDown the other way round) */if(I.aim&&!e.mon)I.run=0;I.th=torchInput(e);I.fp=fpNow(e)&&!e.mon?1:0;
  const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:madd(O,D,20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:eyeY(e,1.45),0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(fpNow(e)&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D;/* its second button: grab (F, Aim with empty hands, the touch Grab button); attack held winds up the smash (46c) */if(I.f){I.grab=1;I.f=0}I.gh=k.grab?1:0;I.ah=IN.d.atkh?1:0}I.hf=k.auto?1:0;/* the belt gun fires while Use is held (40b) */
  /* where the dot is in the world: every blow, shot and throw goes there (87-aim-dot, 40b-aim-turn) */if(CAMV.pos&&CAMV.D)I.at=aimUnder(e).p.map(v=>round(v*100)/100);
  return I}
@@ -44477,7 +44777,7 @@ function useDown(job){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)
 function useUp(){const e=G.me,K=IN.uk;IN.d.atkh=0;if(IN.d.auto){IN.d.auto=0;IN.uk=null;return}if(!K)return;const dt=performance.now()-IN.ut;IN.uk=null;if(IN.aid){IN.aid=0;IN.d.act=0;IN.d.bind=0;IN.jd=null}if(!e||!alive(e))return;if(K=='gun'&&IN.touchUse){IN.e.atk=1;IN.rmb=0}else if(K=='throw')IN.e.mon?0:IN.e.thr=1;else if(!IN.uh&&K=='bulb')IN.e.f=1;else if(!IN.uh&&K=='hit'&&!e.tool)IN.e.atk=1}
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
 /* job: one of its jobs from a control of its own (80b-jobs) */
-function actDown(drop,job){const e=G.me;if(!e||!playing()||paused)return;if(!IN.d.act)IN.jd=null;(IN.jd=IN.jd||new Set).add(job||'act');const m=jobMask(),x=interactAs(e,m);IN.at=performance.now();IN.an=!!(e.mon?x||(m&JBIT.climb)&&findTree(e,1.3)&&!e.tool:e.ask||x);IN.d.act=1;IN.ad=drop&&!job&&jobHere('tapdrop')?1:0}
+function actDown(drop,job){const e=G.me;if(!e||!playing()||paused)return;if(!IN.d.act)IN.jd=null;(IN.jd=IN.jd||new Set).add(job||'act');const m=jobMask(),x=interactAs(e,m);IN.at=performance.now();IN.an=!!(e.mon?x||(m&JBIT.climb)&&findTree(e,1.3)&&!e.tool:e.ask||x);IN.d.act=1;IN.e.us=1;IN.tm=m;IN.ad=drop&&!job&&jobHere('tapdrop')?1:0}
 function actUp(job){const e=G.me;if(IN.jd){IN.jd.delete(job||'act');if(IN.jd.size)return}IN.d.act=0;if(e&&IN.ad&&!IN.an&&performance.now()-IN.at<380&&alive(e)&&(e.tool||e.lt||e.fh||e.wt))IN.e.g=1;IN.ad=0}
 function holdTick(e){/* holding Use with a light: put the torch out, click the flashlight */if(IN.uk&&!IN.uh&&performance.now()-IN.ut>620&&e.lt&&!e.mon&&(IN.uk=='bulb'||IN.uk=='hit')&&!e.anim&&!monNear(e)&&jobHere('hlight')){IN.uh=1;IN.e.f=1}if(IN.aid&&!interactAs(e,JBIT.help))IN.d.bind=1}
 function say(t,s=3,must){const m=$('msg');m.classList.toggle('must',!!must);m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,s*1000)}
@@ -44486,7 +44786,7 @@ let last=0,T0=0,running=false,paused=false,waiting=0,netT=0,inT=0,menuR=null;
 function flick(i){const t=T0;return .86+.09*sin(t*11.3+i*7)+.07*sin(t*23.7+i*3)+.05*sin(t*5.1+i)}
 /* the frame rate limit: Settings > Graphics; and how it keeps up, in the woods and while people wait (97-graphics, pace) */
 function frame(now){if(!running)return;requestAnimationFrame(frame);const lim=paceLim();if(lim&&now-last<1000/lim-3)return;const raw=now-last;last=now;pace(raw,lim?max(1,60/lim):1);/* nothing stops the night, alone or with others (owner msg 124): 'paused' only means that a menu is over it and you stand still */tick(min(.05,max(.001,raw/1000)))}
-const solo=()=>!!(G.setup&&G.setup.solo);const EDGE=['atk','thr','jump','f','g','x','n','q','roar','grab','canc','fk','hk','sb','sh'];
+const solo=()=>!!(G.setup&&G.setup.solo);const EDGE=['us','atk','thr','jump','f','g','x','n','q','roar','grab','canc','fk','hk','sb','sh'];
 /* each piece fenced (00-core): an exception in one never stops the rest of the frame, never freezes the screen */
 function tick(dt){T0+=dt;if(WIN.busy)fenced('winter',winTick);/* the winter wood, made while people choose (30b) */fenced('input',padPoll,dt);fenced('logic',logic,dt);/* achievements (96b-ach) */if(typeof achTick=='function')fenced('ach',achTick,dt);fenced('map',mapTick);fenced('draw',draw,dt)}
 /* where its hands actually are decides where the person in them is */
@@ -44960,7 +45260,7 @@ const HUDT = [
   ['achT', .5, (h, o) => o.st + 12], ['mwC', .5, (h, o) => o.H * .94 - o.sb - h]];
 /* the ones you press: there is always a place for them */
 const HUDB = {gup: 1, turnB: 1};
-const HUDP = {s: '', on: 0};
+const HUDP = {s: '', on: 0}, HUDW = ['pz', 'chT', 'vB', 'spP', 'bfc'];
 const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
 /* how wide its words are; the ones cut off with dots, or a list that is cut, stay as they are */
 function hudWords(e) {
@@ -44975,7 +45275,11 @@ function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
   let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
-  for (const i of ['pz', 'chT', 'vB', 'spP', 'bfc']) s += ($(i) ? $(i).offsetWidth : 0) + ',';   // (bfc: boot or forgive, 94l)
+  /* how wide they are: asking makes the page lay itself out at once, which is dear on a phone; so only when one of them shows, hides or
+     says something else, and otherwise a few times a second */
+  let q = innerWidth + document.body.className; for (const i of HUDW) { const e = $(i); q += e ? (e.hidden ? 'h' : e.className + e.style.display + e.textContent) : '-' }
+  const now = performance.now(); if (q != HUDP.q || force || !(now - HUDP.wt < 250)) { HUDP.q = q; HUDP.wt = now; HUDP.w = ''; for (const i of HUDW) HUDP.w += ($(i) ? $(i).offsetWidth : 0) + ',' }
+  s += HUDP.w;   // (bfc: boot or forgive, 94l)
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
   if (s == HUDP.s && !force) return; HUDP.s = s; HUDP.on = 1;
   NAH.bx = null; askPlace.k = '';   // (the words over people look again at what is in their way)
@@ -47858,6 +48162,9 @@ function bodyPush(ev) {
   if (m && m.id == ev.id) { FX.shake = max(FX.shake, .18 * ev.n); rumble(min(1, .3 + .3 * ev.n), 120) }
   if (!R || !R.p || !R.o || R.lost || h.kept) return;
   const k = h.rig.k || 1, q = mul(ev.p, 1 / k), v = (1.1 + 1.7 * ev.n) / 90 / k;
+  /* (it still lies there while it gives under the blow: a monster walking over it struck it with its foot, the body stopped being
+     something to stand on for two steps, and the monster dropped through it and was up again: 88p bodyLies) */
+  if (R.sleep || R.hit > .3) R.under = G.t + .5;
   h.frozen = 0; h.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit || 0, .25); R.dT = min(R.dT || 0, .8);
   /* (on its way through the air, thrown or driven down: the blow comes on top of the speed it has) */
   if (R.fly) { for (const n in R.p) { const w = exp(-dist(R.p[n], q) * k / BODY.r); for (let i = 0; i < 3; i++) R.o[n][i] -= ev.d[i] * v * w } return }
@@ -47870,7 +48177,7 @@ function bodyPick(e, W) {
   const f = dirOf(aimYaw(e)), R = W.r * reachOf(e); let b = null, bs = 1e9;
   for (const h of hunters()) {
     if (h === e || !bodyThere(h)) continue; const c = bodyMid(h), v = sub(c, e.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 1.6) continue;
-    const cs = r > .5 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (cs < .7 || wallCut(add(e.pos, [0, 1.2, 0]), add(c, [0, .1, 0]))) continue; const s = (1 - cs) * 4 + r; if (s < bs) { bs = s; b = h }
+    const cs = r > .5 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (cs < .7 || wallCut(add(e.pos, [0, 1.2, 0]), add(c, [0, .1, 0])) || sideCut(add(e.pos, [0, 1.2, 0]), add(c, [0, .1, 0]))) continue; const s = (1 - cs) * 4 + r; if (s < bs) { bs = s; b = h }
   }
   return b;
 }
@@ -47901,7 +48208,7 @@ const BODF = {
 };
 /* the bodies there are to step on, and the shape of one: [[A, B, radius], ...], its middle and how far it reaches */
 let bodT = null, bodL = [];
-const bodyLies = h => { if (h.mon || h.out || h.left || h.kst && h.state != 'dead') return 0; const r = h.rig && h.rig.rag; if (!r || r.lost || r.fly) return 0; return h.state == 'dead' ? (r.sleep || r.hit > .3) && !(h.wL != null && h.wL - h.pos[1] > .5) : h.state == 'down' && h.lie != null && !(h.gp > .03) && r.hit > .3 };
+const bodyLies = h => { if (h.mon || h.out || h.left || h.kst && h.state != 'dead') return 0; const r = h.rig && h.rig.rag; if (!r || r.lost || r.fly) return 0; return h.state == 'dead' ? (r.sleep || r.hit > .3 || r.under > G.t) && !(h.wL != null && h.wL - h.pos[1] > .5) : h.state == 'down' && h.lie != null && !(h.gp > .03) && r.hit > .3 };
 function bodyShape(h) {
   const r = h.rig.rag, P = h.rig.w, s = h._bs; if (s && s.r === r && (s.t === G.t || s.z && r.sleep)) return s;
   const k = h.rig.k || 1, f = k * (1 + .35 * clamp(h.fat || 0, -.6, 1)), C = [];
@@ -48344,6 +48651,44 @@ const packCarUp = e => [3, r2(e.ov.q), -1, ...v2(e.ov.r), r2(atan2(e.ov.n[0], e.
       const v = hypot(m.vel[0], m.vel[2]); if (v > .5 && v < 12.5) { const d = [m.vel[0] / v, m.vel[2] / v], o = carUp({pos: m.pos}, d[0], d[1], 3.4, 1);
         if (o) { const T = .58, dy = o.b[1] - m.pos[1] + .06; m.vel = [(o.b[0] - m.pos[0]) / T, (dy + 10 * T * T) / T, (o.b[2] - m.pos[2]) / T]; m.wv = [m.vel[0], m.vel[2]] } } }
     m.hopT = m.leapT === 2 ? 1 : 0; return f(m, dt) } }
+/* ===== Steep rock (owner message 464: "it kind of lets you climb any surface when it comes to rock") =====
+   A leg takes a rise of .62 m in a step, and it was asked anew at every few centimetres: any rock, however steep, was walked up like a stair.
+   Now, for people: what rises more than half a metre within a stride is a wall (rockWall, asked by 40-sim moveBody), and who lands on a side
+   too steep to stand on slides off it (rockSlide). Up it goes with the hands, by Jump, where there is a ledge within reach to stand on
+   (rockUp: the climb onto a car, 88r, with rock under the hands). The creatures go as they always did. */
+const ROCKW = {look: .34, step: .5, flat: 1.0, slide: 1.35, lo: .5, hi: 2.25};
+const rockAt = (x, z, y) => { const h = surf(x, z, y); return surf.kind == 'rock' ? h : null };
+/* from p, feet at y, on to (x, z) where the rock is at s: is that a wall? */
+function rockWall(y, x0, z0, x, z, s) {
+  if (s < y + .02) return false; const d = hypot(x - x0, z - z0); if (d < 1e-4) return false; const dx = (x - x0) / d, dz = (z - z0) / d;
+  const h = rockAt(x + dx * ROCKW.look, z + dz * ROCKW.look, y + .5); return h != null && h - y > ROCKW.step + .1 * d && h - s > ROCKW.flat * ROCKW.look;
+}
+/* how the rock lies under somebody: [rise to +x, rise to +z] per metre, or null off the rock */
+function rockGrade(x, z, y) { const d = .16, a = surf(x + d, z, y), b = surf(x - d, z, y), c = surf(x, z + d, y), e = surf(x, z - d, y); return [(a - b) / (2 * d), (c - e) / (2 * d)] }
+/* going up a rock costs speed like going up a hill (42b slopeMove reads the ground alone) */
+function rockPace(e, wx, wz) {
+  if (e.mon || e.kind != 'rock' || !e.ground) return 1; const l = hypot(wx, wz); if (l < .1) return 1; const d = .3, a = surf(e.pos[0] + wx / l * d, e.pos[2] + wz / l * d, e.pos[1] + .3);
+  return clamp(1 - max(0, (a - e.pos[1]) / d) * .6, .35, 1);
+}
+/* standing on a side too steep for it: off it */
+function rockSlide(e, dt) {
+  if (e.mon || e.kind != 'rock' || !e.ground || e.ov || e.seat) { e.rkS = 0; return } if (hypot(e.vel[0], e.vel[2]) < .05 && !(e.rkS > 0) && !(e.rkJ > G.t)) return;   /* (somebody who stands still up there stands) */
+  const [a, b] = rockGrade(e.pos[0], e.pos[2], e.pos[1] + .3), g = hypot(a, b); if (g < ROCKW.slide) { e.rkS = 0; return }
+  const v = e.rkS = min(3.4, (e.rkS || .6) + 7 * dt), q = [e.pos[0] - a / g * v * dt, e.pos[1], e.pos[2] - b / g * v * dt]; collide(q, .28); e.pos[0] = q[0]; e.pos[2] = q[2];
+}
+/* the ledge straight ahead (dx, dz) within reach of the hands, with room to stand: as carUp (88r) gives it, or null */
+function rockUp(e, dx, dz, far = 1.5) {
+  const y0 = e.pos[1], T = y0 + ROCKW.hi - .65, at = s => [e.pos[0] + dx * s, e.pos[2] + dz * s]; let near = 0; for (let s = .3; s < 1; s += .14) { const [x, z] = at(s), h = rockAt(x, z, T); if (h != null && h > y0 + .45) { near = 1; break } } if (!near) return null;
+  for (let s = .4; s <= far + .01; s += .1) {
+    const [x, z] = at(s), Y = rockAt(x, z, T); if (Y == null) continue; const h = Y - y0; if (h < ROCKW.lo || h > ROCKW.hi) continue;
+    if (hypot(...rockGrade(x, z, Y + .2)) > .75) continue; const q = [x, Y + .02, z]; collide(q, .26); if (hypot(q[0] - x, q[2] - z) > .1) continue; if (wallCut([e.pos[0], y0 + 1.3, e.pos[2]], [x, Y + 1.2, z])) continue;
+    /* back from there to the edge the hands take */
+    let g = s, r = Y; while (g > .15) { const [X, Z] = at(g - .05), k = surf(X, Z, Y + .2); if (k < Y - .22) break; g -= .05; r = k }
+    const E_ = at(g); return {up: 1, rock: 1, d: g, sd: 1, u0: 0, P: {id: -1}, c: null, r: [E_[0], r, E_[1]], b: [x, Y, z], n: [dx, 0, dz]};
+  }
+  return null;
+}
+{ const f = overNow; overNow = (e, wx, wz) => { const N = f(e, wx, wz); if (N || !carUpOk(e)) return N; const l = hypot(wx, wz), d = l > .1 ? [wx / l, wz / l] : [sin(e.look), cos(e.look)], o = rockUp(e, d[0], d[1]); return o && [o, 0] } }
 /* ===== Playing the Skinwalker (53e-skin-form): its view, its controls and the few words it is told =====
    As a person it has a person's camera, dot and hands: whatever asks for the player's own body gets the one it has now. Its
    sight is the same in either shape and all through the change: no colour, no blur, nothing at the edges. */
@@ -49205,7 +49550,7 @@ async function boot(){picLoad();/* (before the big files) */const tick=(t,f)=>{$
    Measured once, just before it is first seen, and again only when its words, its place or the text size change. */
 const ONEL = {
   min: 11, was: new WeakMap(), ro: null,
-  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobloadw>small,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,.mcwho>.mcn,.mcp b,.mcl b,.mcr>b,#enW,#spName,.pct>b,.pfloB,.wnt',
+  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobloadw>small,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,.mcwho>.mcn,.mcp b,.mcl b,.mcr>b,#enW,#spName,.pct>b,.pfloB,.wnt,.vh>h2:not(.all),.shead>h2',
   say: '.nct>b,#dlgT,#goT,.ogn>b',
 };
 ONEL.all = ONEL.sel + ',' + ONEL.say;
@@ -54979,7 +55324,7 @@ const PUB_MK = 'r';
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard, lives: 0}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 1, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard, lives: 0}});
 }
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The public game: the server says where to go */
@@ -61476,6 +61821,21 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
+    'Steep rock can no longer be walked up like a stair. Use Jump where there is a ledge within reach, and you climb it with your hands.',
+    'In Hunt, AI people with guns no longer win nearly every time. They get scared, they miss, and in its hands they often never get the gun up.',
+    'AI people are as good as you set them. Clueless: worse than you. Decent: average, and never more than the players do. Capable: really good, they go and get things done.',
+    'Hits stop at walls: no fist, blade or claw reaches anybody through them.',
+    'With a helping hand you are up much faster than alone.',
+    'AI people watch where they walk and no longer go over steep edges by themselves.',
+    'AI people who are cold or in the dark make a fire if they have what it takes.',
+    'Bodies lie and move better.',
+    'The phone comes up after the map or what you hold is put away.',
+    'A small stutter twice a second on phones during a night is gone.',
+    'A quick tap on a thing always picks it up, also when the phone stutters or the connection is slow.',
+    'Goggles no longer go on over a gas mask, a hockey mask or a sack.',
+    'On small phones nothing is cut off any more, and no words are tiny.'
+  ]},
   {id: '2027-01-01f', date: '2027-01-01', title: 'The dome, much better', items: [
     'The glass is the same everywhere now, from the ground to the very top. The sky beyond it is always there: from deep in the woods you only see the night, and the closer you come, the more of it shines through, whatever the weather.',
     'From high up you look down on the whole land by moonlight: woods, clearings, water and roads, until it is lost in the haze.',
@@ -64247,7 +64607,9 @@ function chatButtons() {
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }
-  $('chBn').textContent = n; $('chBn').hidden = !n;
+  /* (this runs twice a second: only what is different is written, or the page lays itself out again each time and a phone stutters, 473) */
+  const txt = (e, v) => { v = '' + v; if (e.textContent != v) e.textContent = v };
+  txt($('chBn'), n); $('chBn').hidden = !n;
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
   /* only while you can play: not in the sunset, while a night loads, or in the film at its end (owner) */
   const play = !chatDead() && G.phase == 'play' && !G.winner && $('load').hidden && !paused && $('pause').hidden;
@@ -64255,11 +64617,11 @@ function chatButtons() {
      with the key that takes the phone out. Never the words themselves (owner msg 116) */
   const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : bindLbl('phone');
   const gps = !!chatWhy();   // (nobody to write to: the button takes the phone out to see where you are, 96h)
-  T.hidden = panel || !play || !chatNight() || chatMon() || DEV != 'touch' && !tn; if (T.dataset.g != gps) { T.dataset.g = gps; T.firstElementChild.outerHTML = svg(gps ? 'phone' : 'chat') }
+  T.hidden = panel || !play || !chatNight() || chatMon() || DEV != 'touch' && !tn; if (T.dataset.g != '' + gps) { T.dataset.g = gps; T.firstElementChild.outerHTML = svg(gps ? 'phone' : 'chat') }
   if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
-  T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
+  T.classList.toggle('kb', DEV != 'touch'); txt($('chTk'), key); $('chTk').hidden = !key;
   const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
-  N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', gps ? 'Your phone' : tn ? 'Chat, ' + tn + ' new' : 'Chat');
+  const al = gps ? 'Your phone' : tn ? 'Chat, ' + tn + ' new' : 'Chat'; txt(N, tn); N.hidden = !tn; if (T.getAttribute('aria-label') != al) T.setAttribute('aria-label', al);
   /* the mic button: phones during a night; everyone in the lobby and on the results */
   /* ... and with a keyboard or a controller while you are talking (or the microphone is starting for it): the button is what says so (owner msg 130) */
   V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits()) && !vTip.on;
@@ -64918,7 +65280,7 @@ function phSide() { PH.fp = !!S.fp; PH.hand = G.me ? phHand(G.me) : 1; PH.lsd = 
 /* your own hand i has the phone in it, seen through your own eyes: nothing else is held there (11-rig, 85 heldProps) */
 /* is this you? By id: the rig poses anyone not of average height through a scaled copy (11-rig update), never G.me itself */
 const phIsMe = e => !!G.me && e.id === G.me.id;
-const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.st != 'down' && PH.hand == i;
+const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.hand == i && (PH.st != 'down' ? phFree(e) : PH.slide < .5);
 function phWake() {
   const R = $('ph');
   if (R.hidden) phSide();
@@ -64946,7 +65308,9 @@ function phFrame(now) {
   const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
   if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
   PH.geo = g; if (PH.tt != g.tt) { PH.tt = g.tt; $('phB').classList.toggle('tt', !!g.tt); $('phB').classList.toggle('low', g.tt == 2); const L = $('phL'); L.scrollTop = L.scrollHeight }
-  const want = PH.st == 'down' ? 1 : 0;
+  /* the map, or what that hand holds, goes away first: then it comes up (owner msg 457). You can type meanwhile */
+  PH.wt = PH.st == 'down' ? 0 : was0 || PH.slide < .9 ? 9 : (PH.wt || 0) + dt;
+  const wait = PH.st != 'down' && PH.wt < 1.6 && !!me0 && !phFree(me0), want = PH.st == 'down' || wait ? 1 : 0;
   const yaw = IN.yaw, pit = IN.pitch;
   let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;
   const kx = clamp(-dy / Math.max(dt, .008) * 9, -60, 60), ky = clamp(dp / Math.max(dt, .008) * 9, -40, 40);
@@ -64989,7 +65353,7 @@ function phFrame(now) {
   if (PH.st != 'down' && Math.abs(g.s - (PH.fitS || 0)) > .01) { PH.fitS = g.s; phFit() }   // (another size of screen: the words break elsewhere)
   if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && PH.slide < .9) }
   /* lit: held up (2, the body raises it, 11-rig) or on its way down (1) */
-  phLit(PH.slide < .6 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);
+  phLit(PH.slide < .6 || wait || PH.st != 'down' && PH.wt < .3 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);
   PH.raf = requestAnimationFrame(phFrame);
 }
 /* on a touch screen the buttons the phone lies over are put aside while it is out (the stick and the rest stay) */
@@ -65027,11 +65391,22 @@ function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performa
    see you do it, and in third person so do you: your figure takes it out while the big handset floats up beside it with
    no hand of its own (owner msgs 117, 119, 130) */
 function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
-/* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
-   thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
+/* the hand it is in: an empty one first (what you carry stays where it is), then the one with the
+   tool, which is put away first (phAway; a long gun with it); never the one with the light. -1: no hand for it */
 function phHand(e) {
   const h = e.hold || [], has = r => [1, 0].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
-  return has('') ?? has('off') ?? has('tool') ?? -1;
+  return has('') ?? has('tool') ?? has('off') ?? -1;
+}
+/* is that hand free: no map held open, and what it held put away (11-rig: rig.phD 0 in the hand, 1 at the belt) */
+function phFree(e) {
+  const R = e.rig; if (!R || e.state != 'ok' || e.prone) return true;
+  if (mapUp(e) || (R.mpK || 0) > .05) return false;
+  const i = phHand(e), h = i < 0 ? null : (e.hold || [])[i]; return !h || h.r != 'tool' || (R.phD || 0) > .97;
+}
+function phAway(R, e, dt) {
+  R.phU = e.state == 'ok' && !e.prone && typeof phUpOn == 'function' && phUpOn(e);
+  const i = phHand(e), h = i < 0 ? null : (e.hold || [])[i], on = R.phU && h && h.r == 'tool';
+  R.phD = clamp((R.phD || 0) + (on ? dt / .36 : (R.phK || 0) > .2 ? 0 : -dt / .36));
 }
 /* the phone itself in that hand, for everyone to see (85 heldProps): a small dark handset, its screen to the face */
 function phProp(e, props, P) {
@@ -65059,7 +65434,7 @@ setInterval(() => {
   if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
   for (const e of G.ents) {
-    if (!phLitOn(e)) { PHG.delete(e.id); continue }
+    if (!phLitOn(e) || e.rig && !phFree(e)) { PHG.delete(e.id); continue }
     const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
     /* the screen faces the eyes of whoever holds it: the glow leaves the screen that way, lighting their face and
        what is in front of it; from behind the phone no screen light is seen (always on, never a setting) */
