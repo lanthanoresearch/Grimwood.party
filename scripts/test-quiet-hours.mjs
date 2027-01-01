@@ -84,7 +84,7 @@ try {
   ok(await E(`quietNow()`), 'by the sliders it is quiet now'); await E(`document.querySelectorAll('#pane .sh')[2].scrollIntoView();0`); await sleep(600);
   for (const [n, w, h] of [['up', 390, 844], ['side', 844, 390], ['desk', 1280, 720]]) { await pic(n + '-settings', w, h); if (out) await E(`document.querySelectorAll('#pane .sh')[2].scrollIntoView();0`).then(() => pic(n + '-settings')) }
   await E(`window.__s=0;$('set').hidden=true;frInvIn({id:FR.fr.find(f=>f.name=='Edda').id,fc:'x',name:'Edda',code:'EFGH',g:{}});0`); const qi = await E(`[NC.list.some(n=>n.id=='invEFGH'),window.__s]`); ok(qi[0] && !qi[1], 'quiet hours in the menus: the card comes without a sound', qi);
-  const Q = await E(`JSON.stringify(quietSet())`); await sleep(1200); const A = JSON.parse((await import('node:fs')).readFileSync(join(DATA, 'accounts.json'), 'utf8')), ada = Object.values(A.byId).find(a => a.name == 'Ada');
+  const Q = await E(`JSON.stringify(quietSet())`); await sleep(3500)/* (the choices go up after a moment, and the server writes them down a little later) */; const A = JSON.parse((await import('node:fs')).readFileSync(join(DATA, 'accounts.json'), 'utf8')), ada = Object.values(A.byId).find(a => a.name == 'Ada');
   ok(ada && ada.qh && ada.qh.on == 1 && ada.qh.a == JSON.parse(Q).a && ada.qh.tz == await p.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone), 'the server keeps them with the time zone of the device', ada && ada.qh);
   ok(ada && ada.set && ada.set.np && ada.set.np.q && ada.set.np.q.on == 1, 'and they go to your other devices with the account');
   /* with the keyboard: the seg of a friend in Settings */

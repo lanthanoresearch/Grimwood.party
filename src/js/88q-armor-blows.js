@@ -43,8 +43,8 @@ function armUnder(h, at) {
     if (h && armOn(h) && h.amr.a[2 + i] > 0 && h.lastHow != 'fell' && okL(h, i)) { const a = h.amr.a; a[2 + i] = max(0, a[2 + i] - ARMB.tear); if (armSum(a) <= 0) h.amr = null; emit('snd', {n: 'clang', p: h.pos, id: h.id, v: 1}); return }
     return f(h, i) } }
 /* going for the kill: the suit comes off first, dented, and falls where they stand */
-{ const f = monFinish; monFinish = (m, v) => {
-    if (!armOn(v)) { if (m.tearT > G.t) return; return f(m, v) }
+{ const f = monFinish; monFinish = (m, v, big) => {
+    if (!armOn(v)) { if (m.tearT > G.t) return; return f(m, v, big) }
     m.tearT = G.t + ARMB.tearT; m.anim = {n: 'lift', t: 0, len: .7}; m.ate = G.t; m.hs = .06; cancelAct(v); v.hurtT = G.t;
     const a = v.amr.a = v.amr.a.map(x => max(0, x - ARMB.tear)), d = dirOf(m.yaw + (random() < .5 ? 1 : -1) * 1.2);
     if (armSum(a) > 0) dropItem(v, 'amr', [d[0] * 3.4, 2.4, d[2] * 3.4]); else v.amr = null;
