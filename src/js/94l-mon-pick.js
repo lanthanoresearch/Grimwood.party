@@ -44,7 +44,7 @@ function mcClean(c) {
 /* the host has gone and we host now: the same plan. Whoever was the host has gone, so theirs is drawn by chance */
 function mcTake(c, pidOf) {
   if (LB.pub || !c.cast) return;
-  mcPut(c.cast.L.map(s => ({x: s.x, k: s.k, ...(s.w != 'p' ? {w: s.w} : s.id == Net.id ? {w: 'm'} : {w: 'p', p: pidOf(s.id), n: s.n})})));
+  delete SET.each; mcPut(c.cast.L.map(s => ({x: s.x, k: s.k, ...(s.w != 'p' ? {w: s.w} : s.id == Net.id ? {w: 'm'} : {w: 'p', p: pidOf(s.id), n: s.n})})));
   SET.bar = (c.bar || []).map(id => id == Net.id ? myPid() : pidOf(id)); saveSet();
 }
 /* what somebody who comes in says about themselves. A page from before Hunted meant "rather not" says it for everybody who never
@@ -74,9 +74,11 @@ function mcCards(B, inLob) {
       const c = el('div', 'mcard'), w = el('button', 'mcb mcwho'), k = el('button', 'mcb mckind'); w.type = k.type = 'button'; w.setAttribute('aria-haspopup', 'dialog'); k.setAttribute('aria-haspopup', 'dialog');
       w.onclick = () => mcAskWho(i); k.onclick = () => mcAskKind(i); const E = [el('b', 'mct'), w, k, el('small', 'mcw'), mxCard(i)]; c.append(...E); B.append(c); B._mc.push([c, ...E]);
     });
-    B.append(B._mck = el('div', 'mccould'), B._mcc = el('div', 'mccould'));
+    B.append(B._mck = el('div', 'mccould'), B._mcc = el('div', 'mccould')); B._mxa = mxAll();
+    /* (the switch stands over the cards: what it changes is under it, and nothing jumps) */if (n > 1) B.prepend(B._mxa); else B._mck.before(B._mxa);
   }
   if (!Array.isArray(B._mc)) return;   // (no page: the tests without a browser)
+  const each = mxEachNow();
   L.forEach((s, i) => {
     const [c, t, w, k, note, mx] = B._mc[i], p = mcWho(s), nm = mcNth(i, n), gone = s.w == 'p' && !p;
     t.textContent = nm; c.setAttribute('role', 'group'); c.setAttribute('aria-label', nm);
@@ -85,10 +87,11 @@ function mcCards(B, inLob) {
     else if (s.w == '?') mcBtn(w, '?', () => mcKindI('?'), 'Secret', nm + ', who plays it', can);
     else mcBtn(w, 'r', () => mcIc(artSvg(ACH_IC.dice, 24, 24, 'ti')), mcSolo() ? 'You or AI' : 'Random person', nm + ', who plays it', can);
     mcBtn(k, s.k, () => mcKindI(s.k), mcKindN(s.k), nm + ', which kind', can);
-    const x = gone ? (s.n ? cleanName(s.n) : 'They') + ' left. ' + (mcFree().length ? 'Somebody is drawn by chance.' : 'The AI plays it.') : ''; if (note.textContent != x) note.textContent = x; note.hidden = !x; mxCardUI(mx, s, nm, can);
+    const x = gone ? (s.n ? cleanName(s.n) : 'They') + ' left. ' + (mcFree().length ? 'Somebody is drawn by chance.' : 'The AI plays it.') : ''; if (note.textContent != x) note.textContent = x; note.hidden = !x; mx.hidden = !(each && n > 1); mxCardUI(mx, s, nm, can);
   });
   /* what Random can be: a line that opens the list */
   const R = B._mck, rk = !monHid() && L.some(s => s.k == 'r'); R.hidden = !rk; if (rk) mcLine(R, 'Random can be', mcNoSay(mcOut()), mcAskNo, can);
+  mxAllUI(B._mxa, L, each, can);   // (94m: one level for all of them, or the switch to set each)
   /* who could be: in the setup one line that opens the list, in the lobby the list itself */
   const C = B._mcc, on = !mcSolo() && !monHid() && L.some(mcOpen) && !!LB.players.length; C.hidden = !on; if (!on) return;
   if (inLob) { if (!C.firstChild) C.append(el('h3', null, 'Who could be'), el('div', 'mcpl')); mcPeople(C.lastElementChild) }
@@ -133,20 +136,21 @@ function mcAskWho(i) {
 }
 function mcAskKind(i) {
   if (!mcCan()) return; const L = mcNow(), k = L[i].k, put = k => () => { const L = mcNow(); if (L[i]) { L[i] = {...L[i], k}; mcSet(L) } };
-  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.filter(t => !t.soon || k == t.k).map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', mcNoSay(mcOut()), k == 'r', put('r')]]);
+  const all = L.length > 1 && !L.every(s => s.k == 'r');   // (a kind for every one of them by chance, in one press)
+  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [[mcKindI('r'), 'Random', mcNoSay(mcOut()), k == 'r', put('r')], ...(all ? [[mcKindI('r'), 'Random for all of them', '', false, () => mcSet(mcNow().map(s => ({...s, k: 'r'})))]] : []), ...MTYPES.filter(t => !t.soon || k == t.k).map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)])]);
 }
 function mcAskCould() {
   const B = el('div', 'mcpl'); mcPeople(B); dlgOpen({title: 'Who could be the monster?', body: B, buttons: [['Done', 'big']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : B.querySelector('button:not(:disabled)') || undefined});
 }
 
-/* which kinds Random can be: a switch by each, and one of them always stays on */
+/* which kinds Random can be: a switch by each, and two of them always stay on */
 function mcNoRows(B) {
   const A = mtPool().map(t => MTYPES[t]), no = mcOut(), can = mcCan();
   if (!B.firstChild) for (const t of A) {
     const b = el('button', 'mcp'), x = el('span', 'mcpt'); b.type = 'button'; x.append(el('b', null, t.n), el('small')); b.append(mcKindI(t.k), x, el('i')); B.append(b);
-    b.onclick = () => { if (!mcCan()) return; const n = mcOut(), on = !n.includes(t.k); if (on && n.length > A.length - 2) return; SET.no = on ? [...n, t.k] : n.filter(k => k != t.k); mcSend(); mcNoRows(B) };
+    b.onclick = () => { if (!mcCan()) return; const n = mcOut(), on = !n.includes(t.k); if (on && n.length >= A.length - 2) return; SET.no = on ? [...n, t.k] : n.filter(k => k != t.k); mcSend(); mcNoRows(B) };
   }
-  A.forEach((t, i) => { const b = B.children[i], on = !no.includes(t.k), last = on && no.length == A.length - 1, s = b.querySelector('small'), x = last ? 'One has to stay on' : on ? '' : 'Not tonight'; s.textContent = x; s.hidden = !x; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-disabled', last ? 'true' : 'false'); b.disabled = !can; b.classList.toggle('no', !on) });
+  A.forEach((t, i) => { const b = B.children[i], on = !no.includes(t.k), last = on && no.length >= A.length - 2, s = b.querySelector('small'), x = last ? 'Two have to stay on' : on ? '' : 'Not tonight'; s.textContent = x; s.hidden = !x; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-disabled', last ? 'true' : 'false'); b.disabled = !can; b.classList.toggle('no', !on) });
 }
 function mcAskNo() {
   const B = el('div', 'mcpl mcnl'); mcNoRows(B); dlgOpen({title: 'Random can be', text: '', body: B, buttons: [['Done', 'big']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : B.firstChild});

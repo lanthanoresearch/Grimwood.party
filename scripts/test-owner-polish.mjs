@@ -77,7 +77,7 @@ ok(!!step, 'turning the person on the menu starts a real step (a foot leaves its
 /* game setup: Survive the night's return toggle (off by default), Everyone gets a gun, and Hunt's full guns */
 await E(`menuScene(); hostGame(0); LB.stage=1; LB.locked=0; SET.mode='night'; SET.mon=1; SET.monBack=false; SET.fill=true; SET.opt={...SET.opt,kit:0,gunfull:false}; lobbyUI(); 0`); await p.waitForTimeout(120);
 const night0 = await J(`return {vis:!$('tMonBack').hidden, on:$('tMonBack').getAttribute('aria-pressed'), back:SET.monBack}`);
-ok(night0.vis && night0.on == 'false' && night0.back === false, 'Survive the night: the Advanced toggle is there and off by default (killing it ends the night)', night0);
+ok(night0.vis && night0.on == 'false' && night0.back === false, 'Survive the night: the toggle is with the monsters and off by default (killing it ends the night)', night0);
 await E(`$('tMonBack').click();0`); await p.waitForTimeout(80);
 ok(await E(`SET.monBack===true && $('tMonBack').getAttribute('aria-pressed')=='true'`), 'turning it on lets the monster come back after a minute');
 await E(`$('sKit').querySelector('[data-v="9"]').click();0`); await p.waitForTimeout(80);

@@ -66,4 +66,4 @@ Classes: src/css/setup4-tiles.css (its first lines list them). Drawings: src/js/
    (`align-items:stretch`). In Advanced options cards stand beside each other in rows of one height. `scripts/test-side-setup.mjs`
    fails when one empty area is larger than a sixth of the window (`sizes=holes` runs only that).
 13. The monsters: how many (none to three), who plays them and when they wake are in the setup (`#monsec`, `.monr`); how strong, how
-   clever and its power are under Advanced options (`#advMon`). With none, everything about them is hidden.
+   clever and its power are with them, as their level and its Details (mon-each.md). With none, everything about them is hidden.

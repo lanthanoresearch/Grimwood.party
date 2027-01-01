@@ -375,13 +375,12 @@ function lobbySumUI(c, o, max, who, al) {
     ['When people can join', lateOn(c) ? 'Before and during the night' : 'Before the night'],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
-  const pw = typeof powersIn == 'function' ? powersIn(mcKinds(c)).filter(p => powerOn(p, o)).map(p => p.n).join(', ') : '';
+  const pw = typeof powersIn == 'function' ? powersIn(mcPlan(c).filter(s => mxV({mx: s.x}, 'p') ?? o.mnv !== false).map(s => s.k)).map(p => p.n).join(', ') : '';
   sumRows($('sumAdv'), [
     ['How dark', val('sDark', o.dark ?? 1)],
     ['Buildings and gear', [val('sAll', amtAll(amtUp({...o}))), amtSum(o)].filter(Boolean).join(' \u00b7 ')],
     ['Bots', val('sComp', o.comp ?? 1)],
-    n ? ['Monster strength', monHid() ? 'Secret' : val('sTough', o.tough ?? 1) + (mxAny(c) ? '. ' + mcPlan(c).map((s, i, L) => mcNth(i, L.length) + ': ' + mxLine(s).toLowerCase()).join('. ') : '')] : null,
-    n && !monHid() && mcMayAI() ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
+    n ? ['Monster level', monHid() ? 'Secret' : mxEach(c) ? mcPlan(c).map((s, i, L) => mcNth(i, L.length) + ': ' + mxLine(s).toLowerCase()).join('. ') : mxLine(mcPlan(c)[0])] : null,
     n ? ['Monster power', monHid() ? 'Secret' : pw || 'No power'] : null,
     ['People start with', val('sKit', startShown(c))],
     ['Guns start full', fullGuns(c) ? 'Yes' : 'No'],
@@ -398,6 +397,7 @@ function lobbySumUI(c, o, max, who, al) {
 function lobbyUI() {
   loSync();   // a loadout that comes on by itself for this kind of night (93e)
   setupArt();   // (the pictures: 94g-setup-art)
+  mxFold();   // (the strength of an older save becomes the monsters' level: 94m)
   if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
   const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {}, locked = setLocked();
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
@@ -418,7 +418,7 @@ function lobbyUI() {
   /* no monster: nothing about it is asked. A mode that needs one (the hunt) says so on the button, which stays in its place */
   const nm = setMon(c), need = !!modeOf(c).one, m0 = $('sMon').querySelector('[data-v="0"]');
   if (nm && MS.beast) { const K = mcKinds(c), has = k => K.includes(k) || K.includes('r'); if (has('p')) paleBuild(); if (has('s')) skinBuild(); if (K.includes('f')) shrikeBuild() }   // (made in slices while people wait: 19-monster)
-  $('whoRow').hidden = $('wakeRow').hidden = $('advMon').hidden = !nm; $('monsec').classList.toggle('none', !nm); $('roleRow').hidden = al || stg || !mcChance();
+  $('whoRow').hidden = $('wakeRow').hidden = !nm; $('monsec').classList.toggle('none', !nm); $('roleRow').hidden = al || stg || !mcChance();
   m0.classList.toggle('na', need); m0.setAttribute('aria-disabled', need); m0.lastChild.textContent = need ? 'Needs one' : '';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
   /* an open game shares a link and shows no code; a private one keeps its code (Copy) and a link (Share) */
@@ -428,12 +428,12 @@ function lobbyUI() {
   $('codeL').textContent = opn ? 'Anyone can join' : 'Friends join with this code';
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', mcQuick()], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sLives', setLives(c)], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', mcQuick()], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sLeg', o.leg ?? 1], ['sLives', setLives(c)], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
   seaUI(o);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   mcUI();   // each monster: who plays it, which kind (94l-mon-pick)
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = (K => K.length ? powersIn(K).map((p, i) => i ? p.n.toLowerCase() : p.n).join(', ') : 'None tonight')(mcPlan(c).filter(s => mxV({mx: s.x}, 'p') ?? o.mnv !== false).map(s => s.k)); tog('tFF', o.ff !== false); tog('tFFM', o.ffm === true); { const g = $('sKit'), h = c.mode == 'hunt'; for (const k of HUNT_NOKIT) g.querySelector(`[data-v="${k}"]`).hidden = h; g.classList.toggle('five', h) } tog('tBoot', bootSet(c)); tog('tAutob', autobSet(c)); for (const i of ['tBoot', 'tAutob']) { $(i).hidden = al || !!c.open; /* (always so in a public game: 94l-boot) */ $(i).classList.toggle('na', o.ff === false); $(i).setAttribute('aria-disabled', o.ff === false) } pressed('sKit', startShown(c)); tog('tLate', lateOn(c));
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tFF', o.ff !== false); tog('tFFM', o.ffm === true); { const g = $('sKit'), h = c.mode == 'hunt'; for (const k of HUNT_NOKIT) g.querySelector(`[data-v="${k}"]`).hidden = h; g.classList.toggle('five', h) } tog('tBoot', bootSet(c)); tog('tAutob', autobSet(c)); for (const i of ['tBoot', 'tAutob']) { $(i).hidden = al || !!c.open; /* (always so in a public game: 94l-boot) */ $(i).classList.toggle('na', o.ff === false); $(i).setAttribute('aria-disabled', o.ff === false) } pressed('sKit', startShown(c)); tog('tLate', lateOn(c));
   tog('tGunFull', fullGuns(c)); $('tGunFull').classList.remove('na'); $('tGunFull').setAttribute('aria-disabled', 'false');
   /* the things to find, grouped */
   const op = $('opts');
@@ -566,7 +566,7 @@ $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { const L = k == 'mon' && mcPlan({...SET, mon: +v}, LB.solo); SET[k] = +v; if (L && L.length) mcPut(L); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) mcSet(mcPlan(SET, LB.solo).map((s, i) => ({k: s.k, w: v == 'rand' ? LB.solo && i ? 'a' : 'r' : v == 'me' && !i ? 'm' : 'a', x: s.x}))) };
-for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sLives', 'lives'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sLives', 'lives'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
 $('sAll').onclick = e => {
   const v = segV(e); if (!v || !LB.host || setLocked()) return;
   if (v == 'x') { amtPop(); return }   // Custom: the six amounts in a pop-up (94i-own-amounts)
@@ -589,8 +589,7 @@ $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt,
 $('tBoot').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false) { SET.opt = {...SET.opt, boot: !bootSet(SET)}; svL() } };
 $('tAutob').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false) { SET.opt = {...SET.opt, autob: !autobSet(SET)}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
-$('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
-$('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night') { SET.monBack = !SET.monBack; svL() } };
+$('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night' && !mxEach(SET)) { SET.monBack = !SET.monBack; svL() } };
 $('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
@@ -1380,25 +1379,20 @@ const amtSum = o => { const a = amtUp({...o}); return amtAll(a) != 'x' ? '' : AM
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
-  /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
-  { const n = t => ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) * t.life / MON_GUN.revolver), L = mcPlan(c), F = L.filter(s => mxV({mx: s.x}, 't') == null)/* (those with a life of their own: 94m) */, K = F.map(s => s.k), T = MTYPES.filter(t => K.includes(t.k) || K.includes('r') && !t.soon);
-    $('toughH').textContent = L.length && !F.length ? (L.length > 1 ? 'Each has' : 'It has') + ' its own, under Monsters' : (T.length > 1 ? 'About ' + T.map((t, i) => n(t) + (i ? '' : ' revolver shots to kill') + (i ? ' for ' : ' ') + lowA(t.n)).join(', ') : `About ${n(T[0] || MTYPES[0])} revolver shots to kill ${F.length < L.length && T[0] ? lowA(T[0].n) : 'it'}`) }
   $('wxD').textContent = wxSay(seaOf(o), o.wx | 0);
-  /* how well the AI plays it counts only when it can be the AI */
-  $('hardRow').hidden = !mcMayAI();
-  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', mcPlan(c).some(s => mxV({mx: s.x}, 't') == null) && (o.tough ?? 1) != 1 ? pick('sTough', o.tough) + (setMon(c) > 1 ? ' monsters' : ' monster') : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Gatling gun: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Gatling gun: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit', 'tough', 'hard', 'leg', 'lives'];
+const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit', 'leg', 'lives'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && o.mnv !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !Object.values(items).includes(false);
 }
 /* back to the defaults: only what is under Advanced (the main options stay as they are) */
 function advReset() {
   if (!LB.host || setLocked()) return;
   const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  mixKeep(); delete o.ff; delete o.ffm; delete o.boot; delete o.autob; delete o.specM; delete o.mnv; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
+  mixKeep(); delete o.ff; delete o.ffm; delete o.boot; delete o.autob; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
 /* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
 function openAdv(at) {
