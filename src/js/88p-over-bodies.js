@@ -46,7 +46,8 @@ function bodyTop(x, z, y, h) {
     for (const [a, b, r] of s.C) {
       const X = b[0] - a[0], Z = b[2] - a[2], t = clamp(((x - a[0]) * X + (z - a[2]) * Z) / (X * X + Z * Z || 1)), d = hypot(x - a[0] - X * t, z - a[2] - Z * t), q = a[1] + (b[1] - a[1]) * t;
       if (M === 1) { if (d > r + BODF.reach || q > y + .75 || q + r < h + .02) continue; o = max(o, h + min(BODF.most, q + r - h) * BODF.up * smooth(r + BODF.reach, r * .4, d)) }
-      else if (d < r && q < (M ? y - M : y + .3)) o = max(o, q + sqrt(r * r - d * d));
+      /* (a sole is broad: beside the top of it a foot stands on that already, its toes do not go into the side) */
+      else { const D = M ? d : max(0, d - .05); if (D < r && q < (M ? y - M : y + .3)) o = max(o, q + sqrt(r * r - D * D)) }
     }
   }
   return o;
@@ -85,19 +86,57 @@ const bodWith = (L, m, f) => { const b = surf.bod, q = surf.bodM; surf.bod = L; 
 function layTell(e, g) {
   if (!G.host || e.state != 'dead' || !g.rag || solo()) return; const r = g.rag;
   /* (one that leans on a monster's foot may not sleep for a long while: how it leans is told once it keeps still. No oftener than once a second) */
-  if (!r.sleep && !(r.calm > .4)) r.told = 0; else if (!r.told && !r.lost && !e.anH && !(r.tellT > T0 - 1) && G.phase == 'play') { r.told = 1; r.tellT = T0; const b = bodyJoints(e, e.pos); if (b) emit('lay', {h: e.id, p: v2(e.pos), b: bodyJoints(e, v2(e.pos))}) }
+  if (!r.sleep && !(r.calm > .4)) r.told = 0; else if (r.told !== (r.sleep ? 2 : 1) && !r.lost && !e.anH && !(r.tellT > T0 - 1) && G.phase == 'play') {
+    /* (told as it leant on something, it may have moved a little more before it slept: then once again) */
+    const b = bodyJoints(e, v2(e.pos)), was = r.told && r.tb; r.told = r.sleep ? 2 : 1; if (!b || was && b.every((v, i) => abs(v - was[i]) < 15)) return;
+    r.tellT = T0; r.tb = b; emit('lay', {h: e.id, p: v2(e.pos), b});
+  }
+}
+
+/* ---------- lying still, and for how long ----------
+   A body that sleeps (41 ragStep) is not posed again (e.frozen) until something stirs it. Only once it sleeps, and never on its way to
+   where the host's lies: fixed by the clock alone it stopped with a leg in the air, and on the others' pages half way from one pose to
+   the other, stretched and half sitting. */
+function bodySet(e) {
+  const r = e.rig.rag; if (r ? r.sleep && !r.lg && !r.lost && !wDrift(e) : (e.deadT || 0) > 14 && !(e.stir > G.t)) e.frozen = 1;
+}
+/* every frame, for the dead: true while it lies fixed. What it lies on is looked at now and then: the bench smashed, the log broken, the
+   other body dragged away, and it falls */
+function bodyStill(e, dt) {
+  if (!e.frozen || e.kept) return !!e.frozen;
+  const r = e.rig.rag; if (!r) return true; if (!r.sleep || r.lg) { e.frozen = 0; return false }
+  layTell(e, e.rig); if ((r.spT = (r.spT || 0) - dt) > 0) return true; r.spT = .2 + .1 * random();
+  if (!G.host || bodyHeldUp(e, r)) return true;   /* (the host sees it and tells the others: each for itself, one fell and the other not) */
+  emit('stir', {h: e.id}); bodyStir(e); return false;
+}
+/* is what held up each part of it as it came to rest still there? */
+function bodyHeldUp(e, r) {
+  const k = e.rig.k || 1, L = bodiesBy(e, .6), H = bodWith(L && L.filter(s => s.z), .35 * k, () => RAGK.map(q => surf(r.p[q][0] * k, r.p[q][2] * k, (r.p[q][1] + .35) * k)));
+  if (!r.sup) { r.sup = H.map((h, i) => (r.p[RAGK[i]][1] - r.rad[RAGK[i]]) * k - h < .07 ? h : null); return true }
+  return H.every((h, i) => r.sup[i] == null || h > r.sup[i] - .06);
+}
+/* it is loose again: limp, and it falls like anything else until it lies somewhere */
+function bodyStir(e) {
+  const r = e.rig && e.rig.rag; if (!r || e.kept || r.lost) return;
+  e.frozen = 0; e.stir = G.t + 5; r.sleep = r.calm = r.still = r.lain = r.hit = r.at = 0; r.lg = r.sup = null; r.limp = 1; r.dT = min(r.dT || 0, .7);
+  for (const q of RAGK) r.o[q] = [...r.p[q]];
 }
 function layGo(ev) {
   const e = !G.host && G.ents.find(x => x.id == ev.h), r = e && e.rig && e.rig.rag; if (!r || e.kept || e.state != 'dead' || !Array.isArray(ev.b) || ev.b.length != RAGK.length * 3 || !ev.b.every(fin) || !fin3(ev.p)) return;
-  const k = e.rig.k || 1, to = {}, from = {}; let m = 0, i = 0;
-  for (const q of RAGK) { from[q] = [...r.p[q]]; to[q] = [0, 1, 2].map(j => ev.p[j] / k + ev.b[i++] / 1e3); m = max(m, dist(from[q], to[q]) * k) }
-  r.at = r.sleep = 1; e.frozen = 0; if (m >= .02) r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)};
+  const k = e.rig.k || 1, to = {}; let m = 0, i = 0;
+  for (const q of RAGK) { to[q] = [0, 1, 2].map(j => ev.p[j] / k + ev.b[i++] / 1e3); m = max(m, dist(r.p[q], to[q]) * k) }
+  r.at = r.sleep = 1; r.sup = null; e.frozen = 0; if (m >= .02) r.lg = {to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)};
 }
 function layStep(e, g, dt) {
   const r = g.rag, L = r && r.lg; if (r && !r.sleep) r.at = 0; if (!L) { if (r) bodyKeepUp(e, r, dt);/* 46g */ return } if (!r.sleep || e.state != 'dead') { r.lg = null; return }
-  L.t += dt; const u = L.len ? smooth(0, 1, L.t / L.len) : 1; for (const q of RAGK) { const a = mix3(L.from[q], L.to[q], u); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
-  r.still = 0; if (u >= 1) { r.lg = null; r.still = 1 }
+  /* from where each part is, at most as fast as a body slides; its bones keep their length on the way (straight from one pose to the
+     other a turned body shrank to a bundle and grew again) and only the last bit goes just as the host has it */
+  L.t += dt; const k = g.k || 1, end = !L.len || L.t > L.len + 1.5, left = max(L.len - L.t, .08), cap = 2.2 / k * dt * min(1, .25 + 3 * L.t), was = {}; let m = 0;
+  for (const q of RAGK) { const a = was[q] = r.p[q], d = sub(L.to[q], a), l = len(d); m = max(m, l); r.p[q] = end || l < .004 ? [...L.to[q]] : madd(a, d, min(1, 2 * dt / left/* (slower towards the end) */, cap / l)) }
+  if (!end && L.t < L.len * .8) for (let n = 0; n < 4; n++) ragBones(r, e);
+  for (const q of RAGK) { const d = sub(r.p[q], was[q]), l = len(d), c = cap * 1.4; if (!end && l > c) r.p[q] = madd(was[q], d, c / l); r.o[q] = [...r.p[q]]; r.pp[q] = [...r.p[q]] }
+  r.still = 0; if (end || m < .004) { r.lg = null; r.still = 1 }
 }
 /* what lies on a body that is moved wakes with it */
-const bodyWake = ev => { const h = G.ents.find(x => x.id == ev.h), s = h && h.rig && h.rig.rag && h.rig.w.pel && bodyShape(h); if (s) for (const e of G.ents) if (e !== h && e.state == 'dead' && e.rig && e.rig.rag && e.rig.w.pel && !e.rig.rag.lost && hypot(e.rig.w.pel[0] - s.c[0], e.rig.w.pel[2] - s.c[2]) < s.R + .5) { e.frozen = 0; e.stir = G.t + 4; e.rig.rag.sleep = 0; e.rig.rag.calm = 0 } };
-{ const f = fxHook; fxHook = e => { if (e.type == 'lay') return layGo(e); f(e); if (e.type == 'bhit') bodyWake(e) } }
+const bodyWake = ev => { const h = G.ents.find(x => x.id == ev.h), s = h && h.rig && h.rig.rag && h.rig.w.pel && bodyShape(h); if (s) for (const e of G.ents) if (e !== h && e.state == 'dead' && e.rig && e.rig.rag && e.rig.w.pel && !e.rig.rag.lost && hypot(e.rig.w.pel[0] - s.c[0], e.rig.w.pel[2] - s.c[2]) < s.R + .5) bodyStir(e) };
+{ const f = fxHook; fxHook = e => { if (e.type == 'lay') return layGo(e); if (e.type == 'stir') { const h = !G.host && G.ents.find(x => x.id == e.h); if (h && h.state == 'dead') bodyStir(h); return } f(e); if (e.type == 'bhit') bodyWake(e) } }

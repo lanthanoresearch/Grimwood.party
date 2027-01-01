@@ -177,6 +177,8 @@ Rig.prototype.ragStart = function (e) {
   /* the trunk bends but does not fold, twist round or concertina */
   c('spi', 'shL', .6); c('spi', 'shR', .6); c('pel', 'che', .5, .9, 1.04); c('pel', 'nec', .5, .82, 1.03); c('shL', 'hiR', .35, .88, 1.08); c('shR', 'hiL', .35, .88, 1.08);
   c('shL', 'hiL', .35, .8, 1.06); c('shR', 'hiR', .35, .8, 1.06); c('che', 'top', .6, .8, 1.02); c('shL', 'top', .4, .78, 1.1); c('shR', 'top', .4, .78, 1.1); c('spi', 'hea', .3, .8, 1.02);
+  /* a person's neck bends some seventy degrees and no more: the head of a dead body came to lie folded flat on its chest or its back */
+  if (!M) { const a = rest('che', 'nec'), b = rest('nec', 'hea'), t = b + rest('hea', 'top'), f = v => sqrt(a * a + v * v + 2 * .34 * a * v); c('che', 'hea', .5, min(1, f(b) / rest('che', 'hea')), 9); c('che', 'top', .5, min(1, f(t) / rest('che', 'top')), 9) }
   /* limbs can fold, not invert or hyper-extend past straight */
   c('hiL', 'anL', 1, .42, 1); c('hiR', 'anR', 1, .42, 1); c('shL', 'wrL', 1, .3, 1); c('shR', 'wrR', 1, .3, 1); c('knL', 'knR', .5, .4, 9); c('anL', 'anR', .4, .3, 9); c('elL', 'che', .3, .55, 9); c('elR', 'che', .3, .55, 9);
   this.ragPoses = ragPosesOf(J, M);
@@ -303,9 +305,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* once it is down on the ground what is left of the muscle lets go: a dead body pulled toward a pose
        while it lies there levers its hips and knees about (the 'breathing' corpse) */
     if (gone) tone = .034 * smooth(2.2, .9, r.dT) * (1 - smooth(.9, 1.5, r.hit)); else tone *= 1 - smooth(.25, .9, r.hit);
+    if (r.limp) tone = 0;   // (it had lain already: nothing in it pulls any more)
     /* dying in someone's hands (or while down): the slump takes over from the slack body it was, it does
        not snap the limbs into place */
-    if (r.tl != null && !r.lyD) tone = lerp(r.tl, tone, smooth(0, .4, r.dT));
+    if (r.tl != null && !r.lyD && !r.limp) tone = lerp(r.tl, tone, smooth(0, .4, r.dT));
   }
   /* tripped: the feet stay, the body goes over them like a plank, chest first, the hands out in front to meet the ground */
   if (r.face && live && !AN && r.t < .6) {
@@ -392,11 +395,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
     let g = G(a[0], a[2], a[1] + .35);
     surf.und = null;
     if (LO.length) for (const l of LO) { const [A, B] = l, x = B[0] - A[0], z = B[2] - A[2], t = clamp(((a[0] - A[0]) * x + (a[2] - A[2]) * z) / (x * x + z * z)); if (a[1] < lerp(A[1], B[1], t)) (lo[q] || (lo[q] = [])).push(l) }
-    /* someone who left the game and sinks down by a log or a stone: a foot or a head that slides against its side stops
-       there. (Taken for the ground under it, the top would snatch it up onto the log in one frame, then let it go again) */
-    if (r.lay) {
-      const L = r.gx || (r.gx = {}), b = o[q];
-      if (L[q] && g > a[1] - r.rad[q] + .12 / k) { a[0] = b[0] = L[q][0]; a[2] = b[2] = L[q][1]; g = min(g, G(a[0], a[2], a[1] + .35)) } else L[q] = [a[0], a[2]];
+    /* the top of a thing beside it is no ground. (Asked for a foot, whatever is less than a step up counts: the eaves of a cabin, a table,
+       the roof of a car snatched up a head that was beside them in one frame, and the bones flung the whole body metres into the air.)
+       A stone or a log has only one top: what slides against its side stops there */
+    if (!GT && g > a[1] + .25 / k) {
+      const l0 = collide.low; collide.low = r.rad[q] * k; for (const d of [.35, 0, -.2, -.4]) if (g > a[1] + .25 / k) g = min(g, G(a[0], a[2], a[1] + d / k)); collide.low = l0;
+    }
+    if (!GT) {
+      const L = r.gx || (r.gx = {}), b = o[q], m = a[1] - r.rad[q] + .12 / k, t = g > m ? terrainH(a[0] * k, a[2] * k) / k + .05 : 0, l = L[q];
+      if (g > m && g > t && l && (l[2] += dt) < (r.lay ? 99 : .5)) { a[0] = b[0] = l[0]; a[2] = b[2] = l[1]; g = min(g, G(a[0], a[2], a[1])) } else if (!(g > m && g > t)) L[q] = [a[0], a[2], 0];
+      /* and what is in it for good comes up out of it bit by bit */
+      if (g > m && g > t) g = max(t, min(g, a[1] - r.rad[q] + .07 / k));
     }
     gnd[q] = g;
     /* which way is down here, and how steep: a slack body slides off the side of a rock (it does not stick where it touched) */
@@ -418,7 +427,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
      weight. On open ground it settles as it is: kept loose there, one in two was still toppling two seconds later */
   const high = max(p.hea[1] - gnd.hea - r.rad.hea, p.che[1] - gnd.che - r.rad.che, p.pel[1] - gnd.pel - r.rad.pel) * k;
   /* the Skinwalker's arms are so long and heavy that it came to rest on its hands and knees, as if it were about to get up: they slide out from under it */
-  const flop = dead && M && !AN && !WT && isSkin(e) ? smooth(.25, .8, r.dT) * smooth(6, 4.5, r.dT) * smooth(.12, .3, high) * smooth(0, .3, r.hit) : 0;
+  const flop = !dead || AN || WT ? 0 : M ? isSkin(e) ? smooth(.25, .8, r.dT) * smooth(6, 4.5, r.dT) * smooth(.12, .3, high) * smooth(0, .3, r.hit) : 0
+    /* (and a person who came down on both hands stayed up on their straight arms, head raised, as if doing press-ups) */
+    : e.torn || PU.length ? 0 : smooth(.4, .9, r.dT) * smooth(4.2, 3.4, r.dT) * smooth(.22, .36, high) * smooth(.1, .4, r.hit);
   const prop = max(flop, slack && (r.steep || WT || PU.length) ? smooth(.07, .2, high) : 0);
   /* air drag, and a body that has hit the ground loses its motion fast: once a dead body is down it comes
      to rest within a second or so instead of rocking on its springs */
@@ -429,7 +440,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
   const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? (AN || WT || (e.gp || 0) > 0 ? .99 : lerp(.99, .9, smooth(.7, 1.6, r.hit)))/* (winded, they lie still: a limb that was held off by another one kept swinging till they got up) */ : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
-  if (!e.frozen && !r.lg && (AN/* (taken hold of where they lay still: they stayed on the ground under its hands) */ || WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
+  if (!e.frozen && !r.lg && (AN/* (taken hold of where they lay still: they stayed on the ground under its hands) */ || WT && !r.at/* (where the host says it lies: 88p) */ || PU.length || (live && e.gp > 0))) r.sleep = 0;
   /* lost to sight, far below: let go of it */
   if (gone > 170 && dead) { r.sleep = 1; r.lost = 1 }
   /* resting: nothing left to simulate, the body stays exactly as it lies */
@@ -441,7 +452,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
      where the solver would keep a limb trembling: from then on it is as still as the ground */
   r.lain = high < .2 ? (r.lain || 0) + dt : 0;   // how long the trunk has been lying: then the limbs come to rest too
   /* a body high above the ground must not be frozen in the air by the settling damp: let it come down first */
-  const ebb = ((r.lay || r.open && !AN) && !WT && !PU.length ? max(smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT), r.lay || M || r.steep ? 0 : smooth(1.2, 1.8, r.dT) * smooth(.15, .5, r.lain)) * smooth(.8, 1.5, r.hit) : 0) * (dead ? 1 - smooth(.7, 1.0, high) : 1), P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
+  /* folded shut yet, chest on the thighs: it gets the time a body against something steep has to come open */
+  const shut = r.open && !e.torn && !M && r.open.slice(0, 2).some(([a, b, L]) => dist(p[a], p[b]) < L * .8), long = r.steep || shut;
+  const ebb = ((r.lay || r.open && !AN) && !WT && !PU.length ? max(smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT), r.lay || M || long ? 0 : smooth(1.2, 1.8, r.dT) * smooth(.15, .5, r.lain)) * smooth(.8, 1.5, r.hit) : 0) * (dead ? (1 - smooth(.7, 1.0, high)) * (M ? 1 : 1 - min(1, flop * 2)) : 1), P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate (keeping where each joint was, so the drawn body moves evenly between substeps) */
@@ -492,24 +505,18 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (LY) {
       /* someone who left or froze opens out on the way down, without waiting for a ground hit (a body sinking off a seat
          or log may never register one before it lies still); a body that fell to a blow still opens once it is down */
-      const sunk = !!r.lay, u = sunk ? smooth(.15, 1.0, r.dT) : smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit), v = smooth(M ? 3 : r.steep ? 2.9 : 2.5, M || r.steep ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
+      const sunk = !!r.lay, u = sunk ? smooth(.15, 1.0, r.dT) : smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit), v = smooth(M ? 3 : long ? 2.9 : 2.5, M || long ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
       const v2 = sunk ? smooth(3.35, 2.55, r.dT) : v, uu = sunk ? max(u, .3 * smooth(.3, 1.2, r.dT)) : u;
       if (u * v2 > 0) for (const [a, b, L] of LY) {
         const A = p[a], B = p[b], d = sub(B, A), l = len(d) || 1e-4, g = L * .92 * uu - l; if (g <= 0) continue;
-        const s = min(g * (sunk ? .15 : .16), r.steep || r.lay ? M ? .021 : .019 : .008) * v2 / l / (w[a] + w[b]);
+        const s = min(g * (sunk ? .15 : .16), r.steep || r.lay ? M ? .021 : .019 : .008 + .011 * smooth(.85, .6, l / L)/* (the more the tighter it is folded) */) * v2 / l / (w[a] + w[b]);
         for (let i = 0; i < 3; i++) { const q = d[i] * s; A[i] -= q * w[a]; o[a][i] -= q * w[a] * .9; B[i] += q * w[b]; o[b][i] += q * w[b] * .9 }
       }
     }
     if (dead && e.torn && !AN && !M && r.dT < 2.6) this.ragPart(p, o, smooth(.05, .3, r.dT) * smooth(2.6, 1.9, r.dT));
     /* constraints, joint limits */
     for (let it = 0, nIt = Q === QUAL.low ? 5 : 7; it < nIt; it++) {
-      for (const [a, b, L, s, lo, hi] of r.c) {
-        if (e.torn && (!!/^(pel|hi|kn|an|ba)/.test(a) != !!/^(pel|hi|kn|an|ba)/.test(b))) continue;
-        const P1 = p[a], P2 = p[b], x = P2[0] - P1[0], y = P2[1] - P1[1], z = P2[2] - P1[2], d = sqrt(x * x + y * y + z * z) || 1e-4;
-        const tg = d < L * lo ? L * lo : d > L * hi ? L * hi : d; if (tg == d) continue;
-        const wa = w[a], wb = w[b], f = (d - tg) / d / (wa + wb) * s;
-        P1[0] += x * f * wa; P1[1] += y * f * wa; P1[2] += z * f * wa; P2[0] -= x * f * wb; P2[1] -= y * f * wb; P2[2] -= z * f * wb;
-      }
+      ragBones(r, e);
       if (it == 3) this.ragLimits(p, !!e.torn);
       if (it > 1 && !M && !AN && !e.torn) this.ragApart(p, w);   // (in a creature's hands the legs hang, and a push at them would swing the whole body round the hold)
       /* a plain positional pull (the speed is what the body really did over the step): moving the old
@@ -551,6 +558,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
     if (hits > 2) { r.hit += h; r.fly = 0 }
+    /* off the roof or the log it had come down on: it falls again, slack, and counts as lying only where it lands (the stillness of
+       a body that lies held it in the air there) */
+    r.up = hits || WT || AN ? 0 : (r.up || 0) + h; if (dead && r.up > .25 && r.hit > 0) { r.hit = r.lain = r.calm = 0; r.limp = 1; r.dT = min(r.dT, 1) }
     r.still = mv < .002 ? r.still + h : 0;
   }
   if (ebb) RAGK.forEach((q, j) => { for (let i = 0; i < 3; i++) { const d = (P0[j][i] - p[q][i]) * ebb; p[q][i] += d; o[q][i] += d; r.pp[q][i] = lerp(r.pp[q][i], P0[j][i], ebb) } });
@@ -566,10 +576,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
     /* (in water a body floats at the surface, high over the bed: it still settles there) */
-    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && (hi < .95 || !!WT) && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && (hi < .95 && !r.up || !!WT) && !(prop > .08 && r.dT < 15 && ebb < 1/* (held where it is by then: nothing topples any more, and only a body that sleeps is told to the others) */)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
-  if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
+  let out = 0;
+  if ((r.still < .4 || GT) && ebb < 1) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { out = 1; /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
+  /* (and the rest of it comes along: an arm on the far side of a post was drawn out like rubber) */
+  if (out && dead && !AN) for (let n = 0; n < 3; n++) ragBones(r, e);
   /* a dead body does not lie in a campfire: it slides off the ring of stones to the side it is nearer (at a body's own pace,
      never thrown out in a frame) */
   if (dead) {
@@ -582,6 +595,18 @@ Rig.prototype.ragStep = function (e, dt, G) {
   }
   this.ragWrite(e);
 };
+
+/* every bone and joint once: as long as it is, bent no further than it goes */
+function ragBones(r, e) {
+  const p = r.p, w = r.w;
+  for (const [a, b, L, s, lo, hi] of r.c) {
+    if (e.torn && (!!/^(pel|hi|kn|an|ba)/.test(a) != !!/^(pel|hi|kn|an|ba)/.test(b))) continue;
+    const P1 = p[a], P2 = p[b], x = P2[0] - P1[0], y = P2[1] - P1[1], z = P2[2] - P1[2], d = sqrt(x * x + y * y + z * z) || 1e-4;
+    const tg = d < L * lo ? L * lo : d > L * hi ? L * hi : d; if (tg == d) continue;
+    const wa = w[a], wb = w[b], f = (d - tg) / d / (wa + wb) * s;
+    P1[0] += x * f * wa; P1[1] += y * f * wa; P1[2] += z * f * wa; P2[0] -= x * f * wb; P2[1] -= y * f * wb; P2[2] -= z * f * wb;
+  }
+}
 
 /* knees hinge one way; hips do not swing far behind the body */
 Rig.prototype.ragLimits = function (p, torn) {
