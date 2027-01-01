@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01g', date: '2027-01-01', title: 'The moon goes over, the sun comes up', items: [
+    'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',
+    'Toward the end it gets light in the east, and the sun comes up through the trees.',
+  ]},
   {id: '2027-01-01f', date: '2027-01-01', title: 'The dome, much better', items: [
     'The glass is the same everywhere now, from the ground to the very top. The sky beyond it is always there: from deep in the woods you only see the night, and the closer you come, the more of it shines through, whatever the weather.',
     'From high up you look down on the whole land by moonlight: woods, clearings, water and roads, until it is lost in the haze.',

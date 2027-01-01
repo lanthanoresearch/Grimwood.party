@@ -1,5 +1,5 @@
 /* ===== Baked moonlight =====
-   The moon never moves, so the shadows of everything that never moves (terrain, trees, rocks, logs, branches,
+   The moon hardly moves (32a), so the shadows of everything that never moves (terrain, trees, rocks, logs, branches,
    buildings, props) are rendered once into a cache and reused every frame. Only people, the monster and
    loose items go into the small per-frame shadow map.
 
@@ -32,6 +32,7 @@ function bakeDirty(x, z) {
   if (!SB.slot) return;
   const y = terrainH(x, z);
   for (const h of [0, 12, 30]) { const [u, v] = sbU(x, y + h, z); SB.dirty.add(floor(u / SB.T) + ',' + floor(v / SB.T)) }
+  const b = SB.b; if (b && b.d) for (const h of [0, 12, 30]) b.dirty.add(floor((x - b.k[0] * (y + h)) / SB.T) + ',' + floor((z - b.k[1] * (y + h)) / SB.T));
 }
 
 function sbMatrix(a, b) {
@@ -51,7 +52,7 @@ function bakeTick(cam, warm) {
     const stale = SB.slot[i * 2] != a || SB.slot[i * 2 + 1] != b, dirty = SB.dirty.has(key);
     if (stale || dirty) want.push([hypot((a + .5) * T - uc, (b + .5) * T - vc) - (dirty ? 1e3 : 0), a, b, i, key]);
   }
-  if (!want.length) return;
+  if (!want.length) return 0;
   want.sort((p, q) => p[0] - q[0]);
   let budget = warm ? 99 : 1;
   gl.bindFramebuffer(gl.FRAMEBUFFER, SB.fb);
@@ -66,6 +67,7 @@ function bakeTick(cam, warm) {
   }
   gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return max(0, want.length - (warm ? 99 : 1));   /* how many are still to do */
 }
 
 /* draw every static caster whose shadow can fall in tile (a,b) */

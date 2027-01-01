@@ -106,7 +106,7 @@ function wxOff(X, Z, t) {
 /* how much of the moon's light reaches ground point p at match time t (0..1) */
 function wxMoonAt(p, t = G.t) {
   if (WX.seed == null && WX.force == null) return 1;
-  const m = env.moonD, s = (WX_H - p[1]) / max(.2, m[1]), X = p[0] + m[0] * s, Z = p[2] + m[2] * s;
+  const m = moonNow(), s = (WX_H - p[1]) / max(.2, m[1]), X = p[0] + m[0] * s, Z = p[2] + m[2] * s;
   return 1 - wxCov(t + wxOff(X, Z, t)) * wxThick();
 }
 /* tonight's schedule, worked out when a night begins (or its settings change). wxAt asks too, so a host that draws
@@ -120,7 +120,7 @@ function wxKeep() {
 /* once a frame: the schedule window for the shaders, and the light levels where the camera is */
 function wxTick(cam, on, dt = 0) {
   wxKeep();
-  const t = G.t || 0, m = env.moonD;
+  const t = G.t || 0, m = moonNow();   /* (the clouds' shadows and the moon behind them: where it is seen, 32a) */
   WX.on = on ? 1 : 0; wxDrawTick(cam, dt, on);
   /* the schedule window is centred on where the camera's moonlight crosses the cloud layer */
   { const h = (WX_H - cam[1]) / m[1]; WX.mid = -((cam[0] + m[0] * h) * WX.wd[0] + (cam[2] + m[2] * h) * WX.wd[1]) / WX.v }
@@ -179,9 +179,9 @@ function wxApply(cam, dt) {
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
      message 71: "your little bubble"), never pitch black */
   /* under thick trees the moonlight comes down softly, thrown about by the leaves: more of it than in the open's shade */
-  const open = clamp(((WXD.oc ?? 1) - .22) / .78), amb = lerp(1.4, lerp(1.75, 1, open), m) * ak;
+  const open = clamp(((WXD.oc ?? 1) - .22) / .78), amb = lerp(1, lerp(1.4, lerp(1.75, 1, open), m), k) * ak;   /* (all of it goes with k: at dawn nothing may jump, test-moon) */
   env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * amb);
-  env.fogC = env.fogC.map(v => v * lerp(.3, .8, m) * ak);
+  env.fogC = env.fogC.map(v => v * lerp(1, lerp(.3, .8, m), k) * ak);
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */

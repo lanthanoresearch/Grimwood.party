@@ -43,7 +43,7 @@ const LD=h.r=='tool'?doLaid(e,Hc,dirQ(g)):null;/* laid down beside them while bo
  headProps(e,props);/* goggles and a helmet: 39f-goggles */}
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
-function setEnv(dk,el,east){env.dk=dk;env.amW=env.morn=0;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:[.085*ml,.112*ml,.165*ml];env.lightI=useSun?sv:ml;
+function setEnv(dk,el,east){env.dk=dk;env.amW=env.morn=0;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:mul([.085*ml,.112*ml,.165*ml],(.68/max(.3,env.moonD[1]))**.6)/* as bright on the ground low as high: 32a */;env.lightI=useSun?sv:ml;
  env.amU=mix3([.115,.095,.125],[.0105,.0145,.0235],dk);env.amD=mix3([.04,.028,.028],[.0034,.0040,.0054],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.42,dk)*(S.bright||1)}/* the game's 'How dark the night is' comes on top each frame: 31-weather wxApply, darkLevel() */
 /* --- camera --- */
 const CAMV={pos:[0,60,0],yaw:0,pitch:0,roll:0,fov:.62,hide:null,dst:3,spec:0};
