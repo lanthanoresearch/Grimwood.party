@@ -101,7 +101,7 @@ function* inkGen(c, V, u = 1) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.lineCap = c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = INK;
 
   /* --- the hills: heights on a grid, then broken form lines through equal heights, and hatching where it is steep --- */
-  const g = max(3, 7 * u / k, V.pu ? 0 : sqrt(V.w * V.h / 30000)), nx = ceil(V.w / g) + 3, nz = ceil(V.h / g) + 3, H = new Float32Array(nx * nz), ox = V.pu ? floor(V.x0 / g) * g - g * .5 : V.x0 - g * .5, oz = V.pu ? floor(V.z0 / g) * g - g * .5 : V.z0 - g * .5, E = new Float32Array(nx * nz);
+  const g = max(3, 7 * u / k, V.pu ? 8/* (the same at every zoom, and not too fine for the whole sheet) */ : sqrt(V.w * V.h / 30000)), nx = ceil(V.w / g) + 3, nz = ceil(V.h / g) + 3, H = new Float32Array(nx * nz), ox = V.pu ? floor(V.x0 / g) * g - g * .5 : V.x0 - g * .5, oz = V.pu ? floor(V.z0 / g) * g - g * .5 : V.z0 - g * .5, E = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = ox + i * g, z = oz + j * g, r = rimDist(x, z); E[j * nx + i] = r; H[j * nx + i] = r > 6 ? 0 : terrainH(x, z) } yield }
   /* the pen follows the land, not every bump: smoothed twice */
   for (let n = 0; n < 2; n++) { const A = H.slice(), w = i => A[i]; for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const o = j * nx + i; if (E[o] < -3 * g) H[o] = (w(o) * 4 + (w(o - 1) + w(o + 1) + w(o - nx) + w(o + nx)) * 2 + w(o - nx - 1) + w(o - nx + 1) + w(o + nx - 1) + w(o + nx + 1)) / 16 } yield }

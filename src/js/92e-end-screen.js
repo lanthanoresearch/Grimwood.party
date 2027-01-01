@@ -12,7 +12,7 @@ const EN = {mode: '', L: [], hi: -1, lf: -1, at: -1, V: null, key: '', cover: 0,
 const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
-const EN_MK = 20;   // (an X is about 11 m of the woods across: small enough that what lies round it can be seen, owner message 423)
+const EN_MK = 20, endMk = V0 => clamp(EN_MK, 18 / V0.k, 26 / V0.k);   // (m of the woods: an X is a little over half of it, as the night opens 10 to 14 px, small enough that what lies round it can be seen: owner message 423)
 /* the page on this screen: what is really seen of it, so without the bars a phone's browser lays over the page. A page that is zoomed
    (WebKit then says the window is smaller) is measured as it is unzoomed; while words are typed it stays as it was: the keyboard is no
    smaller screen */
@@ -131,7 +131,7 @@ function endMarks() {
   const V = EN.V, F = V.F, all = endAt0();
   for (const q of EN.L.flatMap(q => [...q.lv, q])) {
     if (!q.mk) continue; q.sx = V.X(q.at[0]); q.sy = V.Y(q.at[1]); if (all) { q.sx = clamp(q.sx, F.x, F.x + F.w); q.sy = clamp(q.sy, F.y, F.y + F.h) }
-    const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (EN_MK * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
+    const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (endMk(EN.V0) * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
   }
   /* the scale: a round length that fits */
   const im = S.units != 'met', to = im ? 3.28084 : 1, n = [10, 20, 50, 100, 200, 500, 1000, 2000].filter(n => n / to * V.k < min(150, F.w * .4)).pop() || 10, w = n / to * V.k + 'px'; if ($('enU').style.width != w) { $('enU').style.width = w; $('enU').lastChild.textContent = n + (im ? ' ft' : ' m') }
@@ -150,7 +150,7 @@ function endGrid(V) {
 /* the map shows the whole night, as it opened */
 /* the scale the sheet is drawn at: as the night opened, or a few times the whole sheet, so that there it is still a drawing and not a grey cloth. Any other view is the same
    drawing, bigger or smaller (owner message 422) */
-const endPu = V => { V.pu ||= V.k / min(EN.V0.k, endK0() * 3.5); return V };
+const endPu = V => { V.pu ||= V.k / min(EN.V0.k, max(endK0() * 3.5, EN.V0.k / 2.5/* (a short night seen from near: not all of it big) */)); return V };
 const endAt0 = () => EN.V === EN.V0 || abs(EN.V.k / EN.V0.k - 1) < .02 && hypot(EN.V.wx - EN.V0.wx, EN.V.wz - EN.V0.wz) * EN.V.k < 3;
 /* how far out it goes: the whole sheet */
 const endK0 = () => min(EN.V0.k, min(EN.V0.F.w, EN.V0.F.h) / 2 / INK_SHEET), endK1 = () => max(EN.V0.k, min(EN.V0.k * 12, 9));

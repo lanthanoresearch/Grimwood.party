@@ -190,7 +190,9 @@ function pcStep(S) {
     if (!D.d[i]) { const x = S.T[i]; if (x.k == 'fire' && x.ri) { const r = reg(x.ri[0], x.ri[1]); if (r && r.lit === G.setup) { const h = ent(r.litBy); pcGot(i, h && !h.mon && alive(h) ? h : null) } } continue }
     if (D.cs[i] || D.dl[i]) continue;
     const h = G.ents.find(h => h.id === D.cr[i]);
-    if (h && !h.mon && alive(h) && !h.left) { if (h.pos.every(Number.isFinite)) (D.at ||= {})[h.id] = h.pos; continue }   // (not over the net: where they are everybody sees)
+    /* (who has no hand left to put it in, or whose player has been gone for a while, lets go of it: the night can still be won) */
+    if (h) h.awT = h.away ? h.awT ?? G.t : undefined; const no = h && pcAir() && (!arms(h) || h.awT != null && G.t - h.awT > 15);
+    if (h && !h.mon && alive(h) && !h.left && !no) { if (h.pos.every(Number.isFinite)) (D.at ||= {})[h.id] = h.pos; continue }   // (not over the net: where they are everybody sees)
     (F[D.cr[i] || 0] ||= []).push(i);
   }
   for (const id in F) {
@@ -220,7 +222,7 @@ function pcFx(ev) {
   if (ev.e == 'smo') { (D.smT ||= {})[ev.i] = G.t; if (mine) say('The smoke is out.', 2.5); return }
   if (!me) return; const air = pcAir(), n = pcCount() + (air ? ' delivered.' : '.');
   if (ev.e == 'pcv') { const L = ev.L || []; modeTone('done'); if (me.mon) { say('The helicopter has ' + n.replace(' delivered', ''), 3.5); return } const w = L.length == 1 ? nm(L[0]) : L.length + ' pieces'; say((mine ? 'You put ' : who + ' put ') + w + ' in the canister. ' + n, 5); return }
-  if (ev.e == 'pcd') { const L = ev.L || []; if (!L.length) return; const w = L.length == 1 ? nm(L[0]) : L.length == 2 ? nm(L[0]) + ' and ' + nm(L[1]) : L.length + ' pieces'; say(w[0].toUpperCase() + w.slice(1) + (L.length > 1 ? ' lie' : ' lies') + ' where ' + (mine ? 'you' : who) + ' fell' + (air ? '. No smoke marks it. ' : ', under blue smoke. ') + n, 6); return }
+  if (ev.e == 'pcd') { const L = ev.L || []; if (!L.length) return; const w = L.length == 1 ? nm(L[0]) : L.length == 2 ? nm(L[0]) + ' and ' + nm(L[1]) : L.length + ' pieces'; say(w[0].toUpperCase() + w.slice(1) + (L.length > 1 ? ' lie' : ' lies') + (by && !by.mon && alive(by) ? ' on the ground by ' + (mine ? 'you' : who) : ' where ' + (mine ? 'you' : who) + ' fell') + (air ? '. No smoke marks it. ' : ', under blue smoke. ') + n, 6); return }
   if (ev.e == 'pcg') modeTone('done'); else modeTone('find', ev.i);
   if (me.mon) { say(air ? 'They have found a piece.' : 'They have ' + n, 3); return }
   if (air && by) { const k = mine ? pcLoad(me).length : 0, tip = mine && ev.e == 'pcg' ? k > 1 ? ' You carry ' + k + '. Any red flares will do.' : ' Bring it to any red flares.' : ''; say(who + has + nm(ev.i) + '.' + tip, tip ? 5.5 : 4); return }

@@ -165,7 +165,7 @@ const LAMPS=()=>litL().filter(r=>r.t=='lamp'||r.t=='camp'&&campLit(r)),campLit=r
 const bleeding=h=>h.wound.some(w=>w>.2);
 function interact(e){/* what would E do right now? */if(e.mon)return monInteract(e);if(e.lad)return null;if(e.state!='ok'&&e.state!='crawl')return null;const R=(e.state=='crawl'?1.5:2.1)*reachOf(e);const f=dirOf(e.look),/* how far to the side of where you look */off=p=>{const x=p[0]-e.pos[0],z=p[2]-e.pos[2],d=hypot(x,z);return d<.3?0:acos(clamp((x*f[0]+z*f[2])/d,-1,1))};const near=(p,r)=>{const d=dist2(p,e.pos);return d<r&&abs(p[1]-e.pos[1])<2.2&&(d<.8||((p[0]-e.pos[0])*f[0]+(p[2]-e.pos[2])*f[2])/d>.1)};
  if(arms(e)&&jOk(e,'help')){let b=null;for(const h of hunters())if(h!==e&&alive(h)&&bleeding(h)&&dist(h.pos,e.pos)<R+.3)b=h;if(b){const has=e.tool&&e.tool.k=='tq',own=b.belt||b.sleeve||e.belt||e.sleeve;if(has)return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply tourniquet'};if(medN(e))return{a:'treat',h:b,med:1,t:3.4,s:'Hold to treat with your first-aid kit'};if(pkTq(e))return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply the tourniquet from your belt'};if(own)return{a:'treat',h:b,t:4,s:b.belt||e.belt?'Hold to tie off with a belt':'Hold to tie off with a sleeve'}}}
- if(!canUse(e))return null;
+ if(!canUse(e)){/* (who can only crawl still gets their pieces into the canister: 55f) */const q=arms(e)>0&&jOk(e,'task')?modeAct(e):null;return q&&q.bx?q:null}
  /* a ladder on a tower or a stand (45b-ladder) */{const q=jOk(e,'climb')?ladderFor(e):null;if(q)return{a:'ladder',lad:q,t:0,s:q.s}}
  /* the name just read off a tag: say it (52t-tag-look) */{const q=jOk(e,'tag')&&tagTellFor(e,1);if(q)return q}
  /* somebody knocked down: a hand under the arm (52v) */{const q=jOk(e,'help')&&helpFor(e);if(q)return q}

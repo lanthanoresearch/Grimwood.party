@@ -76,31 +76,31 @@ function heliTouch(h, dt) {
   const meet = (p, v, R) => { const a = [p[0] - v[0] * dt, p[1], p[2] - v[2] * dt], [d, at] = segSeg(a, p, Q.top, Q.foot); return d < R ? at : -1 };
   const hit = (v, at, m) => { if (!heliKick(v, at)) return; const pt = mix3(Q.top, Q.foot, at); emit('snd', {n: 'crackb', p: pt, v: .35}); if (m) heliJerk(h, m, pt, v) };
   for (const m of monsters()) {
-    if (!alive(m) || m.state == 'down' || dist2(m.pos, low) > 7 || isShrike(m) && wingOf(m).air) continue; const A = m.anim, w = A && RTOUCH.at[A.n], k = sizeOf(m);
+    if (!alive(m) || m.state == 'down' || skinIs(m)/* (as a person it is one: below) */ || dist2(m.pos, low) > 7 || isShrike(m) && wingOf(m).air) continue; const A = m.anim, w = A && RTOUCH.at[A.n], k = sizeOf(m);
     if (w != null && !A.rk && A.t > w * (A.len || 1)) { A.rk = 1; const d = [low[0] - m.pos[0], 0, low[2] - m.pos[2]], l = hypot(d[0], d[2]), y = m.yaw; if (l < RTOUCH.reach * k && low[1] - m.pos[1] < 2.6 * k && (l < .7 || (d[0] * sin(y) + d[2] * cos(y)) / l > .4)) { hit([sin(y) * RTOUCH.blow, 0, cos(y) * RTOUCH.blow], 1, m); continue } }
     if (hypot(m.vel[0], m.vel[2]) > 2) { const at = meet(add(m.pos, [0, 1.1 * k, 0]), m.vel, RTOUCH.r * k); if (at >= 0) hit(m.vel, at, m) }
   }
   if (typeof WIL == 'object') for (const g of WIL.g) for (const q of g && g.an || []) { const o = q.o; if (q.gone || !o || !(o.v > 2) || hypot(o.x - low[0], o.z - low[2]) > 2) continue; const v = [sin(o.yaw) * o.v, 0, cos(o.yaw) * o.v], at = meet([o.x, terrainH(o.x, o.z) + .7, o.z], v, .7); if (at >= 0) hit(mul(v, g.an[0].k == 'rabbit' ? .1 : .55), at) }
   if (h.dp) canHits(h, dt, Q);
   /* (people brush past it: a small nudge, never one that puts it out of reach) */
-  if (h.dp && !h.kk?.some(k => G.t - k[0] < 4)) for (const e of hunters()) if (alive(e) && !e.kst && dist2(e.pos, low) < 2 && hypot(e.vel[0], e.vel[2]) > 3) { const at = meet(add(e.pos, [0, 1.2, 0]), e.vel, .45); if (at >= 0) { heliKick(mul(e.vel, .2), at); break } }
+  if (h.dp && !h.kk?.some(k => G.t - k[0] < 4)) for (const e of [...hunters(), ...monsters().filter(skinIs)]) if (alive(e) && !e.kst && dist2(e.pos, low) < 2 && hypot(e.vel[0], e.vel[2]) > 3) { const at = meet(add(e.pos, [0, 1.2, 0]), e.vel, .45); if (at >= 0) { heliKick(mul(e.vel, .2), at); break } }
 }
 /* the canister, swinging from a blow, strikes whoever stands in its way: a bump, a stumble, off their feet or thrown, by how fast it is (owner message 420). It weighs about
    as much as they do and never kills by itself. (Let down or drawn up by the crew it is led past them) */
 const CANH = {min: 1.6, per: 4.6, hurt: 3.4};
-function canHits(h, dt, Q) {
-  if (!h.kk || !h.kk.some(k => G.t > k[0] && G.t - k[0] < 7)) return; const C = pcTin(G.t, h), B = pcTin(G.t - dt, h); if (!C || !B) return; const v = mul(sub(C.bot, B.bot), 1 / dt), s = len(v); if (s < CANH.min) return;
+function canHits(h, dt, Q = heliRope(G.t, h)) {
+  if (!Q || Q.q < .999 || !h.kk || !h.kk.some(k => G.t > k[0] && G.t - k[0] < 7)) return; const C = pcTin(G.t, h), B = pcTin(G.t - dt, h); if (!C || !B) return; const v = mul(sub(C.bot, B.bot), 1 / dt), s = len(v); if (s < CANH.min) return;
   for (const e of G.ents) {
-    if (!alive(e) || e.kst || e.out || e.cnT > G.t || e.under > 0 || isShrike(e) && e.mon && wingOf(e).air || dist2(e.pos, C.bot) > 3) continue; const k = sizeOf(e), low = /down|crawl/.test(e.state) || e.prone, a = add(e.pos, [0, .25, 0]), b = add(e.pos, [0, (low ? .4 : e.crouch ? 1.1 : e.mon ? 2.2 : 1.6) * k, 0]);
-    if (segSeg(C.bot, C.foot, a, b)[0] > PCAN.r + (e.mon ? .45 : .26) * k) continue; e.cnT = G.t + .9; const d0 = [v[0], 0, v[2]], dir = hypot(v[0], v[2]) > .5 ? norm(d0) : norm([e.pos[0] - C.bot[0] + .01, 0, e.pos[2] - C.bot[2]]), kn = min(2, (s - CANH.min) / CANH.per), at = mix3(C.bot, C.foot, .5);
+    if (!alive(e) || e.kst || e.out || e.cnT > G.t || e.under > 0 || isShrike(e) && e.mon && wingOf(e).air || dist2(e.pos, C.bot) > 3) continue; const k = sizeOf(e), mon = e.mon && !skinIs(e), low = /down|crawl/.test(e.state) || e.prone, a = add(e.pos, [0, .25, 0]), b = add(e.pos, [0, (low ? .4 : e.crouch ? 1.1 : mon ? 2.2 : 1.6) * k, 0]);
+    if (segSeg(C.bot, C.foot, a, b)[0] > PCAN.r + (mon ? .45 : .26) * k) continue; e.cnT = G.t + .9; const d0 = [v[0], 0, v[2]], dir = hypot(v[0], v[2]) > .5 ? norm(d0) : norm([e.pos[0] - C.bot[0] + .01, 0, e.pos[2] - C.bot[2]]), kn = min(2, (s - CANH.min) / CANH.per), at = mix3(C.bot, C.foot, .5);
     emit('snd', {n: 'bump', p: at, v: min(1, .35 + kn * .6), id: e.id}); e.hurtT = G.t;
-    if (e.mon) { jolt(e, kn * .5, dir); continue }
+    if (e.mon) { jolt(e, kn * (mon ? .5 : .9), dir); continue }
     const dmg = max(0, s - CANH.hurt) * 3; if (dmg) { e.life = max(1, e.life - dmg); e.fl = 1; emit('snd', {n: kn > .7 ? 'hurt' : 'grunt', p: e.pos, id: e.id}) } if (e.state != 'ok') continue;
     if (kn >= .95) { fall(e, 'hit'); e.vel = add(mul(dir, 1.4 + kn * 2.2), [0, .7 + kn, 0]); e.ground = false; e.fallK = [dir[0] * (1 + kn * 1.4), .25 + .3 * kn, dir[2] * (1 + kn * 1.4)] } else if (!jolt(e, kn * .9, dir)) { e.vel = add(e.vel, mul(dir, 2.4 * kn)); e.stum = max(e.stum || 0, .6) }
   }
 }
 /* whoever waits under it is told why */
-{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me, k = h && h.kk && h.kk[h.kk.length - 1]; if (!k || h.k != 'hover' || G.phase != 'play' || heliFrame.k === k[0]) return; heliFrame.k = k[0]; if (!me || me.mon || me.out || !alive(me) || heliUp(me) || hypot(k[1], k[2]) < 1.5) return;
+{ const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me, k = h && h.kk && h.kk[h.kk.length - 1]; if (!k || h.k != 'hover' || G.phase != 'play' || heliFrame.k === k[0]) return; heliFrame.k = k[0]; if (G.t - k[0] > 2/* (a page loaded again: long ago) */ || !me || me.mon || me.out || !alive(me) || heliUp(me) || hypot(k[1], k[2]) < 1.5) return;
   const s = heliPlace(h.i); if (s && dist2(s.f, me.pos) < 14 && !h.dp) say('The rope was hit. Wait until it hangs still.', 4) } }
 /* at the canister with something for it, and it cannot be opened just now: why */
 { const f = heliFrame; heliFrame = () => { f(); const h = G.md && G.md.hl, me = G.me; if (!h || !h.dp || h.k != 'hover' || G.phase != 'play' || !me || me.mon || me.out || !alive(me) || me.use) return; const B = pcBox(), w = B && dist2(B.p, me.pos) < 4.5 && pcLoad(me).length ? pcWhy(me, B) : '';
