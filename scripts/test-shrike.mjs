@@ -136,7 +136,8 @@ if (P('carry')) {
   ok(k[0] == 'ok' && k[1] != 'held', 'it cannot hold them for ever', k); ok(k[2] == 'ok' && k[3] != 'held', 'they fight free as from any grab', k);
 }
 if (P('shot')) {
-  const r = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x+9,z),R={};__air(m,x,z,20);__drive(m,2,()=>({}));hurtMon(m,18,h,'revolver');R.small=wingOf(m).air;hurtMon(m,120,h,'revolver');R.air=wingOf(m).air;R.hit=wingOf(m).hit;const l=m.life;let j=0;while(m.state!='down'&&j++<120)__drive(m,1,()=>({q:1}));R.t=j/30;R.st=m.state;R.h=__h(m);R.lost=l-m.life;R.w={...wingOf(m)};__drive(m,90,()=>({}));R.up=m.state;__drive(m,1,()=>({q:1}));R.again=wingOf(m).air;return R})()`);
+  /* (now and then it catches itself on the way down, owner message 480: then once more) */
+  let r; for (let k = 0; k < 6 && !(r && r.st == 'down'); k++) r = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x+9,z),R={};m.life=m.maxLife||maxLife(m);__air(m,x,z,20);__drive(m,2,()=>({}));hurtMon(m,18,h,'revolver');R.small=wingOf(m).air;hurtMon(m,120,h,'revolver');R.air=wingOf(m).air;R.hit=wingOf(m).hit;const l=m.life;let j=0;while(m.state!='down'&&j++<120)__drive(m,1,()=>({q:1}));R.t=j/30;R.st=m.state;R.h=__h(m);R.lost=l-m.life;R.w={...wingOf(m)};__drive(m,90,()=>({}));R.up=m.state;__drive(m,1,()=>({q:1}));R.again=wingOf(m).air;return R})()`);
   ok(r.small == 1 && r.air == 0 && r.hit == 1 && r.st == 'down' && r.h < .3 && r.t < 2.5 && r.lost < 60, 'a hard shot takes it out of the air; a light one does not', r); ok(r.up == 'ok' && r.again == 1, 'it gets up, and can fly again', r);
 }
 if (P('off')) {

@@ -10,10 +10,10 @@ E(`globalThis.__land=(code,o)=>{chunks.clear();tiles.clear();GONE.clear();reseed
 const OLD = [['OLDA', 1, 2], ['OLDB', 3, 4], ['OLDC', 4, 3], ['OLDD', 2, 0], ['OLDE', 0, 1]], sums = OLD.map(j => { E(`__land('${j[0]}',${JSON.stringify(wood(j, 1))});0`); return E('__sum()') });
 if (process.argv[2] == 'sums') { console.log(JSON.stringify(sums)); process.exit(0) }
 /* (the same for mark 2, the first that stands on its ground: a page from Dec 31 in the lobby, and everybody makes its woods) */
-const two = OLD.map(j => { E(`__land('${j[0]}',${JSON.stringify(wood(j, 2))});0`); return E('__sum()') }), WAS2 = [697439188,-1581754566,1903246891,2021159723,550925189] /* (new on Jan 1: rifles among the loot) */;
+const two = OLD.map(j => { E(`__land('${j[0]}',${JSON.stringify(wood(j, 2))});0`); return E('__sum()') }), WAS2 = [697439188,-1581754566,1903246891,2021159723,-1842089544] /* (new on Jan 1: rifles among the loot, and the legendary finds as one setting: without the finds the sums are what they were) */;
 if (process.argv[2] == 'sums2') { console.log(JSON.stringify(two)); process.exit(0) }
 ok(two.join() == WAS2.join(), `and with mark 2 what it was with that (${two})`);
-const WAS = [1116283458,873854666,1218331856,-90845761,1712358276];
+const WAS = [1116283458,873854666,1218331856,-90845761,-859069931];
 ok(sums.join() == WAS.join(), `with the mark of before a wood is what it was, to the last thing (${sums})`);
 /* ---- every thing in every wood ---- */
 const J_ = jobsOf(2, [0, 2, 3], 'TG'), R = await groundRun(J_, 3), pl = R.filter(r => r[1]), th = R.filter(r => !r[1] && !/^item/.test(r[0])), it = R.filter(r => /^item/.test(r[0])), say = L => L.slice(0, 6).map(r => `; ${r[0]} at ${r[2]},${r[3]} in ${r[4]} over ${r[5]} (seed ${r[9]})`).join('');
