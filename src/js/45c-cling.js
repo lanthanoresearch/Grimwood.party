@@ -108,9 +108,8 @@ monsterStep = noHole(monsterStep); Rig.prototype.update = noHole(Rig.prototype.u
 /* nobody gets up from the bottom of a well */
 { const f = worldFall; worldFall = () => { f(); for (const e of G.ents) if (!e.mon && alive(e) && e.ground && !e.clg && !e.by && holeDn(e.pos) > 6) { killH(e, 'fell') } } }
 { const f = spansFx; spansFx = dt => { f(dt); if (dt > 0 && G.ents) { clingFrame(dt); domeFrame(dt) } } }
-/* what walks stays inside the dome (21e), on the host and on its own page alike; and what the camera sees too */
+/* what walks stays inside the dome (21e), on the host and on its own page alike (the camera: 85 draw, domeCam) */
 { const f = moveBody; moveBody = (e, ...a) => { const r = f(e, ...a); domeBody(e); return r } }
-{ const f = camFor; camFor = (e, dt) => { const v = f(e, dt); if (v && v[0] && !(e.hng > 0)) domeKeep(v[0], .22, {dmO: e.dmO || 0}); return v } }
 { const f = fxHook; fxHook = e => { f(e); if (e.type == 'shot') domeShot(e.p, e.d) } }
 /* hanging there is not quiet, and is no fast thing to do */
 { const f = noiseOf; noiseOf = e => e.clg ? 5 : f(e) }

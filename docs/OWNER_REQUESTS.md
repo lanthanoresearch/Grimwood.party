@@ -1023,7 +1023,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > the ranking system for like what level each person is. It's not really used for games or anything. It doesn't serve a purpose other than like to let the person know like this is a person who's this good at this. But it shouldn't tell people like, yeah, this person's a survivor if they have a 100% win rate but they've only played one time as a human or whatever. Like, it needs to be accurate representation of the player and what they accomplish and stuff. And there should be multiple. So like if you're a hunter, it tells you you're a really good hunter or a bad hunter, or like different levels for different things. Pretty much very detailed. And pretty much I want the ability to pick who's the monster sooner than later, so that I can have a fun game tonight. Again, public games should be set up really well to where you can just jump in and join, and it should be pretty fun. The boot or forgive option should be on in public games, so if somebody's in public game and you boot them or whatever, they get booted. If somebody gets 3 boots in a day, it bans them. Or it has the option for the next person who boots him to give him it should like ban him for a week, and then when he comes back or whatever, I don't know, maybe just have it where every time you get booted from a game and stuff like that. And people, they can block you, and if they block you, you can't join their games and stuff like that. But pretty much you should have either public, private, which is only the people you invite, or something like that. But I would not have it where there's a third option. Private should just be code or invite, so you can still invite your friends and stuff like that.
 
-**373.** (Dec 31, about 10:45 AM Central)
+**373.** (Dec 31, 10:10 AM Central)
 
 > I don't really want the game semi. Just make sure that when you're setting up the game in private for your friends and only your friends or whatever, that you can just invite whoever you want to play from there, or you can create it a public game, but the only 2 are needed. That's why I was thinking about having a 3rd. And then make sure that you can set all monsters difficulty, so you can have like the normal monster being ridiculous, or the white monster being weak, or different monsters being different levels and different things. So pretty much have full customization.
 
@@ -1369,3 +1369,51 @@ Then, here:
 **451.** (Jan 1, about 6:30 AM Central)
 
 > Make sure you save the current update or the latest update before the dome sp we can go back if we have to.
+
+**452.** (Jan 1, about 8:10 AM Central)
+
+> Right now, the monster flies like a foot or two into the wall. So he needs to be like against it and have it the same. Like if he smacks into it, he falls. And make it where if you repeatedly try to fly after that, you can sometimes regain your composure in the air. And then really make sure that the wall is the same translucent, colorful material as it is at the bottom everywhere. From a distance or whatever, like, the sky looks normal. And then, when you're close, you can see through it. And that's kind of the reward, is you get to see everything. It needs to be consistent. And there need to be, like, ripple effects for when you hit it, and when you smash it or attack it, and stuff like that. And just fix the glitches where it's like, yeah, you tear into it and stuff. And then make sure that the helicopter does just drift through, and it can drift through or like seamlessly transition through the thing anywhere. You can work on caves if you want, but this is the fix I want. Caves, like, yeah, they can come in. I don't care if the lobby tells you when it's full. That doesn't need to happen. The typing word suggestion doesn't need to happen. Right and left-handed people doesn't need to happen. And dev controls doesn't need to happen yet. So, work on caves and then fix this dome.
+
+(Dropped: the lobby telling when it is full, word suggestions, right and left handed people. Not yet: developer controls. Next: the dome first, then caves.)
+
+**453.** (Jan 1, about 8:25 AM Central)
+
+> And one of the main things is just that weather and all that still is normal. You can still have blizzards and all kinds of stuff. Like that should be a thing. And if you get close enough, you can see the color or the colorful parts of the dome, and the closer you get still, and then you'll see the transparency of it, and you'll be seeing through it. So, but from afar, the game looks perfect. The game still looks like the game. Weather is still the weather, no matter what weather that is. And you can never put your camera outside of the dome, and you can't ever clip through it.
+
+**454.** (Jan 1, about 8:30 AM Central)
+
+> Are there any updates that are still waiting? Any fixes or additions I wanted? Just give me a list.
+
+**455.** (Jan 1, about 8:35 AM Central)
+
+> I don't want the lobby fix or change or whatever. The friends change, I don't know what that is. The developer controls can be put on way back burner with update X. Name the 16 small fixes. Also, full lobby message, I'm not sure what that is. And word suggestions don't have to be a thing. You don't have to worry about that. And handedness dropped. I'm not sure what some of these are. I care about caves out of the initial list you gave me, though.
+
+(Dropped for good: the lobby change of 173, word suggestions, handedness. Way back with Update X: developer controls. Order: dome, caves, the ten small fixes.)
+
+**456.** (Jan 1, about 9:00 AM Central)
+
+> Caves shouldn't be elaborate or anything, but they might go back for a few feet, and they need to be big enough for the monsters to get in after you. Or if they're small, then the monster should at least be able to grab you and pull you out of it, so like they only go back a few feet. But the point is, occasionally have like something fun. Like you already have buildings and all kinds of stuff. Just caves, rock formation, like you can have steep cliffs. I'm just wanting really good procedurally generated landscapes. The rivers are nice, pretty much all kinds of stuff. And then when it comes to this 10 small fixes, if you're not going to elaborate on that, just whatever. That sounds like a great fix. And then the caves, yeah. And then the wall for the dome, yeah, that's something I want. Everything else, I need to know what you're working on. You're at 90% usage. I'm pretty sure you got plenty of usage to do these. Just make sure that you do them well and do them good and stuff like that. You know, just make it really good. And also, eventually, I'd like it if you can add a third rifle, and this is going to be like your rifle. It's going to be like your marksman. It should do about the same damage as your handgun, and or maybe a little more. I'm not sure. It's not like a powerhouse or anything, but aiming zooms in a long ways. I think zooms in like 3 times, and it gives you a dot to aim with. Maybe like a tiny circle, but I'm thinking just dot, like pistol. And pretty much, it can hit things from a mile away, pretty much as far as you can see. And that's where your night vision and stuff like that really come in handy. And its magazine should hold like 5. And if you can add that to the game really well right now, absolutely do that. So just let me know what the next update's going to look like, how long it's going to take, etc.
+
+**457.** (Jan 1, morning Central)
+
+> the small glitch, whenever, or not a small glitch, but it's a small thing to be fixed. Whenever you have a map open, and something like that, and then you click to open your phone, there should be more of a delay. Instead, your phone pulls up instantly, and then the map goes away. It's like you can see your 3 hands at one point, or it feels like that. So, it should put away whatever, and then pull up the phone. It doesn't need to be instantaneous. You also need to, like, explain what the friends change is. And then, when you're in settings and stuff, I do like the idea of letting the person pick whether they're right or left-handed. Right should be default, but left-handed flips everything. And they can keep going and doing everything except left-handedly.
+
+**458.** (Jan 1, 9:55 AM Central)
+
+> Time and sfuff?
+
+**459.** (Jan 1, morning Central)
+
+> Can you update thigns as the are done?
+
+**460.** (Jan 1, 10:10 AM Central)
+
+> when you get to the edge of the world, like, the wall shouldn't really be doing anything. But, like, up or coming out of the wall should be like rain. So, like, rain and blizzard and fog and stuff should be universally everywhere. But you should be able to see the dome, like, doing stuff, or I don't know. I don't know what to explain, because it's pretty much, there shouldn't be like a area around the dome where it doesn't do anything. At the base, you don't really have rain coming out of it sideways or anything, so it's going to be pretty normal. But at the same time, there shouldn't really necessarily be a gap of weather. So if it's clear, you can see through it. If it's raining, maybe it's raining and stuff. You probably can still see through it, but, you know, it's raining. If there's fog, then you're still probably going to be able to see through it, because the fog doesn't exist on the other side of the wall or on the dome. So, like, no matter what, you should be able to pretty much see through it. I'm not seeing any situation that would stop it. I'm just saying make sure it's consistent, and get these up there or out there as soon as you can with good testing and quality assurance.
+
+**461.** (Jan 1, morning)
+
+> Well, I don't know if that's a glitch. Like, the dome itself needs to be what has the clouds and has the stuff, but it doesn't need to be, like, on the surface or something. So, I don't know if that's an issue. Maybe. I'm not sure. And the other thing is, when you fly way up high or whatever, the world below you just kind of shrinks to a black circle. And it's like, it should be realistic.
+
+**462.** (Jan 1, morning)
+
+> whatever the land gets drawn as, it should kind of be like an equal thing, and when you look out, you don't see a disc underneath you where the ground ends. You see, like, just black, because there's also the wall and stuff. It's just realistic. You don't need to draw detail or anything. But it's realism that counts. Realism in pretty much every angle. I don't really care what you do with the dome. One thing I will say is the pretty colors you get when you walk to the edge of the world, they should always be there and not just come into view whenever you get within a certain distance or something, because seeing them actually literally coming to existence when you've been close is kind of weird. And one thing I'd do is make it where it's kind of everywhere, like that beauty and stuff is everywhere beyond the dome, and you just don't see it until you get closer. But it's not like you get really close and then all of a sudden it pops into existence. That's a little pointless. And make sure the moon actually moves during the night, if the night is on time. If there's a time limit for the night, then the moon should move and then the sun should actually come up. And those should be way outside the dome or look like that. And then make sure that everything just works really good. I just want consistency. I don't even have to care what you do. I just want consistency and something beautiful, so that whenever you're playing, you have a normal game. But then if you explore to the edge, you have a consistent end for the world. And yes, it's a flat world, but it is what it is. And it's consistent and beautiful.

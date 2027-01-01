@@ -24,19 +24,21 @@ const RSK_PAL = [
 const RSK_GL = `uniform mat4 uIV;uniform vec3 uCam;uniform float uT,uLip,uTurn;uniform sampler2D uNo;uniform vec4 uSd;
 vec3 rayOf(vec2 p){vec4 a=uIV*vec4(p*2.-1.,1.,1.);return normalize(a.xyz/a.w-uCam);}
 vec2 spin(vec2 p){float c=cos(uTurn),s=sin(uTurn);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
-/* the whole lower half of the sky laid flat: 0 straight down, 1 at the horizon; no seam anywhere */
-vec2 flatD(vec3 d){return spin(d.xz)/(1.-min(d.y,.9));}
+/* through the glass of the dome (21e) the same sky goes on overhead: how clear the glass is where this ray meets it. All of it close to you, nothing further along */
+uniform vec4 uDo;uniform float uFgD;float seeW(vec3 d){if(uDo.w<=0.)return 0.;vec3 k=vec3(1./uDo.x,1./uDo.y,1./uDo.x),a=(uCam-vec3(0.,uDo.z,0.))*k,b=d*k;float A=dot(b,b),B=dot(a,b),C=min(dot(a,a)-1.,-1e-5),t=-C/max(B+sqrt(B*B-A*C),1e-6);/* it is always out there: the more air lies between, the less of it comes through (owner message 462) */float u=1.-clamp((t-${DOME.clr[1]}.)/${DOME.clr[0] - DOME.clr[1]}.,0.,1.);return u*u*u*exp(-max(t-${DOME.clr[1]}.,0.)*uFgD);}
+/* each half of the sky laid flat: 0 straight down or up, 1 at the horizon; no seam anywhere */
+vec2 flatD(vec3 d){return spin(d.xz)/(1.+abs(d.y))+vec2(.37,.61)*smoothstep(0.,.35,d.y);}
 /* across the galaxy: 0 along its middle */
 float across(vec3 d,vec2 q){vec2 h=normalize(spin(d.xz)+1e-5);float w=texture(uNo,q*.37+uSd.zw).r-.5;
- return (d.y+.43+.10*h.x+.05*sin(h.y*2.+uSd.x*6.)+w*.34)/.15;}
+ return ((d.y>0.?.60-d.y+.22*h.y:d.y+.43+.10*h.x)+.05*sin(h.y*2.+uSd.x*6.)+w*.34)/.15;}
 `;
 const RSK_SOFT = `in vec2 v;out vec4 o;uniform vec3 uPa[5];uniform float uN;uniform sampler2D uD;${RSK_GL}${RIM_LINE_GL}
-void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
+void main(){vec3 d=rayOf(v);float w_=seeW(d);if(d.y>.12&&w_<=.002){o=vec4(0.,0.,0.,1.);return;}
  /* nothing to do where the land itself stands in front, and a little way round (RSK_OVER looks a few pixels about) */
  float dc=texture(uD,v).r;if(dc<1.){vec2 e=3./vec2(textureSize(uD,0))*2.;
   if(max(max(texture(uD,v+e).r,texture(uD,v-e).r),max(texture(uD,v+vec2(e.x,-e.y)).r,texture(uD,v+vec2(-e.x,e.y)).r))<1.){
    vec4 a=uIV*vec4(v*2.-1.,dc*2.-1.,1.);if(rimPast(a.xz/a.w)<-1.){o=vec4(0.,0.,0.,1.);return;}}}
- vec2 q=flatD(d);float dn=max(-d.y,0.);
+ vec2 q=flatD(d);float dn=d.y>0.?d.y*w_:-d.y;
  float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  /* --- the far clouds of colour: noise folded through itself, so they billow and trail --- */
  vec2 dr=vec2(uT*.00035,-uT*.00022);
@@ -89,7 +91,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
  /* deeper darks, richer lights */
  c*=mix(.95,1.75,smoothstep(.008,.085,dot(c,vec3(.33,.45,.22))));
  o=vec4(c,tr);}`;
-const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi,uGn;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP,uLp;uniform vec3 uPa[5];${RSK_GL}${RIM_LINE_GL}
+const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi,uGn,uLow;uniform vec3 uMD;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP,uLp;uniform vec3 uPa[5];${RSK_GL}${RIM_LINE_GL}
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 vec3 tint(float t){return t<.22?vec3(1.,.66,.46):t<.45?vec3(1.,.88,.72):t<.78?vec3(.80,.89,1.):vec3(.60,.72,1.);}
 /* stars at no distance: one to a cell of a grid round your eyes */
@@ -102,7 +104,7 @@ vec3 hung(vec3 d,float dp,float cell,float dn){if(d.y>-.05)return vec3(0);float 
  vec2 e=(fract(q)-j)*cell;/* measured across the line of sight, so they stay round */vec2 l=normalize(d.xz);float al=dot(e,l)*-d.y,ac=dot(e,vec2(-l.y,l.x));float r=length(vec2(al,ac))/t,s=uPx.y*1.15;
  float b=pow(hs(vec3(c,5.7)),4.)*2.6+.25;b*=.65+.35*sin(uT*(.5+1.5*h/dn)+h*90.);
  return tint(hs(vec3(c,1.3)))*b*(exp(-r*r/(s*s))+.035*exp(-r/(s*3.2)))*smoothstep(.05,.2,-d.y)*smoothstep(1500.,300.,t);}
-void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
+void main(){vec3 d=rayOf(v);float w=seeW(d);if(d.y>.12&&w<=.003)discard;
  /* how much of this pixel is empty: from the depth, softened over the edge of the rock */
  float dc=texture(uD,v).r,em=0.;
  em=(step(1.,texture(uD,v+vec2(uPx.x,0.)*.75).r)+step(1.,texture(uD,v-vec2(uPx.x,0.)*.75).r)+step(1.,texture(uD,v+vec2(0.,uPx.y)*.75).r)+step(1.,texture(uD,v-vec2(0.,uPx.y)*.75).r))*.125+step(1.,dc)*.5;
@@ -113,9 +115,9 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  /* a small blur: the half-size picture is dithered */vec2 so=.8/vec2(textureSize(uS,0));vec4 s=(texture(uS,v+so)+texture(uS,v-so)+texture(uS,v+vec2(so.x,-so.y))+texture(uS,v+vec2(-so.x,so.y)))*.18+(texture(uS,v+vec2(so.x*2.2,0.))+texture(uS,v-vec2(so.x*2.2,0.))+texture(uS,v+vec2(0.,so.y*2.2))+texture(uS,v-vec2(0.,so.y*2.2)))*.07;vec2 q=flatD(d);
  /* the fine grain of the clouds, too small for the half-size picture */vec2 qw=q+(texture(uNo,q*1.3+uSd.zw).rg-.5)*.22;float n1=texture(uNo,qw*2.6+uSd.xy).g,n2=texture(uNo,qw*6.7+uSd.yz).r,n3=texture(uNo,qw*17.+uSd.zw).g;
  float fi=n1*.5+n2*.32+n3*.18,ri=1.-abs(fi-.5)*7.;vec3 c=s.rgb*(1.+(smoothstep(.36,.64,fi)-.5)*.75+max(ri,0.)*.16);float g=across(d,q),bd=exp(-g*g*.8);
- float px=length(fwidth(d));vec3 st=vec3(0);if(d.y<0.){st=far(d,60.,.04,px*1.3)*4.+far(d.zxy,170.,.10+.28*bd,px)*1.7+far(d.yzx,340.,(.14+.60*bd)*uHi,px)*1.5;
+ float px=length(fwidth(d));vec3 st=vec3(0);if(d.y<0.||w>0.){st=far(d,60.,.04,px*1.3)*4.+far(d.zxy,170.,.10+.28*bd,px)*1.7+far(d.yzx,340.,(.14+.60*bd)*uHi,px)*1.5;
  st+=hung(d,70.,26.,.22)*.10+hung(d,170.,30.,.30)*.09;if(uHi>.5)st+=hung(d,360.,38.,.4)*.08;}
- c+=st*s.a*smoothstep(.0,.11,-d.y);
+ c+=st*s.a*max(smoothstep(.0,.11,-d.y),w*smoothstep(.0,.11,d.y));
  /* a falling star: a bright head and the line it leaves, going down and away */
  if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
   float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-P2((x-hd)/(px*2.)));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
@@ -126,29 +128,35 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  float up=d.y-hw*.17;ab=smoothstep(-.035,.045,up);vec3 gl=(uPa[1]*.8+uPa[2]*.45+uPa[4]*.18)*.085*exp(-max(up+.02,0.)*30.)*(1.+hw*3.);
  float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-P2((up-.02)*22.));
  hz=gl+uPa[2]*wi*.10;hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);}
- float al=em*uK*smoothstep(.12,.085,d.y);
+ ab*=1.-w;hs_*=1.-w;
+ /* the moon is out there, far behind the glass */if(w>0.&&uMD.y>-.05){float md=acos(min(dot(d,uMD),1.));if(md<.4){vec3 X=normalize(cross(uMD,vec3(0.,1.,0.))),Y=cross(X,uMD);vec2 mq=vec2(dot(d,X),dot(d,Y))/.0225;float mr=length(mq);
+  c+=vec3(.05,.058,.07)*exp(-md*20.)+vec3(.009,.011,.015)*exp(-md*4.5);c=mix(c,vec3(.62,.61,.58)*(.86-.36*smoothstep(.45,.62,texture(uNo,mq*.27+vec2(.81,.67)).r))*sqrt(max(.15,1.-mr*mr*.6)),smoothstep(1.,.985,mr));}}
+ float al=em*uK*max(uLow*smoothstep(.12,.085,d.y),w);
  o=vec4((mix(c,hz,ab)+hs_)*al*uGn,al*(1.-ab));}`;
 
 
 /* ---- per frame ---- */
 /* how much of it your eyes have taken in. It needs YOUR view at the very edge (or that of whoever you are watching):
-   nothing at 13 m from it, all of it from 9 m on (the dome, 21e, keeps them a few metres in); then it comes over about three seconds, as eyes do */
+   it grows over some two hundred metres, by where you are and nothing else (owner message 462) */
+/* how much a foggy or a rainy night holds back of it, a metre */
+const rimThick = () => { const W = wxAt(); return .035 * smooth(.3, 1, W.f) + .004 * W.r + .012 * (W.sn || 0) };
 function rimSkySee(S, cam) {
   const dt = RSK.t == null ? 0 : clamp(S.time - RSK.t, 0, .1); RSK.t = S.time;
-  let g = 0;
+  let g = 0, up = 0, lo = 0;
   if (G.phase == 'play' && S.me && S.me.pos) {
     const ec = rimDist(cam[0], cam[2]);
     /* a camera over the shoulder stands a few metres behind (the creature's further): then it is where they stand that counts */
-    if (ec > -20) g = smooth(-13, -9, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
+    if (ec > -50 && cam[1] - rimH(cam[0], cam[2]) < 40) lo = smooth(-44, -9, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
+    /* and wherever the glass of the dome is near, at any height, you see through it (owner messages 452, 453) */
+    const gap = domeGap(cam); RSK.gap = gap; if (gap < DOME.clr[0]) { g = 1; up = smooth(30, 12, gap) }
     g *= smooth(.45, .9, env.dk);                        /* it goes out with the dawn */
     g *= 1 - clamp(max(S.post.sense || 0, S.post.echo || 0)); /* heat and sound sight see what they always saw */
     if (S.post.th) g *= 1 - S.post.th;
     if (S.post.nv) g *= .35;                             /* night glasses would only glare */
   }
-  RSK.q = clamp(RSK.q + (g > .01 ? dt / 3 : -dt / .8));
-  if (RSK.force) RSK.q = g > 0 ? 1 : 0;                  /* tests: do not wait for the eyes */
-  RSK.k = g * smooth(0, 1, RSK.q);
-  RSK.seen = RSK.k > .75 ? RSK.seen + dt : RSK.k > 0 ? RSK.seen : 0;
+  RSK.k = g; RSK.low = lo; RSK.kl = g * lo;   // (what you see of it depends on where you are and on nothing else: no delay, no line you cross. kl: its light on the rock and the people at the edge)
+  const nr = g * max(lo * lo, up); RSK.q = clamp(RSK.q + clamp(nr - RSK.q, -dt / .8, dt / 1.6)); if (RSK.force) RSK.q = nr;   // (its sound)
+  RSK.seen = nr > .6 ? RSK.seen + dt : nr > 0 ? RSK.seen : 0;
   return RSK.k;
 }
 /* tonight's: drawn from the seed */
@@ -168,7 +176,7 @@ function rimSkyWarm() {
 /* its light on the people and the rock at the edge (LIT, 30-render: edgeLit): two of the night's colours, breathing slowly.
    Off (0) everywhere else, so nothing gives the edge away from the woods */
 function rimSkyLight(LU, S) {
-  const cam = LU.uCam, k = rimSkySee(S, cam); rimUniforms(LU, cam); RSK.LU = LU; LU.uEdg = [0, 0];
+  const cam = LU.uCam; rimSkySee(S, cam); const k = RSK.kl; rimUniforms(LU, cam); RSK.LU = LU; LU.uEdg = [0, 0];
   if (S.warm) rimSkyWarm();
   if (k <= 0) return;
   rimSkyNight();
@@ -187,11 +195,11 @@ function rimSkyStar(cam) {
 }
 /* the passes: after the scene is put together (30-render), into its picture R.f2. Skipped entirely at 0 */
 function rimSkyPass(S, R, SU, cam) {
-  const k = RSK.k; rimSkySound(k, S.time);
+  const k = RSK.k; rimSkySound(RSK.q, S.time);
   if (k <= .001) return;
   rimSkyWarm();
   const low = Q === QUAL.low, b = R.bl[low ? 1 : 0];
-  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: low ? 13 : Q === QUAL.med ? 17 : 26, uK: k, uHi: low ? 0 : 1, uGn: rimGain(), uPx: [1 / R.w, 1 / R.h] };
+  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: (n => RSK.gap > 70 ? ceil(n * .55) : n)(low ? 13 : Q === QUAL.med ? 17 : 26)/* faint from afar: fewer looks */, uFgD: rimThick(), uK: k, uHi: low ? 0 : 1, uGn: rimGain(), uPx: [1 / R.w, 1 / R.h], uDo: domeU(cam, DOME.clr[0], 1), uLow: RSK.low, uMD: SU.uMD };
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, { ...U, uD: T(R.d, 4), uRimL: T(rimLineTex(), 15) });
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h);

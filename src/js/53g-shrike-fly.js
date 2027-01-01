@@ -118,15 +118,23 @@ function flyGo(m, dt, down) {
     { const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e; if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
     const s = flyFloor(m.pos); if (m.pos[1] <= s + .04) { m.pos[1] = s; r.floor = 1; if (m.vel[1] < 0) { r.v = -m.vel[1]; m.vel[1] = 0 } if (down) break }
   }
-  domeBody(m);   // (it slides along the dome: 21e; clear glass is no trunk, it does not knock it out of the air)
+  { const v = domeBody(m); if (v) { r.bang = max(r.bang, v); r.hit = r.glass = 1 } }   // (the dome, 21e: brushed it slides along it, flown into it is as hard as any wall: owner message 452)
   m.ground = false; return r;
 }
 /* flown into a tree or a wall at speed (owner message 400): its wings fold, it is thrown back and falls, over and over, to the ground,
    and the fall hurts as well (fallHurt below). v: how fast */
 function flyCrash(m, v, v0) {
   const w = wingOf(m); if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == m.vic), 'free'); m.life = max(1, m.life - m.maxLife * clamp((v - 4) * .022, 0, .3)); m.anim = null; m.qAtk = 0; m.cd = .5; m.blood = min(1, (m.blood || 0) + .1);
-  m.vel = [m.vel[0] * .4 - v0[0] * .18, min(1.5, m.vel[1] * .4), m.vel[2] * .4 - v0[2] * .18]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; m.flT = 0; shrikeSet(m, {air: 0, dive: 0, at: null, perch: 0, ld: 0, fl: 0, stun: 0, hit: 1});
+  m.vel = [m.vel[0] * .4 - v0[0] * .18, min(1.5, m.vel[1] * .4), m.vel[2] * .4 - v0[2] * .18]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; m.flT = 0; shrikeSet(m, {air: 0, dive: 0, at: null, perch: 0, ld: 0, fl: 0, stun: 0, hit: 1}); w.try = 0; w.own = 1;
   const p = add(m.pos, [0, 1.2, 0]); emit('snd', {n: 'crackb', p, v: 1}); emit('snd', {n: 'rustle', p, v: 1}); emit('snd', {n: 'mdown', p: m.pos, id: m.id});
+}
+/* Falling it can still catch itself (owner message 452): every press of its wings (or Jump) beats them once, that brakes the fall a little, and the more often
+   the likelier they take hold of the air again. From high up that is nearly always soon enough, low over the ground seldom. Shot or struck down, it is half as likely */
+function flyCatch(m, I, dt) {
+  const w = wingOf(m), F = MTYPES[3].fly, hi = m.pos[1] - flyFloor(m.pos); if (!w.hit || m.ground || m.state != 'ok' || w.t < .4 || hi < 1.6 || flyRoofed(m.pos)) return false;
+  if (!(m.ai ? w.own && random() < dt * 2 : I.q || I.jump) || w.tryT > G.t) return false; w.tryT = G.t + .15; w.try = (w.try || 0) + 1; m.vel[1] *= .86; m.vel[0] *= .96; m.vel[2] *= .96; emit('snd', {n: 'shflap', p: m.pos, v: .8, id: m.id});
+  if (random() > min(.4, .01 + .018 * w.try) * (w.own ? 1 : .5)) return false;
+  w.try = 0; w.k = .45; shrikeSet(m, {hit: 0, air: 1}); m.anim = null; m.cd = .4; m.vel[1] = max(m.vel[1], -5); m.flT = .8; m.qFly = 0; return true;
 }
 const flyBang = r => { const [a, b] = MTYPES[3].fly.crash; return r.bang > a ? r.bang : r.leaf > b ? r.leaf : 0 };
 /* its body goes where it looks, on the spot or on its way */
@@ -206,6 +214,7 @@ function perchStep(m, I, dt) {
   if (w.perch && w.perch != 2 && m.state == 'ok') return perchStep(m, I, dt);
   if (w.stun) { w.left = (w.left > 0 ? w.left : max(dt, MTYPES[3].fly.miss - w.t)) - dt;/* (the second: a page that has just taken over the night) */ if (w.left <= 0 || m.state != 'ok') shrikeSet(m, {stun: 0, left: 0}) }
   if (w.hit && (m.wsw || m.state == 'down')) shrikeSet(m, {hit: 0});
+  if (flyCatch(m, I, dt)) return airStep(m, {...I, q: 0, jump: 0}, dt);
   const idle = w.stun || w.hit;
   if (I.q && !idle && !monAsleep() && !flyNo(m)) { flyOff(m); return airStep(m, {...I, q: 0}, dt) }
   /* on foot as any of them; a long fall it brakes with its wings, and it comes down on whoever is there */
@@ -229,7 +238,7 @@ function perchStep(m, I, dt) {
   if (!up) return; if (!alive(m)) { shrikeSet(m, {air: 0, dive: 0, perch: 0, ld: 0}); return }
   if (d < MTYPES[3].fly.struck && m.pain < MTYPES[3].fly.struck * 1.6 && m.state != 'down') return;
   if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == v), 'free'); if (m.state == 'down') setState(m, 'ok');
-  m.anim = null; m.pain = 0; m.vel = [m.vel[0] * .5, min(-1, m.vel[1] * .4), m.vel[2] * .5]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; shrikeSet(m, {air: 0, dive: 0, perch: 0, ld: 0, stun: 0, hit: 1}); emit('snd', {n: 'mdown', p: m.pos, id: m.id});
+  m.anim = null; m.pain = 0; m.vel = [m.vel[0] * .5, min(-1, m.vel[1] * .4), m.vel[2] * .5]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; shrikeSet(m, {air: 0, dive: 0, perch: 0, ld: 0, stun: 0, hit: 1}); w.try = w.own = 0; emit('snd', {n: 'mdown', p: m.pos, id: m.id});
 } }
 
 /* ---------- its own player's page moves it the same way before the host has said so (72-netsync) ---------- */

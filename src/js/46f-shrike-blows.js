@@ -73,7 +73,7 @@ function airBlows(m, I, dt) {
     if (I.grab) {
       const H = I.on != null ? G.ents.find(x => x.id == I.on) : airTarget(m, 7.5); m.anim = {n: 'grab', t: 0, len: 1, tg: H ? H.id : null, rt: 0, low: H && lowBody(H) ? 1 : 0, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : aimYaw(m)}; m.cd = .5; emit('snd', {n: 'mswing', p: m.pos, id: m.id, v: .8});
     } else if (I.atk || m.qAtk) {
-      m.qAtk = 0; const n = airTarget(m, 3), h = m.pos[1] - flyFloor(m.pos), D = !n && h >= MTYPES[3].fly.crush[0] || I.on != null && h >= MTYPES[3].fly.crush[0]; if (D && diveAt(m, I)) return; monSwipe(m); if (n) m.anim.tg = n.id;
+      m.qAtk = 0; const n = airTarget(m, 3), h = m.pos[1] - flyFloor(m.pos), D = !n && h >= MTYPES[3].fly.crush[0] || I.on != null && h >= MTYPES[3].fly.crush[0]; if (D && !domeFront(m, 3.6) && diveAt(m, I)) return; monSwipe(m); if (n) m.anim.tg = n.id;
     }
   }
   monCombatStep(m, flyIdle(I), dt);

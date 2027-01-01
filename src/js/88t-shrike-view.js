@@ -1,6 +1,6 @@
 /* ===== Playing the Shrike (53g-shrike-fly, docs/work/shrike.md): its view, its controls and the few words it is told ===== */
 IC.wings = '<path d="M12 9.600C10 6.900 6.600 5.100 2 5.200c1.300 1.500 1.700 3 1.500 4.800 1.500-.2 2.500.3 3 1.500 1.400-.4 2.600 0 3.300 1.200L12 19l2.200-6.300c.7-1.200 1.900-1.600 3.300-1.200.5-1.200 1.500-1.700 3-1.500-.2-1.800.2-3.300 1.500-4.800-4.600-.1-8 1.700-10 4.400z"/>';
-const flying = e => !!e && isShrike(e) && e.state != 'dead' && !!wingOf(e).air, flyMine = () => { const m = G.me; return !!m && isShrike(m) && monSightOn(m) };
+const flying = e => !!e && isShrike(e) && e.state != 'dead' && !!wingOf(e).air, falling = e => !!e && isShrike(e) && alive(e) && !!wingOf(e).hit && !e.ground && e.state == 'ok', flyMine = () => { const m = G.me; return !!m && isShrike(m) && monSightOn(m) };
 /* the camera hangs on it a little softer in the air: it never jolts where it stops, and it stays out of the leaves it is in */
 { const f = camFor; camFor = (e, dt) => {
   if (!isShrike(e)) return f(e, dt);
@@ -35,6 +35,7 @@ function shrikeTell(me, I) {
 const SHP = {t: 0, s: ''};
 function shrikeSay(me) {
   const w1 = (k, w) => TOUCH ? '~' + w : '#' + k + '|' + w, lit = v => { if (TB.use) TB.use.classList.toggle('can', v == 'd'); if (TB.throw) TB.throw.classList.toggle('can', v == 'g') };   // (on touch the button for it is lit, and there is only the word)
+  if (falling(me)) { lit('d'); return w1(bindLbl('sight'), 'Beat your wings, again and again') }
   if (!flying(me)) return ''; if (me.state == 'hold') { lit('g'); return w1(jobLbl('slam'), 'Let go of them') }
   if (T0 > SHP.t) { SHP.t = T0 + .12; const was = me.at, ao = me.aimO; if (CAMV.pos && CAMV.D) { me.at = aimUnder(me).p; me.aimO = [...CAMV.pos] } const w = wingOf(me); SHP.s = w.dive || me.anim ? '' : airTarget(me, 7) ? 'g' : diveAim(me) ? 'd' : ''; me.at = was; me.aimO = ao }
   lit(SHP.s); return SHP.s == 'g' ? w1(bindLbl('grab'), 'Snatch them up') : SHP.s == 'd' ? w1(jobLbl('claw'), 'Dive at them') : '';

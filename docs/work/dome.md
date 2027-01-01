@@ -1,9 +1,14 @@
 # The dome over the world (owner messages 447 to 449)
 - `21e-dome.js`. The line it stands on (`domeLine`): the lip of the world (21c) less the deepest notch near by, smoothed, so it always stands on rock. Everybody has the same one; nothing goes over the wire.
 - `domeS(p)` 1 on the glass; `domeGap(p)` metres to it; `domeKeep` puts something back inside; `domeBody` also takes the speed toward it. Called from moveBody, flyMove, worldFall, the ragdoll's particles, loose items and the camera.
-- Look: `DOM_FS`, drawn over the finished picture only when the camera is near (62 m on the ground, 260 m high up). Colors from the night's own palette (31e). Ripples: `domeHit`, the last four. Cost: nothing at all anywhere else.
+- Look: `DOM_FS`, drawn over the finished picture only when the camera is within `DOME.see` (60 m), at every height the same. The mesh is worked out in the vertex shader from a 1024x2 texture (`domeMesh`), within 3 cm of the real glass everywhere (big flat pieces used to lie up to 26 m inside it). Drawn in tiles, near ones only.
+- Seeing through (452, 453, 462): `seeW` in 31e-rim-sky. The night's colored sky is always out there, in every direction; how much of it comes through depends only on how far the glass is that way (`DOME.clr`: nothing from 250 m, all from 6 m) and on fog, rain and snow in between (`rimThick`). No timer, no line that is crossed. `RSK.q` is only its sound. No rain or snow outside (`domeU`).
+- From the air (461, 462): 34f-from-the-air. `FLND.k` 0..1 with the height over the ground: the dark gives way, the haze is a layer on the ground (CMF `uUp`), all trees of the world are drawn as small pictures that lean away from a steep look, and the far land and what lies past its edge go into the same haze, so no edge shows. Trees are looked up 1.6-2.5 ms a frame, the first time somebody is up. Pictures: shots-dome part=down and part=come, shots-air (cost).
+- Bodies: `domeMid`, `domeR` (how far it reaches toward the glass: beak, wings), `domeBody` gives back how fast it came at it. For claws, arms and whoever is held the glass is a wall (`domeCross` in 46c wallHit). `domeCam` in 85 draw is the last word on where the camera is.
+- The Shrike: faster than fly.crash into it and it falls; `flyCatch` (53g) lets it catch itself by beating its wings.
+- Ripples: `domeHit`, the last six. Joints that strike it, blows in front of it (`domeBlows`), shots, things, crashes.
 - Sky (31-sky `dmap`): from 70 m up the stars and clouds turn into a picture on the dome; the moon and sun do not (they are far outside). On the ground nothing changed.
-- Helicopter: `domeGate`, `domeHeli`. What is past the glass is cut away (uCut in 54i).
+- Helicopter: `domeGate` is the nearest place of the glass, whichever way it flies; `domeHeli`: past the glass it is dithered away between 16 and 140 m (54i), its lights, rotors and sound with it.
 - Trees: none so near that it would touch the glass even if it fell that way (20-world treeAt); none lean over the edge any more.
 - No crack (the owner took that back). Achievement `e_dome`; `d_rim` and `x_leap` are gone.
 - Tests: test-dome (parts). Pictures: shots-dome.

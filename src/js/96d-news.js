@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01f', date: '2027-01-01', title: 'The dome, much better', items: [
+    'The glass is the same everywhere now, from the ground to the very top. The sky beyond it is always there: from deep in the woods you only see the night, and the closer you come, the more of it shines through, whatever the weather.',
+    'From high up you look down on the whole land by moonlight: woods, clearings, water and roads, until it is lost in the haze.',
+    'You stop right at the glass. Nobody, no wing, no claw and no camera goes into it or through it.',
+    'The Shrike can hang at it with its beak to the glass. If it smacks into it, it falls.',
+    'Falling, the Shrike can catch itself again: beat your wings, again and again. The more often, the better the chance.',
+    'Every blow, every shot and every crash rings through the glass, the harder the wider.',
+    'The helicopter drifts through anywhere, and you see it grow dim on the other side.'
+  ]},
   {id: '2027-01-01e', date: '2027-01-01', title: 'A dome over the world', items: [
     'A dome of clear glass stands over the whole world. It starts at the edge and rises more than six hundred metres in the middle.',
     'From the woods you cannot see it. Walk up to the edge and it is there: colors run through it, small stars sit in it, and the sky beyond shows through.',
