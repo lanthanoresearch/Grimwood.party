@@ -42,6 +42,7 @@ function palePow(m, A, h, K, d) {
   if (A.mode == 'bait' || A.mode == 'lure') return false;
   const mv = K.q > 0 && G.t - K.t < 1.5 && hypot(K.v[0], K.v[2]) > .6;
   if (A.mode == 'strike') return !paleLost(m, h, K) && (mv || d > 12);
+  if (A.why == 'search' && (r => r && HOUSE[r.t])(structAt(m.pos[0], m.pos[2]))) return false;   // (between four walls it opens its eyes: nobody who sits still in there makes a sound)
   return mv && d < 45 || K.q < 2 && d > 7 && d < 90 && r01() < .85;
 }
 /* what the AI's senses make of h: eyes, or the sight that is no sight; for a moment after a click at will both */

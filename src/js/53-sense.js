@@ -184,6 +184,7 @@ function monSearch(m, A, I, h, K, press) {
     for (const b of G.blood) if (dist2(b.p, c) < r && b.r > .2 && !(b.ws > .6)/* washed away by the rain */) L.push([...b.p]);
     for (const q of LAMPS()) if (hypot(q.x - c[0], q.z - c[2]) < r + 12) { const [x, z] = toW(q, 0, 4); L.push([x, q.h, z]) }
     for (const q of PLIGHTS) if (hypot(q.x - c[0], q.z - c[2]) < r + 12) { const a = r01() * TAU; L.push([q.x + sin(a) * 4, q.y, q.z + cos(a) * 4]) }
+    for (const q of wayHouses(m, c, r + 8)) if (!(A.looked || []).slice(-25).some(o => dist2(o, q) < 6)) L.push(q);   // (and indoors: 50e)
     /* hiding places: the most cover among a handful of spots round the centre */
     const H = [];
     for (let k = 0; k < 18; k++) {
@@ -209,8 +210,11 @@ function monSearch(m, A, I, h, K, press) {
   A.why = 'search';
   const D = dist2(P, m.pos);
   if (D > 2.5 && !(A.nogo > G.t - .1)) {
-    go(m, I, P, D > temper('run', m) || press > .6 && D > 12, 2);
-    I.crouch = D < 20 ? 1 : 0;
+    /* nothing heard or seen of anybody for a while: no creeping about a place where nobody is for a minute on end (it did, at a metre a
+       second, with everybody seventy metres off); it lopes from one place to the next and is heard doing it */
+    const cold = !(G.t - (K.lt ?? -99) < 22) && hardOf(m) > 0;
+    go(m, I, P, D > temper('run', m) || (press > .6 || cold) && D > 12, 2);
+    I.crouch = D < (cold ? 7 : 20) ? 1 : 0;
     /* looks ahead and to the sides as it goes */
     A.wy = atan2(I.mx, I.mz) + sin(A.mt * .9 + A.idx) * .7; A.wp = -.05;
     S.w0 = null;

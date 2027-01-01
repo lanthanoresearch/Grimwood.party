@@ -281,7 +281,7 @@ function mullAgain(m, A, H, set, dt) {
   const M = A.mum; if (!M || !M.length || A.mode != 'prowl' || G.t - m.hitT < 12 || (A.muk || 0) > G.t) return false; A.muk = G.t + 1.5;
   const i = M.findIndex(q => q.t < G.t); if (i < 0) return false; const q = M[i];
   if (G.t - q.t > 90) { M.splice(i, 1); return false }
-  if (dist2(q.p, m.pos) > 75 || H.some(o => { const K = A.know.get(o.id); return K && K.q > 0 && G.t - K.t < 5 && dist(o.pos, m.pos) < 45 })) return false;
+  if (dist2(q.p, m.pos) > 75 || H.some(o => { const K = A.know.get(o.id); return K && K.q > 0 && G.t - K.t < 5 && dist(o.pos, m.pos) < (A.rest > 0 ? 45 : 110) })) return false;/* (rested, it does not turn its back on somebody living for a body it has looked at already) */
   mullStart(m, A, q.h, 1, q.sum, q.p); M.splice(i, 1); M.push({...q, t: 1e9}); return true;
 }
 /* nobody left alive to go after (for good, or until somebody comes back): it is at the last of them as it was at the others, then off */

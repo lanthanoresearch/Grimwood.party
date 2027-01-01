@@ -14,7 +14,9 @@ its body, without its outline sight, tiring wings and heartbeats: those are drop
   and more is death. The last .6 s it can no longer turn: who runs flat out then gets away, and it lies helpless 1.6 s. Jumping down from a tree or a leap counts the same way: that is all it has without its power.
 - **Snatch**: Grab in the air swoops up to 7.5 m and takes somebody off the ground: at most 8 m up, 7 s, slow. Attack, Grab, Drop or Throw lets go; the fall does the rest (`dropped`). They fight free as from any grab.
 - **Struck down**: one blow of 50, or enough pain in a short time, and it drops like a stone and lies 1.7 s.
-- **Its mind** (53h): circles, sits on tree tops and listens, goes for who stands in the open and alone, from as high as `SKA.high`; waits outside a roof or trees, then somebody else, or on foot; goes off when hurt.
+- **Its mind** (53h): circles, sits on tree tops and listens, goes for who stands in the open and alone, from as high as `SKA.high`; waits outside a roof or trees (the harder, the shorter: `SKA.wait`), then somebody else, or on foot; goes off when hurt.
+  It looks ahead a second and a bit (`skyWay`) and goes round, over or slower, so it does not lose its wings on a tree (message 400); it falls on nobody through a crown (`skyFall`) and picks the side from which the
+  sky over them is open (`skySide`). Nobody seen for `SKA.blind` seconds: it comes down and looks on foot, in the nearest house first. Whole nights: mon-ai.md.
 - **People** (53h): hear its wings (22 m gliding, 52 m climbing; 12 m in the fall; nothing when it sits), get under a tree or a roof and wait there, shoot at it, jump aside.
   Up on a tower, a stand or a silo when it comes: down again by the way they came (under a roof up there they stay), no jumping aside and no running for a tree over the edge, and nobody goes up a ladder to get
   away from it. It falls on them and snatches them up there and off the ladder too. In the Hunt nobody with empty guns stands under the tree it sits on; it does not sit there for ever either.
