@@ -1,15 +1,16 @@
 /* ===== The real recordings =====
    assets/audio/*.mp3, cut and levelled by scripts/audio/bake.py (public domain; who made them: assets/CREDITS.md). They are
-   fetched one after the other once sound is on, the voices first. Until a group is there, or if it never comes, the lab's
+   fetched once sound is on, a few at a time, what is heard first at the front: voices, steps, the wood and its weather. Until a group is there, or if it never comes, the lab's
    own sound plays: nothing waits for them. What only a winter night needs comes with the first one (labStart(1)), a
    monster's own voice with the first night that has one of its kind (auRecMon): those come before the rest. The browser
    decodes them off the main thread; clips are pieces of one long buffer, never copied. What a recording replaces is let go again. */
-const AU_RECORDER = { on: 0, i: -1, order: ['men', 'women', 'steps', 'beast', 'things', 'gear', 'water', 'wild', 'more', 'woods', 'music'] };
+const AU_RECORDER = { on: 0, i: -1, order: ['steps', 'woods', 'men', 'women', 'field', 'beast', 'things', 'gear', 'water', 'wild', 'more', 'music'] };
 async function auRecStart() {
   if (AU_RECORDER.on || AU.offline || window.__noRec) return; AU_RECORDER.on = 1;
   /* on a connection that is paid by the megabyte the lab's sounds stay */
   if (navigator.connection && navigator.connection.saveData) return;
-  for (const R = AU_RECORDER; ++R.i < R.order.length;) await auRecTry(R.order[R.i]);   // (what is wanted meanwhile comes next)
+  const R = AU_RECORDER, one = async () => { while (R.i + 1 < R.order.length) await auRecTry(R.order[++R.i]) };   // (what is wanted meanwhile comes next)
+  await Promise.all(Array.from({length: auLow() ? 2 : 3}, one));
   AU_RECORDER.on = 2;
 }
 async function auRecTry(g) {
@@ -17,8 +18,8 @@ async function auRecTry(g) {
 }
 function auRecWant(g) { const R = AU_RECORDER; if (R.order.includes(g)) return; R.order.splice(R.i + 1, 0, g); if (R.on == 2) { R.i++; auRecTry(g) } }
 /* the kinds of monster in this night, by their number (39b); the Beast's is always there */
-const AU_MONREC = [, 'pale', 'skin'];
-function auRecMon() { for (const e of G.ents || []) if (e.mon && AU_MONREC[e.mtype]) auRecWant(AU_MONREC[e.mtype]) }
+const AU_MONREC = [, ['pale'], ['skin', 'calls'], ['shrike']];
+function auRecMon() { for (const e of G.ents || []) if (e.mon && AU_MONREC[e.mtype]) AU_MONREC[e.mtype].forEach(auRecWant) }
 async function auRecLoad(g) {
   const [size, ver, rate, banks] = AU_REC[g], r = await fetch('assets/audio/' + g + '.mp3?v=' + ver); if (!r.ok) throw 0;
   const raw = await r.arrayBuffer(); if (raw.byteLength != size) throw 0;   // cut off on the way

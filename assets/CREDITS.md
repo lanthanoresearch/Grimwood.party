@@ -54,18 +54,18 @@ Real recordings, cut, layered, levelled and packed by `scripts/audio/bake.py` (f
 them are in the public domain (CC0 1.0). The OpenGameArt ones were taken from the CC0 mirrors at
 https://github.com/zuujis-cc0 (`opengameart-sound-effect` and `-4`, `-8` to `-12`, `opengameart-kenney-sound-effect`), whose lists name each author and page;
 the rest from https://github.com/EternityForest/Free-SFX and
-https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
+https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0), and single clips marked CC0 (Freesound) from https://github.com/karolpiczak/ESC-50.
 
 | Recording | By | Page | Used for |
 |---|---|---|---|
 | Female Scream 1 | Nocturnal_Vanguard | https://opengameart.org/content/female-scream-1 | a woman hurt, screaming |
-| answer me! | Nocturnal_Vanguard | https://opengameart.org/content/answer-me-0 | a woman calling |
+| answer me! | Nocturnal_Vanguard | https://opengameart.org/content/answer-me-0 | a woman calling, the Skinwalker's call |
 | Come on, let's run! | Nocturnal_Vanguard | https://opengameart.org/content/come-on-lets-run | a woman calling |
 | Female Hurt Grunts & Groans | Nocturnal_Vanguard | https://opengameart.org/content/female-hurt-grunts-groans | a woman hurt, screaming |
-| Please help somebody! | Nocturnal_Vanguard | https://opengameart.org/content/please-help-somebody | a woman calling |
+| Please help somebody! | Nocturnal_Vanguard | https://opengameart.org/content/please-help-somebody | a woman calling, the Skinwalker's call |
 | Female Distressed No no no | Nocturnal_Vanguard | https://opengameart.org/content/female-distressed-no-no-no | a woman calling |
-| h-Hello? | Nocturnal_Vanguard | https://opengameart.org/content/h-hello | the voice it borrows |
-| Did you hear that? | Nocturnal_Vanguard | https://opengameart.org/content/did-you-hear-that | the voice it borrows |
+| h-Hello? | Nocturnal_Vanguard | https://opengameart.org/content/h-hello | the voice it borrows, the Skinwalker's call |
+| Did you hear that? | Nocturnal_Vanguard | https://opengameart.org/content/did-you-hear-that | the voice it borrows, the Skinwalker's call |
 | Fleshy Bone Break/Snap SFX | Zane Little Music | https://opengameart.org/content/fleshy-bone-breaksnap-sfx | bones, tearing |
 | Ripping Into Meat | Eldritch Grim | https://opengameart.org/content/ripping-into-meat | tearing |
 | Storm Arwen 2022 | Tsorthan Grove | https://opengameart.org/content/storm-arwen-2022 | wind, leaves, gusts |
@@ -82,7 +82,7 @@ https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
 | 25 CC0 mud sfx | rubberduck | https://opengameart.org/content/25-cc0-mud-sfx | mud underfoot |
 | Steps in wood floor | mikeask | https://opengameart.org/content/steps-in-wood-floor | boards underfoot |
 | Crow caw | zeroisnotnull | https://opengameart.org/content/crow-caw | crows |
-| Male Grunt/Yelling sounds | HaelDB | https://opengameart.org/content/male-gruntyelling-sounds | a man hurt, screaming, calling |
+| Male Grunt/Yelling sounds | HaelDB | https://opengameart.org/content/male-gruntyelling-sounds | a man hurt, screaming, calling, the Skinwalker's call |
 | grunts of male death and pain | thebardofblasphemy | https://opengameart.org/content/grunts-male-death-and-pain | a man screaming in pain |
 | "Oh My", "Help me" - Posh English, high pitched | rubenwardy | https://opengameart.org/content/oh-my-help-me-posh-english-high-pitched | the voice it borrows |
 | Different steps on wood, stone, leaves, gravel and mud | TinyWorlds | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | leaves underfoot |
@@ -133,7 +133,6 @@ https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
 | Undead Moans | AntumDeluge | https://opengameart.org/content/undead-moans | the Skinwalker |
 | Zombie moans | Darsycho | https://opengameart.org/content/zombie-moans | the Skinwalker |
 | Ghost Monster Voice Moaning & Growling | qubodup | https://opengameart.org/content/ghost-monster-voice-moaning-growling | the Skinwalker |
-| Rain in the Gutter Loop | Ogrebane | https://opengameart.org/content/rain-gutter-loop | rain on a roof |
 | Flare ignition | qubodup | https://opengameart.org/content/flare-ignition | flares |
 | Simple Fuse Sound | themightyglider | https://opengameart.org/content/simple-fuse-sound | flares |
 | hand digging, dirt leaves crunch | splicesound | https://freesound.org/s/260130/ | what the Skinwalker drags |
@@ -152,3 +151,18 @@ https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
 | One wolf howling (Alaska) | betchkal | https://freesound.org/people/betchkal/sounds/500646/ | howls |
 | Owl hoot | breviceps | https://freesound.org/s/465697/ | owls |
 | Water trickling | kaydinhamby | https://freesound.org/s/381202/ | streams |
+| crow.wav (clip 1-75162-A) | nigelcoop | https://freesound.org/people/nigelcoop/sounds/75162/ | the Shrike |
+| crow 1 (clip 4-188287-A) | pepv | https://freesound.org/people/pepv/sounds/188287/ | the Shrike |
+| crow.wav (clip 4-138344-A) | UncleSigmund | https://freesound.org/people/UncleSigmund/sounds/138344/ | the Shrike |
+| brahma-rooster.wav (clip 3-154957-A) | signorvaso | https://freesound.org/people/signorvaso/sounds/154957/ | the Shrike's screech |
+| Rain on Plastic Roof.WAV (clip 2-82367-A) | gynation | https://freesound.org/people/gynation/sounds/82367/ | rain on a roof |
+| Rain on car roof.wav (clip 2-73260-A) | jakobhandersen | https://freesound.org/people/jakobhandersen/sounds/73260/ | rain on a roof |
+| Helicopter landing (clip 2-188822-D) | peridactyloptrix | https://freesound.org/people/peridactyloptrix/sounds/188822/ | the helicopter |
+| Helicopter Fly By (clip 4-175000-B) | altfuture | https://freesound.org/people/altfuture/sounds/175000/ | the helicopter far off |
+| Helicopter Fly By (clip 4-175000-C) | altfuture | https://freesound.org/people/altfuture/sounds/175000/ | the helicopter |
+| CricketFX.wav (clip 3-162786-A) | Mark_Ian | https://freesound.org/people/Mark_Ian/sounds/162786/ | a cricket |
+| crickets.wav (clip 5-210540-A) | Sclolex | https://freesound.org/people/Sclolex/sounds/210540/ | a cricket |
+| Water drop (clip 3-156907-A) | Elfman-Rox | https://freesound.org/people/Elfman-Rox/sounds/156907/ | drops |
+| Water Drop (clip 4-188293-A) | willstepp | https://freesound.org/people/willstepp/sounds/188293/ | drops |
+| Large wings flap (from "fast simple chop 5", dave.des) | AntumDeluge | https://opengameart.org/content/large-wings-flap | the Shrike's wings |
+| Voice Clip Packs for Visual Novels and RPGs (Mature Female) | cicifyre | https://opengameart.org/content/voice-clip-packs-for-visual-novels-and-rpgs | what the Skinwalker calls |

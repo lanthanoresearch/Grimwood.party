@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export function labSource() {
   const files = ['60-audio.js', '61-audio-voices.js', '62-audio-things.js', '63-audio-nature.js', '63b-audio-wild.js', '63c-audio-gear.js'];
   // (of the monsters' own voices only the part for the lab: the rest of those files is for the game)
-  const own = [['69p-pale-voice.js', 'labPale'], ['69q-skin-voice.js', 'labSkin'], ['63d-audio-heli.js', 'labHeli']].map(([f, n]) => { const s = readFileSync(join(root, 'src/js', f), 'utf8'), a = s.indexOf('function ' + n); return s.slice(a, s.indexOf('\n}\n', a) + 3) });
+  const own = [['69p-pale-voice.js', 'labPale'], ['69q-skin-voice.js', 'labSkin'], ['63d-audio-heli.js', 'labHeli'], ['69r-shrike-voice.js', 'labShrike']].map(([f, n]) => { const s = readFileSync(join(root, 'src/js', f), 'utf8'), a = s.indexOf('function ' + n); return s.slice(a, s.indexOf('\n}\n', a) + 3) });
   return [...files.map(f => readFileSync(join(root, 'src/js', f), 'utf8')), ...own].join('\n');
 }
 export function runLab(filter = null, onJob = null) {

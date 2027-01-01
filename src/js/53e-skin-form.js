@@ -15,6 +15,7 @@ const SKW = {
   pain: 60,     // this much
   stop: .6,     // seconds a blow holds up the change back into itself
   wait: 2,      // seconds after a blow before it can take a person's shape again
+  call: 4,      // as a person: seconds from one call of its own (Roar) to the next
   hum: [40, 45], // as a person: seconds from one hum or call to the next, at least and up to so many more
   hit: 1.9,     // how much harder than a person it hits while it looks like one
   toss: 3.2,    // and how fast whoever it throws goes, m/s
@@ -114,11 +115,18 @@ function skinTick(m, I, dt) {
   if (m.skT === G.t) return; m.skT = G.t;   // (once a step: hurt or dead as a person it goes on by the creature's rules, below)
   const can = alive(m) && !monAsleep();
   if (I.q && can && !skinNo(m)) skinTurn(m, m.form ? 0 : 1);
+  if (I.roar && can && skinIs(m) && !skinBusy(m)) skinCall(m);
   if (m.form && (!alive(m) || m.state == 'down' || m.state == 'kill')) { m.form = 0; skinClean(m) }
   const was = m.fm || 0; skinStepF(m, dt); if (was < .5 != m.fm < .5) { const a = m.tool; skinClean(m); m.tool = a; if (m.fm >= .5) { m.stag = 0; m.wv = [m.vel[0], m.vel[2]] } }
   m.pow = 0;
   /* now and then, as a person, a hum or a short call that is not quite right (69q): heard only close by */
-  if (skinHeld(m) && can) { m.humT = (m.humT ?? 14 + random() * 20) - dt; if (m.humT <= 0) { m.humT = SKW.hum[0] + random() * SKW.hum[1]; emit('snd', {n: 'skhum', p: add(m.pos, [0, 1.5, 0]), id: m.id, v: 1}) } }
+  if (skinHeld(m) && can) { m.humT = (m.humT ?? 14 + random() * 20) - dt; if (m.humT <= 0) { m.humT = SKW.hum[0] + random() * SKW.hum[1]; if (m.ai && random() < .6 && hunters().every(h => !alive(h) || dist2(h.pos, m.pos) > 10)) skinCall(m); else emit('snd', {n: 'skhum', p: add(m.pos, [0, 1.5, 0]), id: m.id, v: 1}) } }
+}
+/* it calls out as a person would (its Roar in that shape): "Hello? ... Who?", "Did you hear that?", "Answer me". Which words, and whose voice, goes with the
+   sound (v counts for loudness only, s is the number), so everybody hears the same. Now and then it is a woman's voice, whatever the body is */
+function skinCall(m) {
+  if (G.t - (m.callAt ?? -99) < SKW.call) return; m.callAt = G.t; let i; do i = floor(random() * 6) + (random() < .3 ? 6 : 0); while (i === m.callI); m.callI = i;
+  emit('snd', {n: 'skcall', p: [...m.pos], id: m.id, v: 1, s: i});
 }
 /* what its player (or its head) asks for while it is changing: only to walk and look */
 const skinIdle = I => ({...I, run: 0, atk: 0, ah: 0, grab: 0, gh: 0, f: 0, thr: 0, dodge: null, roar: 0, use: 0, jumpHeld: 0, jump: 0, g: 0, q: 0, crouch: 0, stance: 0, h: 0, x: 0, n: 0});
