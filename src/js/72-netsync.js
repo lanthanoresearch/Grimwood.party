@@ -65,6 +65,8 @@ function nsDiff(L, o) {
 function nsSend(dt) {
   nsHist(); nsInDue();
   NSY.acc += dt; if (NSY.acc < NS_RATE) return;
+  /* our own line is behind: this one waits, and the next says it all (70 Net.late) */
+  if (Net.late(250)) { NSY.acc = NS_RATE; return }
   NSY.acc = min(NSY.acc - NS_RATE, NS_RATE);
   const key = NSY.full || G.t - NSY.kT > NS_KEY || G.t < NSY.kT;
   if (key) { NSY.kT = G.t; NSY.full = 0 }
@@ -81,7 +83,7 @@ function nsSend(dt) {
   if (NSY.last.size > G.ents.length + 4) for (const id of [...NSY.last.keys()]) if (!G.ents.some(e => e.id == id)) NSY.last.delete(id);
   const m = {gt: round(G.t * 1000) / 1000, n: ++NSY.n, E, D: [...G.dirty].map(([i, v]) => [i, v && itWire(v)]), V: G.ev};
   if (key) m.k = 1;
-  Net.send('s', m); NSY.sentAt = performance.now();
+  Net.send('s', m); Net.flow(); NSY.sentAt = performance.now();
   G.ev = []; G.dirty.clear();
 }
 /* a player missed something (a gap in the snapshots, a person it does not know): the next snapshot is whole */
@@ -125,24 +127,30 @@ function nsInput(e, m, I) {
   /* most arrivals (90 %) are within B of the shortest; B moves 10 ms a second at most, so the timeline holds still */
   const d = H.map(x => x[1] - Q.base).sort((a, b) => a - b), want = clamp(d[floor(d.length * .9)] + .005, .01, .12);
   Q.B += clamp(want - Q.B, -.01 * NS_RATE, .01 * NS_RATE * 2);
-  Q.q.push({I, q: m.q, due: c + Q.base + Q.B});
-  if (Q.q.length > 12) Q.q.splice(0, Q.q.length - 12);
+  Q.q.push({I, q: m.q, c, due: c + Q.base + Q.B});
+  if (Q.q.length > 24) Q.q.splice(0, Q.q.length - 24);
 }
 /* each host frame: the inputs whose time has come (in order) take effect */
 function nsInDue() {
   for (const [id, Q] of NSI) {
     const e = G.ents.find(x => x.id == id);
     if (!e || !e.own || e.own == Net.id) { NSI.delete(id); continue }
-    while (Q.q.length && Q.q[0].due <= G.t) { const x = Q.q.shift(); nsUseIn(e, x.I, x.q) }
+    while (Q.q.length && Q.q[0].due <= G.t) {
+      const x = Q.q.shift(), y = Q.q[0]; nsUseIn(e, x.I, x.q, x.c);
+      /* (several at once, from a line that had stood still: a press is seen for a moment before what comes after it takes its place) */
+      if (y && (NS_HELD.some(k => !x.I[k] != !y.I[k]) || EDGE.some(k => x.I[k] && y.I[k]))) break;
+    }
   }
 }
-function nsUseIn(e, I, q) {
+const NS_HELD = ['jumpHeld', 'use', 'hf'];
+function nsUseIn(e, I, q, c) {
   /* a button pressed in an input that is replaced before the game saw it still counts */
   const o = G.rin[e.id] || {}; if (o.us && !I.us && o.jm && !I.jm) I.jm = o.jm; for (const k of EDGE) if (o[k] && !I[k]) I[k] = 1;
   if (I.us) I.use = 1;   // (a tap that is over already: it picks the thing up all the same)
   /* a leap: as strong as on the player's screen (how long jump was held there; the host's own count is off by the
      jitter), within reason */
-  if (e.mon && !I.jumpHeld && isFinite(I.lc) && e.charge > 0 && e.ground) e.charge = clamp(+I.lc, max(0, e.charge - .25), min(1, e.charge + .25));
+  if (I.jumpHeld && !o.jumpHeld) e.nsJc = c;   // (since when, on their own clock: a press and its letting go can come in one go)
+  if (e.mon && !I.jumpHeld && isFinite(I.lc) && e.charge > 0 && e.ground) e.charge = clamp(+I.lc, max(0, e.charge - .25), min(1, max(e.charge, 1.7 * clamp((c - e.nsJc) || 0, 0, 1)) + .25));
   /* the point under their dot: a real one, or none */
   if (!(Array.isArray(I.at) && I.at.length == 3 && I.at.every(Number.isFinite))) I.at = null;
   G.rin[e.id] = I;
@@ -206,15 +214,15 @@ function nsClock(gt, now) {
   if (NSY.lastGt && (gt < NSY.lastGt - .3 || gt > NSY.lastGt + 3)) { NSY.off = null; NSY.hr = [] }   // another host, or a long stall
   if (NSY.off != null && gt > NSY.lastGt) {
     const dg = gt - NSY.lastGt, dn = now - NSY.lastNow;
-    NSY.gap = lerp(NSY.gap, clamp(dg, .02, .2), .05);
+    NSY.gap = lerp(NSY.gap, clamp(dg, .02, .7), .05);
     NSY.jit += (min(abs(dn - dg), .1) - NSY.jit) / 16;   // a long stall is not jitter: it would hold the delay up for many seconds
   }
   NSY.lastGt = gt; NSY.lastNow = now;
   /* how fast the host's clock runs against ours, over the last two seconds or so */
   const H = NSY.hr; H.push([now, gt]); while (H.length > 2 && H[0][0] < now - 2.5) H.shift();
   const dn = now - H[0][0]; NSY.rate = dn > .6 ? clamp((gt - H[0][1]) / dn, .3, 1.5) : 1;
-  const want = clamp(NSY.gap + 2 * NSY.jit + .01, .06, .3);
-  NSY.D = want > NSY.D ? lerp(NSY.D, want, .3) : max(want, NSY.D - .0005);
+  const want = clamp(NSY.gap + 2 * NSY.jit + .01, .06, NSY.gap > .2 ? .5 : .3);   // (a line that only now and then lets something through: rather a little later than in jerks)
+  NSY.D = want > NSY.D ? lerp(NSY.D, want, .3) : max(want, NSY.D - (NSY.D > want + .08 ? .004 : .0005));
   if (NSY.off == null) { if (NSY.lastGt) NSY.cj = 1; NSY.off = 1; NSY.rt = gt - NSY.D; NSY.lead = NSY.D; return }
   NSY.lead = lerp(NSY.lead, gt - NSY.rt, .1);
 }
@@ -225,7 +233,7 @@ const nsWhole = d => ['p', 'v', 'y', 'l', 'q', 's', 'f', 'g', 'go'].every(k => k
 function nsRecv(m) {
   if (!Array.isArray(m.E)) return;
   const now = nsNow(), gt = +m.gt || 0;
-  if (NSY.seq >= 0 && m.n != NSY.seq + 1 && !m.k) nsKeyAsk();
+  if (NSY.seq >= 0 && m.n != NSY.seq + 1 && !m.k && !(m.f <= NSY.seq + 1)/* (several in one, from a line that was behind: server.js snapJoin) */) nsKeyAsk();
   NSY.seq = m.n | 0;
   nsClock(gt, now);
   const me = G.me, mine = [];
@@ -297,7 +305,7 @@ function nsAt(s, t) {
   for (let i = s.length - 1; i > 0; i--) {
     const a = s[i - 1], b = s[i];
     if (t >= a.t && t <= b.t) {
-      if (dist(a.p, b.p) > 4) return {p: a.p, y: a.y, v: a.v};   // a jump: no sliding across it
+      if (dist(a.p, b.p) > clamp(1.6 * max(hypot(...a.v), hypot(...b.v)) * (b.t - a.t), 4, 18)) return {p: a.p, y: a.y, v: a.v};   // a jump: no sliding across it
       const f = (t - a.t) / max(1e-4, b.t - a.t);
       return {p: mix3(a.p, b.p, f), y: (a.y ?? 0) + wrapA((b.y ?? 0) - (a.y ?? 0)) * f, v: mix3(a.v, b.v, f)};
     }
@@ -509,11 +517,15 @@ function nsSendIn(dt, I) {
   if (NSY.lc != null) { a.lc = round(NSY.lc * 1000) / 1000; NSY.lc = null; now = true }
   NSY.inT = (NSY.inT || 0) + dt;
   if (NSY.inT < .03 && !(now && NSY.inT > .012)) return;
+  /* our own line is behind: a press and a letting go at once, the rest (what is held, where one looks) a few times a second. Never
+     nothing: who is silent lets go of everything on the host (94c-leave LV_LOST) */
+  const st = I.hf || (I.fd && L && I.fd.some((v, i) => abs(v - ((L.fd || [])[i] || 0)) > .15));   // (steering by looking)
+  if (!now && NSY.inT < (!st && Net.late(3000) ? .4 : .15) && Net.late(700) || Net.sock && Net.sock.bufferedAmount > 65536) return;
   NSY.inT = 0; NSY.lastIn = {...a};
   /* the input was used on this page during the frame that just ended (nsFrame): its place in our own clock is the
      start of that frame, the same moment of the movement the host will make when it uses it for that long */
   NSY.inStart = (NSY.ct || 0) - (NSY.dct || 0);
-  Net.send('in', nsTag({eid: me.id, I: a, to: LB.hostId || undefined}));   // only the host needs it (94: LB.hostId)
+  Net.send('in', nsTag({eid: me.id, I: a, to: LB.hostId || undefined})); Net.flow(300);   // only the host needs it (94: LB.hostId)
   G.acc = {};
 }
 /* the input as it goes to the host: a number for each, when it was made (c, this page's clock) and the host time we

@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01h', date: '2027-01-01', title: 'Much less lag', items: [
+    'On a weak connection the game no longer falls further and further behind. Night vision, picking things up and everything else you do comes on at once, not half a minute later.',
+    'When the one who hosts has a weak connection, the others no longer pay for it.',
+    'On a slow connection people move smoothly instead of in jerks.'
+  ]},
   {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [
     'Steep rock can no longer be walked up like a stair. Use Jump where there is a ledge within reach, and you climb it with your hands.',
     'In Hunt, AI people with guns no longer win nearly every time. They get scared, they miss, and in its hands they often never get the gun up.',

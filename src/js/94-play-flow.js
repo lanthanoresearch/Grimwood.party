@@ -775,7 +775,7 @@ function startNight() {
 $('bGo').onclick = beginCountdown;
 
 /* ---------- lobby messages ---------- */
-Net.on.pong = m => { if (m.from == 'server' && isFinite(m.c)) Net.rtt = round(performance.now() - m.c) };
+Net.on.pong = m => { if (m.from == 'server' && isFinite(m.c)) { Net.rtt = round(performance.now() - m.c); Net.flGot(m.c) } };
 Net.on.who = m => { Net.who = {n: +m.n || 0, g: +m.g || 0, open: +m.open || 0, act: +m.act || 0, cap: +m.cap || 0, line: +m.line || 0}; netUI() };
 Object.assign(Net.on, {
   list(m) { if (m.from != 'server') return; LB.list = Array.isArray(m.rooms) ? m.rooms.slice(0, 50) : []; if (!$('play').hidden && pView == 'open') openList(LB.list) },

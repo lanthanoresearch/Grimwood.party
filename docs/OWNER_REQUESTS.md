@@ -1465,3 +1465,27 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **474.** (Jan 1, 1:30 PM Central; while the fixes were being tested)
 
 > Add a spawn option for players to be grouped (like now), spread or super spread out.
+
+**475.** (Jan 1, about 1:50 PM CT)
+> Make sur etheres at least a way to find legendary guns. Its never been found once
+
+**476.** (Jan 1, about 2:40 PM Central)
+> And make sure that you can kill animals too. With whatever you have, be it gun or melee weapon (if you ever got close enough). Just make sure that they can die
+
+**477.** (Jan 1, about 2:55 PM Central; for the same update as the caves, the rifle and the moon)
+> make sure that the deer noise and stuff sounds good. Right now it's like a thud or something. It's off-putting. There doesn't need to be a crap ton of work input into them, but there should be like a injured, dead, and alive. So like if they just get injured, they can keep going. If they're dead, they're just obviously dead. And if they're completely okay, they're still just fine. They can run off and stuff, but the monster should be able to kill them. Stuff like that. And fix the flying monster. Because right now, if there's somebody way down below the canopy, it'll say, press this to fly down anyway. It's like it's a cheat that lets you see where people are without actually looking. And then just make sure that everything in this update gets in there. It should be good. And a dead body is a dead body. It shouldn't be like a weightless ragdoll, but it should also be a physical object that can be moved around. It should not just become frozen in space or whatever. And the monster can still pick it up and carry it and drop it and stuff. Like, that only goes away after they've been dead for a minute or two or whatever, and their body starts to visibly cool. Then it's like, okay, no more picking up and dropping. That's no point at this point. Just make sure the whole thing's really good. I want you to quality check, test, and quantity check, if that makes any sense.
+
+**478.** (Jan 1, about 2:52 PM Central)
+> Another fix is whenever you can't walk, it doesn't need to have that thing saying that all the time. It can just be there for a second or two until you get it, and then it can go away, and you can just crawl with nothing on your screen like you normally do. More of like a notification for, hey, this is going on, but not always going to be there.
+
+**479.** (Jan 1, about 2:55 PM Central)
+> the legendary finds section where you can turn off the legendary gear or whatever should also include the Gatling gun, which you can't turn off. And then the toggle for how common the Gatling gun is should be the toggle for how common rare things are.
+
+**480.** (Jan 1, about 2:58 PM Central)
+> Make sure that while falling, the flying monster automatically tries to regain flight, and if he falls for long enough, he can. Also make sure the falling animation isn't just like a solid frame, but more like falling and twisting through the air until he does regain flight or hits the ground. and then make sure the counter for how many players are left in the game doesn't go down at the exact moment you kill somebody, but goes down within the next 30 seconds or something. And it can also say like roughly or from this many players to this many players left. So like if you kill 3 players in quick succession, it might say 7 to 10 players left, or it might say 8 to 10 players left if one's still left. But it shouldn't like ever give you a solid way of knowing exactly how many players are left, and it also shouldn't ever like it will give you solid numbers after enough time. Like, I don't know, the number might be fuzzy, something, just so that you know when you have a solid number. But until then, it's just kind of iffy, and the monster doesn't know if he killed somebody for sure, because there's no, like, death counter. It's not a game that tells you, yeah, this person's dead now. You have to play it realistically.
+
+**481.** (Jan 1, about 3:10 PM Central)
+> You are at 93% usage. Give me an update on when you think all this is going to be done and how much you got to do.
+
+**482.** (Jan 1, about 3:12 PM Central)
+> Also, I'm pretty sure my server's based somewhere. I had friends in Missouri playing while I was in Kansas, and they were experiencing some lag. I don't know if there's anything you can do about it, but that was the thing I told you about where, like, they had the glitch where they couldn't pick things up. they had a glitch where they would tap to turn on their night vision, and it would literally take like 20 to 30 seconds before night vision would just switch on. So just kind of fix the enormous amount of lag, because they were still able to play roughly. So fix the lag and don't have rough gameplay, stuttering, jittering, and stuff like that.

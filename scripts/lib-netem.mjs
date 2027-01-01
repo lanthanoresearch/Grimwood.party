@@ -14,6 +14,8 @@ export const PROFILES = {
   phone4g: {down: {ms: 45, jit: 35, loss: .01, kbps: 4000}, up: {ms: 45, jit: 35, loss: .01, kbps: 1000}},
   // a phone on a middling link: about 150 ms round trips, 1.5 Mbit down
   phone150: {down: {ms: 75, jit: 25, loss: .005, kbps: 1500}, up: {ms: 75, jit: 25, loss: .005, kbps: 750}},
+  // less than the game needs: everything waits in line, nothing is lost (owner message 482)
+  weak: {down: {ms: 40, jit: 15, loss: 0, kbps: 60}, up: {ms: 40, jit: 15, loss: 0, kbps: 60}},
   // a poor connection: 3G-like
   phone3g: {down: {ms: 110, jit: 70, loss: .02, kbps: 1600}, up: {ms: 110, jit: 70, loss: .02, kbps: 750}},
 };

@@ -14,7 +14,16 @@ const Net={id:rid(9),tr:null,kind:'offline',on:{},room:null,
   if(m.from=='server'||m.t=='acct'||m.t=='dup'||m.t=='who'){const f=this.on[m.t];f&&f(m);return}const f=this.on[m.t];if(f&&m.code==this.room)f(m)},
  /* round trip to the server in ms (Net.rtt), measured now and then */
  ping(){if(this.kind=='online')this.send('ping',{c:performance.now()})},
- init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=this.atO=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.nf=0;this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
+ /* is what we sent still waiting on the way (a weak line)? Then nothing more is put behind it: the game goes on collecting, and what is sent
+    next says it all (72 nsSend, nsSendIn; owner message 482: everything piled up, and whatever one did came half a minute late).
+    flow() after something was sent: asks the server for an answer, which comes behind all of it. late(ms): the oldest one still to come is
+    overdue by that much more than this line takes with nothing waiting, as on the server (line.js). No mode to get stuck in, but where the
+    answers stay late for seconds on end less may wait (flR) */
+ flW:[],flL:[],flR:1,flC:0,flow(gap=150){const t=performance.now(),W=this.flW;if(this.kind!='online'||t-(this.flA||-1e9)<gap||W.length>200)return;this.flA=t;if(!W.length)this.flE=t;W.push(t);this.send('ping',{c:t})},
+ flGot(c){const W=this.flW,i=W.indexOf(c);if(i<0)return;const t=performance.now(),d=t-c,b=floor(t/4000),L=this.flL,q=L[L.length-1];W.splice(0,i+1);if(q&&q.b==b)q.v=min(q.v,d);else{L.push({b,v:d});if(L.length>5)L.shift()}this.flF=this.flF&&c!=this.flE/* (asked with nothing of ours on the way: how long the line is now) */?min(this.flF,d):d;const o=this.flO();if(d<o+120)this.flR=min(1,this.flR+.1);else if(d>o+180&&t-this.flC>300){this.flC=t;this.flR=max(.2,this.flR*.75)}},
+ flO(){return min(this.flF+250,...this.flL.map(q=>q.v))},
+ late(ms){if(this.kind!='online')return false;const s=this.sock;if(s&&s.bufferedAmount>65536)return true;const W=this.flW;return !!(W.length&&this.flF&&performance.now()-W[0]>this.flO()+ms*this.flR)},
+ init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=this.atO=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.nf=0;this.flW=[];this.flL=[];this.flF=this.flA=this.flC=0;this.flR=1;this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
   /* a link that is not there any more without saying so (a phone that changed masts or networks): the server speaks at
      least every 4 s ('who'), so an open connection silent for 20 s is closed here and opened again, instead of the page
      waiting for the system to notice (minutes). One that is still opening is given time, more each try (20 s, 40 s,

@@ -21,6 +21,7 @@ import {makeSocial} from './social.js';
 import {makeChat, loadTitles} from './chat.js';
 import {makeDoors} from './doors.js';
 import {makeBoots} from './boots.js';
+import {makeLine} from './line.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = normalize(process.env.GAME_ROOT || join(HERE, '..'));
@@ -156,7 +157,7 @@ function enter(ws, r) {
 }
 function leave(ws, code, quiet) {
   const r = rooms.get(code); if (!r || !r.socks.has(ws)) return r;
-  r.socks.delete(ws); ws.rooms.delete(code);
+  r.socks.delete(ws); ws.rooms.delete(code); LINE.drop(ws);
   if (!ws.rooms.size) { active--; freed(); }
   if (r.host === ws) { r.host = null; r.hacc = ws.acc; }   // (hacc: whose game it is while its host is away for a moment)
   if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else { rooms.delete(code); if (CHAT) CHAT.roomGone(code); } }
@@ -177,6 +178,7 @@ function migrate(r, old, live) {
     if (next) break;
   }
   if (!next) return false;
+  LINE.before(next, null);   // (it goes on from the newest there is)
   r.host = next; r.key = null; r.closed = 0; r.since = Date.now();   // (the new host's page gets HOST_SILENT from now to speak)
   // the shown host changes at once (the new host's own 'lob' follows and says the same)
   if (r.meta) { r.meta.host = (r.names && r.names.get(next.id)) || r.meta.host; r.meta.hfc = SOC ? SOC.fcOf(next) : undefined; }
@@ -342,7 +344,7 @@ wss.on('connection', (ws, req) => {
   ws.ip = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ra) && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : ra;
   ws.id = null; ws.rooms = new Set(); ws.alive = true; ws.acc = null; ws.tokens = 400; ws.last = Date.now(); ws.resv = 0;
   if (ws._socket && ws._socket.setNoDelay) ws._socket.setNoDelay(true);   // no Nagle: send every packet at once
-  ws.on('pong', () => { ws.alive = true; });
+  ws.on('pong', () => { ws.alive = true; }); LINE.ask(ws, undefined, 1);   // (how long this line takes, while nothing waits)
   if (BUILD) send(ws, {t: 'ver', from: 'server', build: BUILD});
   ws.on('message', (data, binary) => {
     if (binary) return;
@@ -537,7 +539,7 @@ wss.on('connection', (ws, req) => {
       }
       return;
     }
-    relay(r, ws, m, out);
+    try { relay(r, ws, m, out); } catch (e) { for (const c of r.socks) LINE.drop(c); log('relay', code, m.t, e && e.message); }
   });
   // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1, so their
   // person freezes where it is until they come back (a 'bye' without drop is someone leaving: their person dies). A host that vanishes gets HOST_GRACE to come back, then hands over.
@@ -559,26 +561,23 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('error', () => {});
 });
-// A player whose link cannot keep up (a phone on a weak signal) would otherwise get every snapshot late, later and later:
-// they queue here and the player falls further and further behind the night. Snapshots ('s') are only ever the newest
-// state, so while a player still has more than SLOW_BUF waiting to go out, new ones are skipped for them. Their page
-// sees the gap in the numbering and asks the host for a whole one ('kf'), which arrives as soon as the queue drains.
-// Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
-const SLOW_BUF = 48 << 10;
+// how each line is kept from falling behind: line.js. What only says how things are right now may pass what waits, all else keeps its place
+const LINE = makeLine({send, log}), PASS = new Set(['s', 'in', 'rtc', 'ice', 'pose', 'vs', 'vr', 'chat', 'phl', 'peek', 'kf']);
 function relay(r, from, m, raw) {
+  const order = c => { if (!PASS.has(m.t)) { if (c === r.host) { if (from) LINE.before(c, from.id); } else LINE.before(c, null); } };
   if (m.t === 'told' && !m.to) return;   // (which monster somebody is to be: for them alone)
   // what somebody would like to be is between them and the host
   if (!m.to && (m.t === 'role' || m.t === 'join' || m.t === 'back')) {
-    if (r.host && r.host !== from) send(r.host, raw);
+    if (r.host && r.host !== from) { order(r.host); send(r.host, raw); }
     if (m.t !== 'role') { const o = JSON.stringify({...m, role: undefined, pw: undefined, ask: undefined}); for (const c of r.socks) if (c !== from && c !== r.host) send(c, o); }
     return;
   }
-  if (m.to) { for (const c of r.socks) if (c.id === m.to) { send(c, raw); return; } return; }
+  if (m.to) { for (const c of r.socks) if (c.id === m.to) { if (m.t === 'in' && c === r.host && from) return LINE.inTo(c, from, m, raw); order(c); return send(c, raw); } return; }
   const snap = m.t === 's';
-  for (const c of r.socks) if (c !== from && !(snap && c.bufferedAmount > SLOW_BUF)) send(c, raw);
+  for (const c of r.socks) if (c !== from) { if (snap) LINE.snapTo(c, m, raw); else { order(c); send(c, raw); } }
 }
 // drop dead connections; tell everyone how many people are around (and the line where they stand)
-setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} } }, 15000);
+setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; LINE.ask(ws, undefined, 1); } }, 15000);
 setInterval(() => {
   let g = 0; for (const r of rooms.values()) if (r.playing && r.socks.size) g++;
   const O = {t: 'who', from: 'server', n: wss.clients.size, g, open: openList().filter(r => !r.pub).length, act: active, cap: SITE_MAX, line: line.length, pub: pubPeople(), at: Date.now(), pg: pubGoing()}, who = JSON.stringify(O);
