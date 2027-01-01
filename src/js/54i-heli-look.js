@@ -69,11 +69,11 @@ const HLAMP = [[[1.27, -.10, 1.95], [6, .35, .2], 0], [[-1.27, -.10, 1.95], [.3,
 /* ---------- the programs ---------- */
 const HELI_VS = `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aM;uniform mat4 uVP;uniform vec3 uRx,uRy,uRz,uO;uniform float uTurn;out vec3 vP,vN,vO,vQ;flat out float vM;
 void main(){mat3 uR=mat3(uRx,uRy,uRz);vec3 p=aP,n=aN;if(aM>8.5){float c=cos(uTurn),s=sin(uTurn);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);}vO=p;vQ=n;vM=aM;vP=uR*p+uO;vN=uR*n;gl_Position=uVP*vec4(vP,1.);}`;
-const HELI_FS = () => `in vec3 vP,vN,vO,vQ;flat in float vM;out vec4 o;uniform sampler2D uLet,uNo;uniform float uIn,uLamp;uniform vec4 uCut;/* what is past the dome is gone (21e) */
+const HELI_FS = () => `in vec3 vP,vN,vO,vQ;flat in float vM;out vec4 o;uniform sampler2D uLet,uNo;uniform float uIn,uLamp;uniform vec4 uCut;/* the glass of the dome beside it (21e): what is past it is seen through it, dimmer and dimmer the further out it is */
 #define EDGE_K 1.6
 ${LIT}
 float rb(vec2 p,vec2 c,vec2 h,float r){vec2 q=abs(p-c)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-void main(){float cut=uCut.w!=0.?dot(vP,uCut.xyz)-uCut.w:9.;if(cut<0.)discard;vec3 N=normalize(vN),V=normalize(uCam-vP);vec3 p=vO;float R=.42,sp=1.1,gl=0.,ao=1.;vec3 A=vec3(.5),E=vec3(0);
+void main(){float cut=uCut.w!=0.?dot(vP,uCut.xyz)-uCut.w:99.,far_=smoothstep(-16.,-140.,cut);if(far_>.001&&far_>fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*.98+.01)discard;vec3 N=normalize(vN),V=normalize(uCam-vP);vec3 p=vO;float R=.42,sp=1.1,gl=0.,ao=1.;vec3 A=vec3(.5),E=vec3(0);
  float n=texture(uNo,p.zy*.37+p.x*.11).r*.6+texture(uNo,p.zy*1.9).g*.4,px=length(fwidth(p.zy))+.002;
  float fw=0.;if(vM>8.5){A=vec3(.030,.031,.033)*(.7+.6*n);R=.55;sp=.8;fw=1.;}
  else if(vM<.5||vM>4.5&&vM<6.5){/* matte black paint, a little greener where the sun has had it */fw=1.;
@@ -102,7 +102,7 @@ void main(){float cut=uCut.w!=0.?dot(vP,uCut.xyz)-uCut.w:9.;if(cut<0.)discard;ve
  vec3 c;if(gl>.01){/* dark glass that shows the sky, a little light from the instruments through it */vec3 G=vec3(.012,.014,.017);vec3 r=reflect(-V,N);float f=.05+.95*pow(1.-max(dot(N,V),0.),5.);vec3 gc=lit(vP,N,N,G,.12,1.,0.,3.)+mix(uAmD*.4,uAmU*1.8,smoothstep(-.1,.5,r.y))*(.10+f)+vec3(.006,.011,.007)*uIn*smoothstep(1.8,3.4,p.z)*smoothstep(.1,-.2,p.y);c=mix(lit(vP,N,N,A,R,ao,0.,sp),gc,gl);}
  else c=lit(vP,N,N,A,R,ao,0.,sp);
 /* the sky along its edges, so that black still stands out against the night */c+=fw*(1.-gl)*min(uAmU*1.3+uAmD,vec3(.032,.034,.042))*pow(1.-max(dot(N,V),0.),4.);
- /* the ground it lights up shines back at its belly */o=vec4(c+E+A*(uAmU*.8+vec3(.011,.0105,.0095)*uLamp*(.65-.35*N.y))+(uCut.w!=0.?vec3(.30,.38,.80)*(exp(-cut*3.)*1.6+exp(-cut*.7)*.25):vec3(0)),1.);}`;
+ /* the ground it lights up shines back at its belly */o=vec4(c+E+A*(uAmU*.8+vec3(.011,.0105,.0095)*uLamp*(.65-.35*N.y))+(uCut.w!=0.?vec3(.30,.38,.80)*(exp(-abs(cut)*3.5)*.9+exp(-abs(cut)*.8)*.16):vec3(0)),1.);}`;
 /* the blurred rotors and the beam. uK: 0 a rotor's disc, 1 the beam, 2 the rope */
 const HELI_BV = `layout(location=0)in vec2 aP;uniform mat4 uVP;uniform vec3 uA,uX,uY,uB,uC;uniform vec4 uW;uniform int uK;out vec2 vU;out vec3 vP;
 void main(){vU=aP;if(uK==0)vP=uA+uX*aP.x+uY*aP.y+cross(normalize(uX),normalize(uY))*-.05*dot(aP,aP)*uW.x;
@@ -131,6 +131,8 @@ function heliInit() {
   } catch (x) { HV.fail = 1; oops('helicopter', x) }
   return !HV.fail;
 }
+/* how much of it is still seen at p: all of it this side of the glass */
+const heliPast = (V, p) => V.cut ? smooth(-140, -16, dot(V.cut, p) - V.cut[3]) : 1;
 const heliSeen = (S, far) => { const V = HV.S; return V && dist(V.H.p, S.cam) < far ? V : null };
 /* the hull, with everything solid (30-render, main pass) */
 function heliDraw(LU, S, cam, fr) {
@@ -143,9 +145,9 @@ function heliBlur(S, R, VP) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f); gl.viewport(0, 0, R.w, R.h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
   gl.useProgram(P.p); gl.bindVertexArray(HV.bva); const draw = u => { setU(P, {uVP: VP, uTime: S.time, uNo: T(TNoise, 2), uC: [0, 0, 0], uX: S.cam, uY: [0, 1, 0], uB: [0, 0, 0], ...u}); gl.drawArrays(gl.TRIANGLES, 0, HV.bn); ST.dc++ }, sky = env.amU.map((v, i) => v * .10 + (env.fogC || [0, 0, 0])[i] * .3 + .0012);
   if (V.rope) { const Q = V.rope, l = dist(Q.top, Q.foot); if (l > .3) { gl.depthMask(true); draw({uK: 2, uA: Q.top, uB: Q.foot, uC: Q.bow || [0, 0, 0], uW: [max(.016, d * .0009), max(.016, dist(Q.foot, S.cam) * .0009), 0, 0], uCol: [...env.amU.map((v, i) => v * [.6, .5, .36][i] + .006 + (V.beam ? .10 : 0) * [1, .9, .7][i]), 1]}); gl.depthMask(false) } }
-  const in_ = o => !V.cut || dot(V.cut, heliW(H, o)) > V.cut[3];
-  if (in_([0, HC.mast, 0])) draw({uK: 0, uA: heliW(H, [0, HC.mast, 0]), uX: mul(ax([1, 0, 0]), HC.rotor), uY: mul(ax([0, 0, 1]), HC.rotor), uW: [1, 4, frac(HV.spin * 1.9), 0], uCol: [...sky, .95]});
-  if (in_(HC.tail.slice(0, 3))) draw({uK: 0, uA: heliW(H, HC.tail.slice(0, 3)), uX: mul(ax([0, 1, 0]), HC.tail[3]), uY: mul(ax([0, 0, 1]), HC.tail[3]), uW: [0, 2, frac(HV.spin * 5.3), 0], uCol: [...sky, .9]});
+  const in_ = o => heliPast(V, heliW(H, o));   // (past the glass of the dome it grows dim)
+  if (in_([0, HC.mast, 0]) > .02) draw({uK: 0, uA: heliW(H, [0, HC.mast, 0]), uX: mul(ax([1, 0, 0]), HC.rotor), uY: mul(ax([0, 0, 1]), HC.rotor), uW: [1, 4, frac(HV.spin * 1.9), 0], uCol: [...sky, .95 * in_([0, HC.mast, 0])]});
+  if (in_(HC.tail.slice(0, 3)) > .02) draw({uK: 0, uA: heliW(H, HC.tail.slice(0, 3)), uX: mul(ax([0, 1, 0]), HC.tail[3]), uY: mul(ax([0, 0, 1]), HC.tail[3]), uW: [0, 2, frac(HV.spin * 5.3), 0], uCol: [...sky, .9 * in_(HC.tail.slice(0, 3))]});
   if (V.beam) { const B = V.beam, l = dist(B.p, B.to), e = wxAt(), k = (V.bk ?? 1) * (.55 + 1.1 * max(e.f, e.r * .7)); gl.blendFunc(gl.ONE, gl.ONE); draw({uK: 1, uA: B.p, uB: B.to, uW: [.15, l * .115, 0, 0], uCol: [1.0 * k, .97 * k, .86 * k, .05 * (V.day ?? 1)]}) }
   gl.bindVertexArray(null); gl.depthMask(true); gl.disable(gl.BLEND);
 }
@@ -168,18 +170,18 @@ function heliAim(H, h, t) {
 function heliShow(dt) {
   if (HV.film) { if (G.phase != 'rise') { HV.film = 0; HV.S = null } return HV.S }
   const h = G.md && G.md.hl, H = G.phase == 'play' ? heliAt(G.t) : null; if (!H) { HV.aim = HV.gate = null; return HV.S = null }
-  /* (the dome: it glides through the glass, and past that there is nothing of it, no light and no sound) */
+  /* (the dome: it glides through the glass; out there it grows dim and quiet, and then there is nothing of it) */
   const dm = domeHeli(H); HV.gate = dm.g; if (!dm.k) { HV.aim = null; return HV.S = null }
   const w = heliAim(H, h, G.t); HV.aim = !HV.aim || dist(HV.aim, w) > 90 ? w : mix3(w, HV.aim, exp(-2.4 * dt));
   const Q = heliRope(G.t, h, H); if (Q && Q.q > .02) { const s = sin(G.t * .7) * .18, l = HV.slack = damp(HV.slack ?? 1, h.up.length ? 0 : 1, 3, dt); Q.bow = [s * l, 0, .2 * l * cos(G.t * .57)];
     for (const k of h.kk || []) { const q = G.t - k[0]; if (q > 0 && q < 3) { const b = .16 * l * exp(-2 * q) * sin(7 * q); Q.bow[0] += k[1] * b; Q.bow[2] += k[2] * b } }   /* (a blow runs along it) */ }
-  return HV.S = {H, cut: dm.cut, loud: 1.2, rope: Q && Q.q > .02 ? Q : null, beam: heliBeam(H, HV.aim), cab: h.ab.length || h.up.length ? 1 : 0};
+  return HV.S = {H, cut: dm.cut, loud: 1.2 * dm.k, out: dm.k, rope: Q && Q.q > .02 ? Q : null, beam: heliBeam(H, HV.aim), cab: h.ab.length || h.up.length ? 1 : 0};
 }
 const heliBeam = (H, to) => { const p = heliW(H, [0, -1.29, 2.55]), d = norm(sub(to, p)); return {p: madd(p, d, .3), to: madd(to, d, 1.5), d} };
 /* called with the other lights of the frame (55 modeLights; the films at the end: 92a) */
 function heliLights(cam, LC, parts, dt) {
   const V = heliShow(dt); HV.spin += dt; if (!V) return; const H = V.H, d = dist(H.p, cam), t = T0; if (d > 1600) return;
-  const day = (V.day ?? 1) * smooth(1450, 620, d)/* (far out it is lost in the dark) */; if (S.hear && !(HV.cue > T0 && HV.cue < T0 + 9)) { HV.cue = T0 + 1.3; hearNote({type: 'snd', n: 'heli', p: H.p}) }   // (for those who cannot hear it: 88)
+  const day = (V.day ?? 1) * (V.out ?? 1) * smooth(1450, 620, d)/* (far out it is lost in the dark) */; if (S.hear && !(HV.cue > T0 && HV.cue < T0 + 9)) { HV.cue = T0 + 1.3; hearNote({type: 'snd', n: 'heli', p: H.p}) }   // (for those who cannot hear it: 88)
   if (V.beam) {
     const B = V.beam, l = dist(B.p, B.to), k = day * clamp(l * l / 900, .35, 3.2);
     if (d < 160 || dist(B.to, cam) < 110) LC.push({p: B.p, c: [430 * k, 415 * k, 370 * k], r: max(60, l * 1.9), d: B.d, cw: .966, keep: 1, i: 9});
@@ -193,7 +195,7 @@ function heliLights(cam, LC, parts, dt) {
   if (V.sky > .01) LC.push({p: heliW(H, [3.8, .6, -1.3]), c: [6.5 * V.sky, 5.4 * V.sky, 4.9 * V.sky], r: 11, keep: 1, i: 79});   // (in the film: the soft light of the open sky on those in the door)
   for (const [o, c, k] of HLAMP) {
     const b = k == 1 ? pow(max(0, sin(t * 4.4 + (o[1] > 0 ? 0 : 1.6))), 6) : k == 2 ? (frac(t * .8) < .045 || frac(t * .8 - .13) < .045 ? 1 : 0) : 1; if (b < .02) continue;
-    const p = heliW(H, o); if (V.cut && dot(V.cut, p) < V.cut[3]) continue; parts.push({p, s: (k ? .30 : .13) + d * (k ? .0048 : .0026), t: 0, c: [c[0] * b * day, c[1] * b * day, c[2] * b * day, 1]});
+    const p = heliW(H, o); if (b * heliPast(V, p) < .02) continue; parts.push({p, s: (k ? .30 : .13) + d * (k ? .0048 : .0026), t: 0, c: [c[0] * b * day, c[1] * b * day, c[2] * b * day, 1]});
     if (k == 1 && d < 60 && !(V.cab && d < 13)/* (close by it would shine into the cabin, through the hull) */) LC.push({p, c: [26 * b, 2.2 * b, 1.2 * b], r: 26, i: 77});
   }
   /* the wind from its rotor: dust and leaves blown out along the ground, low mist torn round */

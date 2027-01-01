@@ -40,7 +40,7 @@ float h1(int i,int k){return wxHs(i*7+k*131,i*3+k*17+5);}
    towards the light and little with the light behind you, and a trace of the sky. So without a light the drops themselves are
    nearly nothing; the haze (31-weather), the splashes, the rings and the wet ground say that it rains. A few near ones, many
    fine ones further off; what is close to your eye is out of focus: wide, soft and faint, never a line */
-const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx,uCv/* how the camera moves: run, and the rain comes at you */;uniform float uMd,uSt/* a storm */,uGr/* .5..1: through goggles (kept long: dim streaks, never bright grains like snow) */;uniform vec4 uWd,uCo/* the map of the tree tops: its middle, 1 / its width */,uPd[3]/* wet people near you: the head, how wet */;uniform sampler2D uCn;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vSh,vHw/* four drops in one piece: how wide each is, in quarters of it */;
+const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx,uCv/* how the camera moves: run, and the rain comes at you */;uniform float uMd,uSt/* a storm */,uGr/* .5..1: through goggles (kept long: dim streaks, never bright grains like snow) */;uniform vec4 uDo;/* the dome about you: no weather outside it (21e) */uniform vec4 uWd,uCo/* the map of the tree tops: its middle, 1 / its width */,uPd[3]/* wet people near you: the head, how wet */;uniform sampler2D uCn;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vSh,vHw/* four drops in one piece: how wide each is, in quarters of it */;
 uniform float uTime;${wxGLSL()}${WXD_LIGHT}
 /* how much of the rain comes down at a spot. A storm: curtains that cross the woods with the gusts (31b wxGust); rain: thinner and thicker drifts */
 float front(vec2 p){float s=dot(p,vec2(-uWd.y,uWd.x)),w=uWd.w,a=sin(dot(p,uWd.xy)*.05-w*1.29+sin(s*.034+w*.32)*1.6),b=.5+.5*sin(w*.21+1.)*sin(w*.108);return smoothstep(-.5,.9,a)*min(1.,.45+b);}
@@ -57,6 +57,7 @@ void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Pos
   vec3 F=normalize(vec3(uVP[0][3],uVP[1][3],uVP[2][3]))/* where you look: most of each box stands in front of you */,B=uBx*(g<1?1.:g<6||uWf.w>.5?1.65:3.3);float fall=.82+.3*h;if(sh){B=uBx*vec3(4.4,2.9,4.4);fall=1.;}
   vec3 C=uCam+F*B*.4;P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(1.,fall,1.);vec3 r=mod(P-C+B*.5,B)-B*.5;P=C+r;v=uRv.xyz*vec3(1.,fall,1.);
   k=smoothstep(.5,.36,max(max(abs(r.x)/B.x,abs(r.z)/B.z),abs(r.y)/B.y));}
+ if(uDo.w>0.){vec3 a=(P-vec3(0.,uDo.z,0.))/uDo.xyx;if(dot(a,a)>1.)return;}
  if(k<=0.)return;
  vec3 b=P-(v-uCv)*uRv.w*(sh?9.:mix(1.,.45,uGr)*(four?2.2:1.)),m=mix(P,b,q.y);
  /* most of them are beside the picture: done with those before anything else is worked out */
@@ -203,7 +204,7 @@ function wxDraw(S, R, VP, LU) {
   U.uVP = VP; U.uD.x = R.d; U.uRes[0] = R.w; U.uRes[1] = R.h;
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   if (r >= .015 || drip >= .05) {
-    const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); const X = WXD.X || (WXD.X = {uCv: cv, uCo: WXC.o, uCn: T(WXC.tex, 5), uPd: WXP.d, uGr: 0}); X.uGr = S.post.nv ? 1 : 0; setU(P, X); gl.bindVertexArray(emptyVAO);
+    const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); const X = WXD.X || (WXD.X = {uCv: cv, uCo: WXC.o, uCn: T(WXC.tex, 5), uPd: WXP.d, uGr: 0}); X.uGr = S.post.nv ? 1 : 0; X.uDo = domeU(S.cam); setU(P, X); gl.bindVertexArray(emptyVAO);
     if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; u.uSt = st; u.uK = lerp(.82, .8, st) * (1 - .6 * (S.post.sense || 0)) * (S.post.nv ? .3 : 1)/* cold drops hardly show in the creature's red sight; in night vision they stay dim, long streaks: water, not snow */; wxFill(u.uRo, WXD.o, px); setU(P, u);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 2000 : hi ? 15000 : 9500)/* (three in four are out of the picture and cost next to nothing) */ * min(1, .12 + r) * lerp(.55, 1, WXD.open) | 0); ST.dc++ }
     if (drip >= .05) { const u = WXD_U.drip; u.uRo[1] = WXD.o[1] * .8; u.uRo[3] = px; u.uSt = drip; setU(P, u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, low ? 96 : 480); ST.dc++ }

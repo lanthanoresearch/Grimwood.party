@@ -92,6 +92,7 @@ function wallHit(a, b) {
     const under = t => lerp(ay, by, t) < roofY(lerp(au, bu, t));
     if (inA && inB && under(0) != under(1)) { let lo = 0, hi = 1; for (let k = 0; k < 10; k++) { const md = (lo + hi) / 2; if (under(md) == under(0)) lo = md; else hi = md } if (!roofOpen(s, lerp(au, bu, lo), lerp(aw, bw, lo))) take(lo, [0, 0, 0]) }
   }
+  /* the glass of the dome is a wall too (21e) */const g = domeCross(a, b); if (g && (!best || g.t < best.t)) best = {t: g.t, n: g.n, glass: 1};
   return best;
 }
 const wallCut = (a, b) => !!wallHit(a, b);
@@ -99,22 +100,22 @@ const wallCut = (a, b) => !!wallHit(a, b);
    long, heavy thing on a .8 m circle (40-sim moveBody), so leaning in or reaching forward could put its head
    through the boards: whatever went past the wall pushes the whole body back by that much. */
 function monWallBody(m) {
-  const W = m.rig && m.rig.w; if (!W || !W.hea || !structAt(m.pos[0], m.pos[2])) { m.wbP = null; return }
+  const W = m.rig && m.rig.w; if (!W || !W.hea || !structAt(m.pos[0], m.pos[2]) && !domeBy(m.pos)) { m.wbP = null; return }
   const c = add(m.pos, [0, 1.5, 0]), P0 = m.wbP || (m.wbP = {});
-  let px = 0, pz = 0;
+  let px = 0, pz = 0, gl_ = 0;
   for (const q of ['hea', 'nec', 'che', 'shL', 'shR', 'elL', 'elR', 'pel', 'baL', 'baR', 'knL', 'knR']) {
     const p = W[q]; if (!p) continue;
     /* where it will be next frame if it keeps moving as it is (the pose is a frame behind: a lunge leads with the head) */
     const o = P0[q], pp = o && dist2(o, p) < 1 ? [2 * p[0] - o[0], max(p[1], m.pos[1] + .2), 2 * p[2] - o[2]] : [p[0], max(p[1], m.pos[1] + .2), p[2]];
     P0[q] = [...p];
-    const h = wallHit(c, pp); if (!h || !h.n[0] && !h.n[2]) continue;
+    const h = wallHit(c, pp); if (!h || !h.n[0] && !h.n[2]) continue; if (h.glass) gl_ = 1;
     /* how far past the wall, plus a hand's breadth (the joint is a point; flesh is round it) */
     const along = (1 - h.t) * hypot(pp[0] - c[0], pp[2] - c[2]) + .22;
     const need = along - (px * h.n[0] + pz * h.n[2]); if (need > 0) { px += h.n[0] * need; pz += h.n[2] * need }
   }
   if (!px && !pz) return;
   const L = hypot(px, pz), k = min(1, .45 / L);/* a little each frame: never a jump */
-  { const v = -(m.vel[0] * px + m.vel[2] * pz) / L; if (v > 4.4 && wallRun(m, [px / L, pz / L], v)) return }   /* at a run it goes through the boards (88h-walls) */
+  { const v = -(m.vel[0] * px + m.vel[2] * pz) / L; if (v > 4.4 && !gl_ && wallRun(m, [px / L, pz / L], v)) return }   /* at a run it goes through the boards (88h-walls) */
   const p = collide([m.pos[0] + px * k, m.pos[1], m.pos[2] + pz * k], .8); m.pos[0] = p[0]; m.pos[2] = p[2];
   const vn = m.vel[0] * px / L + m.vel[2] * pz / L; if (vn < 0) { m.vel[0] -= px / L * vn; m.vel[2] -= pz / L * vn }
 }
@@ -140,7 +141,7 @@ function wallStop(o, t, k) {
 /* the creature's open hand, turned by R at the wrist wr (rh: from the wrist to the palm): where it would go into the
    boards it flattens against them instead. No more than needed, so it never jumps. */
 function wallHand(e, R, rh, wr, k) {
-  const v = m3v(R, rh), A = add(mul(e.pos, k), [0, 1.5, 0]), B = mul(add(wr, v), k), h = structAt(B[0], B[2]) && wallHit(A, B); if (!h || !h.n[0] && !h.n[2]) return R;
+  const v = m3v(R, rh), A = add(mul(e.pos, k), [0, 1.5, 0]), B = mul(add(wr, v), k), h = (structAt(B[0], B[2]) || domeBy(B)) && wallHit(A, B); if (!h || !h.n[0] && !h.n[2]) return R;
   const L = len(v), Q = mix3(A, B, h.t), s = ((Q[0] - B[0]) * h.n[0] + (Q[2] - B[2]) * h.n[2]) / k + .05; if (s <= 0 || L < .02) return R;
   const c = v[0] * h.n[0] + v[2] * h.n[2], a = clamp(c + s, -L, L); let q = madd(v, h.n, -c); q = len(q) > .02 ? norm(q) : [0, -1, 0];
   const w = norm(madd(mul(q, sqrt(max(0, L * L - a * a))), h.n, a)), u = norm(v), x = cross(u, w), l = len(x); if (l < 1e-4) return R;
@@ -445,7 +446,7 @@ function holdPoint(m) {
 /* someone in its hands never goes through a wall: the body hangs a forearm's length round the hold point, so a
    wall that close in front holds the creature back instead (it walks them up to the boards, not into them) */
 function monWallHold(m) {
-  const c = add(m.pos, [0, 1.5, 0]), hp = holdPoint(m), f = norm([hp[0] - c[0], 0, hp[2] - c[2]]), walls = structAt(m.pos[0], m.pos[2]);
+  const c = add(m.pos, [0, 1.5, 0]), hp = holdPoint(m), f = norm([hp[0] - c[0], 0, hp[2] - c[2]]), walls = structAt(m.pos[0], m.pos[2]) || domeBy(m.pos);
   let px = 0, pz = 0;
   const need = (n, d) => { const k = d - (px * n[0] + pz * n[2]); if (k > 0) { px += n[0] * k; pz += n[2] * k } };
   for (const dy of [0, -.7, -1.3]) {

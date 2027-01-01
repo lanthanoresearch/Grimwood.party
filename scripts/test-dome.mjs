@@ -1,9 +1,9 @@
 // The dome over the world (owner message 447; 21e-dome): nothing gets out, no tree near it, the helicopter glides through. Logic only, in Node.
-// Usage: node scripts/test-dome.mjs [part=shape,walk,things,fly,trees,touch,heli] [seed=5]
+// Usage: node scripts/test-dome.mjs [part=shape,glass,walk,things,fly,smack,claws,strike,camera,trees,touch,heli] [seed=5]
 import {bootNode} from './lib-node-game.mjs';
-const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d, PART = arg('part', 'shape,walk,things,fly,trees,touch,heli').split(','), P = k => PART.includes(k);
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d, PART = arg('part', 'shape,glass,walk,things,fly,smack,claws,strike,camera,trees,touch,heli').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
-const g = await bootNode({role: 'h', seed: +arg('seed', 5), day: false, pre: `SET.mon=1;SET.mk='${P('fly') ? 'f' : 'b'}';SET.wake=0;SET.wx=1`}), E = g.ev, J = s => { const r = E(`JSON.stringify(${s})`); return r === undefined ? undefined : JSON.parse(r) };
+const g = await bootNode({role: 'h', seed: +arg('seed', 5), day: false, pre: `SET.mon=1;SET.mk='${P('fly') || P('smack') ? 'f' : 'b'}';SET.wake=0;SET.wx=1`}), E = g.ev, J = s => { const r = E(`JSON.stringify(${s})`); return r === undefined ? undefined : JSON.parse(r) };
 E(`G.len=1e5;window.__m=monsters()[0];window.__h=hunters().find(h=>h!==G.me);
  window.__drive=(n,I={},who=__h)=>{for(let i=0;i<n;i++){T0+=1/60;for(const o of G.ents){o.ai=null;o.own=o===G.me?Net.id:'x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0,stance:0}}Object.assign(G.rin[who.id],typeof I=='function'?I(i,who):I);logic(1/60)}};
  window.__set=(e,p,v=[0,0,0])=>{e.pos=[...p];e.vel=[...v];e.wv=[v[0],v[2]];e.ground=true;setState(e,'ok');e.life=e.mon?e.maxLife:100;e.limb=[1,1,1,1];e.en=100;e.tired=false;e.clg=null;e.clN=0;e.anim=null;e.cd=0;e.stag=0;e.fl=0;e.getup=0;e.offEdge=0;e.fallY=null;e.by=null;e.deadT=0;e.out=0;e.dmO=null;e.prone=e.crouch=false;if(e.rig)e.rig.rag=null};
@@ -27,7 +27,7 @@ if (P('things')) {
 }
 if (P('fly')) {
   const r = J(`(()=>{__far(__m);const o=[];__m.human=1;for(const [b,y,up] of [[1,30,0],[2.6,200,0],[4,420,0],[0,60,1]]){domeLine();const R=domeTab(DOML.R,b),p=up?[30,terrainH(30,0)+60,0]:[cos(b)*(R*sqrt(max(0,1-(y/640)**2))-60),y,sin(b)*(R*sqrt(max(0,1-(y/640)**2))-60)];__set(__m,p);shrikeSet(__m,{air:1});wingOf(__m).k=1;__m.ground=false;let g=99,h=0;__drive(up?4200:600,()=>{g=min(g,domeGap(__m.pos));h=max(h,__m.pos[1]);return{fd:up?[0,1,0]:[cos(b),0,sin(b)],fl:1,run:1,yaw:PI/2-b,pitch:up?1.2:0}},__m);o.push([+g.toFixed(2),round(h),__m.state,wingOf(__m).air])}return o})()`);
-  ok(r.every(q => q[0] > -.05 && q[2] != 'dead'), 'the flying one is held in at every height', r); ok(r.slice(0, 3).every(q => q[0] < 1.6), 'and can go right up to the glass', r); ok(r[3][1] > 560, `straight up it gets to the top: ${r[3][1]} m`, r[3]);
+  ok(r.every(q => q[0] > -.05 && q[2] != 'dead'), 'the flying one is held in at every height', r); ok(r.slice(0, 3).every(q => q[0] < 3.4), 'and can go right up to the glass', r); ok(r[3][1] > 560, `straight up it gets to the top: ${r[3][1]} m`, r[3]);
   const h = J(`(()=>{const f=G.setup.mode;G.setup.mode='hunt';if(modeId()!='hunt')return 'mode '+modeId();const p=[30,terrainH(30,0)+40,0];__set(__m,p);shrikeSet(__m,{air:1});wingOf(__m).k=1;let h=0;__drive(900,()=>{h=max(h,__m.pos[1]-terrainH(__m.pos[0],__m.pos[2]));return{fd:[0,1,0],fl:1,run:1,pitch:1.2}},__m);G.setup.mode=f;return h})()`); ok(h < 80, 'in Hunt it stays within reach', h);
 }
 if (P('trees')) {
@@ -37,8 +37,35 @@ if (P('trees')) {
 if (P('touch')) {
   const r = J(`(()=>{const w=achGet,got=[];achGet=id=>got.push(id);const me=G.me;__far(me);const p=__at(1.3,-.36);__set(me,p);me.vel=[2*cos(1.3),0,2*sin(1.3)];domeFrame(1/60);const o=[];for(let i=0;i<200;i++){__drive(1,{mx:cos(1.3),mz:sin(1.3)},me);domeFrame(1/60)}achGet=w;return[got.includes('e_dome')||got.join()+' '+me.state+' '+me.dmT+' '+domeGap(me.pos),DOMH.length,ACH.some(a=>/d_rim|x_leap/.test(a.id)),ACH.some(a=>a.id=='e_dome')]})()`.replace('achGet=id','achGet=id')); ok(r[0] === true && r[1] > 0 && !r[2] && r[3], 'touching it rings it and earns Touch the Sky; the awards for falling off the world are gone', r);
 }
+if (P('glass')) {   // what is drawn is where it stands: the flat pieces of the picture against the real one, at every height
+  const r = J(`(()=>{domeLine();const N=DOME.n,pt=(i,j)=>{const a=i/N*TAU,f=lerp(-.0065,PI/2,j/DOM.RN),R=DOML.R[i%N]*cos(f),y=DOML.Y[i%N];return[cos(a)*R,y+sin(f)*(DOME.top-y),sin(a)*R]};let w=0,o=0;for(let n=0;n<40000;n++){const i=n*37%N,j=1+n*11%(DOM.RN-1),p=mix3(mix3(pt(i,j),pt(i+1,j),.5),mix3(pt(i,j+1),pt(i+1,j+1),.5),.5),g=domeGap(p);if(j>3){w=max(w,g);o=min(o,g)}}return[w,o]})()`);
+  ok(r[0] < .05 && r[1] > -.05, `the glass you see is within ${(Math.max(r[0], -r[1]) * 100).toFixed(1)} cm of the glass you touch, everywhere`, r);
+}
+if (P('smack')) {
+  E(`window.__fl=(b,y,off)=>{domeLine();const R=domeTab(DOML.R,b)*sqrt(max(0,1-(y/640)**2));__far(__m);__m.human=1;__set(__m,[cos(b)*(R-off),y,sin(b)*(R-off)]);shrikeSet(__m,{air:1,hit:0,stun:0});wingOf(__m).k=1;__m.ground=false;__m.yaw=__m.look=PI/2-b};0`);
+  const a = J(`[[1,60],[2.6,200],[4,420],[5.2,560]].map(([b,y])=>{__fl(b,y,45);let g=9,hit=0,v=0;DOMH.length=0;__drive(300,()=>{const w=wingOf(__m);if(!hit){v=len(__m.vel);g=min(g,domeGap(domeMid(__m)))}if(w.hit)hit=1;domeFrame(1/60);return hit?{}:{fd:[cos(b),0,sin(b)],fl:1,run:1,yaw:PI/2-b}},__m);return[hit,+g.toFixed(2),round(v),DOMH.length,alive(__m)]})`);
+  ok(a.every(q => q[0] && q[4]), 'flown into at full speed it falls, at every height', a); ok(a.every(q => q[1] > .85), 'and its body never was in the glass', a); 
+  const s = J(`[[1,60],[2.6,200],[4,420]].map(([b,y])=>{__fl(b,y,9);let hit=0,g=9,k=0;__drive(260,i=>{if(wingOf(__m).hit)hit=1;if(i>200){g=min(g,domeGap(domeMid(__m)));k=max(k,domeGap(domeMid(__m)))}return{fd:[cos(b)*.9,0,sin(b)*.9],yaw:PI/2-b}},__m);return[hit,+g.toFixed(2),+k.toFixed(2)]})`);
+  ok(s.every(q => !q[0] && q[1] > 1.2 && q[2] < 3.6), 'flown up to slowly it hangs there with its beak at the glass', s);
+  const t = J(`[[30,0],[30,1],[14,1],[300,1]].map(([h,press])=>{let n=0,low=0;for(let k=0;k<24;k++){__fl(1,20,500);__m.pos[1]=terrainH(__m.pos[0],__m.pos[2])+h;shrikeSet(__m,{air:1});flyCrash(__m,9,[9,0,0]);let c=0;for(let i=0;i<900&&!c;i++){__drive(1,{q:press&&i%10==0?1:0},__m);if(wingOf(__m).air)c=1;else if(__m.ground)break}n+=c}return n})`);
+  ok(t[0] == 0 && t[1] > 8 && t[1] < 23 && t[2] < t[1] && t[3] > 21, `beating its wings as it falls: from 30 m it catches itself ${t[1]} times in 24, from 14 m ${t[2]}, from 300 m ${t[3]}; never without`, t);
+}
+if (P('claws')) {
+  const c = J(`(()=>{domeLine();const o=[];for(const b of [.9,2.2,4.1]){const R=domeAt(b,-2),q=domeAt(b,2),y=terrainH(...R)+1.5,h=wallHit([R[0],y,R[1]],[q[0],y,q[1]]);o.push(h?[+h.t.toFixed(2),+(h.n[0]*cos(b)+h.n[2]*sin(b)).toFixed(1)]:0)}const k=domeAt(1,-9);return[o,wallHit([k[0]*.9,9,k[1]*.9],[k[0]*.91,9,k[1]*.91])]})()`);
+  ok(c[0].every(q => q && Math.abs(q[0] - .5) < .05 && q[1] < -.7) && !c[1], 'for claws and arms the glass is a wall', c);
+}
+if (P('strike')) {   // a blow at it rings it: people's, and each kind of monster's
+  const b = J(`(()=>{domeLine();const o=[];const go=(e,atk,d,t)=>{const a=1.3,[x,z]=domeAt(a,-d);e.pos=[x,terrainH(x,z),z];e.vel=[0,0,0];e.state='ok';e.ground=true;e.cd=0;e.anim=null;e.yaw=e.look=PI/2-a;for(const q of G.ents)if(q!==e)q.pos=[300,terrainH(300,0),0];__drive(40,()=>{domeFrame(1/60);return{yaw:PI/2-a}},e);DOMH.length=0;let best=0;__drive(t,i=>{domeFrame(1/60);best=max(best,0,...DOMH.map(h=>h[4]));return{yaw:PI/2-a,atk:i<2?1:0}},e);return +best.toFixed(2)};
+   __h.tool=null;o.push(go(__h,1,1.1,70));o.push(go(__m,1,2,110));return o})()`);
+  ok(b.every(v => v >= .5), 'struck, it rings (a person, a monster)', b);
+}
+if (P('camera')) {
+  const c = J(`(()=>{domeLine();G.phase='play';const o=[];for(const [a,d,y] of [[1,-.1,3],[1,4,3],[2,30,8],[3,-20,3],[4,-.5,2]]){const [x,z]=domeAt(a,d),p=domeCam([x,terrainH(x,z)*0+DOML.Y[0]+y,z]);o.push(+domeGap(p).toFixed(2))}const t=domeCam([10,700,5]);o.push(+domeGap(t).toFixed(2));return o})()`);
+  ok(c.every(v => v > .35), 'no camera gets out of it, or nearer than 40 cm', c);
+}
 if (P('heli')) {
-  const r = J(`(()=>{domeLine();const o=[],H=x=>({p:[x,80,50],v:[60,0,0],R:[1,0,0,0,1,0,0,0,1]}),R=domeTab(DOML.R,.05);for(const d of[-400,-90,-10,0,30,120]){const q=domeHeli(H(R+d));o.push([d,q.g?+q.g.k.toFixed(2):0,q.k])}for(const d of[300,20,0,-30,-120]){const h=H(R+d);h.v=[-60,0,0];const q=domeHeli(h);o.push([d,q.g?+q.g.k.toFixed(2):0,q.k])}return o})()`);
-  ok(r[0][1] == 0 && r[2][1] == 1 && r[5][1] == 0 && r[1][2] == 1 && r[4][2] == 0, 'the glass answers the helicopter only while it glides through, and past it it is gone', r); ok(r[6][2] == 0 && r[8][1] > .9 && r[9][2] == 1 && r[10][1] == 0, 'and the same when it comes back', r);
+  const r = J(`(()=>{domeLine();const o=[];for(const[a,y,v] of[[.05,80,[60,0,0]],[2,300,[0,0,0]],[3.3,500,[0,-3,10]],[5,40,[-30,0,9]]]){const R=domeTab(DOML.R,a)*sqrt(1-(y/640)**2),H=d=>({p:[cos(a)*(R+d),y,sin(a)*(R+d)],v,R:[1,0,0,0,1,0,0,0,1]}),q=[];for(const d of[-300,-60,-6,0,6,60,400]){const m=domeHeli(H(d));q.push([m.g?+m.g.k.toFixed(2):0,+m.k.toFixed(2)])}o.push(q)}return o})()`);
+  ok(r.every(q => q[0][0] == 0 && q[0][1] == 1 && q[3][0] > .95 && q[3][1] == 1 && q[6][1] == 0), 'the glass answers the helicopter as it goes through, anywhere and whichever way it goes', r);
+  ok(r.every(q => q[2][1] == 1 && q[4][1] > .9 && q[5][1] > .2 && q[5][1] < 1), 'no hole and no cut: past the glass it only grows dim, and then it is gone', r);
 }
 console.log(fails ? fails + ' FAILED' : 'ALL GOOD'); process.exit(fails ? 1 : 0);

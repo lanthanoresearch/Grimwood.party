@@ -48,7 +48,7 @@ function snowOn(e) {
 /* ---------- the falling snow ---------- */
 /* uRo: how far it has come, pixel size at 1 m; uRv: its velocity; uSf: how much falls, how hard it is driven (0 drifting ..
    1 a blizzard) */
-const WXN_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform vec2 uSf;uniform float uTime;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vS;${wxGLSL()}${WXD_LIGHT}
+const WXN_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform vec2 uSf;uniform float uTime;uniform vec4 uDo;/* no snow outside the dome: 21e */out vec2 vU;out vec3 vC;out float vA,vD;flat out float vS;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float h=h1(i,4),far=float(i%5>1),t=uTime*(.7+.9*h)+h*60.;vec3 B=uBx*mix(1.,2.7,far);
  vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(.8+.4*h,.7+.6*h,.8+.4*h);
  /* it does not fall straight: every flake slides about on the air */
@@ -62,6 +62,7 @@ void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
  vA=min(1.,s/w*s/w*1.5+.14)*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*smoothstep(.55,2.2,d);
  if(vS>.5)vA=uSf.y*(.10+.16*h1(i,6))*smoothstep(2.5,8.,d)*(1.-smoothstep(.3,.48,max(abs(rel.x)/B.x,abs(rel.z)/B.z)));
  if(vS<.5&&(mc.w<.05||abs(mc.x)>mc.w*1.1||abs(mc.y)>mc.w*1.1||wxRoof(P,.25)>.5)||mc.w<.05)vA=0.;
+ if(uDo.w>0.){vec3 a=(P-vec3(0.,uDo.z,0.))/uDo.xyx;if(dot(a,a)>1.)vA=0.;}
  vC=vA>.003?airLight(P,.35,1.1,1.1):vec3(0);vC=mix(vec3(dot(vC,vec3(.35,.5,.15))),vC,.36)*.62;/* white, whatever lights it */vC/=1.+.55*max(vC.r,vC.b);
  P+=X*q.x*w+sd*q.y*(w+l);vU=q;gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=mc.w;}`;
 const WXN_FS = `in vec2 vU;in vec3 vC;in float vA,vD;flat in float vS;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
@@ -73,7 +74,7 @@ const WXF = {p: null, o: [0, 0, 0], U: {uRv: [0, -1, 0, 0], uRo: [0, 0, 0, 0], u
   const w = WXN.uW[2]; WXN.uW[2] = 0; f(S, R, VP, LU); WXN.uW[2] = w;   // (no leaves on a winter wind)
   const sn = WXN.force || G.phase == 'play' || G.phase == 'over' || G.phase == 'cut' ? wxAt().sn : 0; if (sn < .02 || WCAM.under > 0) return;
   const low = Q === QUAL.low, hi = Q === QUAL.high, P = WXF.p || (WXF.p = prog(WXN_VS(), WXN_FS)), U = WXF.U; U.uK = 1 - .5 * (S.post.sense || 0); wxFill(U.uRo, WXF.o, 2 * CAMV.hy / R.h);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(P.p); setU(P, LU); setU(P, {uVP: VP, uD: T(R.d, 4), uRes: [R.w, R.h], uNF: [CAMN, CAMF]}); setU(P, U); gl.bindVertexArray(emptyVAO);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(P.p); setU(P, LU); setU(P, {uVP: VP, uD: T(R.d, 4), uRes: [R.w, R.h], uNF: [CAMN, CAMF], uDo: domeU(S.cam)}); setU(P, U); gl.bindVertexArray(emptyVAO);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 4800 : hi ? 18000 : 10000) * min(1.6, .06 + sn * .5 + .55 * sn * sn + .5 * U.uSf[1] * sn) * lerp(.6, 1, WXD.open) | 0); ST.dc++;
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
 } }
