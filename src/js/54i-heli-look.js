@@ -177,10 +177,11 @@ function heliLights(cam, LC, parts, dt) {
   }
   /* the lamp under the cabin's roof, on whoever sits there */
   if (V.cab && d < 60) LC.push({p: heliW(H, [.1, .66, .2]), c: [1.5 * V.cab, 1.08 * V.cab, .66 * V.cab], r: 5, keep: d < 30 ? 1 : 0, i: 78});
+  if (V.sky > .01) LC.push({p: heliW(H, [4.2, 1.3, 2.6]), c: [6.5 * V.sky, 5.4 * V.sky, 4.9 * V.sky], r: 11, keep: 1, i: 79});   // (in the film: the soft light of the open sky on those in the door)
   for (const [o, c, k] of HLAMP) {
     const b = k == 1 ? pow(max(0, sin(t * 4.4 + (o[1] > 0 ? 0 : 1.6))), 6) : k == 2 ? (frac(t * .8) < .045 || frac(t * .8 - .13) < .045 ? 1 : 0) : 1; if (b < .02) continue;
     const p = heliW(H, o); parts.push({p, s: (k ? .30 : .13) + d * (k ? .0048 : .0026), t: 0, c: [c[0] * b * day, c[1] * b * day, c[2] * b * day, 1]});
-    if (k == 1 && d < 60) LC.push({p, c: [26 * b, 2.2 * b, 1.2 * b], r: 26, i: 77});
+    if (k == 1 && d < 60 && !(V.cab && d < 13)/* (close by it would shine into the cabin, through the hull) */) LC.push({p, c: [26 * b, 2.2 * b, 1.2 * b], r: 26, i: 77});
   }
   /* the wind from its rotor: dust and leaves blown out along the ground, low mist torn round */
   const g = terrainH(H.p[0], H.p[2]), lo = H.p[1] - g, w = clamp(1.42 - lo / 72) * (H.hov ?? 0), near = hypot(H.p[0] - cam[0], H.p[2] - cam[2]); HV.wind = w * clamp(1.45 - near / 85);

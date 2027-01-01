@@ -44,6 +44,17 @@ function heliBench(e, H, n, t, q = 1) {
 }
 /* a hand that rests on its own knee */
 function heliLap(e, k, pel, yaw, pi, i) { const fw = dirY(yaw), lf = sideY(yaw), s = i ? -1 : 1, x = lerp(.27, .34, smooth(.1, .6, pi)) * k; return {p: add(pel, add(add(mul(fw, x), mul(lf, s * .115 * k)), [0, .115 * k, 0])), d: norm(add(fw, add(mul(lf, -s * .22), [0, -.25, 0]))), n: [fw[0] * -.15, -1, fw[2] * -.15], k: add(mul(lf, s), [-fw[0] * .5, -.35, -fw[2] * .5]), c: .25} }
+/* in the open door, on its sill (the films at the end: 92a): the legs over the edge, a foot on the step under it or hanging in the wind, whoever sits by a side of the
+   door holds on there; they look down over the forest, then to where the light comes from. z: where on the sill; wind: how fast it flies, 0..1 */
+function heliSill(e, H, z, t, wind = 1) {
+  const C = HC.cab, k = sizeOf(e), id = e.id % 7, b = sin(t * .47 + id * 1.3), yaw = PI / 2 + .10 * (id % 3 - 1), fw = dirY(yaw), lf = sideY(yaw), pel = [C.sill - .25 * k, C.floor + .105 * k, z], on = smooth(2.5, 6, t), pi = .10 + .10 * (1 - on) + .03 * b, hip = pel[1] - .03 * k, leg = .41 * k + .067 * k;
+  const ft = [0, 1].map(i => { const s = i ? -1 : 1, up = (id + i) % 2, kx = pel[0] + .425 * k, low = hip - leg, reach = C.step[1] + .095 * k, side = z - s * (.10 + .03 * up) * k;
+    /* (who is too short for the step lets both hang; the air takes them back) */
+    const free = [kx + .01 + .035 * sin(t * 1.7 + i * 2 + id), max(low + .05, reach + .05), side - wind * (.05 + .025 * sin(t * 2.3 + i + id))], stood = [C.step[0] - .05 * k, reach, side]; return up && low < reach + .06 ? {an: stood, d: fw, k: [fw[0], .9, fw[2]]} : {an: free, d: norm(add(fw, [0, -.35, -.25 * wind])), k: [fw[0], .9, fw[2]]} });
+  const hd = [0, 1].map(i => { if (i && C.door[1] - z < .5) return {p: [1.345, pel[1] + .48 * k, 1.245], g: [0, 1, 0], k: [.3, -.8, .2], c: .97}; if (!i && z - C.door[0] < .5) return {p: [heliSide(-.3) + .01, pel[1] + .46 * k, C.door[0] + .01], g: [0, 1, 0], k: [.3, -.8, -.2], c: .97};
+    return (id + i) % 3 ? heliLap(e, k, pel, yaw, pi, i) : {p: [pel[0] + .12, C.floor + .03, z + (i ? .27 : -.27) * k], d: norm([.8, -.3, i ? .3 : -.3]), n: [0, -1, 0], k: [-.4, .1, i ? 1 : -1], c: .3} });
+  return {F: {p: H.p, R: H.R}, k, pel, yaw, pitch: pi, pp: .5, roll: -H.roll * .4 + .02 * b, tw: -.10 * on + .04 * b, hy: lerp(.25 * sin(t * .5 + id), -.55 + .22 * sin(t * .6 + id * 2), on), hp: lerp(.34, .02, on) + .06 * b, w: 1, ft, hd};
+}
 /* in at the door, r.s seconds after they reached it (HR.in in all), to place n: they swing their legs up, a foot finds the sill, a hand the bar beside the door, the other
    the rail under the roof; stooped over the floor, step by step, and round and down onto the bench */
 function heliIn(e, r, H, n) {
@@ -54,9 +65,11 @@ function heliIn(e, r, H, n) {
   /* the steps: [from, to, place, which way the toes point]; the foot they have goes first */
   const home = (i, s) => { const p = pos(s), a = yaw(s), l = sideY(a), f = dirY(a); return [[p[0] + (l[0] * (i ? -.11 : .11) + f[0] * .06) * k, fl + .095 * k, p[2] + (l[2] * (i ? -.11 : .11) + f[2] * .06) * k], f] }, a1 = okL(e, 2) || !okL(e, 3) ? 0 : 1, W = [-1, 0, 0], E = [1, 0, 0];
   const ST = [[[.10, .50, [C.sill - .06, fl + .095 * k, hz + (a1 ? -.13 : .13)], W], [.98, 1.26, ...home(a1, 1.36)], [1.50, 1.76, ...home(a1, 1.9)], [2.0, 2.28]], [[.66, .96, [C.sill - .38, fl + .095 * k, hz + (a1 ? .14 : -.14)], W], [1.24, 1.52, ...home(1 - a1, 1.64)], [1.76, 2.04]]];
+  /* (a foot that has not found anything yet hangs behind, drawn up clear of the step) */
+  const trail = a => [a[0] + (pel[0] - X[0]) * .55, max(a[1] + pel[1] - Y[0], lerp(a[1], C.step[1] + .33, smooth(.05, .42, s))), a[2]];
   const ft = [0, 1].map(i => {
-    const L = ST[i == a1 ? 0 : 1]; let a = R0.ft[i].an, d = R0.ft[i].d, an = madd(a, [1, 0, 0], pel[0] - X[0]), dd = d, li = 0; if (s < L[0][0]) an = add(a, [(pel[0] - X[0]) * .9, pel[1] - Y[0], 0]);
-    let from = an, fd = d, first = 1; for (const st of L) { const to = st[2] || heliFeet(i, k, zs), td = st[3] || B.ft[i].d; if (s < st[0]) break; const u = smooth(st[0], st[1], s), uy = first ? smooth(st[0], lerp(st[0], st[1], .68), s) : u, ux = first ? smooth(lerp(st[0], st[1], .25), st[1], s) : u/* (up over the edge first, then in) */, o = first ? add(a, [(pel[0] - X[0]) * .9, pel[1] - Y[0], 0]) : from; an = [lerp(o[0], to[0], ux), lerp(o[1], to[1], uy), lerp(o[2], to[2], ux)]; dd = norm(mix3(fd, td, u)); li = sin(u * PI) * (first ? .05 : .09); from = to; fd = td; first = 0 }
+    const L = ST[i == a1 ? 0 : 1]; let a = R0.ft[i].an, d = R0.ft[i].d, an = madd(a, [1, 0, 0], pel[0] - X[0]), dd = d, li = 0; if (s < L[0][0]) an = trail(a);
+    let from = an, fd = d, first = 1; for (const st of L) { const to = st[2] || heliFeet(i, k, zs), td = st[3] || B.ft[i].d; if (s < st[0]) break; const u = smooth(st[0], st[1], s), uy = first ? smooth(st[0], lerp(st[0], st[1], .68), s) : u, ux = first ? smooth(lerp(st[0], st[1], .25), st[1], s) : u/* (up over the edge first, then in) */, o = first ? trail(a) : from; an = [lerp(o[0], to[0], ux), lerp(o[1], to[1], uy), lerp(o[2], to[2], ux)]; dd = norm(mix3(fd, td, u)); li = sin(u * PI) * (first ? .05 : .09); from = to; fd = td; first = 0 }
     return {an: add(an, [0, li, 0]), d: norm(add(dd, [0, -li * 3, 0])), k: add(add(fw, mul(lf, i ? -.15 : .15)), [0, .5 * max(smooth(.5, .1, s) * smooth(0, .1, s), last), 0])};
   });
   /* the hands: who has only one goes from the rope to the bar or the rail with that */
@@ -102,7 +115,7 @@ Rig.prototype.heliSet = function (e, S) {
 } }
 /* the figure of somebody now: on the rope, going in, aboard, or in a film (e.hfig: 92a); null: on their own feet */
 function heliFig(e) {
-  if (e.hfig) return e.hfig(); if (e.hab) return heliBench(e, e.hab.H, e.hab.i, G.t); if (!(e.hng > 0)) return null;
+  if (e.hfig) { if (G.phase == 'rise') return e.hfig(); e.hfig = null } if (e.hab) return heliBench(e, e.hab.H, e.hab.i, G.t); if (!(e.hng > 0)) return null;
   const x = heliUp(e), r = x && heliRise(x, G.t), H = r && heliAt(G.t); return !H ? null : r.in > 0 ? heliIn(e, r, H, max(0, heliSeat(e))) : heliHang_(e, r, H, G.t);
 }
 
@@ -147,9 +160,10 @@ function heliView(dt) {
   const s = me.out ? H ? heliW(H, [.2, -.25, .3]) : add(RV.cam || RV.base, RV.D ? mul(RV.D, 20) : [0, 10, 5]) : add(me.pos, [0, 1.15 + .5 * smooth(0, 3, me.pos[1] - RV.f[1]), 0]), up = me.pos[1] - RV.f[1];
   if (!me.out) RV.dy = damp(RV.dy, clamp(up - .25, 0, max(0, RV.free - .8)), 5, dt);
   const cam = add(RV.base, [0, RV.dy, 0]), D = norm(sub(s, cam)); RV.D = RV.D && RV.cam ? norm(mix3(RV.D, D, 1 - exp(-7 * dt))) : D; RV.cam = cam;
-  const far = dist(s, cam); RV.fov = lerp(.52, .30, smooth(6, 34, far));
+  const far = dist(s, cam); const door = smooth(2.5, .3, RV.top + 2.4 - up - 1)/* (they are at the door, and in) */; RV.fov = lerp(lerp(.52, .41, me.out ? 1 : door), .30, smooth(7.5, 34, far));
   for (const q of G.ents) q.fpv = 0; CAMV.hide = null; CAMV.nearR = 2.4; OC.on = 0; if (!me.out) CAMV.see = {p: [...s, 1.7], k: [.4, 0, RV.f[1] + .3], lie: null, meter: 0};   // (the branches between part)
   const others = specList().some(e => e !== me && !e.mon && alive(e)); skipBtn(!me.out && !RV.skip && T0 - RV.t0 > .8/* (a button that was down already does not skip it) */ && (solo() || others) && !paused, () => { if (G.host && solo()) heliHurry(me); else RV.skip = 1 });
+  if (me.out) CAMV.who = me.id;   // (it is still you one sees: nobody else's name under it, 92d)
   const fade = me.out && !last ? smooth(RV.end, RV.end - .6, G.t) : smooth(0, .3, T0 - RV.t0) * .7 + .3;
   return {cam, D: RV.D, fov: RV.fov, fade};
 }

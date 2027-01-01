@@ -129,17 +129,17 @@ function finLast(R) {
 }
 
 /* ---------- by air ---------- */
-/* a straight, level flight for the film: at t from a, along yaw, fast sp, over the highest trees on its way */
-function finFlight(a, yaw, sp, T, t0 = 0) {
-  const f = [sin(yaw), 0, cos(yaw)]; let y = -1e9; for (let d = -20; d <= sp * T + 30; d += 14) { const q = madd(a, f, d); y = max(y, heliFloor(q[0], q[2])) }
-  return t => { const p = madd(a, f, sp * (t - t0)), pi = .10 + .008 * sin(t * .8), ro = .02 * sin(t * .6 + 1); return {p: [p[0], y - 3, p[2]], v: mul(f, sp), sp, yaw, pitch: pi, roll: ro, R: rotYXZ(yaw, pi, ro), hov: 0, k: 'fly', i: -1} };
+/* a level flight for the film: at t from a, along yaw, fast sp, over the highest trees on its way; wv: how far it swings to one side and back, leaning into it */
+function finFlight(a, yaw, sp, T, t0 = 0, wv = 0) {
+  const f = [sin(yaw), 0, cos(yaw)], l = [cos(yaw), 0, -sin(yaw)], W = .46; let y = -1e9; for (let d = -20; d <= sp * T + 30; d += 14) { const q = madd(a, f, d); y = max(y, heliFloor(q[0], q[2])) }
+  return t => { const s = wv * sin(W * t + .5), v = wv * W * cos(W * t + .5), c = -wv * W * W * sin(W * t + .5), p = madd(madd(a, f, sp * (t - t0)), l, s), pi = .085 + .010 * sin(t * .8) + .006 * sin(t * 1.9), ro = -c * .11 + .012 * sin(t * .9 + 1) + .005 * sin(t * 2.3), ya = yaw + atan2(v, sp); return {p: [p[0], y - 3 + .25 * sin(t * .7), p[2]], v: add(mul(f, sp), mul(l, v)), sp, yaw: ya, pitch: pi, roll: ro, R: rotYXZ(ya, pi, ro), hov: 0, k: 'fly', i: -1} };
 }
 /* somebody who got out sits in what carries them: at p (their feet), h over it, facing yaw. (posed at once: it moves faster than a frame's old place) */
 function finSit(e, p, h, yaw, look = yaw) {
   Object.assign(e, {state: 'ok', pos: p, vel: [0, 0, 0], yaw, look, pitch: -.12, ground: true, crouch: false, prone: false, hng: 0, seat: [p[0], p[1] + h, p[2], yaw], tool: null, lt: null, fh: null, kst: 0});
   refreshHold(e); try { e.rig.update(e, 1e-3, surf) } catch (x) { }
 }
-const finUp = L => { for (const e of L) { e.seat = null; e.pos = [e.pos[0], -400, e.pos[2]]; e.rig.first = 1 } };
+const finUp = L => { for (const e of L) { e.seat = e.hfig = null; e.vel = [0, 0, 0]; e.pos = [e.pos[0], -400, e.pos[2]]; e.rig.first = 1 } };
 /* it is in the picture (54i draws HV.S; finOver takes it away) */
 function finHeli(H, o) { HV.film = 1; HV.S = {H, rope: null, beam: null, day: .7, ...o} }
 function finOver() { if (HV.film) { HV.film = 0; HV.S = null } if (RISE.film) for (const s of RISE.film) if (s.end) fenced('ending', s.end); RISE.film = null; RISE.fill = null }
@@ -155,24 +155,26 @@ function finPass(s, d, o) {
     const v = gap - r * .12 + 3 * sweep(p, add(p, [fw[0] * 8, 14, fw[2] * 8]), .3); if (v > bs) { bs = v; C = p }
   }
   if (!C) return null;
-  const a = madd(C, fw, -24), F = finFlight(a, yaw, clamp(95 / d, 9, 17), d + 1); let D_ = null;
+  const a = madd(C, fw, -30), F = finFlight(a, yaw, clamp(115 / d, 10, 19), d + 1, 0, 2.5); let D_ = null;
   return {d, foc: {pos: C}, cam(t, u, dt) { const H = F(t); finHeli(H, {beam: heliBeam(H, (q => [q[0], terrainH(q[0], q[2]) + 6, q[2]])(madd(H.p, [sin(yaw + .5 * sin(t)), 0, cos(yaw + .5 * sin(t))], 30))), ...o}); const D = norm(sub(add(H.p, [0, -4, 0]), C)); D_ = D_ ? norm(mix3(D_, D, 1 - exp(-3.5 * dt))) : D; CAMV.see = {p: [...H.p, 2.6], k: [0, 0, 0], lie: null, meter: 0}; return {cam: C, D: D_, fov: lerp(.60, .36, u)} }};
 }
 function finFlown(R) {
   const S = G.mp && G.mp.S, last = S && S[min(S.length - 1, (R.md && R.md.st) || 0)]; if (last && last.k == 'board' || S && S.some(s => s.k == 'board')) return finDriven(R, S.find(s => s.k == 'board'));
   const s = finSite(); if (!s) return null;
   const D = finLen(R), stay = R.P.some(p => !p.out), pass = stay ? finPass(s, D * .36) : null, d2 = D - (pass ? pass.d : 0), sp = 21;
-  /* those aboard sit in the open door, their legs over the edge: three at most, you among them */
-  const me = G.me, On = R.P.filter(p => p.out).map(p => G.ents.find(e => e.id == p.id)).filter(Boolean).sort((a, b) => (b === me) - (a === me)).slice(0, 3);
-  const yaw = SUNWAY + .16, F = finFlight(s.f, yaw, sp, d2 + 1), z = [.15, .72, -.42];
+  /* those aboard: three in the open door with their legs over the edge, you in the middle, the fourth on the bench behind them (54j) */
+  const me = G.me, On = R.P.filter(p => p.out).map(p => G.ents.find(e => e.id == p.id)).filter(e => e && e.state != 'dead').sort((a, b) => (b === me) - (a === me)).slice(0, 4);
+  const yaw = SUNWAY + .16, F = finFlight(s.f, yaw, sp, d2 + 1, 0, 5), z = On.length == 1 ? [.62] : [.29, .95, -.37]; let H = null, T = 0;
   const ride = {d: d2, foc: {pos: s.f}, air: 1,
     cam(t, u, dt) {
-      const H = F(t); finHeli(H, {dim: 1.6, day: .8});
-      On.forEach((e, i) => { const p = heliW(H, [.93, -1.28, z[i]]); if (e.state == 'dead') return; finSit(e, p, .46, yaw + PI / 2 + (i - 1) * .1, yaw + PI / 2 - .5 + .35 * sin(t * .5 + i * 2)); });
+      H = F(t); T = t; finHeli(H, {dim: 1.6, day: .8, cab: 1.6, sky: 1 - smooth(.3, .6, u)});
+      On.forEach((e, i) => { const q = i < 3 ? [HC.cab.sill - .2, HC.cab.floor, z[i]] : [HC.cab.sx, HC.cab.floor, HC.cab.z[2]];
+        Object.assign(e, {state: 'ok', pos: heliW(H, q), yaw: H.yaw + PI / 2, look: H.yaw + PI / 2, pitch: 0, ground: true, crouch: false, prone: false, hng: 0, seat: null, tool: null, lt: null, fh: null, kst: 0, vel: [0, 0, 0]}); e.hfig = i < 3 ? () => heliSill(e, H, z[i], T) : () => heliBench(e, H, 2, T);
+        refreshHold(e); try { e.rig.update(e, 1e-3, surf) } catch (x) { } e.vel = mul(H.v, .28) });   // (their clothes and hair in the wind of it)
       this.foc.pos = On.length ? On[0].pos : H.p;
-      /* beside them first, then back and up behind it, the whole forest under it and the sun ahead */
-      const q = smooth(.22, .95, u), o = [lerp(4.2, 9, q), lerp(.15, 3.4, q), lerp(1.9, -17, q)], P = heliW({p: H.p, R: rotYXZ(yaw, 0, 0)}, o), a = heliW(H, [lerp(.75, 0, q), lerp(-.45, .1, q), lerp(.15, -.9, q)]); P[1] = max(P[1], heliFloor(P[0], P[2]) - 4);
-      return {cam: P, aim: a, fov: lerp(.40, .52, q)};
+      /* beside them first, as from another one that flies along, slowly nearer; then it falls back and up behind it, the whole forest under it and the sun ahead */
+      const n = smooth(0, .34, u), q = smooth(.28, .97, u), o = [lerp(lerp(5.0, 4.3, n), 12.5, q), lerp(lerp(.35, -.05, n), 5.2, q), lerp(lerp(3.0, 1.7, n), -25, q)], k = 1 - .6 * q, P = add(heliW({p: H.p, R: rotYXZ(yaw, 0, 0)}, o), [.06 * k * sin(t * 1.3), .07 * k * sin(t * .9 + 1), .06 * k * sin(t * 1.1 + 2)]), a = heliW(H, [lerp(.9, 0, q), lerp(-.42, .1, q), lerp(.29, -1.4, q)]); P[1] = max(P[1], heliFloor(P[0], P[2]) - 4);
+      return {cam: P, aim: a, fov: lerp(lerp(.44, .38, n), .50, q)};
     },
     end() { finUp(On) }};
   return pass ? [pass, ride] : [ride];

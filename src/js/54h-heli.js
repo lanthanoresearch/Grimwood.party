@@ -169,7 +169,7 @@ function heliFrame() {
   /* whoever is aboard is seen there, on the bench behind the open door, for as long as it is near: only in the picture (heliHome) */
   const h_ = G.md && G.md.hl, H = h_ && h_.ab.length && G.phase == 'play' ? heliAt(G.t) : null, on = H && CAMV.pos && dist(H.p, CAMV.pos) < 110;
   for (const e of G.ents) if (e.out && !e.mon) { const i = on ? h_.ab.indexOf(e.id) : -1; if (i < 0) { e.hab = null; continue }
-    e.hab = {H, i: i % 4}; const C = HC.cab; Object.assign(e, {pos: heliW(H, [C.sx, C.floor, C.z[i % 4]]), yaw: H.yaw + PI / 2, look: H.yaw + PI / 2, vel: [0, 0, 0], pitch: 0, ground: true, hng: 0, anim: null}) }
+    e.hab = {H, i: i % 4}; const C = HC.cab; Object.assign(e, {pos: heliW(H, [C.sx, C.floor, C.z[i % 4]]), yaw: H.yaw + PI / 2, look: H.yaw + PI / 2, vel: mul(H.v, .15)/* (their clothes in the wind) */, pitch: 0, ground: true, hng: 0, anim: null}) }
   for (const e of G.ents) { if (e.mon || !e.hng && !(G.md && G.md.hl && G.md.hl.up && G.md.hl.up.length)) continue; const x = heliUp(e), r = x && e.state == 'ok' ? heliRise(x, G.t) : null; if (r) heliPut(e, r); else e.hng = 0 }
 }
 
