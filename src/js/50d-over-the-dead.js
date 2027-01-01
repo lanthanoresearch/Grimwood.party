@@ -41,7 +41,7 @@ const MULL_FIRST = {hit: 2.6, lift: .3, drag: .1, paw: .5, stand: 1.6, sniff: .3
 /* where they lie; and is there anything left lying there */
 const mullAt = V => V.gone ? V.p : V.h.state == 'held' ? V.h.pos : bodyMid(V.h);
 /* (it sees where they roll or slide to; found somewhere else than it left them, they are gone) */
-const mullGone = V => { const p = mullAt(V), g = !G.ents.includes(V.h) || V.h.out || V.h.left || dist2(p, V.p) > 3 || rimOver(p) > 0; if (!g) V.p = [...p]; return g };
+const mullGone = V => { const p = mullAt(V), g = !G.ents.includes(V.h) || V.h.out || V.h.left || dist2(p, V.p) > 3 || farDown(p) > 0; if (!g) V.p = [...p]; return g };
 /* somebody living, on the ground and as still as the dead */
 const mullStillNow = (h, t) => lowBody(h) && hypot(h.vel[0], h.vel[2]) < .3 && !((h.gp || 0) > .06) && !h.use && !(h.loudT > (t ?? G.t - .8));
 /* everybody it struck down just now: does it stop over them. true: it does, from this step on */
@@ -56,7 +56,7 @@ function mullBegin(m, A) {
       /* the one it is over anyway: it does not notice */
       if (A.mu && A.mu.h === h) continue;
       /* its own blow, or it was at them when the blood ran out; anybody else who dies (one it left, say) it knows nothing of, and nothing about it changes */
-      if (!((h.deadT || 0) < 3) || d > 24 || !(isMonHow(h.how) || A.tg === h.id && A.mode == 'strike') || rimOver(h.pos) || h.under > .6) continue;
+      if (!((h.deadT || 0) < 3) || d > 24 || !(isMonHow(h.how) || A.tg === h.id && A.mode == 'strike') || farDown(h.pos) || h.under > .6) continue;
       if (b) mullNote(m, A, b, 0); b = h;
     } else if (A.tg === h.id && A.mode == 'strike' && d < 5 && h.hurtT > (h.muB || 0) && G.t - h.hurtT > .25 && G.t - h.hurtT < 1.5 && !(m.anim && m.anim.t > .3) && !isLeft(h) && lowBody(h)) {
       /* one blow, one look (what the blow itself brought out of them does not count) */
@@ -337,7 +337,7 @@ function mullGrips() {
   for (const h of G.ents) {
     if (h.mon) continue; if (h.anH && !N.has(h)) { h.anH = 0; h.an = null; mullLoose(h) }
     /* where they are is where the body is */
-    if (G.host && h.state == 'dead' && (h.anH || h.muF > G.t)) { if (h.anH) h.muF = G.t + 3; const p = h.rig.w.pel; if (p && !rimOver(p)) { h.pos[0] = p[0]; h.pos[2] = p[2]; if (h.anH) h.pos[1] = surf(p[0], p[2], h.pos[1] + .6) } }
+    if (G.host && h.state == 'dead' && (h.anH || h.muF > G.t)) { if (h.anH) h.muF = G.t + 3; const p = h.rig.w.pel; if (p && !farDown(p)) { h.pos[0] = p[0]; h.pos[2] = p[2]; if (h.anH) h.pos[1] = surf(p[0], p[2], h.pos[1] + .6) } }
   }
 }
 /* dead weight: it swings a little and the legs hang; however it is shaken they never go over the top */

@@ -170,9 +170,9 @@ function towerMesh() {
 function wellMesh() {
   const m = new Mesh(), S = L.STONE;
   const ring = (r, y0, y1) => m.tube([[0, y0, 0], [0, y1, 0]], [r, r], 24, S, { ur: 4, vs: .5 });
-  ring(.92, -.3, .78); ring(.66, .78, -.2);              /* outer and inner walls */
+  ring(.92, -.3, .78); ring(.66, .78, -.3);              /* outer and inner walls */
   { const b = m.n; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU; m.vt([cos(a) * .66, .78, sin(a) * .66], [0, 1, 0], cos(a) * .3, sin(a) * .3, 1, 0, S); m.vt([cos(a) * .92, .78, sin(a) * .92], [0, 1, 0], cos(a) * .45, sin(a) * .45, 1, 0, S) } for (let i = 0; i < 24; i++) { const k = b + i * 2; m.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } }
-  m.tube([[0, .3, 0], [0, .32, 0]], [.66, .66], 24, 22, { ur: 1, cap: 22 });  /* black water far below */
+  /* (the shaft below, 14 metres of it, is 22h's) */
   for (const s of [-1, 1]) pole(m, [s * .86, 0, 0], [s * .84, 2.1, 0], .07, L.DEAD, 70 + s);
   pole(m, [-.95, 1.72, 0], [.95, 1.72, 0], .05, L.DEAD, 72);
   for (const s of [-1, 1]) board(m, [0, 2.45, 0], [0, 1.85, s * .85], 2.1, .03, L.PLANK, [0, 1, 0]);
@@ -470,6 +470,7 @@ function propCollide(p, rad, n) {
       } else {
         if (p[1] > Y + q.top) continue;
         const a = u - q.c[0], b = w - q.c[1], D = hypot(a, b), R_ = q.r + rad;
+        if (P.k == 'well' && D < .72) continue;   /* (in the shaft: 22h) */
         if (D < R_ && D > 1e-4) { u = q.c[0] + a / D * R_; w = q.c[1] + b / D * R_; ch = 1 }
       }
     }
@@ -503,6 +504,7 @@ function propSurf(x, z, y, h) {
 /* (feet: where the feet of whoever asks are; a top that can be walked on and stepped up onto from there is no obstacle:
    the AI took the end of a footbridge for a wall and walked round in circles beside it) */
 function propHit(p, rad, feet, thru) {
+  if (feet != null && !thru) { const H = holeNear(p[0], p[2], rad + .25); if (H && H.open && abs(feet - H.y) < 1.5) return true }   /* (whoever walks goes round a pit: 22h) */
   for (const P of propsAt(p[0], p[2])) {
     if (sweep.car && VEH[P.k]) continue;
     if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */

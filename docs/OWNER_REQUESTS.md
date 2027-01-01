@@ -1342,3 +1342,30 @@ Then, here:
 **446.** (Jan 1, about 5:30 AM Central)
 
 > And make sure that the dead player circles fade away with time. Like, it takes quite a while, but it kind of fades with their body heat.
+
+**447.** (Jan 1, about 6:20 AM Central)
+
+> Actually. Put a dome over the whole thing. Invisible from the ground, but close you can see it. It starts at the edges and goes up to the middle. Like a flat earth model. Nothing goes in, nothing comes out. Except the helicopter, it has a small space open to leave, and then it disappears on the other side, and then a space to come back. The top should be high, and the start and sky, and moon and stuff should be on this dome. And it should be transparent, so you get to the edge of the universe and you can still see the beauty. But the monster is trapped and ao are you. No more achievement for falling off. Or put that in the mysterious ones and have one Crack or small hole at tye edge somewhere on every map you can fall through, the monsters shouldnt fit. And make sure the monsters don't get stuck in wells. They shouldn't fit, but definitely trip over one if they put a foot in it while running. Also, maks sure the dome and everything is beautiful and consistent, likebthe game now, but with fancy limits.
+
+(This takes the place of 445: the flying monster stays inside the dome.)
+
+**448.** (Jan 1, about 7:00 AM Central)
+
+> Isolated people in groups less than three scream.
+> The ai can, but if you walk with a monster it shouldnt auto go around a well, you can put a foot in if you want. Make sure that the helicopter doesn't open a hole, but like glides through the dome. Or something.
+> There shoulndt be a Crack, just a new award for touching the dome.
+> The dome should be the clouds and stuff to and all whether should come from it still and no trees should ever be within a metre of touching it at least.
+> It should be cool, consistent and fun. And the sun and moon should almost look like they are still way outside the dome. But the stars and clouds are on the dome and stuff.
+
+**449.** (Jan 1, about 7:10 AM Central)
+
+> Fix everything else and release it. Then release dome last.
+> And is there any other fix/update I wanted that I told you about but didn't get yet?
+
+**450.** (Jan 1, about 7:20 AM Central)
+
+> In large groups of players, a person or two can randomly scream, bit usually not and more successful in few numbers
+
+**451.** (Jan 1, about 7:30 AM Central)
+
+> Make sure you save the current update or the latest update before the dome sp we can go back if we have to.

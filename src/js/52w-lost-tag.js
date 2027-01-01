@@ -24,7 +24,7 @@ function tagSpot(from, x, z) {
 /* host, every step of somebody dead (40-sim) */
 function tagDrop(h) {
   if (h.tagAt || h.tagNo || (h.deadT || 0) < .7 || !tagTorn(h)) return;
-  const W = h.rig && h.rig.w; if (!W || !W.che || rimOver(h.pos)) return; const r = h.rig.rag; if (r && !(r.hit > .2) && h.deadT < 4) return;
+  const W = h.rig && h.rig.w; if (!W || !W.che || farDown(h.pos)) return; const r = h.rig.rag; if (r && !(r.hit > .2) && h.deadT < 4) return;
   h.tagNo = 1; const c = W.nec || W.che, R = rng((h.id * 7919 + round(G.t * 1e3)) >>> 0);   // (numbers of its own)
   for (let i = 0; i < LTAG.tries; i++) { const a = R() * TAU, d = i < 30 ? LTAG.near + R() * (LTAG.far - LTAG.near) : .35 + R() * 3, p = tagSpot(c, c[0] + sin(a) * d, c[2] + cos(a) * d); if (p) { h.tagAt = p; h.tagA = r2(R() * TAU); emit('snd', {n: 'cloth', p, v: .4}); return } }
 }

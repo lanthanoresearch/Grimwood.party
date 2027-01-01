@@ -60,7 +60,7 @@ function finWay(p, lo, hi, r, score) {
 function finWays(p, lo, hi, r) { const L = []; finWay(p, lo, hi, r, (y, l) => { L.push({f: [sin(y), 0, cos(y)], l, y}); return 0 }); return L }
 /* somewhere to stand on foot near x, z */
 const finStand = (x, z, y, rad = .55) => { const g = surf(x, z, y + .8); return abs(g - y) < 1 && waterAt(x, z) == null && rimDist(x, z) < -3 && sweep([x, g + rad * .8 + .3, z], [x, g + rad * .8 + 1.1, z], rad) >= 1 ? g : null };
-const finFell = R => { const P = (R.P || []).filter(p => !p.ok && !p.ov).sort((a, b) => b.at - a.at); for (const p of P) { const e = G.ents.find(e => e.id == p.id); if (e && !e.out && !rimOver(e.pos)) return e } return null };
+const finFell = R => { const P = (R.P || []).filter(p => !p.ok && !p.ov).sort((a, b) => b.at - a.at); for (const p of P) { const e = G.ents.find(e => e.id == p.id); if (e && !e.out && !farDown(e.pos)) return e } return null };
 const finMid = e => { const W = e.rig && e.rig.w; return W && W.pel && W.che ? mix3(W.pel, W.che, .5) : add(e.pos, [0, .4, 0]) };
 
 /* ---------- the scenes ---------- */
@@ -138,7 +138,7 @@ function finLiving(H, D) {
 /* (a Shrike in the air or on a tree top is put on the ground with its wings folded) */
 function finFold(m) { const w = isShrike(m) && wingOf(m); if (!w || !w.air && !w.perch) return false; shrikeSet(m, {air: 0, dive: 0, ld: 0, perch: 0}); w.k = 0; m.sit = null; return true }
 function finOut(m) {
-  const up = finFold(m); if (!up && m.state != 'tree' && !structAt(m.pos[0], m.pos[2]) && waterAt(m.pos[0], m.pos[2]) == null && !rimOver(m.pos) && rimDist(m.pos[0], m.pos[2]) < -14) return true;
+  const up = finFold(m); if (!up && m.state != 'tree' && !structAt(m.pos[0], m.pos[2]) && waterAt(m.pos[0], m.pos[2]) == null && !farDown(m.pos) && rimDist(m.pos[0], m.pos[2]) < -14) return true;
   for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 5 + i * .7, x = m.pos[0] + cos(a) * r, z = m.pos[2] + sin(a) * r; if (rimDist(x, z) < -20 && spotOK(x, z, 0, 1.6)) { m.pos = [x, terrainH(x, z), z]; m.state = 'ok'; m.anim = null; m.vic = null; m.ground = true; finNew(m); return true } }
   return false;
 }
@@ -147,7 +147,7 @@ function finGone(R) { const m = monsters().find(alive), s = m && (finLeave(m, fi
 /* it is dead: whoever lived and was near comes up to it, not too close. One tries whether it moves, one goes down on a knee and looks, one
    has seen enough and turns away. The camera is low on its other side and goes slowly round */
 function finKilled(R) {
-  const M = monsters().filter(m => !alive(m) && !rimOver(m.pos)).sort((a, b) => (a.deadT || 0) - (b.deadT || 0)), m = M[0]; if (!m) return null;
+  const M = monsters().filter(m => !alive(m) && !farDown(m.pos)).sort((a, b) => (a.deadT || 0) - (b.deadT || 0)), m = M[0]; if (!m) return null;
   const c = finMid(m), g = surf(c[0], c[2], c[1] + .6), w = waterAt(c[0], c[2]); if (w != null && w > g + .8) return null; c[1] = max(c[1], g + .5);
   const near = hunters().filter(e => alive(e) && !e.kst && dist2(e.pos, c) < 45).sort((a, b) => dist2(a.pos, c) - dist2(b.pos, c)), was = near.map(e => [...e.pos]);
   for (const e of near) e.pos = [e.pos[0], e.pos[1] + 900, e.pos[2]];   // (they do not stand in the way of finding the camera)
@@ -207,7 +207,7 @@ function finTaken(R) {
 
 /* the last one standing: from up and away down to them, alone in the light */
 function finLast(R) {
-  const L = R.P.filter(p => p.ok).map(p => G.ents.find(e => e.id == p.id)).filter(e => e && alive(e) && !e.kst && !rimOver(e.pos)), e = L.includes(G.me) ? G.me : L[0]; if (!e || e.state != 'ok' || structAt(e.pos[0], e.pos[2]) || waterAt(e.pos[0], e.pos[2]) != null) return null;
+  const L = R.P.filter(p => p.ok).map(p => G.ents.find(e => e.id == p.id)).filter(e => e && alive(e) && !e.kst && !farDown(e.pos)), e = L.includes(G.me) ? G.me : L[0]; if (!e || e.state != 'ok' || structAt(e.pos[0], e.pos[2]) || waterAt(e.pos[0], e.pos[2]) != null) return null;
   const c = add(e.pos, [0, 1.35 * sizeOf(e), 0]); let A = null; for (const m of monsters()) if (alive(m)) finAway(m);   // (alone: whatever is still out there is not in the picture)
   for (const [r0, h0] of [[12, 4.2], [9, 3], [7, 2]]) { for (let k = 0; k < 24 && !A; k++) { const y = SUNWAY + (k % 2 ? 1 : -1) * ceil(k / 2) * TAU / 24 + .5; let good = 1; for (let i = 0; i <= 4 && good; i++) { const u = i / 4; if (!finFree(finAt(c, y - .35 * u, lerp(r0, 2.5, u), lerp(h0, .05, u)), c, [e])) good = 0 } if (good) A = {y, r0, h0} } if (A) break }
   if (!A) return null; const D = finLen(R), f = A.y - .35;

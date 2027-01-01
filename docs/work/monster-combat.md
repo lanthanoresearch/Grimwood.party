@@ -264,3 +264,6 @@ only=pull,crush,knee,rend,choke,swipe,snap,press,nape,dash,body,bslam`.
   off the ground and then dropped, slammed or thrown used to stay hanging in the air. A throw may go down as steeply as `MC.throwLow` (it flew over
   everybody nearer than ten metres), an AI aims with `wayLob`. A thrown body follows the host's as it flies (`bodyKeepUp`): it lay metres apart.
   Taken from behind, they hang upright (`hangsUp`). Between pages: `test-kills-net`.
+
+## Far roars and groups (owner messages 444, 448, 450)
+- SCR.few / SCR.lone: how far a roar still reaches (70 to 170 m with four to one left, 85 m otherwise), at most every `farGap` seconds for one person. The fewer stand within 25 m of each other, the likelier a scream; of people in groups of three and more two at most scream at one roar. A far scream only gives a rough place (farR).

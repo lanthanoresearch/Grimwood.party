@@ -32,7 +32,7 @@ function worldEdgeKill(p) {
 /* called once per sim step from 40-sim: whoever fell into the chasm dies */
 function worldFall() {
   for (const e of G.ents) if (alive(e)) rimClear(e.pos, e.mon ? .9 : .35);   // in the air beside the face, never inside the rock (21c)
-  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos) && !flyHolds(e)) {
+  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) {
     const v = [...e.vel];
     if (e.mon) { hurtMon(e, 1e4, null, 'fell'); e.blood = 0 } else killH(e, 'fell');
     e.fallK = v; e.overV = max(9, -v[1]);   // the fall goes on: the body keeps all of its speed

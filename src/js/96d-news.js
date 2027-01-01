@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01d', date: '2027-01-01', title: 'Deep wells, and holding on', items: [
+    'Wells are real holes now, deep and dark. Fall all the way down and you are dead.',
+    'When a monster smashes a well, an open pit stays in the ground for the rest of the night.',
+    'Hold on to the edge! Walk off an edge and you catch it with your hands. Running, you might. Hold Use as you fall and you nearly always do. Forward or Jump climbs back up, Crouch lets go. You hang about twenty seconds, less with one good arm. A hit knocks you off.',
+    'It works at wells, at pits and at the end of the world.',
+    'Monsters are too big to fall into a pit. But one that runs and puts a foot in it trips and goes down.',
+    'A monster\'s roar can get a scream out of people far off, most of all from who is alone or with just one other. In a big group it is rare. The scream shows the monster roughly where they are.',
+    'The circles of people who died fade slowly from the monster\'s map, as the bodies go cold.'
+  ]},
   {id: '2027-01-01c', date: '2027-01-01', title: 'Monster settings, and real sounds', items: [
     'Monster settings are in order. Two choices: how much life they have, and how brutal the AI is. Set them for all monsters at once, or flip the switch and set each one by itself. Speed, senses and how hard they hit are no longer settings.',
     'Random monsters can be picked from just the ones you choose, two or more.',

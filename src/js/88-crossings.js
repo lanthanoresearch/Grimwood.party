@@ -295,8 +295,8 @@ function spansFx(dt) {
 /* the wobble, or losing your balance on the ground, whichever is worse: [how much, which way] (the rig, 11-rig) */
 function wobOf(e) { const w = abs(e.wb || 0) * .92 + (e.onl && !e.strd ? .1 : 0), b = e.bal || 0; return w > b ? [w, (e.wa || 0) + ((e.wb || 0) < 0 ? PI : 0)] : [b, e.balA] }
 /* over the wire (only while there is something to say) */
-const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.rp || e.cold > .3 || e.ov ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, 0, e.rp || 0, 0, e.cold > .3 ? r2(e.cold) : 0, packOver(e)] : 0;
-function unpackCross(e, q) { unpackOver(e, q && q[11]); e.cold = q && q[10] || (e === G.me ? min(e.cold || 0, .3) : 0)/* (below .3 a page works out its own: 55e) */; if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, , e.rp] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.rp = 0 }
+const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.rp || e.cold > .3 || e.ov || e.clg ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, 0, e.rp || 0, 0, e.cold > .3 ? r2(e.cold) : 0, packOver(e), packCling(e)] : 0;
+function unpackCross(e, q) { unpackOver(e, q && q[11]); unpackCling(e, q && q[12]); e.cold = q && q[10] || (e === G.me ? min(e.cold || 0, .3) : 0)/* (below .3 a page works out its own: 55e) */; if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, , e.rp] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.rp = 0 }
 
 /* ---------- an AI on something narrow or broken ---------- */
 function aiCross(e, I) {

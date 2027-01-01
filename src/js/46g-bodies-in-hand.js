@@ -8,7 +8,7 @@
    changes. Every page lets its own rag body hang from the hands it draws (50d mullGrips, h.anH); let go, it comes to rest as any
    body does and the host tells how it lies (88p lay). Host: bodySeize, bodyLet, bodyFling, bodyFly; every page: bodyHeld, bodyLoose. */
 /* one whole body, lying where hands can reach it */
-const bodyWhole = h => !!h && !h.torn && !h.out && !h.left && !h.kept && h.wL == null && !(h.under > .6) && !rimOver(h.pos);
+const bodyWhole = h => !!h && !h.torn && !h.out && !h.left && !h.kept && h.wL == null && !(h.under > .6) && !farDown(h.pos);
 /* does this monster have a body in its hands (on this page, now): who */
 function bodyHeld(m) {
   if (!m.mon || m.vic == null || m.state != 'hold' && m.state != 'kill') return null; const a = m.anim, v = G.ents.find(x => x.id === m.vic); if (!v || v.mon || v.state != 'dead') return null;
