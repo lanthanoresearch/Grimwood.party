@@ -101,7 +101,7 @@ function lobSceneSync() {
         h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0]; const come = !open && !again && !S.calm, w = come ? lobWalker(L[i], 1 + 7.5 / lobRingR(P.length), 1) : null; h.pos = w ? lobAt(sin(w.a) * L[i].rx * w.k, cos(w.a) * L[i].rz * w.k) : lobAt(L[i].x, L[i].z);
         lobDress(h, ap, sig); G.ents.push(h); LOB_SC.ents.set(p.id, h);
         /* whoever was here when the lobby opened stands in it; who comes later walks in out of the dark */
-        if (w) { h._w = w; h.yaw = h.look = w.yaw }
+        if (w) { h._w = w; h.yaw = h.look = w.yaw; kitSoon(apOn(h)) }   // (what they wear on the head is made a little in each picture, and they step into the light once it is there: ten at once held the page up for seconds)
       } else if (h._apSig !== sig) lobDress(h, ap, sig);
     }
     h._p = p; h._i = i;
