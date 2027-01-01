@@ -1166,3 +1166,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **406.** (Dec 31, about 10:40 PM Central)
 
 > Maks sure the helicopter look more black and war style. No guns, but black and cool.looking. you can grab a model if you need. And make sure the animations get in and work and are right.
+
+**407.** (Dec 31, about 10:45 PM Central; 84 % of the period's usage was gone at 10:30)
+
+> Try to get everything out tonight
