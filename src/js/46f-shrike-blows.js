@@ -36,14 +36,15 @@ function flyDive(m, dt) {
   let T = H && H.state != 'held' ? add(H.pos, mul([H.vel[0], 0, H.vel[2]], min(1, dist(H.pos, m.pos) / F.dive) * .3)) : m.dvP; if (!T) T = m.dvP = m.dvD ? madd(m.pos, m.dvD, 40) : add(m.pos, [0, -40, 0]);
   const d = norm(sub(T, m.pos)), left = dist(T, m.pos) / max(12, sp), D = m.dvD || (m.dvD = d);
   if (left > .6) { const a = acos(clamp(dot(D, d), -1, 1)), k = a < .001 ? 1 : min(1, 3.4 * dt / a); m.dvD = norm(mix3(D, d, k)) }
-  m.yaw = dampA(m.yaw, atan2(m.dvD[0], m.dvD[2]), 8, dt); m.dvF += dt; const v = min(F.dive, 6 + 34 * m.dvF); m.vel = mul(m.dvD, v); const q0 = [...m.pos];
+  m.yaw = dampA(m.yaw, atan2(m.dvD[0], m.dvD[2]), 8, dt); m.dvF += dt; const v = min(F.dive, 6 + 34 * m.dvF); m.vel = mul(m.dvD, v); const v0 = [...m.vel]; const q0 = [...m.pos];
   const r = flyGo(m, dt, 1), stuck = dot(sub(m.pos, q0), m.dvD) < v * dt * .5; let near = H && alive(H) && dist2(H.pos, m.pos) < F.hit && m.pos[1] - H.pos[1] < .9, low = 0;
   /* a fence, a rock or a car beside them does not save them, and it does not hang over one either: it is down */
   if (!near && !r.floor && r.hit && stuck) { const e = H && dist2(H.pos, m.pos); if (H && alive(H) && e < 2.1 && abs(m.pos[1] - H.pos[1]) < 2 && monCanTouch(m, H)) { const k = min(1, .8 / max(e, .1)); m.pos[0] = lerp(H.pos[0], m.pos[0], k); m.pos[2] = lerp(H.pos[2], m.pos[2], k); near = true } else low = m.pos[1] - flyFloor(m.pos) < 1.8 ? 1 : 0 }
   if (r.floor || near || low) { const h = m.dvY - (near ? H.pos[1] : m.pos[1]); m.vel = mul(m.vel, .12); if (near) m.pos[1] = max(surf(m.pos[0], m.pos[2], H.pos[1] + .6), min(m.pos[1], H.pos[1] + .5));
     flyDown(m); if (deepAt(m.pos)) m.ground = false; if (crushUnder(m, max(h, F.crush[0]))) m.cd = .55; else if (H) flyMissed(m); else m.cd = .5;/* (on the ground because it wanted to be there) */ return }
-  /* a tree or a wall, not one it only brushes past: it hangs in it for a moment, and nobody is hurt */
-  if ((r.hit || r.crown) && stuck || m.dvF > 4) { m.vel = [0, 1, 0]; m.stag = max(m.stag, .6); m.cd = 1.3; shrikeSet(m, {dive: 0, at: null}); emit('snd', {n: 'crackb', p: m.pos, v: .8}); emit('snd', {n: 'rustle', p: m.pos, v: 1}) }
+  /* a tree or a wall, not one it only brushes past: that is a crash, and nobody else is hurt */
+  if ((r.hit || r.crown) && stuck) { flyCrash(m, v, v0); return }
+  if (m.dvF > 4) { m.cd = .6; shrikeSet(m, {dive: 0, at: null}) }
 }
 /* everybody it came down on from h metres; true when there was somebody */
 function crushUnder(m, h) {

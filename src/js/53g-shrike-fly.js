@@ -89,12 +89,12 @@ function flyMove(m, I, dt, o = {}) {
 function flyAsk(m, I, o, sl) {
   const F = MTYPES[3].fly, d = I.fd, l = min(1, len(d)), k = smooth(0, .3, m.flT), L = I.ad || aimDir(m), y = l > .01 ? d[1] / l : 0;
   const v = mul(d, ((o.run ?? (I.run ? F.run : F.glide)) + (o.run ? 0 : F.beat * k)) * (1 - .35 * max(0, y) * (1 - k) + .4 * max(0, -y)) * sl), u = k * (1 - l) * sl;
-  v[0] += L[0] * 6 * u; v[1] += (L[1] * 6 + 2.5) * u; v[2] += L[2] * 6 * u; v[1] = min(v[1], (o.up ?? lerp(F.up, F.soar, k)) * sl); return v;
+  v[0] += L[0] * 6 * u; v[1] += (L[1] * 6 + 2.5) * u + max(0, v[1]) * .35 * k; v[2] += L[2] * 6 * u; v[1] = min(v[1], (o.up ?? lerp(F.up, F.soar, k)) * sl); return v;
 }
 const flySlip = (p, free) => { for (const R of [.5, 1, 1.7, 2.4]) for (let i = 0; i < 12; i++) { const x = sin(i * PI / 6) * R, z = cos(i * PI / 6) * R, t = [p[0] + x, p[1], p[2] + z]; if (free(p, t) && free(t, [t[0], t[1] - .9, t[2]])) return [x, z, R] } return null };
 function flyGo(m, dt, down) {
-  const r = {floor: 0, top: 0, hit: 0}, n = clamp(ceil(len(m.vel) * dt / .3), 1, 12), d = dt / n, C = p => add(p, [0, flyMid, 0]), rad = .75;
-  const free = (a, b) => sweep(C(a), C(b), rad) >= 1 && !flyRoofed(b), cut = i => { m.vel[i] = 0 };
+  const r = {floor: 0, top: 0, hit: 0, bang: 0, leaf: 0}, n = clamp(ceil(len(m.vel) * dt / .3), 1, 12), d = dt / n, C = p => add(p, [0, flyMid, 0]), rad = .75;
+  const free = (a, b) => sweep(C(a), C(b), rad) >= 1 && !flyRoofed(b), cut = i => { r.bang = hypot(r.bang, m.vel[i]); m.vel[i] = 0 };   // (bang, leaf: how fast it went into something hard, or into a crown)
   for (let i = 0; i < n; i++) {
     const p = m.pos, stuck = !free(p, add(p, [0, .03, 0])), q = add(p, mul(m.vel, d)); let g = q;
     /* (never held fast: already inside something, it is let out of it) */
@@ -104,8 +104,8 @@ function flyGo(m, dt, down) {
     }
     /* (coming down right over an eave: it is too wide to go by and has nothing to stand on, so it slips off outwards) */
     if (down && !stuck && g[1] == p[1] && q[1] < p[1] && dist2(g, p) < 1e-3) { const o = flySlip(p, free); if (o) { const k = min(1, 2.6 * d / o[2]); g = [p[0] + o[0] * k, p[1], p[2] + o[1] * k] } }
-    const c = C(g); collide(c, rad); if (collide.n && !collide.thin) { r.hit = 1; const k = collide.n, vn = m.vel[0] * k[0] + m.vel[2] * k[1]; if (vn < 0) { m.vel[0] -= k[0] * vn; m.vel[2] -= k[1] * vn } }
-    const N = crownPush(c, .7); if (N) { const vn = dot(m.vel, N); if (vn < 0) m.vel = madd(m.vel, N, -vn); r.crown = 1; if (N[1] > .75) r.top = 1 }
+    const c = C(g); collide(c, rad); if (collide.n && !collide.thin) { r.hit = 1; const k = collide.n, vn = m.vel[0] * k[0] + m.vel[2] * k[1]; if (vn < 0) { r.bang = max(r.bang, -vn); m.vel[0] -= k[0] * vn; m.vel[2] -= k[1] * vn } }
+    const N = crownPush(c, .7); if (N) { const vn = dot(m.vel, N); if (vn < 0) { if (N[1] < .75) r.leaf = max(r.leaf, -vn); m.vel = madd(m.vel, N, -vn) } r.crown = 1; if (N[1] > .75) r.top = 1 }
     m.pos[0] = c[0]; m.pos[1] = c[1] - flyMid; m.pos[2] = c[2];
     /* (falling on somebody or carried on by its speed, neither: 21-layout rimJ, 0 where the land ends) */
     { const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e; if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
@@ -113,6 +113,14 @@ function flyGo(m, dt, down) {
   }
   m.ground = false; return r;
 }
+/* flown into a tree or a wall at speed (owner message 400): its wings fold, it is thrown back and falls, over and over, to the ground,
+   and the fall hurts as well (fallHurt below). v: how fast */
+function flyCrash(m, v, v0) {
+  const w = wingOf(m); if (m.state == 'hold') monRelease(m, G.ents.find(x => x.id == m.vic), 'free'); m.life = max(1, m.life - min(30, (v - 4) * 2.5)); m.anim = null; m.qAtk = 0; m.cd = .5; m.blood = min(1, (m.blood || 0) + .1);
+  m.vel = [m.vel[0] * .4 - v0[0] * .18, min(1.5, m.vel[1] * .4), m.vel[2] * .4 - v0[2] * .18]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; m.flT = 0; shrikeSet(m, {air: 0, dive: 0, at: null, perch: 0, ld: 0, fl: 0, stun: 0, hit: 1});
+  const p = add(m.pos, [0, 1.2, 0]); emit('snd', {n: 'crackb', p, v: 1}); emit('snd', {n: 'rustle', p, v: 1}); emit('snd', {n: 'mdown', p: m.pos, id: m.id});
+}
+const flyBang = r => { const [a, b] = MTYPES[3].fly.crash; return r.bang > a ? r.bang : r.leaf > b ? r.leaf : 0 };
 /* its body goes where it looks, on the spot or on its way */
 const flyTurn = (m, dt) => { m.yaw = dampA(m.yaw, m.look, 9, dt) };
 
@@ -157,7 +165,8 @@ function airStep(m, I, dt) {
   if (I.fd) { if ((I.q || I.fl) && w.dive && w.t > .25 && m.pos[1] - flyFloor(m.pos) > 7) { shrikeSet(m, {dive: 0, at: null}); m.cd = .6 } }/* (it opens its wings again, if there is still room) */ else if (I.q) { if (w.ld) shrikeSet(m, {ld: 0}); else if (!w.dive) shrikeSet(m, {ld: 1}) } else if (w.ld && I.jump) shrikeSet(m, {ld: 0});
   if (w.dive) { flyDive(m, dt); monCombatStep(m, flyIdle(I), dt); return }
   if (m.state == 'hold') { airHold(m, I, dt); monCombatStep(m, flyIdle(I), dt); return }
-  flyTurn(m, dt); const sw = airReach(m, dt), r = flyMove(m, sw ? {...I, crouch: 0} : I, dt, sw ? {v: sw} : {}), down = r.down;
+  flyTurn(m, dt); const v0 = [...m.vel], sw = airReach(m, dt), r = flyMove(m, sw ? {...I, crouch: 0} : I, dt, sw ? {v: sw} : {}), down = r.down, bang = flyBang(r);
+  if (bang && !r.floor) { flyCrash(m, bang, v0); return }
   if (r.crown && len(m.vel) > 3 && !(m.brT2 > G.t)) { m.brT2 = G.t + .8; emit('snd', {n: 'rustle', p: add(m.pos, [0, 1, 0]), v: 1}) }
   if (flyRoofed(m.pos)) { flyDown(m); m.ground = false; return }   // (never under a roof: it folds them)
   if (down) { const p = perchAt(m, r.top); if (p) { m.anim = null; m.sit = p.p; flyDown(m, p.k); return } }
