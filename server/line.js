@@ -21,16 +21,17 @@ export function makeLine({send, now = Date.now, log = () => {}}) {
   }
   function pong(c, F, d) {
     if (d[0] !== 'f') return; const n = +d.slice(1), i = F.w.findIndex(x => x.n === n); if (i < 0) return;
-    const t = now(), rtt = t - F.w[i].t, b = Math.floor(t / BUCKET), L = F.lo; F.w.splice(0, i + 1);   // (an answer may stand for those before it)
+    const t = now(), rtt = t - F.w[i].t, alone = F.w[i].e, b = Math.floor(t / BUCKET), L = F.lo; F.w.splice(0, i + 1);   // (an answer may stand for those before it)
     if (L.length && L[L.length - 1].b === b) L[L.length - 1].v = Math.min(L[L.length - 1].v, rtt); else { L.push({b, v: rtt}); if (L.length > BUCKETS) L.shift(); }
-    F.first = F.got ? Math.min(F.first, rtt) : rtt; F.got = 1;
+    /* (asked with nothing of ours on the way: that is how long the line is now, also where it has grown) */
+    F.first = F.got && !alone ? Math.min(F.first, rtt) : rtt; F.got = 1;
     if (rtt < base(F) + 120) F.wait = Math.min(WAIT, F.wait + 15); else if (rtt > base(F) + 180 && t - F.cut > 300) { F.cut = t; F.wait = Math.max(LEAST, F.wait * .75); }
     if (!behind(c, t)) free(c, t);
   }
   // what this line takes with nothing waiting. A line may get longer in the middle of a night, but what piles up must not pass for that
   const base = F => Math.min(F.first + GREW, ...F.lo.map(x => x.v));
   const behind = (c, t) => { const F = c.flow; return c.bufferedAmount > SLOW_BUF || !!(F && F.got && F.w.length && t - F.w[0].t > base(F) + F.wait); };
-  function ask(c, t = now(), must) { const F = flow(c); if (!must && t - F.at < GAP || F.w.length > 400) return; F.at = t; F.w.push({n: ++F.n, t}); try { c.ping('f' + F.n); } catch (e) { F.w.pop(); } }
+  function ask(c, t = now(), must) { const F = flow(c); if (!must && t - F.at < GAP || F.w.length > 400) return; F.at = t; F.w.push({n: ++F.n, t, e: !F.w.length}); try { c.ping('f' + F.n); } catch (e) { F.w.pop(); } }
   // everything that waits, in order
   function free(c, t = now()) { const F = c.flow; if (!F) return; let any = 0; for (const id of [...F.ins.keys()]) any |= freeIn(c, id); if (F.hold) { const h = F.hold; F.hold = null; any = 1; send(c, h); } if (any) ask(c, t, 1); }
   function freeIn(c, id) { const F = c.flow, L = F && F.ins.get(id); if (!L) return 0; F.ins.delete(id); for (const o of L) send(c, o.raw); return 1; }

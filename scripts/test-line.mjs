@@ -32,8 +32,8 @@ function page(name) {
   let acc = 0; for (let t = 0; t < 300e3; t += 1000 / 60) at(t, () => { acc += 1000 / 60; if (acc < 50) return; if (N.late(250)) { acc = 50; return } acc = Math.min(acc - 50, 50); const t0 = T; up(900, () => { got++; age.push(T - t0) }); N.flow() });
   run(330e3); age.sort((a, b) => a - b); return {persec: +(got / 300).toFixed(1), p50: Math.round(age[age.length >> 1]), max: Math.round(age[age.length - 1])};
 }
-/* (on 3G packets get lost all the time, and with each the line really stands still for a moment; much: twenty times as long a way as before) */
-const LOW = {wifi: 19.5, phone4g: 19, phone150: 19, phone3g: 14, longer: 18.5, much: 10};
+/* (on 3G packets get lost all the time, and with each the line really stands still for a moment; much: ten times as long a way as before) */
+const LOW = {wifi: 19.5, phone4g: 19, phone150: 19, phone3g: 14, longer: 18.5, much: 17};
 for (const n of ['wifi', 'phone4g', 'phone150', 'phone3g', 'longer', 'much']) { const s = server(n), p = page(n); ok(s.persec > LOW[n] && s.slowest > LOW[n] - 2 && !s.holes && s.last == 6000, n + ': as many as there are, every minute', s); ok(p.persec > LOW[n], n + ': and as a host', p) }
 for (const n of ['weak', 'dips']) { const s = server(n), p = page(n); ok(s.max < 2600 && s.p50 < 900 && !s.holes && s.last == 6000, n + ': never far behind, nothing missing', s); ok(p.max < 1700 && p.persec > 2, n + ': and as a host', p) }
 
