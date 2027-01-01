@@ -1117,3 +1117,11 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **394.** (Dec 31, about 7:05 PM Central)
 
 > Make sure devices sharing a profile keep the body and laodouts the same, but the settings for stuff can be changed. So like graphics quality, controls, etc.
+
+**395.** (Dec 31, about 7:12 PM Central)
+
+> Whats ready for the next update, whats still being prepped for it to? And whats coming after?
+
+**396.** (Dec 31, about 7:14 PM Central)
+
+> Release as you can, no one is playing. And the hidden monster toggle should be off by default
