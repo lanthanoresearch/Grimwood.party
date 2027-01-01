@@ -79,7 +79,7 @@ for (const on of [true, false]) {
   E(`castNight=window.__c0;G.phase='menu';SET.mode='classic';SET.opt={...SET.opt,mnv:${on}};hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
   const lit = E(`(()=>{let n=0;for(let i=0;i<120*20&&!G.winner;i++){T0+=.05;for(const h of hunters())h.life=100;logic(.05);if(monsters().some(m=>m.pow>0))n++}return n})()`);
   ok(on ? lit > 0 : lit == 0, `heat vision ${on ? 'on: the AI monster uses it' : 'off: the AI monster never does'} (${lit} steps of ${120 * 20})`);
-  ok(E(`tBtns(1).includes('sight')`) == on && E(`powerKey('sight')`) == on && E(`powerKey('roar')`), '  the button, How to play and the first lessons ' + (on ? 'have it' : 'leave it out'));
+  ok(E(`(()=>{const me=G.me;G.me=monsters()[0];const r=tBtns(1).includes('sight')&&powerKey('sight');G.me=me;return r})()`) == on && E(`powerKey('sight')`) == on && E(`powerKey('roar')`), '  the button, How to play and the first lessons ' + (on ? 'have it' : 'leave it out'));
   E(`SET.opt={...SET.opt};delete SET.opt.mnv;0`);
 }
 

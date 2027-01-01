@@ -106,7 +106,7 @@ test('the Shrike', () => {
   join(B, 'm'); wait(B); ok(A.E('isShrike(monsters()[0])') && B.E('isShrike(G.me)') && !B.E('G.me.sub') && said(B, /You are the Shrike/), 'somebody else is it, and hears so', [B.J('[G.me.mtype,G.me.sub||0]'), B.J('__said')]); gives('  at a good moment'); agree('  then');
   /* (wherever the AI had left it, under a trunk or in the middle of landing: on its feet in the open) */
   A.E(`{const m=monsters()[0];m.pos=[...__open];m.vel=[0,0,0];m.wv=[0,0];m.anim=null;m.ground=true;setState(m,'ok');shrikeSet(m,{air:0,perch:0,dive:0,ld:0})}0`); run(.5);
-  if (!B.E('wingOf(G.me).air')) { B.E('IN.e.q=1;0'); run(.5) } B.E('IN.d={jump:1};0'); run(3); B.E('IN.d={};0'); run(.5); const a = up(A), b = up(B); ok(a[0] && b[0] && a[1] > 12 && Math.abs(a[1] - b[1]) < 2, '  it flies up where its player wants, the same on both pages', [a, b]);
+  if (!B.E('wingOf(G.me).air')) { B.E('IN.e.q=1;0'); run(.5) } B.E('window.__D=CAMV.D;CAMV.D=[0,.64,.77];IN.d={jump:1};0'); run(3); B.E('CAMV.D=__D;0');/* (it goes where you look since message 399; no camera moves here) */ B.E('IN.d={};0'); run(.5); const a = up(A), b = up(B); ok(a[0] && b[0] && a[1] > 12 && Math.abs(a[1] - b[1]) < 2, '  it flies up where its player looks, the same on both pages', [a, b]);
   leaves(B); run(.3); const c = up(A), l = A.E('monsters()[0].life'); run(6); const m = mon(A); ok(c[0] && m.bot && m.ai && m.name == 'The Shrike' && A.E('monsters()[0].life') >= l - 1 && A.E('alive(monsters()[0])'), '  they leave while it is up there: the AI flies on with it, unhurt', [c, up(A), m]);
 });
 test('taken over', () => {
@@ -143,6 +143,14 @@ test('a good moment', () => {
     const at = mon(A).s, n0 = A.J('Object.keys(G.md.dn||{}).length'); join(B, 'm', {slow: s % 3 == 2 ? [B] : []}); if (s % 3 == 2) run(4 + rnd() * 8, {slow: [B]});
     const t = wait(B, 90), L = A.J('__give'); ok(t && B.E('G.me.mon'), `${s}: asked while it is "${at}" with people round it: they have it` + (L.length ? ` (${L[0].wait} s after they were ready, the nearest ${L[0].near} m away)` : ''), [mon(A), L]); gives('  at a good moment'); agree('  then');
     ok(A.E(`!hunters().some(h=>h.state=='held'&&!monsters().some(m=>m.vic==h.id))`), '  nobody hangs in the air');
+  }
+});
+test('never a good moment', () => {
+  /* the AI never gets clear of everybody: after a while it is somewhere else, and theirs at once */
+  for (const kind of [1, 3]) {
+    open('h', {kind}); run(1); A.E('window.__rc=roleCalm;roleCalm=()=>false;window.__rs=0;window.__rm=respawnM;respawnM=(m,k)=>{__rs++;return __rm(m,k)};0');
+    join(B, 'm'); let t = 0; while (t < 40 && B.E('!G.me||!G.me.mon||!!G.me.sub')) { run(1); t++ }
+    ok(t > 15 && t < 30 && A.E('__rs') == 1 && A.E('hunters().every(h=>dist2(h.pos,monsters()[0].pos)>100)'), (kind == 3 ? 'the Shrike: ' : '') + 'no good moment: it is moved once, far from everybody, and theirs', [t, A.E('__rs')]); plays(B, '  their stick moves it'); A.E('roleCalm=__rc;respawnM=__rm;0');
   }
 });
 test('leaves', () => {

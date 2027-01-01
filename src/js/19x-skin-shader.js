@@ -99,7 +99,7 @@ uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 ${SKIN_NOISE}
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){if(uFm<1.&&v3(vR*9.)>uFm)discard;float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.16+zf*.004)discard;
- float head=clamp(vHd,0.,1.),h=(.5+.08*head)*(.70+.30*abs(dot(normalize(vN),normalize(uCam-vP))))*(.75+.5*v3(vR*5.));o=vec4(h*mix(uHeat.y,uHeat.x,head)*uHeat.w,0.,0.,1.);}`;
+ float head=clamp(vHd,0.,1.),h=(.5+.08*head)*(.70+.30*abs(dot(normalize(vN),normalize(uCam-vP))))*(.75+.5*v3(vR*5.));o=vec4(h*mix(uHeat.y,uHeat.x,head)*uHeat.w,0.,0.,1.);if(uHeat.w<0.)o=${echoOut('-uHeat.w', 'normalize(vN)')};}`;
 
 /* the programs: SKNP pass -> the program.
    step 1 hands them to the driver, step 2 waits for them: what lies between is time it can use */

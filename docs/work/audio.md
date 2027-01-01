@@ -105,6 +105,13 @@ roar 0.05, 0.01, 0.00, 0.11; step_leaves 29, 6, 0.43, 0.10. Numbers and pictures
 | chitter | raccoon | 2 → 3 | 0.8 → 1.0 | -11 → -13 | 4.8 → 2.6 | 0.31 → 0.01 | 0.09 → 0.01 | 0.14 → 0.21 |
 | blow | a deer's alarm | 4 → 4 | 0.7 → 0.7 | -8 → -8 | 10.8 → 3.9 | 0.25 → 0.01 | 0.18 → 0.03 | 0.66 → 0.55 |
 
+## No more computer-made sounds where a recording exists (owner message 425)
+
+Rain on roofs (`L_roof`), the helicopter (`L_heli`, `L_helif`), crickets, drops and every sound of the Shrike are recordings now: groups `field`,
+`shrike` and `calls` in bake.py. Still made by the computer: the hum of a chasm, the three music beds, one small whoosh and the rooms' echoes.
+The recordings load two or three at a time, the ones a night needs first, and each monster's own voices only when that monster is in the night
+(`AU_MONREC`). Until one is there the lab's sound plays.
+
 ## Before and after, whole scenes
 
 The same night, the same spot, the same dice, through the game's own mixer (`test-audio.mjs --with` the live game of 30 December). "Bent" is how

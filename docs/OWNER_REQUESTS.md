@@ -1277,6 +1277,56 @@ missing above. They are newer than message 54 or were sent between the numbered 
 >
 > Update
 
-**433.** (Jan 1, about 2:10 AM Central)
+**433.** (Jan 1, about 2 AM Central)
 
 > Make sure that the monsters, whenever they're sleeping, they're like curled up on the ground or they're laying down in the sleeping position and stuff like that. And they can't physically rotate. You can rotate around them in third person or whatever. And you can view what they see in first person, but you really aren't awake.
+
+**434.** (Jan 1, about 2 AM Central)
+
+> And then also, go ahead and fix monsters. Like, they ragdoll against stuff, they don't just fall, they like bounce off and do really unrealistic things.
+
+**435.** (Jan 1, about 2 AM Central)
+
+> And also fix the monsters jumping, and then even just a normal jump where they land, but maybe it's a little bit farther down, like they're still ragdolling and stuff. They should get damage from high jumps, but not like a fairly normal jump that feels like it should be normal.
+
+**436.** (Jan 1, about 2 AM Central)
+
+> make sure when you jump or whatever, it's in alignment with how you're walking and which direction you're walking, and you're not jumping toward the center of your screen or the dot or whatever. The dot is where your attack is, but you should be able to run and jump, and it should feel natural and stuff like that.
+
+**437.** (Jan 1, about 4 AM Central)
+
+> Have i messed stuff up by accidentally talking to a test machine
+
+**438.** (Jan 1, 4:03 AM Central, written to a test machine by accident)
+
+> Jumps should go thr way your are walking. Just no need to have settings for how far or powerful jumps are.
+> I thought I saw a ui settings page for changing how fast monsters are and how powerful jumps are.
+
+Then, here:
+
+> I don't wnat the settings for
+> Eyes and ears
+> Speed
+> And how hard it hits.
+>
+> Life and brutally are enought.
+
+**439.** (Jan 1, about 4:15 AM Central)
+
+> So the original settings like whats live now?
+
+**440.** (Jan 1, about 4:20 AM Central)
+
+> Make sure the pale only sees people if they are making noise. Or clicks and outlines them. But no bright red. Just outlines
+
+**441.** (Jan 1, about 4:35 AM Central)
+
+> But sight, hearing, and damgae and hits and stuff is set and stuff. You get the change the health and ai
+
+**442.** (Jan 1, about 4:22 AM Central)
+
+> Not darker outlines. The sound lets you see. It doesn't heat seek people
+
+**443.** (Jan 1, about 4:24 AM Central)
+
+> Update everything you can. And work on whats left

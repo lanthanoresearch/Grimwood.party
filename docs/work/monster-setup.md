@@ -24,7 +24,7 @@ to allow up to 3 monsters ... have it with the same slider as who plays".
 ## 3. The setup window fits every device
 "hide the monster stats in the advanced settings and kind of reformat the whole window thing to actually be more appropriate for different
 devices. Right now it's got gaps and it looks odd, it's not balanced or anything, but keep everything nice."
-- The monster's strength and numbers (life, how strong, sees heat, howls and the like) move to Advanced options. The setup itself keeps the
+- The monster's strength and numbers (life, how strong, sees heat, howls and the like) move to Advanced options (since 427 and 428 they are a level in the monsters' own section: mon-each.md). The setup itself keeps the
   number of monsters, who plays it and when it wakes.
 - Balanced columns without holes: on a computer and a big monitor the window grows with the screen, columns end at about the same height, no
   large empty areas, no list that scrolls while there is room; tablet two columns; phone sideways two; upright phone one. Same look, fonts, colours and pictures.

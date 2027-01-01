@@ -42,5 +42,5 @@ function auMusic(dt, ear, fwd, S_) {
 /* the creature breathes, and you hear it before you see it */
 function auCreature(dt, ear, mons) {
   AUM.mb -= dt; if (!mons || AUM.mb > 0) return; AUM.mb = 2.9 + random() * 1.6;
-  for (const m of mons) { const d = dist(m.pos, ear); if (d < 26 && !m.mine) sfx(d < 20 && random() < .22 ? 'clicks' : random() < .15 ? 'sniff' : 'mbreath', m.pos, m.ai && m.ai.mode == 'prowl' ? .55 : 1) }
+  for (const m of mons) { const d = dist(m.pos, ear); if (d < 26 && !m.mine) sfx(monAsleep() ? 'mbreath' : d < 20 && random() < .22 ? 'clicks' : random() < .15 ? 'sniff' : 'mbreath', m.pos, m.ai && m.ai.mode == 'prowl' ? .55 : 1) }
 }

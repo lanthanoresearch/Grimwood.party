@@ -279,7 +279,7 @@ function swipeStep(m, a) {
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at, 1, bloodOf(how)) } return }
   if ((m.ground || isShrike(m) && wingOf(m).air) && SPD_HOW.has(how)) { const k = spdK(m, H); dmg *= 1 + SPDK.max * k; kn *= 1 + SPDK.kn * k }
-  dmg *= mtOf(m).hit * monBlow(m); if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
+  dmg *= mtOf(m).hit; if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
   const K = mfOf(m, 'hit'), F = mtOf(m).fling || 1;
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = K.stop;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
@@ -521,7 +521,7 @@ function monRelease(m, v, how) {
     const h = m.at ? norm([m.at[0] - v.pos[0], 0, m.at[2] - v.pos[2]]) : norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
     v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h; v.ovT = G.t + 7; v.ovBy = m.id;/* over an edge: 46f */
     emit('fling', {id: v.id, v: v.vel}); emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'whoosh', p: v.pos, v: 1});
-    v.life -= MC.throwD * monBlow(m); v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
+    v.life -= MC.throwD; v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
     if (v.life <= 0) killH(v, 'thrown');
   } else if (how == 'slam' && m.anim && m.anim.dash) dashHit(m, v, m.anim);
   else if (how == 'slam') {
@@ -566,7 +566,7 @@ function thrownImpact(m, h, dt) {
   const q = madd(c, v, .5), w = collide([...q], .3); if (!collide.n || collide.thin) return false;
   const what = structAt(q[0], q[2]) && HOUSE[structAt(q[0], q[2]).t] ? 'thrownWall' : (() => { let t = 0; treesNear(q[0], q[2], r => { if (hypot(r.x - q[0], r.z - q[2]) < r.r + .5) t = 1 }); return t })() ? 'thrownTree' : 'thrown';
   h.flyT = 0; h.flyP = null;
-  const dmg = clamp((sp - 4) * 5.5, 6, 70) * monBlow(m), at = madd(c, v, .3);
+  const dmg = clamp((sp - 4) * 5.5, 6, 70), at = madd(c, v, .3);
   h.lastMon = m.id; h.hurtT = G.t; h.lastHow = what; h.life -= dmg; const bl = bloodOn(h, what, dmg, dmg / 120);
   m.sd = (m.sd || 0) + dmg;
   emit('mhit', {p: at, d: norm(v), n: dmg / 35, b: bl, id: m.id, h: h.id}); emit('snd', {n: dmg > 30 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'knock', p: at, v: 1});
@@ -731,7 +731,7 @@ function scarfSave(m, v) {
 
 /* ---------- leaping onto a trunk ---------- */
 /* in the air, holding Jump (or Act): it catches a trunk it meets head-on enough; met at the wrong angle (skimming it
-   too side-on, or too fast across it) it hits it, flops off and ragdolls for a moment. v0 is the velocity before this
+   too side-on, or too fast across it) it knocks against it and comes down. v0 is the velocity before this
    frame's move (the bark has already taken some of it). Never latches from further than about touching. */
 function monTreeCatch(m, I, v0) {
   if (m.ground && !I.jumpHeld) return;
@@ -753,17 +753,18 @@ function monTreeCatch(m, I, v0) {
     if (!m.ground && into > .16 && s > 5.5) monFlop(m, n, s, into);
   }
 }
+/* it runs or flies into something that stands fast (n: towards it, s: how fast, into: how square). That much weight does not bounce: what went into the
+   thing is gone, what went along it carries on, and it comes down on its feet where it is, shaken, and the faster the longer (owner message 434) */
 function monFlop(m, n, s, into) {
   if (m.state != 'ok' || m.flopT > G.t) return;
-  m.flopT = G.t + 2;
-  const hv = [m.vel[0], 0, m.vel[2]], vn = hv[0] * n[0] + hv[2] * n[2], tg = sub(hv, mul(n, vn));
-  /* the side-on part carries it on round the trunk, the part into it bounces it off */
-  m.vel = [tg[0] * .5 - n[0] * 2.4, max(m.vel[1], 1.2), tg[2] * .5 - n[2] * 2.4];
-  m.anim = null; m.charge = 0; m.fallK = [tg[0] * .12 - n[0] * 1.8, .35, tg[2] * .12 - n[2] * 1.8];
-  m.downT = .95 + .35 * clamp((s - 6) / 8); setState(m, 'down'); m.deadDir = 1;
+  m.flopT = G.t + .8;
+  const hv = [m.vel[0], 0, m.vel[2]], vn = max(0, hv[0] * n[0] + hv[2] * n[2]), tg = sub(hv, mul(n, vn)), u = clamp((s * into - 5) / 12);
+  m.vel = [tg[0] * (1 - .45 * u), min(m.vel[1], 1), tg[2] * (1 - .45 * u)];
+  m.anim = null; m.charge = 0; m.stag = max(m.stag || 0, .25 + .5 * u); m.land = max(m.land || 0, .3 + .5 * u);
   /* only a really fast impact costs it anything */
-  if (s > 12) { m.life = max(1, m.life - (s - 12) * 3); m.hitT = G.t }
-  emit('snd', {n: 'land', p: m.pos, v: 1}); emit('snd', {n: 'knock', p: add(m.pos, n), v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
+  const hard = s * into;
+  if (hard > 13) { m.life = max(1, m.life - (hard - 13) * 4); m.hitT = G.t }
+  emit('snd', {n: 'land', p: m.pos, v: .5 + .5 * u}); emit('snd', {n: 'knock', p: add(m.pos, n), v: .5 + .5 * u}); if (u > .3) emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 
 /* ---------- each frame ---------- */

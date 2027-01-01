@@ -58,6 +58,9 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 #stall::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--em);border-top-color:transparent;animation:spin 1s linear infinite}
 #toast{position:fixed;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);background:rgba(18,19,15,.96);border:1px solid var(--line);border-radius:8px;padding:10px 18px;z-index:21;max-width:min(560px,calc(100vw - 32px));text-align:center;font-size:var(--fs-m);line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .2s ease both;pointer-events:none}
 /* ---------- the little HUD there is ---------- */
+/* the lids of a sleeping monster (88v-sleep-view): --o how far open, 0 to 1 */
+#lids{--o:0;position:fixed;inset:0;overflow:hidden;pointer-events:none;background:rgba(0,0,0,calc(.5 - .5*var(--o)))}#lids i{position:absolute;left:-20%;right:-20%;height:72%;background:linear-gradient(#050304 72%,rgba(10,4,4,.86) 84%,transparent)}
+#lids i:first-child{top:0;border-radius:0 0 50% 50%/0 0 34% 34%;transform:translateY(calc(-100%*var(--o)))}#lids i:last-child{bottom:0;transform:translateY(calc(100%*var(--o))) scaleY(-1)}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
 /* the Pale One sees sound (87c-echo): the picture is white, and what lies over it is in dark ink */
 html.white #hud{--ink:#14171c;color:#14171c;text-shadow:0 0 3px rgba(238,242,246,.95),0 0 9px rgba(238,242,246,.8)}

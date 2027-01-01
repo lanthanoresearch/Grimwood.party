@@ -4,17 +4,19 @@
      w: who plays it. 'r' anybody by chance among those who may, 'a' the AI, 'm' the host, 'p' somebody (p their account, n
         their name; between pages id, their connection, instead of p)
      k: its kind, by its letter in MTYPES, or 'r' for any of them
-     x: numbers of its own, if it has any (39bb-mon-each)
+     x: numbers of its own, if it has any (39bb-mon-each). c.each false: one level for all of them, the first one's
    The older settings (who, mk, pick) go on working: a plan is read out of them (mcPlan) and written back into them as well
    as they can say it (mcOld). What they cannot say is in cast = {w, k, L}: w and k are what the older ones said when it was
    written, so whoever changes only those has changed the plan too. */
 const mcKind = k => MTYPES.findIndex(t => t.k == k);   // -1: any of them
+/* has each its own level (SET.each, owner message 428), or one for all of them? What does not say (an older save, what a guest gets) is read from how they are */
+const mxEach = c => setMon(c) > 1 && (typeof c.each == 'boolean' ? c.each : (L => L.length > 1 && L.some(s => JSON.stringify(mxClean((s || {}).x)) != JSON.stringify(mxClean((L[0] || {}).x))))((c.cast && Array.isArray(c.cast.L) ? c.cast.L : []).slice(0, setMon(c))));
 const mcW = (c, solo) => (solo ? c.soloWho : c.who || 'rand') + '|' + (c.who == 'pick' && !solo ? (c.pick || c.pickIds || []).join() : '');
 function mcPlan(c, solo) {
   const n = setMon(c), who = solo ? c.soloWho : c.who || 'rand', mk = mkOf(c), C = c.cast && Array.isArray(c.cast.L) ? c.cast : null, pk = who == 'pick' ? c.pick || c.pickIds || [] : [];
   const W = C && (C.w == null || C.w == mcW(c, solo)) ? C.L : null, K = C && (C.k == null || C.k == c.mk) ? C.L : null;
   return Array.from({length: n}, (_, i) => {
-    const w = W && W[i], k = K && K[i], x = C && mxClean((C.L[i] || {}).x), s = {...(x ? {x} : {}), k: k && mcKind(k.k) >= 0 ? k.k : k ? 'r' : mk == 'o' ? (MTYPES[i] || {k: 'r'}).k : mk};
+    const w = W && W[i], k = K && K[i], x = C && mxClean((C.L[c.each === false ? 0 : i] || {}).x), s = {...(x ? {x} : {}), k: k && mcKind(k.k) >= 0 ? k.k : k ? 'r' : mk == 'o' ? (MTYPES[i] || {k: 'r'}).k : mk};
     if (w && ['r', 'a', 'm'].includes(w.w)) return {...s, w: w.w};
     if (w && w.w == 'p' && (w.p || w.id)) return {...s, w: 'p', ...(w.p ? {p: String(w.p)} : {id: String(w.id)}), n: String(w.n || '')};
     if (who == 'rand') return {...s, w: solo && i ? 'a' : 'r'};
@@ -31,12 +33,12 @@ function mcOld(L, me, solo) {
 /* a plan without the names in it, for a saved setup and for a new game: who was named is somebody by chance */
 const mcNameless = L => L.map(s => ({w: s.w == 'p' ? 'r' : s.w, k: s.k, ...(s.x ? {x: s.x} : {})}));
 /* the kinds the host does not want when the kind is drawn (SET.no, owner message 399), by their letters: what this page knows of them, and
-   never all there are. A kind that is picked by its name is not touched by it */
-const mcNo = L => { const A = mtPool().map(t => MTYPES[t].k), N = Array.isArray(L) ? A.filter(k => L.includes(k)) : []; return N.length < A.length ? N : [] };
+   and at least two stay (owner message 427): with one it would not be random. A kind that is picked by its name is not touched by it */
+const mcNo = L => { const A = mtPool().map(t => MTYPES[t].k), N = Array.isArray(L) ? A.filter(k => L.includes(k)) : []; return N.length <= A.length - 2 ? N : [] };
 /* ... in words: what Random can be */
 function mcNoSay(L) {
   const N = mcNo(L), nm = k => MTYPES[mcKind(k)].n.replace(/^The/, 'the'), A = mtPool().map(t => MTYPES[t].k).filter(k => !N.includes(k)), join = (L, w) => (L.length > 1 ? L.slice(0, -1).join(', ') + w : '') + L[L.length - 1];
-  return !N.length ? 'Any of them' : A.length == 1 ? 'Only ' + nm(A[0]) : N.length < A.length ? 'Any but ' + join(N.map(nm), ' and ') : join(A.map(k => nm(k).slice(4)), ' or ');
+  return !N.length ? 'Any of them' : N.length < A.length ? 'Any but ' + join(N.map(nm), ' and ') : join(A.map(k => nm(k).slice(4)), ' or ');
 }
 /* may be drawn: whoever has not said that they would rather be hunted, and whom the host has not taken out (bar) */
 const mcMay = (p, bar) => p.role != 'h' && !(bar || []).includes(p.pid || p.id);

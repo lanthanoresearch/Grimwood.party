@@ -123,11 +123,12 @@ function landShock(e, v) {
     /* heavy and sure-footed, but not immune. Every landing goes into its legs (a dip of the haunches that the
        rig draws from e.land, the knuckles taking the weight); a hard one makes it check its stride */
     if (v > 1.6) e.land = max(e.land || 0, clamp((v - 1.4) / 8));
-    if (v > 9 && v <= 19.5) { e.stag = max(e.stag || 0, min(.6, (v - 9) / 16)); const k = 1 - min(.45, (v - 9) * .04); e.vel[0] *= k; e.vel[2] *= k }
+    /* a leap of its own is landed on purpose, also somewhat lower than where it began (owner message 435): deep into its legs and on */
+    if (e.lpd && monDrop(e, v) < MFALL.free) { const s = clamp((v - 8) / 20, 0, .35); e.stag = max(e.stag || 0, s * .6); e.vel[0] *= 1 - s * .5; e.vel[2] *= 1 - s * .5 }
+    else if (v > 9) { e.stag = max(e.stag || 0, min(.6, (v - 9) / 16)); const k = 1 - min(.45, (v - 9) * .04); e.vel[0] *= k; e.vel[2] *= k }
     /* stepping off a bank or into a hole it did not mean to: a lurch as the weight comes down on a leg that
        was not ready for it, in proportion to the drop (half a metre a stumble, a metre a real lurch) */
     else if (edge && v > 2.2) { const s = clamp((v - 2.2) / 6, 0, .7); monTip(e, s, atan2(e.vel[0], e.vel[2])); e.stag = max(e.stag || 0, s * .45); const k = 1 - s * .35; e.vel[0] *= k; e.vel[2] *= k; if (s > .15) emit('snd', {n: 'mstep', p: e.pos, v: 1, id: e.id}) }
-    /* a leap of its own is landed on purpose: only a big one costs anything */
     else if (v > 7) monTip(e, min(.35, (v - 7) / 12), atan2(e.vel[0], e.vel[2]));
     return;
   }
@@ -259,6 +260,8 @@ function standUp(e) {
 function monDownStep(m, dt) {
   if (bodyFalls(m, dt)) return;
   moveBody(m, 0, 0, 0, 6, dt);
+  /* (knocked down in the air it still falls as far: settled now, while it is known where it came from) */
+  if (m.landed) { const v = m.landed; m.landed = 0; fallHurt(m, v, 1); if (!alive(m)) return }
   if (waterDown(m, null, dt)) return;
   const R = m.rig && m.rig.rag;
   if (m.lie == null) {
@@ -288,7 +291,7 @@ function monTip(m, s, a) {
 function monTrip(m, dir, s = 1) {
   if (m.state != 'ok' || m.anim) return;
   const d = dir || dirOf(m.yaw);
-  m.fallK = [d[0] * 2 * s, .2, d[2] * 2 * s]; m.downT = 1.3 + .6 * s; m.charge = 0;
+  m.fallK = [d[0] * 2 * s, -.2, d[2] * 2 * s]; m.downT = 1.3 + .6 * s; m.charge = 0;
   setState(m, 'down'); m.deadDir = 1; emit('snd', {n: 'land', p: m.pos, v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 /* sprinting over rough ground it can catch a foot, stumble, very rarely go down */

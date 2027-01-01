@@ -129,7 +129,7 @@ function senseSee(v, h) {
   Le += .8 * wxAt().fg;/* a flash of lightning shows them for a blink */
   const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
-  let R = seeReach(Le) * (v.mon ? mtOf(v).see * monSen(v) : statOf(v, 'sight')) * far;
+  let R = seeReach(Le) * (v.mon ? mtOf(v).see : statOf(v, 'sight')) * far;
   /* a light pointed your way can be seen from very far */
   if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR * far);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
@@ -144,7 +144,7 @@ function senseSee(v, h) {
   /* (and a person's heat vision goggles: the same, but they see nothing by light; only a flame is hot enough to give
      itself away, 39f) */
   if (th && !(own && (h.mon ? h.tool.k : h.lt.k) == 'torch')) visE = 0;
-  if ((v.mon ? v.pow > 0 && !h.mon && !mtypeOf(v) : th) && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = h.mon || h.of ? .95 * monHeat(h.of || h) : heatAllOf(h), hr = (th ? THG_R : HEAT_R) * (.1 + .9 * hk) * wxHeat() * (v.mon ? monSen(v) : 1); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.2 + .8 * hk) }
+  if ((v.mon ? v.pow > 0 && !h.mon && !mtypeOf(v) : th) && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = h.mon || h.of ? .95 * monHeat(h.of || h) : heatAllOf(h), hr = (th ? THG_R : HEAT_R) * (.1 + .9 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.2 + .8 * hk) }
   if (visE <= 0 && visH <= 0) return 0;
   /* the same bush covers a small person far better than a big one (39-stats hide) */
   const cov = own ? 0 : h.mon ? senseCover(h.pos, S.ht) : max(nookCover(h, S.ht), min(1, senseCover(h.pos, S.ht / sizeOf(h)) * statOf(h, 'hide'))), heat = visH > 0;
@@ -161,7 +161,7 @@ function senseSee(v, h) {
 }
 /* how close the creature has to be to smell someone: a few metres, further as its hunger grows over the night, much
    further on someone bleeding. Smell gives a rough place, like a sound: it still has to find them */
-function senseSmell(m, h, press) { return (4 + 7 * press + (bleeding(h) ? 14 : 0)) * monSen(m) * (1 - .55 * wxAt().r)/* rain beats a smell down */ }
+function senseSmell(m, h, press) { return (4 + 7 * press + (bleeding(h) ? 14 : 0)) * (1 - .55 * wxAt().r)/* rain beats a smell down */ }
 /* tests: what senseSee is made of, for a viewer and someone it looks at */
 function senseWhy(v, h) { const S = senseShape(h); return {d: +dist(v.pos, h.pos).toFixed(1), L: +senseLight(h).toFixed(2), cov: +senseCover(h.pos, S.ht).toFixed(2), sky: +senseSky(h.pos).toFixed(2), see: +senseSee(v, h).toFixed(2)} }
 

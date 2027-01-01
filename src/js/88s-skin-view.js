@@ -18,7 +18,7 @@
 { const f = useKind; useKind = e => f(skinNow(e)) }
 { const f = readInput; readInput = e => { const I = f(skinNow(e)); if (I && isSkin(e)) skinTell(e, I); return I } }
 /* what it is told: why it cannot change, once in a while what a person cannot do, and the first time what the change is */
-const SKW_TRY = ['roar', 'grab', 'dodge'], SKT = {t: {}, p: 0};
+const SKW_TRY = ['grab', 'dodge'], SKT = {t: {}, p: 0};
 function skinTell(me, I) {
   const tell = (k, w, s) => { if (!(SKT.t[k] > T0)) { SKT.t[k] = T0 + s; say(w, 3) } };
   if (I.q && alive(me) && !monAsleep()) { const w = skinNo(me); if (w.trim()) say(w, 1.6); else if (!w && !me.form) tell('c', 'The change can be heard.', 90) }

@@ -42,7 +42,9 @@ knows), and it sees somebody else's Skinwalker as a Beast.
 Nothing from afar: no name over it (and no false one), no mark, no eye glow, no breath, no faster heart, no hush of the animals, no
 scream of its own accord, a person's footsteps and prints. To heat goggles and to the Beast's sight it is as faint as it is as itself.
 Close by the body does it (skinwalker-body.md: from 36 m on, no doubt at 6 m), and a hum or a short call every 40 to 85 s that is not
-right (`skhum`, heard to about 10 m).
+right (`skhum`, heard to about 10 m). Its Roar as a person is a call (owner message 425): `skinCall` sends `skcall` with the number of one of twelve
+recorded calls (0 to 5 a man, 6 to 11 a woman, heard to about 60 m), never the same twice, every 4 s at the most (`SKW.call`); the button then
+says Call out. An AI one calls too when nobody is within 10 m.
 The woods take it for a person too: while it is one it breaks no furniture, door frame, roof or silo ladder by going past, flattens no tent, and
 splashes no more than a person in water or rain (`monShown` in 88f, 88g, 88i, 88m, 88p, 48, 31c). Nor does it count as "the monster was near" for achievements,
 whose notice would tell on it (96b). Changing back beside a wall, its sudden width is eased out at 4.5 m/s at most (`skinGrow`), so it never jumps aside.

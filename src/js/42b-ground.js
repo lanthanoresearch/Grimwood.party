@@ -72,15 +72,16 @@ function groundInfo(e) {
 /* v: the speed you hit the ground at (m/s; gravity here is 17 m/s2 for people, so h = v*v/34).
    Small drops cost nothing; from about 2.6 m you go down; past 3.5 m a leg may break; about 9 m kills.
    body: you came down on your body, not your feet (already down, thrown): nothing takes the shock first */
+const MFALL = {free: 9, down: 15};   // (m)
+const monDrop = (e, v) => min(v * v / 40, max(0, (e.offY ?? 1e9) - e.pos[1]));
 function fallHurt(e, v, body) {
   if (!(v > 0) || !alive(e)) return false;
   if (e.mon) {
-    /* the creature's legs take far more: from about 6 m it is hurt, from 8 m it goes down */
-    /* a leap of its own is landed on purpose: only a far bigger drop counts */
-    const h = v * v / 40, h0 = e.leapT > 0 ? 11 : 6;
-    if (h < h0) return false;
-    hurtMon(e, pow(h - h0, 1.3) * 12, null, 'fell');
-    if (h > h0 + 2 && e.state == 'ok') monTrip(e, norm([e.vel[0] + .01, 0, e.vel[2]]), min(1.6, .8 + (h - 8) * .1));
+    /* the creature's legs take far more. What counts is how far below the place it left it comes down (a leap of its own goes up before it comes down,
+       and that is landed on purpose): nothing for the first MFALL.free metres, then it hurts, and from MFALL.down it goes down as well */
+    const h = monDrop(e, v); if (h < MFALL.free) return false;
+    hurtMon(e, pow(h - MFALL.free + .5, 1.3) * 12, null, 'fell');
+    if (h > MFALL.down && e.state == 'ok') monTrip(e, norm([e.vel[0] + .01, 0, e.vel[2]]), min(1.6, .8 + (h - MFALL.down) * .1));
     return true;
   }
   const h = v * v / 34, h0 = body ? 2.2 : 2.6;

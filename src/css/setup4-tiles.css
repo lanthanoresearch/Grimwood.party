@@ -129,7 +129,7 @@
 .solo .fr,#lobby:not(.solo) .al{display:none}
 .solo #sWho [data-v=ai]{order:-2}.solo #sWho [data-v=me]{order:-1}
 /* the monsters: how many, who plays them, when they wake: under each other, in pairs, or all in one row, by the room there is */
-.monr{display:grid;gap:11px}.monr .f>span small,#toughRow>span small{font-size:12.5px;color:var(--dim)}.monr .f>span,#toughRow>span{flex-wrap:wrap;gap:3px 9px}
+.monr{display:grid;gap:11px}.monr .f>span small{font-size:12.5px;color:var(--dim)}.monr .f>span{flex-wrap:wrap;gap:3px 9px}
 @container osec (min-width:430px){.monr>.f{grid-template-columns:96px minmax(0,1fr);gap:12px}.monr>.f>span{align-self:center}}
 @container osec (min-width:520px){
  .monr{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:11px 18px}.monr>.f{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
@@ -141,7 +141,6 @@
 @container osec (min-width:520px){#lobby:not(.solo) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
 #sMon small{font-size:12px;white-space:nowrap}
 #monsec.none .monr{grid-template-columns:minmax(0,1fr)}
-#sTough small{white-space:nowrap}
 
 /* ---------- somebody who only looks: the same screen, plainly the host's ---------- */
 .rohint{padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:14px;line-height:1.25}

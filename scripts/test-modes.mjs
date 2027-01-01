@@ -124,7 +124,7 @@ try {
     await E(`SET.monBack=false;0`);
     const c0 = await E(`(()=>{const h=hunters().find(h=>h!==G.me&&alive(h));return h.cold||0})()`); await run(25);
     ok(await E(`!hunters().some(h=>h.cold)&&!winterOn()`), 'night: outside winter nobody gets cold (owner messages 255, 256)'); await E('SEA.n=1;0'); await run(25);
-    ok(await E(`(()=>{const h=hunters().find(h=>alive(h));if(!h)return false;h.lt=null;h.tool=null;if(heatAt(h)>.3||shelterAt(h)>=2)return false;h.cold=0;h.wk=0;for(let i=0;i<40*20;i++)coldStep(h,.05);return (h.cold||0)>0.05})()`), 'night: in winter the cold gets into people away from fire');
+    ok(await E(`(()=>{const L=hunters().filter(alive);for(const h of L){h.lt=null;h.tool=null}const h=L.find(h=>heatAt(h)<=.3&&shelterAt(h)<2)/* (not one who stands by a fire) */;if(!h)return false;if(heatAt(h)>.3||shelterAt(h)>=2)return false;h.cold=0;h.wk=0;h.vel=[0,0,0];for(let i=0;i<90*20;i++)coldStep(h,.05);return (h.cold||0)>0.04})()`)/* (standing still, in whatever they wear: a walk in thick clothes keeps it off) */, 'night: in winter the cold gets into people away from fire');
     ok(await E(`typeof frostFor=='function'&&typeof frostU=='function'&&!!FROST_GLSL`), 'night: the frost overlay is there');
     await E('SEA.n=0;0');
     await E(`G.t=G.len-1`); const wn = await run(3); ok(wn == 'dawn' || wn == 'monster', 'night: ends only at dawn or when everyone is dead (' + wn + ')');

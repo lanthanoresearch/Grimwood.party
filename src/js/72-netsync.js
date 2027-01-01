@@ -373,7 +373,7 @@ function nsGlide(e, q, dt, cj) {
 function nsCanPredict(e) {
   if (!alive(e) || e.kst || e.wsw || e.away || e.sub) return false;
   if (e.mon) {
-    if (e.state != 'ok') return false;
+    if (e.state != 'ok' || monAsleep()) return false;
     /* a lunge at someone, or a blow that steers the body itself (the stomp's step in, the committed barge): the host's
        position is followed */
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
@@ -487,8 +487,8 @@ function nsMonMove(m, I, dt) {
     else if (m.charge > 0) {
       NSY.lc = m.charge;   // the host makes the same leap (nsSendIn, nsUseIn)
       const c = max(.35, m.charge) * (m.slow > 0 ? .6 : 1), f = leapDir(m, want, wx, wz, look), lp = monMul(m, 'leap'); m.charge = 0;
-      const pitch = I.pitch ?? m.pitch, d = [sin(look) * cos(pitch), sin(pitch), cos(look) * cos(pitch)];
-      m.vel = [f[0] * (5 + 11 * c) * lp, 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * (5 + 11 * c) * lp]; m.ground = false; m.leapT = 2; m.noLatch = .25;
+      const hs = leapRun(m, want, c, lp), pitch = I.pitch ?? m.pitch, d = [sin(look) * cos(pitch), sin(pitch), cos(look) * cos(pitch)];
+      m.vel = [f[0] * hs, 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * hs]; m.ground = false; m.leapT = 2; m.noLatch = .25;
     }
   }
   monHome(m, dt); monPounce(m, dt);

@@ -23,18 +23,16 @@ const kinds = () => J(`castNight().setup.ents.filter(d=>d.mon).map(d=>d.mtype||0
 
 await E(`hostGame(1);partOpen.monsec=1;partFold();0`); await tap('sMode', 'classic'); await tap('sMon', 1);
 ok(await is(0) == 'The Beast' && await kinds() == '0', 'a new game: the Beast');
-ok((await list(0)).map(x => x[0]).join() == 'The Beast,The Pale One,The Skinwalker,The Shrike,Random', 'one monster: each kind there is, and random', await list(0));
+ok((await list(0)).map(x => x[0]).join() == 'Random,The Beast,The Pale One,The Skinwalker,The Shrike', 'one monster: each kind there is, and random', await list(0));
 ok((await list(0)).every(x => x[1]), 'every choice has a picture and a name');
-ok(await E(`$('pwN').textContent`) == 'Heat vision', 'its power: heat vision'); const t0 = await E(`$('toughH').textContent`);
-await kind('p'); ok(await kinds() == '1' && await E(`$('pwN').textContent`) == 'Sound vision' && /the Pale One/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Pale One: cast, its own power, and the folded line says so', await E(`$('monsec').querySelector('.osv').textContent`));
-const n = t => +/\d+/.exec(t)[0], t1 = await E(`$('toughH').textContent`); ok(n(t1) < n(t0), `it takes fewer shots (${t0} / ${t1})`);
-await kind('s'); ok(await kinds() == '2' && await E(`$('pwN').textContent`) == 'Change shape' && /the Skinwalker/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Skinwalker: the same', await E(`$('monsec').querySelector('.osv').textContent`));
-const t2 = await E(`$('toughH').textContent`); ok(n(t2) > n(t0), `it takes more (${t2})`);
-await kind('f'); ok(await kinds() == '3' && await E(`$('pwN').textContent`) == 'Fly' && /the Shrike/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Shrike: the same', await E(`$('monsec').querySelector('.osv').textContent`));
-const t3 = await E(`$('toughH').textContent`); ok(n(t3) <= n(t1), `it takes no more than the Pale One (${t3})`); await kind('p');
+ok(await E(`(mxAsk(-1),(t=>(dlgClose(1),t))($('dlgB').querySelector('.mxr[data-k=p] b').textContent))`) == 'Heat vision', 'its power: heat vision');
+await kind('p'); ok(await kinds() == '1' && await E(`(mxAsk(-1),(t=>(dlgClose(1),t))($('dlgB').querySelector('.mxr[data-k=p] b').textContent))`) == 'Sound vision' && /the Pale One/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Pale One: cast, its own power, and the folded line says so', await E(`$('monsec').querySelector('.osv').textContent`));
+await kind('s'); ok(await kinds() == '2' && await E(`(mxAsk(-1),(t=>(dlgClose(1),t))($('dlgB').querySelector('.mxr[data-k=p] b').textContent))`) == 'Change shape' && /the Skinwalker/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Skinwalker: the same', await E(`$('monsec').querySelector('.osv').textContent`));
+await kind('f'); ok(await kinds() == '3' && await E(`(mxAsk(-1),(t=>(dlgClose(1),t))($('dlgB').querySelector('.mxr[data-k=p] b').textContent))`) == 'Fly' && /the Shrike/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Shrike: the same', await E(`$('monsec').querySelector('.osv').textContent`));
+await kind('p');
 await tap('sMon', 2); ok(await E(`$('mcSet').querySelectorAll('.mcard').length`) == 2 && await kinds() == '1,1', 'two monsters: a card for each, the new one like the first');
 await kind('b'); ok(await kinds() == '0,1' && /The Beast and the Pale One/.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'one of each: one of each');
-await tap('sMon', 3); await kind('s', 2); ok(await kinds() == '0,1,2' && /The Beast, the Pale One and the Skinwalker/.test(await E(`$('monsec').querySelector('.osv').textContent`)) && await E(`$('monStr').textContent`) == 'Normal, powers on', 'three monsters: one of each kind, said in one line', await J(`[$('monsec').querySelector('.osv').textContent,$('monStr').textContent]`));
+await tap('sMon', 3); await kind('s', 2); ok(await kinds() == '0,1,2' && /The Beast, the Pale One and the Skinwalker/.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'three monsters: one of each kind, said in one line', await J(`[$('monsec').querySelector('.osv').textContent]`));
 await tap('sMon', 1); ok(await is(0) == 'The Beast' && await kinds() == '0', 'back to one monster: the first one stays');
 await tap('sMon', 0); ok(!await E(`$('castRow').getBoundingClientRect().height`), 'no monster: nothing to choose');
 /* saved and loaded */

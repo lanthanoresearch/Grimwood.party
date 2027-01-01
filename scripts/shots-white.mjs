@@ -21,11 +21,12 @@ await g.E(`(()=>{WX.settle=1;${arg('dark', '') ? `DARK.force=${arg('dark', '')};
  window.__go=(n,W={},cam=0)=>{for(let i=0;i<n;i++){T0+=1/30;G.rin={};for(const o of G.ents){if(o===G.me)continue;const q=hunters().indexOf(o);o.own='x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0,...(W[q]||{})}}logic(1/30);if(i%3==0)CAMV.see=null}};
  __put(m,best[0],best[1],0);IN.yaw=0;IN.pitch=-.10;S.fp=${arg('fp', '0')};__away();m.pow=1;return 0})()`);
 const go = (n, W = '{}') => g.E(`__go(${n},${W});0`), away = () => g.E(`__away();ECHO.r.length=0;0`);
-const click = () => g.E(`emit('snd',{n:'pclick',p:[...G.me.pos],v:.9,id:G.me.id});0`), hush = () => g.E(`__m.clk=99;0`);
+const click = () => g.E(`emit('snd',{n:'pclick',p:[...G.me.pos],v:.9,id:G.me.id});0`), loud = () => g.E(`emit('snd',{n:'pclick',p:[...G.me.pos],v:2,id:G.me.id});0`), hush = () => g.E(`__m.clk=99;0`);
 const RUN = `{mz:-1,fw:1,run:1,yaw:PI}`, X = `{mx:1,mz:0,fw:1,run:1,yaw:PI/2}`, CREEP = `{mz:-1,fw:1,crouch:1,yaw:PI}`;
 await hush(); await go(40); await g.tick(45);   // (drawn frames: until it is all white nothing is inked)
 await g.E(`__at(0,1.5,4);0`); await go(40); await hush(); await snap('still');                                     // 1: dark wood, standing still
 await go(4); await click(); await go(12); await snap('still4-click'); await go(16); await snap('still4-wake');     // somebody still at 4 m, its own click over them: nothing there
+await loud(); await go(14); await snap('still4-loud', 1); await go(40); await snap('still4-after', 1);                                    // and a click at will: there they are, and gone again
 await away(); await g.E(`__at(0,-12,12);0`); await go(24, `{0:${X}}`); await snap('run10', 1);
 await away(); await g.E(`__at(0,-14,31);0`); await go(30, `{0:${X}}`); await snap('run30', 1);
 await away(); await g.E(`__at(0,-6,8.5);0`); await go(40, `{0:${CREEP}}`); await snap('creep', 1);

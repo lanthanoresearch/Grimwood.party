@@ -56,10 +56,14 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
 - The dot in the middle (40b-aim-turn.js, 87-aim-dot.js; owner: "change the dot to where it's always pretty much the center
   of the screen and walking toward the camera and attacking makes him turn around, attack where the dot is"). It leans at
   most 5.5 % of the screen toward where a blow really lands, and goes faint when that is not what it covers (out of reach,
-  something in the way). The world point under it goes with the input (I.at, e.at); every blow, throw, shot and loaded leap
+  something in the way). The world point under it goes with the input (I.at, e.at); every blow, throw and shot
   works out its own direction to that point, and the body turns to it at a limited speed while the blow's clock waits up to
-  .35 s (blowWait). AI has no e.at and acts along its look as before. A quick hop still goes the way it walks. What follows
+  .35 s (blowWait). AI has no e.at and acts along its look as before. A leap, quick or loaded, goes the way it walks or runs; standing
+  still it goes ahead (owner message 436). What follows
   about locks and arcs still holds. Tests: scripts/test-turn-attack.mjs, scripts/test-mon-facing.mjs.
+- Running into things (owner message 434): it staggers or sinks down where it is, it does not fly back; what a glancing trunk or wall takes is
+  the speed into it. A landing from a normal height (435) is a landing: no fall, no harm; only a high one costs life. Tests:
+  scripts/test-monster-crash.mjs, scripts/test-monster-tree.mjs.
 - Calling off a wind-up (85b-cancel.js): slide the thumb up from the button, the cancel key (Tab), or B. I.canc carries it
   to the host. Same test.
 - Aim dot (87-aim-dot.js): a 6 px light dot with a dark outline, ember when the action would hit someone. Guns: where the

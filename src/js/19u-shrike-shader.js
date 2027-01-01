@@ -131,10 +131,10 @@ void main(){float w=worn(vQ,vM),aw=1.;
 const shrHeatFS = () => `in vec3 vP,vN,vR,vX,vY,vA;in vec4 vG,vU,vK;in float vAO,vHd;out vec4 o;uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 ${SKIN_NOISE}float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.16+zf*.004)discard;
- float ch=smoothstep(.55,.05,length((vR-vec3(0.,1.45,0.))*vec3(1.2,1.,1.))),h=(.55+.45*ch)*(.70+.30*abs(dot(normalize(vN),normalize(uCam-vP))))*(.8+.4*v3(vR*5.));o=vec4(h*mix(uHeat.y,uHeat.x,max(ch,vHd*.6))*uHeat.w,0.,0.,1.);}`;
+ float ch=smoothstep(.55,.05,length((vR-vec3(0.,1.45,0.))*vec3(1.2,1.,1.))),h=(.55+.45*ch)*(.70+.30*abs(dot(normalize(vN),normalize(uCam-vP))))*(.8+.4*v3(vR*5.));o=vec4(h*mix(uHeat.y,uHeat.x,max(ch,vHd*.6))*uHeat.w,0.,0.,1.);if(uHeat.w<0.)o=${echoOut('-uHeat.w', 'normalize(vN)')};}`;
 const shrWingHeatFS = () => `in vec3 vP,vN;in vec2 vQ;in vec4 vM;out vec4 o;uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 ${SKIN_NOISE}${SHR_WORN}float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){if(worn(vQ,vM)<0.)discard;float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.16+zf*.004)discard;o=vec4(uHeat.y*uHeat.w*(vM.y>.25?.42:.26+.12*vM.z),0.,0.,1.);}`;
+void main(){if(worn(vQ,vM)<0.)discard;float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.16+zf*.004)discard;o=vec4(uHeat.y*uHeat.w*(vM.y>.25?.42:.26+.12*vM.z),0.,0.,1.);if(uHeat.w<0.)o=${echoOut('-uHeat.w', 'normalize(vN)')};}`;
 
 /* the programs, by the pass they stand in for: [body, wings]. step 1 hands them to the driver, step 2 waits for them */
 const SHRP = new Map(), SHRQ = {};

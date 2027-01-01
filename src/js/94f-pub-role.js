@@ -166,6 +166,8 @@ function roleAway(e) {
   const n = hunters().filter(h => alive(h) && !h.out).sort((a, b) => dist2(a.pos, e.pos) - dist2(b.pos, e.pos))[0];
   Object.assign(A, {mode: 'flee', mt: 0, pt: null, up: 0, cl0: null, still: 0, fa: n ? atan2(e.pos[0] - n.pos[0], e.pos[2] - n.pos[2]) : e.yaw});
 }
+/* it has just been put somewhere else, far from everybody: theirs at once (an AI Shrike would be up in the air again before the next look, and be moved for ever) */
+function roleNow(id) { const n = G.ents.find(x => x.id == id); if (n && n.sub) roleGive(n) }
 /* host, every frame */
 function roleTick() {
   if (!roleNight()) return;
@@ -180,9 +182,9 @@ function roleTick() {
     if (here) e.subW = G.t;
     if (!e.own || e.subW == null || G.t - e.subW > 1.5) { e.subF = null; continue }
     e.subF = e.subF ?? G.t; const w = G.t - e.subF;
-    if (e.state == 'dead') { const re = monReturnOn() && monReturnWait(); if (!re) roleGive(e); else if (G.t - (e.deadAt ?? G.t) > min(re, 15)) respawnM(e); continue }
+    if (e.state == 'dead') { const re = monReturnOn() && monReturnWait(); if (!re) roleGive(e); else if (G.t - (e.deadAt ?? G.t) > min(re, 15)) { respawnM(e); roleNow(e.id) } continue }
     if (roleCalm(e, w)) roleGive(e);
-    else if (w > ROLE_MAX && e.state != 'kill' && e.state != 'hold') { if (e.tool) dropItem(e, 'tool', [0, 0, 0]); respawnM(e, 1) }
+    else if (w > ROLE_MAX && e.state != 'kill' && e.state != 'hold') { if (e.tool) dropItem(e, 'tool', [0, 0, 0]); respawnM(e, 1); roleNow(e.id) }
     else roleAway(e);
   }
 }

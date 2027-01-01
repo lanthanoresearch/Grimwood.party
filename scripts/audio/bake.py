@@ -117,7 +117,10 @@ def put(group, bank, clips, who=None, lp=False):
     for x in clips: G.setdefault(group, []).append((bank, x, who, lp))
 E_ = {'step_%s' % s: 'step_earth' for s in 'leaves needles dirt gravel grass mud'.split()}
 TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'rock_hit': 'thud', 'step_metal': 'step_wood', 'pickg': 'pick', 'dry': 'click', 'shellin': 'click', 'leg': 'click', 'flint': 'click', 'tap': 'click', 'foil': 'cloth', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'L_flow': 'wa_flow', 'L_rapids': 'wa_rapids', 'L_lap': 'wa_lap', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
-FIX = {'heart_lub': [.1, .04, .9], 'heart_dub': [.09, .035, .8], 'L_crickets': [.3, .11, .9], 'L_katydid': [.1, .055, .9], 'mu_bed': [.2, .1, .9], 'mu_deep': [.12, .1, .9], 'mu_air': [.13, .06, .9], 'mu_note': [.2, .1, .9], 'mu_near': [.2, .12, .9], 'sting_big': [.26, .1, .9], 'gust': [.32, .15, .9], 'shot_far': [.157, .05, .9], 'br_in': [.24, .1, .8], 'br_out': [.24, .1, .8], 'br_hurt': [.2, .08, .8]}
+FIX = {'heart_lub': [.1, .04, .9], 'heart_dub': [.09, .035, .8], 'L_crickets': [.3, .11, .9], 'L_katydid': [.1, .055, .9], 'mu_bed': [.2, .1, .9], 'mu_deep': [.12, .1, .9], 'mu_air': [.13, .06, .9], 'mu_note': [.2, .1, .9], 'mu_near': [.2, .12, .9], 'sting_big': [.26, .1, .9], 'gust': [.32, .15, .9], 'shot_far': [.157, .05, .9], 'br_in': [.24, .1, .8], 'br_out': [.24, .1, .8], 'br_hurt': [.2, .08, .8],
+       # the Shrike and the helicopter, as loud as the lab made them (audio-lab-node.mjs)
+       'L_heli': [.257, .199, .85], 'L_helif': [.193, .121, .85], 'shscreech': [.617, .387, .95], 'shrattle': [.247, .145, .82], 'shhiss': [.251, .123, .6], 'shyelp': [.504, .274, .93], 'shflap': [.297, .165, .92], 'shwaft': [.257, .155, .7],
+       'shfold': [.176, .11, .62], 'shstoop': [.26, .108, .74], 'shcrash': [.3, .1, .95], 'shstep': [.13, .06, .7], 'skcall_f': [.36, .2, .9], 'skcall_m': [.36, .2, .9]}
 
 # steps: how much of its loudness a phone's speaker must be able to play (what lies above 400 Hz)
 PHONE = {'step_dirt': .62, 'step_grass': .72, 'step_rock': .62, 'step_wood': .55, 'step_plank': .55, 'step_gravel': .7, 'step_mud': .7, 'step_needles': .62, 'step_splash': .7, 'step_wade': .6}
@@ -559,9 +562,8 @@ def skin():
     put('skin', 'skdrag', [fade(mix((dg_(i, .7), 0, 1), (rate(flt(cut(trim(hit[i]), 0, .3), 40, 900), .6), 0, .25))[:int(.74 * SR)], .012, .12) for i in range(4)])
 
 def more():
-    """what the lab alone still made: a tin roof in the rain, a flare, wings, a bullfrog, a raccoon, a deer's alarm, paper in the wind"""
+    """what the lab alone still made: a flare, wings, a bullfrog, a raccoon, a deer's alarm, paper in the wind"""
     V = lambda x, o=.06, lo=70, hi=None: fade(trim(flt(x, lo, hi)), .003, o)
-    put('more', 'L_roof', [loop(level(near(flt(cut(rd('oga11/rain-gutter-loop/*.mp3'), .5, 8.3), 110, 6500, 1), 900, .5), .8), .8)], lp=True)
     # a flare: fire with a hard blast of gas behind it, not a hiss from nowhere
     ig = flt(rd('oga12/flare-ignition/*.flac'), 160, 5200, 1); fi = flt(rd('oga9/fireplace-sound-loop/fire.wav'), 300, 6000); fu = flt(rd('oga10/simple-fuse-sound/*.ogg'), 300, 5000, 1); fl = flt(rd('oga10/catching-fire/*.ogg'), 90, 2600)
     def burn(d, a): # grains of the two real flames, strewn so that nothing repeats
@@ -597,6 +599,62 @@ def more():
     bw = lambda i, r, g: shape(mix((rate(bm[i][int(.03 * SR):], r), 0, 1), (rate(di[0], 1.3), 0, g)), (0, 0), (.012, 1), (.08, .65), (.17, .85), (.38, 0))[:int(.4 * SR)]
     put('more', 'blow', [V(bw(1, 1.35, .30), .06, 350, 4800), V(mix((bw(2, 1.25, .22), 0, 1), (bw(3, 1.3, .2), .56, .8)), .06, 350, 4800), V(bw(3, 1.2, .35), .06, 350, 4800), V(mix((bw(1, 1.3, .2), 0, 1), (bw(2, 1.4, .3), .6, .75)), .06, 350, 4800)])
 
+def shrike():
+    """The Shrike: a crow's and a cock's throat in something the size of a horse, a raven's rattle, wings that somebody really swung"""
+    E = 'esc50/%s.wav'; V = lambda x, o=.2, lo=90, hi=7000: fade(trim(flt(x, lo, hi), -34, -40), .004, o)
+    ca = segs(flt(rd(E % '1-75162-A-9'), 250, 7000), -26, .08, .25); cb = segs(flt(rd(E % '4-188287-A-9'), 300, 7000), -22, .08, .12); cc = segs(flt(rd(E % '4-138344-A-9'), 300, 8000), -22, .08, .12)
+    ck = trim(flt(cut(rd(E % '3-154957-A-1'), .30, 2.7), 300, 8000))
+    print('crows', [round(len(q) / SR, 2) for q in ca], [round(len(q) / SR, 2) for q in cb], [round(len(q) / SR, 2) for q in cc], 'cock', round(len(ck) / SR, 2))
+    # the screech: a cock's long cry at two thirds of its speed, torn by two crows, and the crows again as it ends
+    out = []
+    for c, r, a, ra, b, rb, d in ((.66, 1, 0, .62, 1, .44, 2.3), (.60, 1, 1, .52, 0, .47, 2.6), (.74, 1, 2, .58, 3, .46, 2.0)):
+        k = glide(ck, (0, c * .74), (.22, c * 1.06), (.8, c), (d, c * .66)); k2 = glide(ck, (0, c * .70), (.3, c * 1.02), (1.2, c * 1.045), (d, c * .58))
+        x = mix((shape(k, (0, 0), (.06, .9), (.5, 1), (d * .7, .7), (d, 0)), 0, .75), (shape(k2, (0, 0), (.2, .7), (d * .8, .7), (d, 0)), .03, .34), (rate(ca[a % len(ca)], ra), .0, .85), (rate(ca[b % len(ca)], rb), .30, .6), (shape(rate(ca[(b + 2) % len(ca)], rb * .9), (0, 0), (.1, 1), (1, .7)), d * .55, .5))
+        out.append(V(np.tanh(near(cut(x, 0, d + .2), 1500, .5) / np.abs(x).max() * 1.9), .45))
+    put('shrike', 'shscreech', out)
+    # the rattle low in its throat: a caw so slow that every stroke of the voice is one knock, with the bill
+    def knocks(d, g): return bones(None, d, g, lambda u: u, 1, 4200)
+    put('shrike', 'shrattle', [V(mix((shape(flt(cut(rate(ca[i % len(ca)], r), 0, d), 60, 3600), (0, .2), (.35, 1), (d, .2)), 0, 1), (knocks(d * .8, 7), .05, .28)), .2, 60, 4600) for i, r, d in ((0, .22, 1.35), (1, .19, 1.45), (2, .17, 1.55))])
+    air = flt(rd('oga12/ghost-breath/*.flac'), 350, 6500); hb = flt(rd('Free-SFX/Owlish/**/Human/scared-breathing.opus'), 350, 6500)
+    put('shrike', 'shhiss', [V(mix((shape(cut(rate(air, r), a, a + 1.7), (0, 0), (.5, 1), (.72, .15), (.95, .9), (1.65, 0)), 0, 1), (flt(rate(ca[3 % len(ca)], .2), 200, 2600)[:int(.9 * SR)], .8, .2)), .25, 250, 6500) for r, a in ((.8, .1), (.7, .6), (.9, 1.1))])
+    put('shrike', 'shyelp', [V(mix((glide(q, (0, r), (.08, r * 1.15), (.6, r * .7)), 0, 1), (shape(glide(ck, (0, c), (.12, c * 1.25), (.7, c * .6)), (0, 0), (.02, 1), (.35, .7), (.65, 0)), 0, .7)), .2) for q, r, c in ((cc[0], .52, .52), (cc[1 % len(cc)], .36, .46), (cb[0], .34, .58))])
+    # a beat of its wings: big wings swung through the air, and the cloth of a blanket for their skin
+    w3 = segs(rd('oga9/large-wings-flap/**/*.flac'), -40, .1, .15); print('wings', [round(len(q) / SR, 2) for q in w3])
+    bl = [q for i in (1, 2, 3, 4, 5, 6) for q in tops(flt(rd('Free-SFX/Owlish/**/*blanket-movement-%d.opus' % i), 90, 6000), 2, .06, .30)]
+    sk = lambda x, d: shape(x, (0, 0), (.06, 1), (d * .5, .45), (d, 0))[:int(d * SR)]   # (one stroke: it fills, and is past)
+    beat = lambda i, r, g, d: fade(near(mix((rate(w3[i % len(w3)], r), 0, 1), (sk(rate(bl[(i * 5 + 1) % len(bl)], r * .9), .30), .0, g), (sk(rate(bl[(i * 3 + 2) % len(bl)], r * .7), .34), .12, g * .4)), 250, 1.6)[:int(d * SR)], .006, .16)
+    put('shrike', 'shflap', [beat(i, r, .62, .58) for i, r in ((0, .92), (1, .84), (2, 1.0), (0, .78))]); put('shrike', 'shwaft', [flt(beat(i, r, .25, .62), None, 2600) for i, r in ((1, .74), (2, .68), (0, .8))])
+    lt = lambda i, n: mix((rate(bl[i], .9), 0, 1), (rate(bl[i + 1], .8), .14, .9), (rate(bl[i + 2], 1.0), .30, .6), (bones(None, .45, n, lambda u: u, 1, 3800), .05, .30)); put('shrike', 'shfold', [V(lt(i, n)[:int(.7 * SR)], .15, 120, 5000) for i, n in ((0, 4), (4, 5), (8, 4))])
+    # the fall: the wind of a real storm, faster and faster
+    W = rd('oga8/storm-arwen-2022/*.flac', ch=0)
+    put('shrike', 'shstoop', [V(shape(mix((glide(flt(cut(W, a, a + 5), 180, 5000, 1), (0, .55), (1.6, 2.5)), 0, 1), (glide(flt(body(cut(W, a + 6, a + 10), 430, 2.2, 9), 250, 4000), (0, .6), (1.6, 2.4)), 0, .8))[:int(1.62 * SR)], (0, .02), (.8, .4), (1.45, 1), (1.62, 0)), .06, 150, 6000) for a in (20, 46, 66)])
+    H = 'oga12/37-hitspunches/**/hit%02d.mp3.flac'; low = [trim(flt(rd(H % i), 30, 1200), -30, -30) for i in (2, 8, 19, 33, 36)]; ru = [peakwin(flt(rd('oga12/20-rustles-dry-leaves/**/rustle%02d.flac' % i), 250, 6500, 1), .04, .5) for i in (4, 13, 17)]
+    put('shrike', 'shcrash', [V(near(mix((rate(low[i], .55), 0, 1), (rate(low[i + 1], .7), .09, .6), (sk(rate(bl[i * 3], .8), .4), .0, .6), (sk(rate(bl[i * 3 + 1], .7), .46), .18, .5), (fade(ru[i], .004, .3), .03, .5), (bones(None, .35, 6, lambda u: u, 1, 3800), .02, .3)), 250, 1.2), .25, 40, 6500) for i in range(3)])
+    cl = [flt(trim(rd('oga9/bones-rattle/bones_rattle/%d.ogg' % i)), 500, 5200) for i in range(5)]
+    put('shrike', 'shstep', [V(mix((rate(low[i], 1.05), 0, 1), (rate(cl[i], .9)[:int(.06 * SR)], .012, .3), (rate(cl[(i + 2) % 5], 1.0)[:int(.05 * SR)], .035, .2), (fade(rate(ru[i % 3], 1.1)[:int(.24 * SR)], .004, .18), 0, .4)), .08, 50, 6500) for i in range(5)])
+
+def field():
+    """what is heard of weather and machines: rain on a real roof, a real helicopter near and far, crickets, drops"""
+    E = 'esc50/%s.wav'; V = lambda x, o=.06, lo=70, hi=None: fade(trim(flt(x, lo, hi)), .003, o)
+    put('field', 'L_roof', [loop(level(flt(rd(E % '2-82367-A-10')[:int(4.95 * SR)], 110, 8500, 1), .5), .7), loop(level(flt(rd(E % '2-73260-A-10')[:int(4.95 * SR)], 110, 8500, 1), .5), .7)], lp=True)
+    put('field', 'L_heli', [loop(level(mix((flt(rd(E % '2-188822-D-40')[:int(4.95 * SR)], 60, 7000), 0, 1), (flt(rd(E % '4-175000-C-40')[:int(4.95 * SR)], 40, 2500), 0, .8)), .9), .6)], lp=True)
+    put('field', 'L_helif', [loop(level(flt(rd(E % '4-175000-B-40')[:int(4.95 * SR)], 40, 1800), .9), .6)], lp=True)
+    one = lambda f, n, lo, hi, d: [fade(q, .01, .08) for q in tops(flt(rd(E % f), lo, hi), n, .05, d)]
+    put('field', 'cricket', [fade(q[:int(.9 * SR)], .012, .06) for q in segs(flt(rd(E % '3-162786-A-13'), 1800, 9000), -14, .06, .12)[1:4]] + one('5-210540-A-13', 1, 1800, 9000, .75))
+    dp = lambda f, n: [V(q, .05, 200, 7000) for q in tops(flt(rd(E % f), 200, 7000), n, .01, .16)]
+    put('field', 'drip', dp('3-156907-A-15', 3) + dp('4-188293-A-15', 3))
+
+def calls():
+    """what the Skinwalker calls in the shape of a person: words that people really said, with the same voice a little lower close behind"""
+    F = 'oga10/voice-clip-packs-for-visual-novels-and-rpgs/**/%s'; M = 'oga11/male-gruntyelling-sounds/**/%s.wav'
+    W = lambda x, g=.22, r=.93: fade(trim(flt(mix((x, 0, 1), (rate(x, r), .012, g)), 110, 7500), -36, -40), .01, .2); low = lambda x, r=.77: rate(x, r)
+    one = lambda p: trim(rd(p), -36, -40)
+    ph = segs(rd('oga8/please-help-somebody/*.ogg'), -30, .45, .3); print('please', [round(len(q) / SR, 2) for q in ph])
+    who, whe = one(F % 'question_words/who1.wav'), one(F % 'question_words/where1.wav'); hi = one(F % 'greetings/hello.wav')
+    two = lambda a, b, g: mix((a, 0, 1), (b, len(a) / SR + g, .9))
+    put('calls', 'skcall_f', [W(two(hi, who, .35)), W(one('oga8/h-hello/*.ogg')), W(one('oga8/did-you-hear-that/*.ogg')), W(one('oga8/answer-me-0/*.ogg')), W(two(who, whe, .5)), W(ph[0])])
+    put('calls', 'skcall_m', [W(two(low(hi), low(who), .35)), W(one(M % '3yell15')), W(two(one(M % '1yell10'), low(who), .45)), W(one(M % 'yell10')), W(low(one('oga8/did-you-hear-that/*.ogg'), .8)), W(two(low(who), low(whe), .5))])
+
 # ---- packing ----
 GAP = int(.07 * SR); PAD = int(.06 * SR); MARK = int(.05 * SR)
 def pack():
@@ -615,17 +673,17 @@ def pack():
             a = pos + (PAD if lp else 0); o += [y, np.zeros(GAP)]; pos += len(y) + GAP
             B.setdefault(bank, []).append([round(a / SR, 4), round(len(x) / SR, 4), round(float(k), 3)] + ([who] if who is not None else []))
             rep.append((g, bank, len(x) / SR, k * .8, s * k * .8 / pk))
-        raw = np.concatenate(o + [np.zeros(SR // 10)]).astype(np.float32); f = 'assets/audio/%s.mp3' % g; br = {'woods': '56k', 'music': '32k', 'men': '64k', 'women': '64k', 'pale': '64k', 'skin': '48k', 'more': '56k'}.get(g, '72k'); ar = ['-ar', '24000'] if g == 'music' else []
+        raw = np.concatenate(o + [np.zeros(SR // 10)]).astype(np.float32); f = 'assets/audio/%s.mp3' % g; br = {'woods': '56k', 'music': '32k', 'men': '64k', 'women': '64k', 'pale': '64k', 'skin': '48k', 'more': '56k', 'shrike': '64k', 'field': '56k', 'calls': '48k'}.get(g, '72k'); ar = ['-ar', '24000'] if g == 'music' else []
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', *ar, '-c:a', 'libmp3lame', '-b:a', br, '-compression_level', '0', '-map_metadata', '-1', '-fflags', '+bitexact', os.path.join(ROOT, f)], input=raw.tobytes(), check=True)
         n = os.path.getsize(os.path.join(ROOT, f)); tot += n; out[g] = [n, '%08x' % zlib.crc32(open(os.path.join(ROOT, f), 'rb').read()), B]; print('%-7s %5.1f s %5d KB %3d clips' % (g, len(raw) / SR, n // 1024, len(L)))
     print('all %d KB' % (tot // 1024))
-    P = os.path.join(ROOT, 'src/js/64a-audio-recdata.js'); L = {g: '  %s: [%d, "%s", %d, {\n' % (g, n, crc, {'music': 12000, 'skin': 12000, 'pale': 16000, 'more': 16000}.get(g, 0)) + ''.join('    %s: %s,\n' % (b, re.sub(r'(?<!\d)0\.', '.', json.dumps(v, separators=(',', ':')))) for b, v in B.items()) + '  }],\n' for g, (n, crc, B) in out.items()}
+    P = os.path.join(ROOT, 'src/js/64a-audio-recdata.js'); L = {g: '  %s: [%d, "%s", %d, {\n' % (g, n, crc, {'music': 12000, 'skin': 12000, 'pale': 16000, 'more': 16000, 'shrike': 16000, 'field': 16000, 'calls': 16000}.get(g, 0)) + ''.join('    %s: %s,\n' % (b, re.sub(r'(?<!\d)0\.', '.', json.dumps(v, separators=(',', ':')))) for b, v in B.items()) + '  }],\n' for g, (n, crc, B) in out.items()}
     if len(sys.argv) > 2:                              # only some parts: a try-out, unless --write puts them in their places in the table
         if '--write' not in sys.argv: return
         old = open(P).read(); L = {**{m[1]: m[0] for m in re.finditer(r'^  (\w+): \[.*?^  \}\],\n', old, re.S | re.M)}, **L}
     js = '/* made by scripts/audio/bake.py: do not edit. Real recordings (who made them: assets/CREDITS.md): for each group its file\'s size and checksum (its version), the\n   rate to decode it at (0: the device\'s) and, for each sound, [start, length, level, whose voice] in seconds */\nconst AU_REC = {\n'
     open(P, 'w').write(js + ''.join(L.values()) + '};\n')
 
-PARTS = [f for f in (voices, beast, steps, things, gear, winter, water, wild, woods, music, pale, skin, more) if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]
+PARTS = [f for f in (voices, beast, steps, things, gear, winter, water, wild, woods, music, pale, skin, more, shrike, field, calls) if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]
 for part in PARTS: part()
 pack()

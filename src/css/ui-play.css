@@ -71,7 +71,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 #lobby:not(.inlobby)>.card.wl,#adv>.card.advc{box-sizing:border-box;width:min(1240px,100%);height:100%;max-height:none;gap:0;padding:0 var(--pg-x) 18px;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--pg-bg);box-shadow:0 30px 90px rgba(0,0,0,.65);overflow:hidden}
 #adv>.card.advc{grid-template-rows:auto auto minmax(0,1fr)}#adv>.card.advc>.advs{grid-row:3}
 #adv .rohint{margin:0 0 12px}
-.lopts>section,.monr>.f,#psec>.f,#psec>.tog,.mstr{border-color:rgba(236,229,214,.13)}
+.lopts>section,.monr>.f,#psec>.f,#psec>.tog{border-color:rgba(236,229,214,.13)}
 
 /* the code: its name, then the letters with Copy and Share beside them */
 .codecard{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:10px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
@@ -97,7 +97,6 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 .lhead>#codeRow .cbt{gap:0}.lhead>#codeRow .cbt .sm{border-width:0 0 0 1px;border-radius:0;background:none;padding:0 11px;font-size:var(--fs-s)}.lhead>#codeRow .cbt .sm:last-child{border-radius:0 9px 9px 0}
 
 /* the monster's strength beside its title, in a few words where the card is narrow */
-@container osec (max-width:430px){#hostOnly>#monsec>.mstr small{display:none}}
 
 /* numbers are chips of one height, however tall the card beside them is */
 #hostOnly>#psec,#hostOnly>#psec>.f{align-content:start!important;grid-template-rows:none!important}

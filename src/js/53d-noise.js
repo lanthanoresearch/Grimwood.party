@@ -39,7 +39,7 @@ function noiseSteps() {
   for (const h of hunters()) {
     const v = hypot(h.vel[0], h.vel[2]); if (!alive(h) || v < .4) continue;
     const n = floor(G.t / (v > 3.2 ? .42 : .75) + h.id * .37); if (NOISE.h[h.id] == n) continue; NOISE.h[h.id] = n;
-    const d = dist2(h.pos, me.pos); if (d < noiseOf(h) * mtOf(me).hear * monSen(me)) noiseRing(h.pos, d);
+    const d = dist2(h.pos, me.pos); if (d < noiseOf(h) * mtOf(me).hear) noiseRing(h.pos, d);
   }
 }
 

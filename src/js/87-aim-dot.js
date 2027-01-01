@@ -71,7 +71,7 @@ function aimRay(o, d, maxT, skip, wide = .35, sees = null) {
   let who = null, bt = maxT;
   for (const e0 of G.ents) {
     const e = skinNow(e0); if (e0 === skip || e === skip || !alive(e) || e.state == 'held' || sees && !sees(e0)) continue;
-    const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75 * sizeOf(e);
+    const top = e.mon ? (e.state == 'down' || monLies(e) ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75 * sizeOf(e);
     const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
     if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e0 } else if (e.mon) { const [h, k] = monRay(e, o, d, 0); if (h && k > .3 && k < bt) { bt = k; who = e0 } }
   }
