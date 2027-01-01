@@ -17,7 +17,7 @@ window.__fire=(t,skill,I={},f)=>{const h=G.me,m=monsters()[0];let n=0;const at=(
 console.log('Where and how often');
 const luck = J(`(()=>{const S0=SEED;let a=0,b=0,c=0,n=6000;for(let i=0;i<n;i++){SEED=codeSeed('W'+i);a+=mgLuck({})?1:0;b+=mgLuck({leg:0})?1:0;c+=mgLuck({leg:2})?1:0}const g=mgLuck({items:{shotgun:false,revolver:false}});SEED=S0;return[a/n,b,c/n]})()`);
 console.log(`  one night in ${(1 / luck[0]).toFixed(1)}`);
-check(luck[0] > .29 && luck[0] < .38 && luck[1] == 0 && luck[2] == 1, 'one night in three by itself (owner message 475); the host can have it never or always');
+check(luck[0] > .38 && luck[0] < .46 && luck[1] == 0 && luck[2] == 1, 'two nights in five by itself (owner messages 475, 479); the host can have it never or always');
 const at = J(`(()=>{const r=[];for(let k=0;k<7;k++){reseed(codeSeed('N'+k));buildRegions(landOf({}),mapOf({}),objOf({}));ITEMS=[];gearItems({leg:2});const g=ITEMS.filter(i=>i.k=='lmg'),p=g[0]&&g[0].p,c=p&&GCRATES.some(c=>Math.hypot(c.x-p[0],c.z-p[2])<.5);ITEMS=[];gearItems({leg:0});r.push({n:g.length,d:p?Math.hypot(p[0],p[2]):0,c,h:p?p[1]-terrainH(p[0],p[2]):0,cr:GCRATES.length,none:ITEMS.filter(i=>i.k=='lmg').length,x:p&&[p[0]|0,p[2]|0],w:p&&waterAt(p[0],p[2])!=null,amm:ITEMS.length})}return r})()`);
 console.log('  ' + at.map(a => `${a.d.toFixed(0)} m`).join(', ') + ' from the start');
 check(at.every(a => a.n == 1 && a.d >= 229 && !a.none), 'never more than one, always a long way from the start');

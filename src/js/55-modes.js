@@ -605,7 +605,7 @@ function modeClock() {
   if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the ' + (S.veh || 'truck') + ' leaves' : 'help comes');
   /* Hunt, the monster's own HUD: when it howls next (they will hear where it is) */
   const me = G.me, hn = id == 'hunt' && me && me.mon && G.md.hn && G.md.hn[me.id], hw = hn && hn > G.t ? 'Howl in ' + ceil(hn - G.t) + ' s · ' : '';
-  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? pubEndT() ? '' : lastLeft() + ' still standing' : pcS() ? pcCount() + (pcAir() ? ' delivered' : ' pieces') : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' && !(id == 'classic' && pubEndT()) ? ' · ' : '') + p }
+  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? pubEndT() ? '' : roughTxt(lastLeft(), 'still standing') : pcS() ? pcCount() + (pcAir() ? ' delivered' : ' pieces') : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' && !(id == 'classic' && pubEndT()) ? ' · ' : '') + p }
   const t = max(0, G.len - G.t), h = floor(t / 3600);
   return hw + (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
@@ -613,7 +613,7 @@ function modeClock() {
 function modePause() {
   const id = modeId(), H = hunters(), S = curStage(), alive_ = H.filter(alive).length, out = H.filter(h => h.out).length;
   let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : id == 'classic' && lastN() ? '' : pcS() ? pcCount() + (pcAir() ? ' delivered.' : ' pieces.') : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' objectives done.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
-  t += (t ? ' ' : '') + alive_ + ' of ' + H.length + ' people ' + (livesOn() ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
+  t += (t ? ' ' : '') + roughTxt(alive_, 'of ' + H.length + ' people', H.filter(h => alive(h) && (h.out || h.left)).length) + ' ' + (livesOn() ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
   if (G.me && !G.me.mon && !G.me.out && livesTxt(G.me)) t += ' You: ' + livesTxt(G.me) + '.';
   if (S && S.k != 'jobs' && G.me && !G.me.mon) { /* what is to be done now, all of it: never which way or how far */ const n = S.need > 1 && S.T ? G.md.d.filter(v => v == 1).length : 0; t = (S.say || '') + (n ? ' ' + n + ' of ' + S.need + ' so far.' : '') + ' ' + t }
   return t;

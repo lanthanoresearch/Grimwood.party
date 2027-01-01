@@ -18,8 +18,7 @@ const MG = {
   raise: .3,         // how long the hands need before the first round
   climb: .0085, wander: .0092, // how far the view goes with each round, radians
   spread: .011, hot: .034,     // how far rounds stray: the first, and this much more in a long burst
-  chance: 1 / 3,     // (1 / 12 until owner message 475: nobody had ever found one) // of a night with one, when the host leaves it at Rare (MG_ODDS)
-  far: 230,          // it is never nearer to the start than this
+  far: 230,            // it is never nearer to the start than this
   near: 420,         // and the crates are not further out than this (they lay 900 m away, by the edge of the map: owner message 475)
 };
 GUNS.lmg = {cap: 100, cd: MG.rate, one: 'round', many: 'rounds', auto: 1};
@@ -60,7 +59,8 @@ function mgFire(e, t) {
     if (q && k < bt + .2) { best = m; bt = k }
   }
   const hp = ffOn() ? shotHit(e, o, d, bt, false) : null;
-  if (hp) mgPerson(e, hp, d);
+  const wa = wilRay(o, d, hp ? hp.t : bt, .04); if (wa) wilHurt(wa, 26, e, d, .5);   // an animal in the way (88w)
+  else if (hp) mgPerson(e, hp, d);
   else if (best) {
     if (e.mgV !== best.id) mgPay(e);
     e.mgV = best.id; { const pt = monPart(best, o, d); e.mgD = (e.mgD || 0) + monShotD(best, MG.hit, pt); e.mgF = (e.mgF || 0) | (pt == 'head' || pt == 'torso' ? 1 : 0) } e.mgN = (e.mgN || 0) + 1; if (e.mgN >= 3) mgPay(e);
@@ -144,17 +144,14 @@ function gunCrates(R, spot, sites, free, slope) {
 /* it stands on the highest ground under it, so that no grass comes up through its floor; its lowest boards reach down
    into the slope (40c) */
 const crateY = p => { let y = -1e9; for (const x of [-.3, 0, .3]) for (const z of [-.66, -.33, 0, .33, .66]) { const q = pW(p, x, z); y = max(y, terrainH(q[0], q[1])) } return y - .012 };
-/* how often it is there: the host's choice (opt.leg) in the order it is shown, with the share of nights. 1 is as it always
-   was and what a game has unless its host says otherwise; 0, 1 and 2 are what pages from before know (legNow) */
-const MG_ODDS = [[0, 0, 'Off'], [3, 1 / 10, 'Very rare'], [1, MG.chance, 'Rare'], [4, 2 / 3, 'Often'], [2, 1, 'Always']];
-const mgOdds = o => (MG_ODDS.find(x => x[0] == (o.leg ?? 1)) || MG_ODDS[2])[1];
-/* is this a night with the gun? By the world's own number, so everybody's page says the same. Never by luck in a game
-   without guns or without ammunition out there; a host who picked Often or Always has it all the same */
-function mgLuck(o) {
-  const p = mgOdds(o), its = o.items || {}, noGuns = its.shotgun === false && its.revolver === false || o.guns === false || !ammoOf(o);
-  return p >= 1 || p > 0 && !(noGuns && p < .4) && hsh(SEED & 4095, (SEED >> 12) & 4095, 77) < p;
-}
-/* for the night's setup as it is sent: yes (2) or no (0), which every page knows how to read, one from before too */
+/* how many of the legendary things lie out there in a night (opt.leg, in the order it is shown): one setting for the gun, the suit and the
+   goggles together (owner message 479; which of them: 39q rareSet). 1 is what a game has unless its host says otherwise */
+const MG_ODDS = [[0, 0, 'Off'], [3, .35, 'Very rare'], [1, 1.25, 'Rare'], [4, 2, 'Often'], [2, 3, 'All']];
+const mgOdds = o => (MG_ODDS.find(x => x[0] == (o.rr ?? o.leg ?? 1)) || MG_ODDS[2])[1];
+/* is this a night with the gun? By the world's own number, so everybody's page says the same */
+const mgLuck = o => rareSet(o).includes('lmg');
+/* for the night's setup as it is sent: leg says yes (2) or no (0) to the gun, which every page knows how to read, one from before too;
+   rr: the host's choice itself */
 function legNow(o, code) { const s = SEED; SEED = codeSeed(code); try { return mgLuck(o) ? 2 : 0 } finally { SEED = s } }
 /* what lies in them this night: once in a great while the gun (mgLuck), else something small */
 function gunInCrate(o, put) {

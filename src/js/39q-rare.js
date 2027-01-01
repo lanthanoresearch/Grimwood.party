@@ -2,17 +2,17 @@
    Only ever found, never chosen, and nobody starts with them (they are not in the character screen, cleanAp knows no such thing).
    The host lays them out when the night begins and tells everybody, like the fire kits (54d): the suit in one of the old crates far
    from the start (40b), the goggles on a table, a seat or a shelf a long way out. They and the Gatling gun (40b) are the legendary things:
-   one of them lies somewhere on the whole map in a night, now and then two, never three (message 383). The gun comes by its own odds, which
-   the host sets; when it is there it counts, and the others make up the number. By the world's own number; each has a switch in the list of
-   things to find (94 ITEM_GROUPS). */
-const RARE_TWO = .25, RARE_ID = 350000;
-/* which of the two lie out there tonight (gun: the Gatling gun does) */
-function rarePick(o, gun, crates = 1) {
-  const h = k => hsh(SEED & 4095, (SEED >> 12) & 4095, k), n = (h(951) < RARE_TWO ? 2 : 1) - (gun ? 1 : 0);
-  return (h(952) < .5 ? ['armor', 'duo'] : ['duo', 'armor']).filter(k => ((o || {}).items || {})[k] !== false && (k != 'armor' || crates)).slice(0, max(0, n));
+   as it is usually set one of them lies somewhere on the whole map in a night, now and then two (message 383). One setting of the host says
+   how many, and each has a switch in the list of things to find (94 ITEM_GROUPS), the gun too (message 479). By the world's own number. */
+const RARE_K = ['lmg', 'armor', 'duo'], RARE_ID = 350000;
+/* which of them lie out there tonight. Never the gun by luck in a game without guns or without ammunition out there; a host who picked Often or
+   All has it all the same */
+function rareSet(o) {
+  o = o || {}; const h = k => hsh(SEED & 4095, (SEED >> 12) & 4095, k), its = o.items || {}, n = mgOdds(o), noGuns = its.shotgun === false && its.revolver === false && its.rifle === false || o.guns === false || !ammoOf(o);
+  return RARE_K.map((k, i) => [h(961 + i), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(k => its[k] !== false && !(k == 'lmg' && noGuns && n < 2)).slice(0, floor(n) + (h(951) < n % 1 ? 1 : 0));
 }
 function rareLay(all) {
-  const o = G.setup && G.setup.opt || {}, L0 = rarePick(o, G.items.some(i => i.k == 'lmg'), GCRATES.length), on = k => (all ? (o.items || {})[k] !== false : L0.includes(k)) && !G.items.some(i => i.k == k);
+  const o = G.setup && G.setup.opt || {}, L0 = rareSet(o), on = k => (all ? (o.items || {})[k] !== false : L0.includes(k)) && !G.items.some(i => i.k == k);
   if (G.items.some(i => i.id > RARE_ID && i.id < RARE_ID + 10)) return;
   const put = it => { G.items.push(it); G.dirty.set(it.id, it) };
   if (on('armor') && GCRATES.length) {
@@ -39,7 +39,7 @@ function rareMarks() {
   const o = G.setup && G.setup.opt; if (!o || !GCRATES.length) return [];
   const n = mgLuck(o) ? floor(hsh(SEED & 4095, 5, 78) * GCRATES.length) : -1, M = [], mark = (c, w, k) => { const a = hsh(SEED & 4095, k, 956) * TAU, d = (.25 + .55 * hsh(SEED & 4095, k, 957)) * RARE_R; M.push({k: 'rare', w, p: [c.x + cos(a) * d, 0, c.z + sin(a) * d], done: 0}) };
   if (n >= 0) mark(GCRATES[n], 'BIG GUN?', 1);
-  if (rarePick(o, n >= 0, GCRATES.length).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
+  if (rareSet(o).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
   return M;
 }
 /* ---------- the suit: putting it on and off ---------- */

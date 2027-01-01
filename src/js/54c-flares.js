@@ -126,6 +126,7 @@ function flareStep(dt) {
       for (const m of monsters()) if (alive(m)) { const as = skinIs(m), [q, tt] = raySeg(a, d, ...(as ? [add(m.pos, [0, .5, 0]), add(m.pos, [0, 1.7, 0])] : monCol(m))); if (q < (as ? .45 : .7) && tt >= 0 && tt < ht) { hit = {m}; ht = tt } }
       const by = G.ents.find(x => x.id == f.id);
       if (by && ffOn()) { const h = shotHit(by, a, d, ht, 0); if (h && h.t < ht) { hit = h; ht = h.t } }
+      { const wa = wilRay(a, d, ht, .08); if (wa) { f.hit = 1; emit('snd', {n: 'thud', p: wa.p, v: .7}); wilHurt(wa, 45, by, d); flareSeg(f, 0, wa.p, [-d[0] * 3, 2.2, -d[2] * 3], 17, G.t + FLG.low - 2); continue } }   // an animal (88w)
       if (hit) {
         f.hit = 1; const p = madd(a, d, ht);
         if (hit.m) flareBurn(hit.m, by); else { friendly(by, hit.h); hit.h.killer = by.id; hit.h.fallK = mul(d, 1.6); blowTo(hit.h, FLG.hurt * (hit.part == 'head' ? 1.4 : 1), by, 'burn') }

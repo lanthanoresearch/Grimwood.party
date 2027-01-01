@@ -244,7 +244,7 @@ function resScene(R, hist) {
   if (hist || KEPT.guest) {
     const K = KEPT.guest || keptLoad(R), code = R.seed || 'DUSK7';
     fenced('night of the results', loadWorld, code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
-    WIL.g = []; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
+    WIL.g = []; WIL.dg = WIL.dp = null; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
     try { keptBuild(R, K) } catch (x) { oops('night of the results', x); G.ents = []; G.gibs = []; G.blood = [] }   /* (then the map and the list alone) */ KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
   } else {
     if (G.R !== R || KEPT.at != R.at) { G.R = R; keptStart() }   // (straight here without a sunrise)

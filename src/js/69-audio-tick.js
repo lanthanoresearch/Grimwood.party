@@ -5,8 +5,8 @@
 /* name: [bank, volume, distance at full volume (m), rolloff]. How far each noise of the game carries: part of its balance */
 const SND = {
   icec: ['icec', .7, 5, 1.15], creakb: ['creakb', .5, 2.6, 1.2], groanw: ['groanw', 1.1, 5, 1.1],
-  crackb: ['crackb', 1.1, 5, 1.1], spfall: ['spfall', 2, 9, 1], hoof: ['hoof', .62, 5, 1.05],
-  blow: ['blow', 1.0, 10, 1], burstb: ['burstb', .95, 8, 1], caw: ['caw', .5, 22, .85], frog: ['frog', .16, 6, 1.05],
+  crackb: ['crackb', 1.1, 5, 1.1], spfall: ['spfall', 2, 9, 1], hoof: ['hoof', .30, 4, 1.15], deerhurt: ['deerhurt', .7, 8, 1], deerfall: ['deerfall', .8, 4, 1.15],
+  blow: ['blow', .55, 9, 1], burstb: ['burstb', .95, 8, 1], caw: ['caw', .5, 22, .85], frog: ['frog', .16, 6, 1.05],
   frogb: ['frogb', .24, 8, 1], plop: ['plop', .34, 5, 1.1], coyote: ['coyote', .34, 60, .7],
   song: ['song', .10, 14, .9], chitter: ['chitter', .4, 6, 1.1], thunder: ['thunder', 2.6, 70, .55],
   drip: ['drip', .3, 2.5, 1.3], step: ['step_leaves', .5, 2, 1.25], mstep: ['mstep_r', 1, 3.2, 1.15],

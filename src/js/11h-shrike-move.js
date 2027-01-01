@@ -32,8 +32,8 @@ class ShrikeRig extends Rig {
   own(e, dt, G, one) {
     const P = this.P, J = SHRJ, B = this.B, w = e.wing || SHR_W0, low = !!this.rag, tree = e.state == 'tree' || this.trK > .02, yaw = e.yaw, fw = [sin(yaw), 0, cos(yaw)], lf = [cos(yaw), 0, -sin(yaw)], c = this.clk;
     const D = (k, x, r) => this.d[k] = one || this.d[k] == null || !(dt > 0) ? one || this.d[k] == null ? x : this.d[k] : damp(this.d[k], x, r, dt);
-    const up_ = low || tree ? 0 : 1, fl = low ? 0 : smooth(.08, .72, w.k) * (tree ? 0 : 1), miss = MTYPES[3].fly.miss;
-    const pk = D('pk', w.perch && !w.air ? up_ : 0, 6), dv = D('dv', w.dive ? up_ : 0, w.dive ? 13 : 9), hk = D('hk', w.hit ? up_ : 0, 14), st = D('st', w.stun && w.t < miss - .45 ? up_ : 0, w.stun ? 16 : 5);
+    const up_ = low || tree ? 0 : 1, hk = D('hk', w.hit ? up_ : 0, 14), fl = low ? 0 : max(smooth(.08, .72, w.k) * (tree ? 0 : 1), hk)/* (falling it has no wings under it, and is in the air all the same: without this the tumbling faded out and it fell like a statue, owner message 480) */, miss = MTYPES[3].fly.miss;
+    const pk = D('pk', w.perch && !w.air ? up_ : 0, 6), dv = D('dv', w.dive ? up_ : 0, w.dive ? 13 : 9), st = D('st', w.stun && w.t < miss - .45 ? up_ : 0, w.stun ? 16 : 5);
     const FK = this.F && !this.F.end && this.F.k != 'aloft' ? this.F : null, any = max(fl, pk, dv, hk, st);
     /* ---- the pose the ground has given it ---- */
     const X = {pel: P.pel, Rp: boneF(B, 0), Rs: boneF(B, 1), Rc: boneF(B, 2), arm: [], leg: [], hp: 0, hy: 0, hr: 0, np: 0, jaw: 0};
@@ -193,7 +193,7 @@ class ShrikeRig extends Rig {
       const Y = {pel: add(e.pos, [0, lerp(1.35, .92, q), 0]), Rp: rotYXZ(yw, cq + lerp(.05, -.35, q), 0), Rs: rotYXZ(yw, cq, 0), Rc: rotYXZ(yw, cq - .05, 0), arm, leg, hp: lerp(1.45, .75, q), hy: 0, hr: 0, np: lerp(2.55, .75, q), jaw: .45 + .65 * q}; X = shrMix(X, Y, dv, 1);
       for (let i = 0; i < 2; i++) { const d = sub(X.pel, pel); X.leg[i] = {...X.leg[i], an: add(leg[i].an, d), ba: add(leg[i].ba, d)}; for (const n of ['an', 'ba']) { const p = X.leg[i][n]; p[1] = max(p[1], G(p[0], p[2], p[1] + .6) + (n == 'an' ? .13 : .035)) } }
     } else { this.d.dvQ = 0; this.d.dvT = 0 }
-    if (hk > .001) { /* struck: over and over, everything loose */ S.tum += dt * 5.5 * (w.hit ? 1 : .3); const t = S.tum, Y = {pel: add(e.pos, [0, .85, 0]), Rp: rotYXZ(yw + .5 * sin(t * .6), .9 + t + .2, .7 * sin(t * .8)), Rs: rotYXZ(yw + .5 * sin(t * .6), .9 + t, .8 * sin(t * .8)), Rc: rotYXZ(yw + .5 * sin(t * .6), .9 + t - .25, .9 * sin(t * .8)), arm, leg, hp: .9 + t - .5, hy: .4 * sin(c * 9), hr: .5 * sin(c * 7), np: .9 + t - .2 + .3 * sin(c * 8), jaw: .8}; X = shrMix(X, Y, hk, 1) } else S.tum = 0;
+    if (hk > .001) { /* struck: over and over, everything loose */ S.tum += dt * 5.5 * (w.hit ? 1 : .3); const t = S.tum, sp = e.id % 2 ? 1 : -1, yt = yw + sp * (.55 * t + .6 * sin(t * .6))/* it turns about itself as well, and not evenly */, rl = sp * (1.05 * sin(t * .8) + .35 * sin(t * 1.7 + 1)), Y = {pel: add(e.pos, [0, .85, 0]), Rp: rotYXZ(yt - .18 * sin(c * 5), .9 + t + .2, rl * .85), Rs: rotYXZ(yt, .9 + t, rl * .95), Rc: rotYXZ(yt + .22 * sin(c * 5), .9 + t - .25, rl * 1.05), arm, leg, hp: .9 + t - .5, hy: .4 * sin(c * 9), hr: .5 * sin(c * 7), np: .9 + t - .2 + .3 * sin(c * 8), jaw: .8}; X = shrMix(X, Y, hk, 1) } else S.tum = 0;
     this.hugAt = hold > .3 && e.state == 'hold' ? 1 : 0; return X;
   }
   /* sitting up high: folded up on its feet, the wrists at its shoulders, the wings hanging down round it */

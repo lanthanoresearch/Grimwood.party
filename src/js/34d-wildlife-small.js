@@ -258,7 +258,7 @@ function wilSmallEvent(e) {
 /* sounds of the group's news: the deer's blow as it bolts, a fox's bark */
 function wilCue(i, r, o) {
   if (r.m != 1 || o && o.n == r.n) return; const k = WILS[i].k, p = [r.x[0] / 10, 0, r.x[1] / 10]; p[1] = terrainH(p[0], p[2]); noiseMade(p, WILD_LOUD[k][2], 'fright', {g: i, by: r.w >= 0 || r.w < -1 ? r.w : null});
-  if (r.k) sfx('thud', p, .8, {k: 'amb'}); if (k == 'deer') sfx('blow', p, 1); else if (k == 'fox' && h3(r.n, 3, 9) < .4) sfx('fox', p, .7); else if (k == 'coon') sfx('chitter', p, .8);
+  if (r.k) sfx('rustle', p, .7, {k: 'amb'}); if (k == 'deer') sfx('blow', p, 1); else if (k == 'fox' && h3(r.n, 3, 9) < .4) sfx('fox', p, .7); else if (k == 'coon') sfx('chitter', p, .8);
 }
 /* hooves and paws as they land */
 function wilSteps(q, R, d, flee) {

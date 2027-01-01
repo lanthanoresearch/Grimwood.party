@@ -1,8 +1,8 @@
 // The fourth monster, the Shrike (docs/work/shrike.md, docs/work/four-monsters.md): its numbers, who gets it, and what it is
 // doing (53g wingOf) on every page; how it flies, what stops it, the fall that crushes, the snatch, being shot down. Logic only, in Node.
-// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,crash,cover,edge,fall,taken,carry,shot,off,each,made,secret]
+// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,crash,cover,edge,catch,fall,taken,carry,shot,off,each,made,secret]
 import {bootNode} from './lib-node-game.mjs';
-const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,crash,cover,edge,fall,taken,carry,shot,off,each,made,secret').split(','), P = k => PART.includes(k);
+const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,crash,cover,edge,catch,fall,taken,carry,shot,off,each,made,secret').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='f';SET.wake=0;SET.wx=1"}), E = g.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`));
 E(`window.__s=monsters()[0];window.__drive=(e,n,I)=>{for(let i=0;i<n;i++){T0+=1/30;for(const o of G.ents){o.ai=null;o.own=o===G.me?Net.id:'x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0}}G.rin[e.id]={...IDLE,yaw:0,pitch:0,...I(i,e)};logic(1/30)}};
@@ -54,6 +54,15 @@ if (P('fly')) {
 if (P('fly')) {
   const r = J(`(()=>{const m=__s,[x,z]=__O,R=[];__at(m,x,z);m.wing=null;__drive(m,3,()=>({}));m.anim={n:'swipe',t:0,len:.6,tg:null};__drive(m,3,()=>({}));R.push(m.anim&&m.anim.n);__drive(m,1,()=>({q:1}));R.push(wingOf(m).air);__drive(m,28,()=>({}));R.push(wingOf(m).air);__drive(m,30,()=>({}));R.push(wingOf(m).air,wingOf(m).ld);return R})()`);
   ok(r[0] && !r[1] && r[2] && r[3] && !r[4], 'its button pressed in the middle of a blow takes it off right after, once', r);
+}
+/* knocked out of the sky it fights for the air by itself, and tumbles all the way (owner message 480) */
+if (P('catch')) {
+  const r = J(`(()=>{const m=__s,[x,z]=__O,run=(h,own,ai)=>{let n=0,T=0,low=99;for(let k=0;k<14;k++){__air(m,x,z,h);shrikeSet(m,{air:0,hit:1});const w=wingOf(m);w.t=0;w.own=own;w.try=0;w.tryT=0;m.vel=[0,-1,0];m.ground=false;let i=0;while(w.hit&&i++<300)__drive(m,1,()=>({}));if(w.air){n++;T+=i/30}}return[n,+(T/max(1,n)).toFixed(1)]};
+    const o={high:run(70,1),shot:run(75,0),low:run(7,1)};
+    __air(m,x,z,90);shrikeSet(m,{air:0,hit:1});const w=wingOf(m);w.own=0;w.try=0;m.vel=[0,-1,0];m.ground=false;const A=[];for(let i=0;i<36&&w.hit;i++){__drive(m,1,()=>({}));m.rig.update(m,1/30,surf);const P=m.rig.P,u=norm(sub(P.shL,P.hiL)),s=norm(sub(P.shL,P.shR)),q=norm(sub(P.wrL,P.shL));A.push([u,s,q])}
+    const d=k=>{let t=0,still=0;for(let i=8;i<A.length;i++){const a=acos(clamp(dot(A[i][k],A[i-1][k]),-1,1));t+=a;if(a<.01)still++}return[+t.toFixed(1),still]};o.turn=[d(0),d(1),d(2),A.length];return o})()`);
+  ok(r.high[0] == 14 && r.high[1] < 2.2 && r.shot[0] == 14 && r.shot[1] < 3.2, 'from high up it always catches itself, with no key pressed; shot down it takes longer', r); ok(r.low[0] < 9, 'low over the ground it seldom does', r.low);
+  ok(r.turn[0][0] > 2.5 && r.turn[1][0] > 2 && r.turn[2][0] > 2 && r.turn[0][1] < 2, 'and all the way down it turns over and twists, never one stiff pose', r.turn); console.log('   ', JSON.stringify(r));
 }
 /* as its player flies it (owner message 399): where they look, no up or down to press; the ability beats its wings */
 if (P('fly')) {

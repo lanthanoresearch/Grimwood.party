@@ -12,11 +12,18 @@ Object.assign(MON_DIE, {sky: 'Crushed from the sky', dropped: 'Dropped from the 
 
 /* ---------- the fall ---------- */
 /* who it would fall on: under its dot, else nearest to where it looks, with nothing in between; steep enough to be a fall */
+/* could somebody up there really see them (owner message 477: the offer to dive gave away people under the trees)? Leaves are as good as a
+   wall once there is a good armful of them in between; in the dark only from near; and never through smoke, a hill or a roof (flyClear) */
+function skySees(m, h) {
+  const a = m.at && m.aimO || add(m.pos, [0, flyMid, 0]), b = add(h.pos, [0, h.prone || h.state != 'ok' ? .3 : 1.2, 0]), D = dist(a, b), n = ceil(D / .7); if (D > lerp(24, 90, smooth(.05, .7, senseLight(h)))) return false; let c = 0;
+  for (let i = 1; i < n; i++) { const p = mix3(a, b, i / n); let q = 0; treesNear(p[0], p[2], t => { if (q || !crowned(t)) return; const lo = (TREES[t.sp].lo ?? .4) * t.H, y = p[1] - t.y; if (y < lo || y > t.H) return; if (hypot(p[0] - t.x, p[2] - t.z) < t.H * .2 * (1.15 - .8 * (y - lo) / (t.H - lo))) q = 1 }); if (q && (c += D / n) > 1.4) return false }
+  return los(a, b);
+}
 function diveAim(m) {
   const o = add(m.pos, [0, flyMid, 0]), d = m.at ? norm(sub(m.at, m.aimO || o)) : aimDir(m), O = m.at && m.aimO || o; let b = null, bs = .14;
   for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue; const c = add(h.pos, [0, .9, 0]), y = m.pos[1] - h.pos[1]; if (y < MTYPES[3].fly.crush[0] || dist2(h.pos, m.pos) > y * 1.5 + 1) continue;
-    const v = sub(c, O), a = acos(clamp(dot(norm(v), d), -1, 1)), s = a - 1.1 / max(4, len(v)); if (s < bs && flyClear(o, c)) { bs = s; b = h }
+    const v = sub(c, O), a = acos(clamp(dot(norm(v), d), -1, 1)), s = a - 1.1 / max(4, len(v)); if (s < bs && flyClear(o, c) && (m.ai && !m.human || skySees(m, h))) { bs = s; b = h }
   }
   return b;
 }
@@ -63,7 +70,7 @@ function flyMissed(m) { const F = MTYPES[3].fly; m.vel = [0, m.vel[1], 0]; m.wv 
 function airTarget(m, R) {
   const f = dirOf(aimYaw(m)); let b = null, bs = 1e9; for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue; const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || v[1] > 1.6 || v[1] < -R) continue;
-    const c = r < 1.5 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < .55 || !flyClear(add(m.pos, [0, flyMid, 0]), add(h.pos, [0, 1, 0]))) continue; const s = (1 - c) * 6 + len(v) * .35; if (s < bs) { bs = s; b = h }
+    const c = r < 1.5 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < .55 || !flyClear(add(m.pos, [0, flyMid, 0]), add(h.pos, [0, 1, 0])) || !(m.ai && !m.human) && !skySees(m, h)) continue; const s = (1 - c) * 6 + len(v) * .35; if (s < bs) { bs = s; b = h }
   }
   return b;
 }

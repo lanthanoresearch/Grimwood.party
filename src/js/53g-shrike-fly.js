@@ -128,13 +128,15 @@ function flyCrash(m, v, v0) {
   m.vel = [m.vel[0] * .4 - v0[0] * .18, min(1.5, m.vel[1] * .4), m.vel[2] * .4 - v0[2] * .18]; m.wv = [m.vel[0], m.vel[2]]; m.ground = false; m.fallY = m.pos[1]; m.flT = 0; shrikeSet(m, {air: 0, dive: 0, at: null, perch: 0, ld: 0, fl: 0, stun: 0, hit: 1}); w.try = 0; w.own = 1;
   const p = add(m.pos, [0, 1.2, 0]); emit('snd', {n: 'crackb', p, v: 1}); emit('snd', {n: 'rustle', p, v: 1}); emit('snd', {n: 'mdown', p: m.pos, id: m.id});
 }
-/* Falling it can still catch itself (owner message 452): every press of its wings (or Jump) beats them once, that brakes the fall a little, and the more often
-   the likelier they take hold of the air again. From high up that is nearly always soon enough, low over the ground seldom. Shot or struck down, it is half as likely */
+/* Falling it fights for the air by itself (owner messages 452, 480), whoever plays it: its wings beat again and again, each beat brakes the fall a little,
+   the longer it falls the likelier they take hold, and after a while (own: it only flew into something; shot or struck down it takes longer) they
+   surely do. So from high up it always catches itself, low over the ground seldom. Pressing its wings (or Jump) again and again is quicker still */
+const FLY_CATCH = [2.9, 2];
 function flyCatch(m, I, dt) {
   const w = wingOf(m), F = MTYPES[3].fly, hi = m.pos[1] - flyFloor(m.pos); if (!w.hit || m.ground || m.state != 'ok' || w.t < .4 || hi < 1.6 || flyRoofed(m.pos)) return false;
-  if (!(m.ai ? w.own && random() < dt * 2 : I.q || I.jump) || w.tryT > G.t) return false; w.tryT = G.t + .15; w.try = (w.try || 0) + 1; m.vel[1] *= .86; m.vel[0] *= .96; m.vel[2] *= .96; emit('snd', {n: 'shflap', p: m.pos, v: .8, id: m.id});
-  if (random() > min(.4, .01 + .018 * w.try) * (w.own ? 1 : .5)) return false;
-  w.try = 0; w.k = .45; shrikeSet(m, {hit: 0, air: 1}); m.anim = null; m.cd = .4; m.vel[1] = max(m.vel[1], -5); m.flT = .8; m.qFly = 0; return true;
+  const L = FLY_CATCH[w.own ? 1 : 0], own_ = !m.ai && (I.q || I.jump); if (w.tryT > G.t && !(own_ && w.tryA)) return false; w.tryA = own_ ? 0 : 1; w.tryT = G.t + (own_ ? .15 : .3 + .12 * random()); if (own_) w.try = (w.try || 0) + 1; m.vel[1] *= .86; m.vel[0] *= .96; m.vel[2] *= .96; emit('snd', {n: 'shflap', p: m.pos, v: .8, id: m.id});
+  const u = clamp((w.t - .5) / (L - .5)); if (w.t < L && random() > max(min(.4, .01 + .018 * (w.try || 0)) * (w.own ? 1 : .5), .3 * u * u)) return false;
+  w.try = w.tryA = 0; w.k = .45; shrikeSet(m, {hit: 0, air: 1}); m.anim = null; m.cd = .4; m.vel[1] = max(m.vel[1], -5); m.flT = .8; m.qFly = 0; return true;
 }
 const flyBang = r => { const [a, b] = MTYPES[3].fly.crash; return r.bang > a ? r.bang : r.leaf > b ? r.leaf : 0 };
 /* its body goes where it looks, on the spot or on its way */

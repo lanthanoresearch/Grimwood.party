@@ -9,6 +9,9 @@
    body does and the host tells how it lies (88p lay). Host: bodySeize, bodyLet, bodyFling, bodyFly; every page: bodyHeld, bodyLoose. */
 /* one whole body, lying where hands can reach it */
 const bodyWhole = h => !!h && !h.torn && !h.out && !h.left && !h.kept && h.wL == null && !(h.under > .6) && !farDown(h.pos);
+/* and still worth it: once it has visibly cooled, about two minutes after they died, it is only shoved and struck (owner message 477). Who is
+   held by then stays held until let go */
+const bodyFresh = h => bodyWhole(h) && bodyWarm(h) > .52;
 /* does this monster have a body in its hands (on this page, now): who */
 function bodyHeld(m) {
   if (!m.mon || m.vic == null || m.state != 'hold' && m.state != 'kill') return null; const a = m.anim, v = G.ents.find(x => x.id === m.vic); if (!v || v.mon || v.state != 'dead') return null;
@@ -84,7 +87,7 @@ function limpFx(e) {
 /* ---------- an AI with a body ---------- */
 /* over the dead with somebody else near by: now and then it throws the one at the other. Whom, or null (50d) */
 function bodyThrowAt(m, A, V, o) {
-  const h = V.h; if (h.state != 'dead' || !bodyWhole(h) || structAt(m.pos[0], m.pos[2]) || (A.bodN || 0) > G.t || o.state != 'ok' || m.anim || m.cd > 0 || dist2(mullAt(V), m.pos) > 2.3) return false;
+  const h = V.h; if (h.state != 'dead' || !bodyFresh(h) || structAt(m.pos[0], m.pos[2]) || (A.bodN || 0) > G.t || o.state != 'ok' || m.anim || m.cd > 0 || dist2(mullAt(V), m.pos) > 2.3) return false;
   const d = dist(o.pos, m.pos); if (d < 4.5 || d > 13 || !los(add(m.pos, [0, 1.8, 0]), add(o.pos, [0, 1.2, 0]))) return false; A.bodN = G.t + 45; if (r01() > [.35, .4, .4, .3][hardOf(m)]) return false;
   A.bod = {h: h.id, o: o.id, t: G.t}; return true;
 }

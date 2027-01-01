@@ -25,7 +25,10 @@ function groundHud(me) {
   /* a twisted ankle: said once, for a few seconds */
   const an = me && G.phase == 'play' && me.state == 'ok' && me.ank > 0; if (!an) GH.an = null; else if (GH.an == null) GH.an = G.t;
   if (!g && an && G.t - GH.an < 5) { groundHudEls(); if (GH.s != 'ank') { GH.s = 'ank'; GH.el.hidden = false; GH.el.classList.remove('no'); GH.btn.hidden = true; GH.el.querySelector('b').textContent = 'Twisted ankle'; GH.el.querySelector('span').textContent = 'You cannot run on it for a while'; GH.el.querySelector('i').hidden = true } return }
-  if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.btn._off(); GH.s = ''; document.body.classList.remove('onground') } return }
+  /* who can only crawl is told so once, for a moment, and again only when they try to get up; then the screen is clear (owner message 478) */
+  const low = !!g && me.state == 'crawl'; if (!low) GH.cr = null; else if (GH.cr == null || GH.cw != g.why || G.t < GH.cr) { GH.cr = G.t; GH.cw = g.why }
+  const told = low && g.k != 'nostand' && G.t - GH.cr > 2.5; if (told) stanceSet(0);
+  if (!g || told) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.btn._off(); GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
   stanceSet(0);

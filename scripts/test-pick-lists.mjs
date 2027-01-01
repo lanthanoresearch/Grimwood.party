@@ -88,15 +88,15 @@ const night = (mode, o) => { g.ev(`SET.mode='${mode}';SET.max=12;SET.fill=true;S
 
 /* ---- 5. a game's options from before, and saved setups ---- */
 { const r = J(`[undefined,0,1,2,3,4,5].map(k=>optNow({kit:k,fg:false,leg:k===undefined?undefined:k}))`);
-  ok(r.map(o => o.kit).join() == '0,0,1,1,1,0,5', 'old rules become the nearest one', r.map(o => o.kit)); ok(r.every(o => o.fg === true) && r.map(o => o.leg).join() == '1,0,1,2,3,4,1', 'the flare switch of old setups changes nothing; the Gatling gun keeps its choice', r.map(o => o.leg));
+  ok(r.map(o => o.kit).join() == '0,0,1,1,1,0,5', 'old rules become the nearest one', r.map(o => o.kit)); ok(r.every(o => o.fg === true) && r.map(o => o.leg).join() == '1,1,1,2,3,4,1' && r.map(o => (o.items || {}).lmg === false).join() == 'false,true,false,false,false,false,false', 'the flare switch of old setups changes nothing; how many legendary things keeps its choice; an old Gatling gun Off is that one switched off (owner message 479)', r.map(o => [o.leg, o.items]));
   g.ev(`SET.opt=optNow({kit:5,leg:4});window.__p=presetOf();SET.opt=optNow({});LB.host=true;try{presetLoad({n:'x',s:JSON.parse(JSON.stringify(window.__p))})}catch(e){}0`); ok(J('[SET.opt.kit,SET.opt.leg]').join() == '5,4', 'a saved setup keeps both', J('SET.opt')); ok(J('[lobCfg().opt.kit,lobCfg().opt.leg]').join() == '5,4', 'and they are sent to everybody in the lobby') }
 
 /* ---- 6. the Gatling gun ---- */
-{ const n = 20000, m = J(`(()=>{const s=SEED,R={};let diff=0,sent=0;for(let i=0;i<${n};i++){const c='g'+i;SEED=codeSeed(c);const was=hsh(SEED&4095,(SEED>>12)&4095,77)<MG.chance;for(const [v] of MG_ODDS)R[v]=(R[v]||0)+mgLuck({nb:2,na:2,leg:v});if(mgLuck({nb:2,na:2})!=was)diff++;SEED=s;if((legNow({nb:2,na:2,leg:1},c)==2)!=was)sent++}SEED=s;return{R,diff,sent}})()`), pc = v => +(100 * m.R[v] / n).toFixed(1);
+{ const n = 20000, m = J(`(()=>{const s=SEED,R={};let sent=0;for(let i=0;i<${n};i++){const c='g'+i;SEED=codeSeed(c);const was=mgLuck({nb:2,na:2});for(const [v] of MG_ODDS)R[v]=(R[v]||0)+mgLuck({nb:2,na:2,leg:v});SEED=s;if((legNow({nb:2,na:2,leg:1},c)==2)!=was)sent++}SEED=s;return{R,sent}})()`), pc = v => +(100 * m.R[v] / n).toFixed(1);
   console.log('       of', n, 'nights: ' + J('MG_ODDS').map(([v, , t]) => t + ' ' + pc(v) + '%').join(', '));
-  ok(m.R[0] === 0 && m.R[2] == n && m.R[3] > 0 && m.R[3] < m.R[1] * .5 && m.R[1] < m.R[4] * .6 && m.R[1] > n * .3 && m.R[4] < n * .75, 'each step is plainly more often than the one before; Off is none, Always is all', m.R); ok(!m.diff && !m.sent, 'left alone it is there on exactly the nights it always was, and so says the setup that is sent', m);
+  ok(m.R[0] === 0 && m.R[2] == n && m.R[3] > 0 && m.R[3] < m.R[1] * .5 && m.R[1] < m.R[4] * .7 && m.R[1] > n * .3 && m.R[4] < n * .75, 'each step is plainly more often than the one before; Off is none, All is every night', m.R); ok(!m.sent, 'the setup that is sent says the same', m);
   const lies = (o, n) => J(`(()=>{const out=[];for(let i=0;i<${n};i++){SET.opt=optNow(${o});const s=castNight().setup;loadWorld(s.seed,s.opt);out.push([s.opt.leg,G.items.filter(x=>x.k=='lmg').length])}return out})()`);
-  const off = lies('{leg:0}', 2), on = lies('{leg:2}', 2), mid = lies('{leg:4}', 4); ok(off.every(x => x.join() == '0,0') && on.every(x => x.join() == '2,1') && mid.every(x => x.join() == '0,0' || x.join() == '2,1'), 'and it really lies in the woods, once, on those nights and on no other', {off, on, mid});
+  const off = lies('{leg:0,lg:1}', 2), on = lies('{leg:2}', 2), mid = lies('{leg:4}', 4); ok(off.every(x => x.join() == '0,0') && on.every(x => x.join() == '2,1') && mid.every(x => x.join() == '0,0' || x.join() == '2,1'), 'and it really lies in the woods, once, on those nights and on no other', {off, on, mid});
   ok(J(`(()=>{SET.opt=optNow({kit:1,leg:2});return castNight().setup.opt.leg})()`) == 2, '"No guns" is about the start only') }
 
 /* ---- 7. the screen ---- */

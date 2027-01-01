@@ -14,7 +14,15 @@ const NEWS = [
     'A big cave is big enough for a monster to come in after you. Into a small one you crawl, and it can still reach in and drag you out.',
     'They are on the map, and no tree grows out of a cliff any more.',
     'Where people start: together as before, spread out, or super spread out. It is in Advanced options.',
-    'The Gatling gun can really be found now: it is out there one night in three, much closer than before, and somebody has circled roughly where on the paper map. Body armour is circled too.',
+    'The Gatling gun can really be found now: it is out there two nights in five, much closer than before, and somebody has circled roughly where on the paper map. Body armour is circled too.',
+    'Legendary finds have one setting: off, very rare, rare, often or all. The Gatling gun can be switched off in the list of things to find, like the others.',
+    'Animals can be hurt and killed, by you and by the monster. Hurt, they run on, slower, and drip. Dead, they lie there, heavy, and can be shoved.',
+    'Deer sound better: light steps in the leaves instead of a thud.',
+    'The flying monster is offered a dive only on somebody it can really see, never on people hidden under the trees.',
+    'Knocked out of the sky, the flying monster tumbles and fights for the air by itself. From high enough it catches itself.',
+    'The count of people left never gives a kill away. It goes down a while later, and while it is not sure it says so: roughly 7 to 10.',
+    'A monster can pick up a body for about two minutes. After that it has gone cold, and can only be pushed about.',
+    'When you can only crawl, the screen says so for a moment, and then it is clear again.',
     'Left-handed? There is a setting for it: everything you hold is in your other hand.'
   ]},
   {id: '2027-01-01g', date: '2027-01-01', title: 'Lots of fixes', items: [

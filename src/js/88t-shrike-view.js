@@ -35,7 +35,7 @@ function shrikeTell(me, I) {
 const SHP = {t: 0, s: ''};
 function shrikeSay(me) {
   const w1 = (k, w) => TOUCH ? '~' + w : '#' + k + '|' + w, lit = v => { if (TB.use) TB.use.classList.toggle('can', v == 'd'); if (TB.throw) TB.throw.classList.toggle('can', v == 'g') };   // (on touch the button for it is lit, and there is only the word)
-  if (falling(me)) { lit('d'); return w1(bindLbl('sight'), 'Beat your wings, again and again') }
+  if (falling(me)) { lit('d'); return w1(bindLbl('sight'), 'Beat your wings to catch yourself sooner') }
   if (!flying(me)) return ''; if (me.state == 'hold') { lit('g'); return w1(jobLbl('slam'), 'Let go of them') }
   if (T0 > SHP.t) { SHP.t = T0 + .12; const was = me.at, ao = me.aimO; if (CAMV.pos && CAMV.D) { me.at = aimUnder(me).p; me.aimO = [...CAMV.pos] } const w = wingOf(me); SHP.s = w.dive || me.anim ? '' : airTarget(me, 7) ? 'g' : diveAim(me) ? 'd' : ''; me.at = was; me.aimO = ao }
   lit(SHP.s); return SHP.s == 'g' ? w1(bindLbl('grab'), 'Snatch them up') : SHP.s == 'd' ? w1(jobLbl('claw'), 'Dive at them') : '';
