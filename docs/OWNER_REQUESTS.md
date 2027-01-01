@@ -1417,3 +1417,27 @@ Then, here:
 **462.** (Jan 1, morning)
 
 > whatever the land gets drawn as, it should kind of be like an equal thing, and when you look out, you don't see a disc underneath you where the ground ends. You see, like, just black, because there's also the wall and stuff. It's just realistic. You don't need to draw detail or anything. But it's realism that counts. Realism in pretty much every angle. I don't really care what you do with the dome. One thing I will say is the pretty colors you get when you walk to the edge of the world, they should always be there and not just come into view whenever you get within a certain distance or something, because seeing them actually literally coming to existence when you've been close is kind of weird. And one thing I'd do is make it where it's kind of everywhere, like that beauty and stuff is everywhere beyond the dome, and you just don't see it until you get closer. But it's not like you get really close and then all of a sudden it pops into existence. That's a little pointless. And make sure the moon actually moves during the night, if the night is on time. If there's a time limit for the night, then the moon should move and then the sun should actually come up. And those should be way outside the dome or look like that. And then make sure that everything just works really good. I just want consistency. I don't even have to care what you do. I just want consistency and something beautiful, so that whenever you're playing, you have a normal game. But then if you explore to the edge, you have a consistent end for the world. And yes, it's a flat world, but it is what it is. And it's consistent and beautiful.
+
+**463.** (Jan 1, 11:05 AM)
+
+make sure the rifle actually reads as rifle when you see it on the ground, and make sure that you can start with this. It's something you can change in your loadout.
+
+**464.** (Jan 1, 11:30 AM Central)
+
+> Another glitch I've noticed is it kind of lets you climb any surface when it comes to rock. I mean, sometimes it's like, I literally want to be able to climb that.
+
+**465.** (Jan 1, 11:52 AM Central)
+
+> Caves need to exist, but not super common or anything. More of the rare parts of the landscape, with cliffs being rare too
+
+**466.** (Jan 1, 12:12 PM Central; about the list of ten small fixes: 1 fire kit, 2 Follow ignored, 3 walking off steep edges, 4 AI hunters win every Hunt, 5 melee through walls, 6 helping up slow, 7 bodies folded, 8 jumps in kill animations, 9 Shrike's flight on the end map, 10 small phones)
+
+> So starting with number 1, that's okay. They don't always have to use what they have. The thing is, if they do need it, they should use it because they have it. Number 2, that, again, like, yes, but also no, like, them ignoring you sometimes is okay. They should still kind of act like people. 3, that's an issue. That needs fixed. 4 definitely needs fixed. It needs to be more 50-50, or at least make it where the AI people don't just dominate. If anything, you can learn how to do really well and stuff like that. But the AI don't need to be slaughtering. Melee definitely shouldn't hit through walls. Definitely make helping someone up way faster. 7 needs to be fixed. That is good. 8 needs fixed. That's good. 9, that's actually the way I prefer it, is just show the path the Shrike takes as all walking. It doesn't need to distinguish it. And then 10, that is a fix. So go ahead and fix that. But those are my thoughts. Just make sure everything goes together really well and doesn't glitch anything out. And just make sure that is good.
+
+**467.** (Jan 1, 12:15 PM Central)
+
+> and you're at 92%. If you can combine them, I would really like it to combine them and then release them all at once or something. If you can't, then that's okay.
+
+**468.** (Jan 1, 12:20 PM Central)
+
+> Okay, I definitely don't like that. Release them as they can. So like the DOM, because that's a glitch or an issue, release that as soon as possible. Anything else that's a glitch or an issue, release as soon as possible. Anything that's additional can be wait and grouped into one update.
