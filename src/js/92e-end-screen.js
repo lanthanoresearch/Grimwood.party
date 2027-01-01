@@ -256,7 +256,7 @@ function endMode(m) {
 /* who it is, how it went for them and a few numbers, in one quiet line. Their name opens their profile (95-friends' buttons on the row) */
 function endWho(q) {
   const N = $('enW'), P = q.row && q.row.closest('.rwf'), pb = P && P.querySelector('.rwp'), R = EN.R, f = q.mon ? monFate(q.p) : fate(q.p, R);
-  N.textContent = q.name + (q.p.id == R.me ? ' (you)' : ''); frName(N, ((FR.res || []).find(r => r.w === P) || {}).fc); N.disabled = !pb; N.onclick = () => { const b = q.row && q.row.closest('.rwf'), x = b && b.querySelector('.rwp'); x && x.click() };
+  N.textContent = q.name + (q.p.id == R.me ? ' (you)' : ''); N.disabled = !pb; N.onclick = () => { const b = q.row && q.row.closest('.rwf'), x = b && b.querySelector('.rwp'); x && x.click() };
   EN.say = [f, ...(q.mon ? monStats(q.p) : resStats(q.p)).filter(s => s[1]).slice(0, enUp() ? 2 : 3).map(s => s[0] + ' ' + s[1])]; endFit();
 }
 /* (as many of the numbers as fit on the line) */

@@ -125,7 +125,7 @@ function gftAsk(id) {
   for (const x of fr) {
     const b = el('button', 'gftr'), av = portEl(x.f.ap, {w: 34, h: 34, frame: 'bust'}, 'av'), c = el('i', 'gftk'); c.innerHTML = svg('check');
     b.type = 'button'; b.dataset.id = x.f.id; b.setAttribute('aria-pressed', 'false'); if (x.up) av.append(el('i', 'dot on'));
-    b.append(av, frName(el('b', 'pnm', x.n), x.f.fc), c); x.b = b;
+    b.append(av, el('b', 'pnm', x.n), c); x.b = b;
     b.onclick = () => {
       if (!on.delete(x.f.id)) { if (on.size >= GFT_MANY) { toast('Up to ' + GFT_MANY + ' friends at a time.'); return } on.add(x.f.id) }
       b.setAttribute('aria-pressed', on.has(x.f.id) ? 'true' : 'false'); go();

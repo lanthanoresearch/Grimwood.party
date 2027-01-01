@@ -62,11 +62,12 @@ function hostTxt(m) {
 }
 /* the game's mode in a word (the open woods are their own thing) */
 const modeName = m => m && MODES[m.mode] && !m.pub ? MODES[m.mode].n : '';
-/* "Hosted by Dov", as an element, with the sign of a friend at the name (the list and the preview) */
+/* "Hosted by Dov [Friend]", as an element (the list and the preview) */
 function hostEl(m) {
   const h = hostOf(m), s = el('span', 'hby');
   if (!h.name) return s;
-  s.append('Hosted by ', frName(el('span', 'hn', h.rel == 'you' ? 'you' : h.name), m.hfc));
+  s.append('Hosted by ', el('span', 'hn', h.rel == 'you' ? 'you' : h.name));
+  if (h.rel == 'friend') s.append(el('i', 'hfr', 'Friend'));
   return s;
 }
 

@@ -159,7 +159,7 @@ function phDraw() {
     for (const l of lines) {
       if (l.sys) { L.append(el('p', 'phe sys', l.x)); last = ''; continue }
       const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-      if (!l.me && l.id != last) b.append(frName(el('b', null, th ? l.name : chatName(l)), th ? (frById(th) || {}).fc : chatWho(l.id).fc || l.fc));
+      if (!l.me && l.id != last) b.append(el('b', null, th ? l.name : chatName(l)));
       last = l.id;
       b.append(el('span', null, chatText(l)));
       if (l.st == 'err') { b.append(el('small', null, (l.err || 'Not sent.') + (l.net && DEV == 'touch' ? ' Tap to try again.' : ''))); if (l.net) b.dataset.again = l.n }

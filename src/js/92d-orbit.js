@@ -166,7 +166,7 @@ const specFade = () => 1 - smooth(0, .35, OC.blink || 0) * .9;
 function specName() {
   const e = watching() && !paused && CAMV.who != null && CAMV.who != G.me.id && G.ents.find(x => x.id == CAMV.who);
   const t = !e ? '' : e.mon && (e.ai || !e.own) ? monCalled(e) : cleanName(e.name) || 'Someone', n = $('spName');
-  if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t; frName(n, e && e.own && !e.mon ? (LB.players.find(p => p.id == e.own) || {}).fc : '');
+  if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
 }
 function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
 /* (the keys, mouse buttons and wheel: 81-binds specN, specP, specIn, specOut) */

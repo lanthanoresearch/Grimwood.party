@@ -173,7 +173,7 @@ function chpGameLog() {
     if (l.id != last) {
       const h = el('div', 'chmh');
       /* a name opens that person's menu (profile, block, report) */
-      if (l.me) h.append(el('b', null, 'You')); else { const nb = frName(el('button', 'chwho', l.name), chatWho(l.id).fc || l.fc); nb.title = 'Profile, block or report: ' + l.name; nb.dataset.k = 'w' + l.n; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
+      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.dataset.k = 'w' + l.n; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
     if (l.st == 'err') { const e = el('small', null, l.err || 'Not sent.'); if (l.net) e.append(' ', chpAgain(l, () => chatRetry(l))); r.append(e) }
@@ -207,7 +207,7 @@ function chpFriends(B) {
     const last = dmLast(f.id), u = DM.unread[f.id] || 0;
     const r = el('button', 'chfr' + (u ? ' unread' : '')); r.dataset.k = 'f' + f.id;
     const av = portEl(f.ap, {w: 40, h: 40, frame: 'bust'}, 'av'); if (on) av.append(el('i', 'dot ' + (f.st || 'off')));   // (cut off from the server: nobody knows who is on)
-    const t = el('div', 'chfrt'); t.append(frName(el('b', null, cleanName(f.name) || 'No name'), f.fc), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : !on ? '' : f.st == 'off' ? rowTxt(f) : presTxt(f)));
+    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : !on ? '' : f.st == 'off' ? rowTxt(f) : presTxt(f)));
     r.append(av, t); if (u) r.append(el('i', 'badge', String(u))); else if (last) r.append(el('time', null, chTime(last.at)));
     r.onclick = () => { CHP.thread = f.id; dmRead(f.id); chpDraw(true) };
     L.append(r);
@@ -219,7 +219,7 @@ function chpFriends(B) {
 function chpWho(W, id) {
   const f = frById(id), nm = el('div', 'chtht'), typing = DM.typing[id] && Date.now() - DM.typing[id] < 4000;
   if (f) { const av = portEl(f.ap, {w: 34, h: 34, frame: 'bust'}, 'av'); av.append(el('i', 'dot ' + (f.st || 'off'))); W.append(av) }
-  nm.append(frName(el('b', null, f ? cleanName(f.name) || 'No name' : 'Not a friend any more'), f && f.fc), el('span', null, typing ? 'Typing...' : f ? presTxt(f) : ''));
+  nm.append(el('b', null, f ? cleanName(f.name) || 'No name' : 'Not a friend any more'), el('span', null, typing ? 'Typing...' : f ? presTxt(f) : ''));
   W.append(nm);
 }
 function chpThreadLog(id) {
@@ -411,9 +411,9 @@ function vListUI() {
   const rows = [], night = chatNight();
   /* never during a night (owner msg 121): you hear people or you do not. Your own talking shows on the mic button, for
      you and nowhere else (owner msg 130) */
-  if (!night) for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, chatWho(P.id).fc]);
+  if (!night) for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, '']);
   T.textContent = '';
-  for (const [n, fc] of rows) { const r = el('p'); r.innerHTML = svg('mic'); r.append(frName(el('span', null, n), fc)); T.append(r) }
+  for (const [n, c] of rows) { const r = el('p', c); r.innerHTML = svg('mic'); r.append(el('span', null, n)); T.append(r) }
   if (!$('chP').hidden && CHP.tab == 'voice') { clearTimeout(vListUI.t); vListUI.t = setTimeout(() => chpDraw(), 120) }
 }
 /* the age answer changed (96a-age): under 18 now, everything about chat goes at once; opened, what waited comes */

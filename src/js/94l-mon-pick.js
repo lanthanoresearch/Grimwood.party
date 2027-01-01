@@ -61,8 +61,6 @@ function mcLeft(p) {
 const MC_AI = () => (setupArt.L || (setupArt.L = setupArtList())).sWho.ai.replace(/<\/svg>[^]*/, '</svg>').replace('"ti fr"', '"ti"') /* (alone it has a second picture, for Hunted) */, mcIc = k => { const s = el('span', 'mci'); s.innerHTML = k; return s };
 const mcFace = p => { const f = p.ap ? portEl(cleanAp(p.ap), {w: 34, h: 34, frame: 'bust'}, 'av') : portEl(null, null, 'av'); return f };
 const mcKindN = k => k == '?' ? 'Secret' : (MTYPES[mcKind(k)] || {n: 'Random'}).n, mcKindI = k => mcIc(artSvg(k == '?' ? SEC_ART : monArt(k), 24, 24, 'ti'));
-/* (a friend's name has their sign here too: 95-friends) */
-const mcMark = (n, p) => p && p.id != Net.id ? frName(n, p.fc) : n;
 const mcName = p => (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '');
 /* one button of a card: a picture and a name. It is written only when it has changed, so that the focus stays on it */
 function mcBtn(b, sig, pic, name, say, can) {
@@ -85,7 +83,7 @@ function mcCards(B, inLob) {
   L.forEach((s, i) => {
     const [c, t, w, k, note, mx] = B._mc[i], p = mcWho(s), nm = mcNth(i, n), gone = s.w == 'p' && !p;
     t.textContent = nm; c.setAttribute('role', 'group'); c.setAttribute('aria-label', nm);
-    if (p) { mcBtn(w, 'p' + p.id + mcName(p) + JSON.stringify(p.ap || 0), () => mcFace(p), mcName(p), nm + ', who plays it', can); mcMark(w.querySelector('.mcn'), p) }
+    if (p) mcBtn(w, 'p' + p.id + mcName(p) + JSON.stringify(p.ap || 0), () => mcFace(p), mcName(p), nm + ', who plays it', can);
     else if (s.w == 'a') mcBtn(w, 'a', () => mcIc(MC_AI()), 'AI', nm + ', who plays it', can);
     else if (s.w == '?') mcBtn(w, '?', () => mcKindI('?'), 'Secret', nm + ', who plays it', can);
     else mcBtn(w, 'r', () => mcIc(artSvg(ACH_IC.dice, 24, 24, 'ti')), mcSolo() ? 'You or AI' : 'Random person', nm + ', who plays it', can);
@@ -114,7 +112,7 @@ function mcPeople(B) {
       b.onclick = () => { if (!mcCan()) return; const q = LB.players.find(q => q.id == b.dataset.id); if (!q || q.role == 'h') return; SET.bar = SET.bar.includes(k(q)) ? SET.bar.filter(x => x != k(q)) : [...SET.bar, k(q)]; mcSend() };
     }
     const at = L.findIndex(s => (mcWho(s) || {}).id == p.id), no = p.role == 'h', on = at >= 0 || mcMay(p, bar), t = b.querySelector('small'), x = at >= 0 ? 'Picked as ' + lowA(mcNth(at, L.length)) : no ? 'Would rather be hunted' : !on ? 'Not tonight' : p.role == 'm' ? 'Wants to be the monster' : '';
-    frName(b.querySelector('b'), ''); if (b.querySelector('b').textContent != mcName(p)) b.querySelector('b').textContent = mcName(p); mcMark(b.querySelector('b'), p); if (t.textContent != x) t.textContent = x; t.hidden = !x;
+    b.querySelector('b').textContent = mcName(p); if (t.textContent != x) t.textContent = x; t.hidden = !x;
     b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !can || no || at >= 0; b.classList.toggle('no', !on);
     if (B.children[i] !== b) B.insertBefore(b, B.children[i] || null);
   });
@@ -124,7 +122,7 @@ function mcPeople(B) {
 /* ---------- the lists that a card's buttons open ---------- */
 function mcList(title, text, rows) {
   const L = el('div', 'actl mcl'); let cur = null;
-  for (const [pic, name, note, on, fn, p] of rows) { const b = el('button'), t = el('span', 'mcpt'); b.type = 'button'; t.append(mcMark(el('b', null, name), p)); if (note) t.append(el('small', null, note)); b.append(pic, t); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) cur = b; b.onclick = () => { dlgClose(); fn() }; L.append(b) }
+  for (const [pic, name, note, on, fn] of rows) { const b = el('button'), t = el('span', 'mcpt'); b.type = 'button'; t.append(el('b', null, name)); if (note) t.append(el('small', null, note)); b.append(pic, t); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) cur = b; b.onclick = () => { dlgClose(); fn() }; L.append(b) }
   dlgOpen({title, text, body: L, buttons: [['Close', 'txt']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : cur || L.firstChild});
 }
 function mcAskWho(i) {
@@ -134,7 +132,7 @@ function mcAskWho(i) {
   mcList('Who plays ' + lowA(mcNth(i, n)) + '?', '', [
     ...(al ? [] : [[mcIc(artSvg(ACH_IC.dice, 24, 24, 'ti')), 'Random person', 'Drawn when the night starts', mcOpen(s), put({w: 'r'})]]),
     [mcIc(MC_AI()), 'AI', '', s.w == 'a', put({w: 'a'})],
-    ...LB.players.map(p => { const j = L.findIndex((x, q) => q != i && (mcWho(x) || {}).id == p.id); return [mcFace(p), mcName(p), j >= 0 ? mcNth(j, n) + ' now' : al ? '' : p.role == 'h' ? 'Would rather be hunted' : p.role == 'm' ? 'Wants to be the monster' : '', !!cur && cur.id == p.id, put(me(p) ? {w: 'm'} : {w: 'p', p: p.pid || p.id, n: nOK(p.name)}), p] }),
+    ...LB.players.map(p => { const j = L.findIndex((x, q) => q != i && (mcWho(x) || {}).id == p.id); return [mcFace(p), mcName(p), j >= 0 ? mcNth(j, n) + ' now' : al ? '' : p.role == 'h' ? 'Would rather be hunted' : p.role == 'm' ? 'Wants to be the monster' : '', !!cur && cur.id == p.id, put(me(p) ? {w: 'm'} : {w: 'p', p: p.pid || p.id, n: nOK(p.name)})] }),
     ...(al && !i ? [[mcIc(artSvg(ACH_IC.dice, 24, 24, 'ti')), 'You or AI', 'Drawn when the night starts', s.w == 'r', put({w: 'r'})]] : [])]);
 }
 function mcAskKind(i) {
@@ -176,9 +174,9 @@ function mcUI() {
   /* the button under the people: one line for each monster */
   let E = $('lwho'); if (!E) { E = el('button', 'mwho'); E.id = 'lwho'; E.type = 'button'; E.setAttribute('aria-haspopup', 'dialog'); E.setAttribute('aria-controls', 'lobMon'); E.onclick = () => lobPop('lobMon'); $('pbox').append(E); mcPlace() }
   E.hidden = !inl; if (!inl) return; E.disabled = !n || !!LB.pub;
-  const rows = L.map((s, i) => [s.k, n > 1 ? ORDS[i] + ' monster' : 'monster', mcWho(s) ? mcName(mcWho(s)) : s.w == 'a' ? 'AI' : s.w == '?' ? 'Secret' : 'Random', mcWho(s) && frRel(mcWho(s).fc) == 'friend' ? mcWho(s).fc : '']), sig = JSON.stringify(rows); if (E.dataset.k == sig) return;
+  const rows = L.map((s, i) => [s.k, n > 1 ? ORDS[i] + ' monster' : 'monster', mcWho(s) ? mcName(mcWho(s)) : s.w == 'a' ? 'AI' : s.w == '?' ? 'Secret' : 'Random']), sig = JSON.stringify(rows); if (E.dataset.k == sig) return;
   E.dataset.k = sig; E.textContent = ''; if (!n) { E.append(el('span', 'mcr', 'No monster tonight')); return }
-  for (const [k, t, w, fc] of rows) { const r = el('span', 'mcr'), i = mcKindI(k), T = el('span', 'mcrt', t.replace(/^./, x => x.toUpperCase()).replace(/ monster$/, '')); if (/ monster$/.test(t)) T.append(el('span', null, ' monster'));/* (First, Second: enough beside its picture where there is little room) */ i.title = mcKindN(k); r.append(i, T, frName(el('b', null, w), fc)); E.append(r) }
+  for (const [k, t, w] of rows) { const r = el('span', 'mcr'), i = mcKindI(k); i.title = mcKindN(k); r.append(i, el('span', 'mcrt', t.replace(/^./, x => x.toUpperCase())), el('b', null, w)); E.append(r) }
   E.insertAdjacentHTML('beforeend', '<svg class="mcv" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');
   E.title = mwText(mwLobby()); E.setAttribute('aria-label', E.title + (LB.host ? '. Change it.' : '.'));
 }

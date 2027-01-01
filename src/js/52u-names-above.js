@@ -7,8 +7,7 @@
    The name stands on a line of its own over the head, what you can do with them on lines of its own under it (52v). Neither
    ever lies on a face: with no room over the head they go beside it. They keep clear of the buttons of a touch screen.
    Plain small letters that stay put over the head (they do not bob with every step), get smaller further off down to a size
-   that can still be read, and never lie over each other or the edge of the screen. A friend has the sign they have
-   in every list (95-friends frSign). */
+   that can still be read, and never lie over each other or the edge of the screen. A friend has a small mark. */
 const NAH = {L: new Map(), box: null, on: 0, who: null, t: 0}, NAH_CLOSE = 9, NAH_LOOK = 12, NAH_FAR = 40;
 /* what is chosen: 0 off, 1 when you look, 2 always, 3 when close. (Realistic mode leaves nothing on the screen: 86f.) */
 const headsVal = () => S.heads == 'look' || S.heads == 'always' || S.heads == 'off' ? S.heads : 'close';
@@ -142,7 +141,7 @@ function namesHud() {
     if (n.e && G.ents.includes(n.e)) {
       const fr = LB && LB.players && n.e.own ? LB.players.find(q => q.id == n.e.own) : null, s = cleanName(n.e.name), f = fr && typeof frRel == 'function' && frRel(fr.fc) == 'friend';
       const z = round(2 * clamp(17 * pow(5 / max(3, n.d), .3), 13, 18)) / 2;   /* (bigger: msg 248) */
-      if (n.s != s + f + z) { n.s = s + f + z; n.el.textContent = s; n.el.classList.toggle('fr', !!f); if (f) n.el.prepend(frSign()); n.el.style.fontSize = z + 'px'; n.w = n.el.offsetWidth; n.h = n.el.offsetHeight }
+      if (n.s != s + f + z) { n.s = s + f + z; n.el.textContent = s; n.el.classList.toggle('fr', !!f); n.el.style.fontSize = z + 'px'; n.w = n.el.offsetWidth; n.h = n.el.offsetHeight }
       const p = live || n.a > .02 ? askProject(headTop(n.e, dt)) || n.e === at : null;
       /* nobody's name over another's or over a face; it is left out if there is no room near its own head */
       const q = p ? wordSpot(n.e, [...box, ...F.filter(q => q[0] !== n.e).map(q => q[1])], n.e === at ? 1e4 : n.h * 3.3) : null;
