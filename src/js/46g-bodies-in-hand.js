@@ -81,7 +81,7 @@ function bodyGrips(N) {
 /* life is out of somebody in its hands. One quiet thing: the last breath; for whoever has them there a beat that stops, and a word */
 function limpFx(e) {
   const me = G.me, m = G.ents.find(x => x.id === e.id); if (m) m.vd = e.h;/* (whoever hosts next knows it has been told) */ sfx('limp', e.p, .8, {id: e.h}); if (!me || me.id !== e.id) return;
-  rumble(.35, 60); setTimeout(() => rumble(.15, 260), 190); say('They have gone limp.', 2.2);
+  rumble(.35, 60); setTimeout(() => rumble(.15, 260), 190); /* (no words: it is felt, not told; owner message 480) */
 }
 
 /* ---------- an AI with a body ---------- */

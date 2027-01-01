@@ -265,7 +265,7 @@ function achDead(N, me, e) {
   if (e.id === me.id) { if (!me.mon) achDie(N, me, how, p); return }
   if (!v || v.mon) return;
   /* one of your own, killed by you (a shot, something thrown, a swing) */
-  if (!me.mon && v.killer === me.id && /^(shot|t_|m_)/.test(how)) achGet('x_traitor');
+  if (!me.mon && v.killer === me.id && /^(shot|t_|m_)/.test(how)) achQuiet(() => achGet('x_traitor'));
   if (!me.mon || !achAlive(me)) return;
   /* was it you? Held in your jaws, or you are the monster nearest to them */
   let mine = v.by === me.id;
@@ -274,7 +274,7 @@ function achDead(N, me, e) {
     const d = achD2(me.pos, p), far = /^bled/.test(how) ? 40 : 14;
     mine = d < far && M.every(m => achD2(m.pos, p) > d) && !(v.killer != null && G.ents.some(x => x.id === v.killer && !x.mon));
   }
-  if (mine) achKill(N, me, v, how, p);
+  if (mine) { if (v.mon) achKill(N, me, v, how, p); else achQuiet(() => achKill(N, me, v, how, p)) }
 }
 function achRim(N) { achGet('e_rim'); achMark('rims', N.rimQ); N.rimQ = null; N.rimT = 0 }
 function achDie(N, me, how, p) {

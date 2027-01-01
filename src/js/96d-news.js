@@ -21,6 +21,7 @@ const NEWS = [
     'The flying monster is offered a dive only on somebody it can really see, never on people hidden under the trees.',
     'Knocked out of the sky, the flying monster tumbles and fights for the air by itself. From high enough it catches itself.',
     'The count of people left never gives a kill away. For a while after something happens it glitches back and forth between the numbers it could be, and then it settles on the right one: for the people within seconds, for a monster more slowly.',
+    'Nothing else tells at once that somebody died either: an achievement for it shows up after your night.',
     'A monster can pick up a body for about two minutes. After that it has gone cold, and can only be pushed about.',
     'When you can only crawl, the screen says so for a moment, and then it is clear again.',
     'Left-handed? There is a setting for it: everything you hold is in your other hand.'

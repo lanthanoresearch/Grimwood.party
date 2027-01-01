@@ -4,17 +4,18 @@
    well, also when they get away; so a count that turns unsure proves nothing. A few seconds after it happened the low end goes down, and
    within half a minute it is settled: one fewer, or as before. Then it is one plain number again. Whoever is dead or out of it themselves,
    and only watches, sees the real one. The people are sure of each other sooner than a monster is (owner message 484): within about 11 seconds. Each page works it out for itself from what it knows anyway. */
-const ROUGH = {key: null, at: -1, P: new Map()}, ROUGH_T = {from: [2, 7], dead: [14, 28], fine: [11, 24], own: .4};
-const roughIn = e => alive(e) && !e.out && !e.left, roughR = ([a, b]) => lerp(a, b, Math.random()) * (G.me && !G.me.mon ? ROUGH_T.own : 1);
+const ROUGH = {key: null, at: -1, P: new Map()}, ROUGH_T = {from: [2, 7], dead: [14, 28], fine: [11, 24], know: [5, 10], own: .4};
+const roughIn = e => !e.out && !e.left && (modeId() == 'classic' && !pubEndT() ? inIt(e)/* (55e: also who is coming back) */ : alive(e)), roughR = ([a, b]) => lerp(a, b, Math.random()) * (G.me && !G.me.mon ? ROUGH_T.own : 1);
 function roughTick() {
   const k = G.setup, D = ROUGH; if (!k || G.phase != 'play') { D.key = null; return } const first = D.key !== k || G.t < D.at - 2; if (first) { D.key = k; D.P.clear() } D.at = G.t;
-  for (const h of hunters()) {
+  const H = hunters(); if (D.P.size > H.length) { const ids = new Set(H.map(h => h.id)); for (const id of D.P.keys()) if (!ids.has(id)) D.P.delete(id) }   // (an AI person who made room for somebody)
+  for (const h of H) {
     let q = D.P.get(h.id); const on = roughIn(h); if (!q) { D.P.set(h.id, {on, say: on, life: h.life, u: 0, a: 0, b: 0}); continue }
     const bad = on && (h.state == 'held' || h.state == 'pinned' || h.state == 'down' && q.st != 'down' || q.life - h.life > 22); q.life = h.life; q.st = h.state;
     /* (who got out, or left the game, is no secret) */
     if (!on && (h.out || h.left) && q.on) { q.on = q.say = false; q.u = 0; continue }
-    if (on && !q.on) { q.on = q.say = true; q.u = 0 }/* up again */
-    else if (!on && q.on) { q.on = false; if (!q.u || q.b < G.t + 3) { if (!q.u) q.a = G.t + roughR(ROUGH_T.from); q.b = G.t + roughR(ROUGH_T.dead) } q.u = 1 }
+    if (on && !q.on) { q.on = q.say = true; q.u = q.k = 0 }/* up again */
+    else if (!on && q.on) { q.on = false; if (!q.u) q.a = G.t + roughR(ROUGH_T.from); q.b = max(q.u ? q.b : 0, G.t + roughR(ROUGH_T.dead)); q.k = G.t + roughR(ROUGH_T.know); q.u = 1 }/* (k: from when on the number leans to one fewer. Never at the blow) */
     else if (bad && !q.u) { q.u = 1; q.a = G.t + roughR(ROUGH_T.from); q.b = G.t + roughR(ROUGH_T.fine) }
     if (q.u && G.t >= q.b) { q.u = 0; q.say = q.on }
   }
@@ -25,8 +26,9 @@ function roughLeft() { let a = 0, b = 0; for (const q of ROUGH.P.values()) { if 
    As it settles the right one comes up more often, it changes more slowly and gets clearer, until it stays. {n: now, a, b, u: how settled, 0 to 1} */
 function roughNow() {
   const [a, b] = roughLeft(); if (a >= b) { ROUGH.g = null; return {n: b, a, b, u: 1} }
-  let t0 = 1e9, t1 = 0, end = 0; for (const q of ROUGH.P.values()) { if (q.on) end++; if (q.say && q.u && G.t >= q.a) { t0 = min(t0, q.a); t1 = max(t1, q.b) } }
-  const u = clamp((G.t - t0) / max(1, t1 - t0)), g = ROUGH.g || (ROUGH.g = {n: b, at: -9, k: 0}); end = clamp(end, a, b); if (g.at > G.t + 2) g.at = G.t;
+  let t0 = 1e9, t1 = 0, end = 0; for (const q of ROUGH.P.values()) { if (q.on || G.t < (q.k || 0)) end++; if (q.say && q.u && G.t >= q.a) { t0 = min(t0, q.a); t1 = max(t1, q.b) } }
+  const g = ROUGH.g || (ROUGH.g = {n: b, at: -9, k: 0, u: 0, t: G.t}), v = clamp((G.t - t0) / max(1, t1 - t0)), u = g.u = max(v, min(g.u, 1) - .05 * clamp(G.t - g.t, 0, 1)); g.t = G.t;   // (it never turns unclear again all at once)
+  end = clamp(end, a, b); if (g.at > G.t + 2) g.at = G.t;
   if (G.t >= g.at) { let n = end; if (Math.random() > u * u * .9) { const L = []; for (let i = a; i <= b; i++) if (i != g.n) L.push(i); n = L[Math.floor(Math.random() * L.length)] } g.n = n; g.k++; g.at = G.t + (S.calm ? .8 : lerp(.07, .5, u * u) * (.6 + .8 * Math.random())) }
   return {n: clamp(g.n, a, b), a, b, u, k: g.k};
 }

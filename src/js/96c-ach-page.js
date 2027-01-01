@@ -148,9 +148,13 @@ function achToast(a) {
   const mode = S.achT || 'on';
   if (mode == 'off') return;
   if (!$('ach').hidden) { if (S.achSnd !== false) achChime(); return }   // the page shows it (marked New)
+  /* it would say at once that somebody is dead (owner message 480): this card comes when your night is over */
+  if (ACHP.quiet && G.phase == 'play' && G.me && alive(G.me)) { (ACHP.late || (ACHP.late = [])).push(a); return }
   ACHP.q.push(a);
   achToastPump();
 }
+/* what is earned in f is earned now, and its card waits */
+function achQuiet(f) { ACHP.quiet = 1; try { return f() } finally { ACHP.quiet = 0 } }
 /* can a card come up now? Not during the sunrise or a cutscene, not over your stats while you change them on a phone, not in a night when the player wants them after it */
 function achToastOK() {
   if (G.phase == 'rise' || G.phase == 'cut') return false;
@@ -167,6 +171,7 @@ function achToastOK() {
   return true;
 }
 function achToastPump() {
+  if (ACHP.late && !(G.phase == 'play' && G.me && alive(G.me))) { ACHP.q.push(...ACHP.late); ACHP.late = null }
   if (ACHP.showing || !ACHP.q.length || ACHP.gT) return;
   if (!$('ach').hidden) { ACHP.q = []; return }
   if (!achToastOK()) return;
