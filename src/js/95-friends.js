@@ -255,16 +255,17 @@ function frAddFc(fc, name) {
   FR.pend[fc] = 1; FR.lastAdd = {fc, name}; Net.send('fr', {op: 'add', fc}); frChanged();
 }
 function frAnswer(r, yes) { Net.send('fr', {op: yes ? 'ok' : 'no', id: r.id}); FR.rin = FR.rin.filter(x => x.id != r.id); ncDrop('req' + r.id); frChanged() }
-/* in any list of people a friend's name is gold, with a small sign right before it; nobody else's says anything (owner
-   messages 170, 172). It belongs to the name and keeps clear of the game's own signs (hunted, monster, host), which stay
+/* wherever a player's name is listed a friend's is gold, with a small sign right before it: the lobby, every list of people, the
+   chat, the open games, the results, over their head in the woods; nobody else's says anything (owner messages 170, 172). It belongs to the name and keeps clear of the game's own signs (hunted, monster, host), which stay
    in their places at the end of the row. Asking somebody, whether they said yes, taking it back: all in their profile */
 function frName(n, fc) {
-  if (!n || !fc) return n;
-  const is = frRel(fc) == 'friend', m = n.querySelector(':scope>.fmk');
+  if (!n) return n;
+  const is = !!fc && frRel(fc) == 'friend', m = n.querySelector(':scope>.fmk');
   n.classList.toggle('frn', is); if (m && !is) m.remove();
-  if (is && !m) { const k = el('i', 'fmk'); k.innerHTML = svg('frd'); k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Friend'); k.title = 'Your friend'; n.prepend(k) }
+  if (is && !m) n.prepend(frSign());
   return n;
 }
+function frSign() { const k = el('i', 'fmk'); k.innerHTML = svg('frd'); k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Friend'); k.title = 'Your friend'; return k }
 /* the game I am in, if I can bring people into it */
 const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
 function frInvite(f) {
@@ -549,11 +550,11 @@ function frMsg(t, k) { FR.msg = t; FR.msgK = k || ''; const m = $('frMsg'); if (
 function frRow(name, line, dot, acts, cls, who) {
   const r = el('div', 'frr' + (cls ? ' ' + cls : '') + (who ? ' pr' : '')); acts = acts.filter(Boolean);
   const d = el('i', 'dot ' + (dot || 'off'));
-  const t = el(who ? 'button' : 'div', 'frt'); t.append(who && who.mk ? frName(el('b', null, name), who.fc) : el('b', null, name)); if (line) t.append(el('span', null, line));
+  const t = el(who ? 'button' : 'div', 'frt'); t.append(who ? frName(el('b', null, name), who.fc) : el('b', null, name)); if (line) t.append(el('span', null, line));
   if (who) {
     const av = portEl(who.ap, {w: 38, h: 38, frame: 'bust'}, 'av'); av.append(d);
     const w = el('div', 'frtw'); w.append(...t.childNodes); t.append(av, w);
-    t.setAttribute('aria-label', name + (line ? ', ' + line : '') + '. Open their profile.');
+    t.setAttribute('aria-label', name + (frRel(who.fc) == 'friend' ? ', your friend' : '') + (line ? ', ' + line : '') + '. Open their profile.');
     if (who.id) t.dataset.pid = who.id;
     t.onclick = () => profOpen(who);
     r.append(t);
@@ -599,7 +600,7 @@ function frDraw() {
     if (P.length || AI.length) {
       L.append(sec('In this game', P.length + AI.length));
       /* someone disconnected (or who left) is still themselves: their name, their profile, a quiet note (94c-leave) */
-      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : '', [typeof lvKick == 'function' ? lvKick(p) : null], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap, mk: 1} : null));   // (mk: here friends and others stand together, so friends are marked)
+      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : '', [typeof lvKick == 'function' ? lvKick(p) : null], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
       aiRows();
     }
     /* friends who are in this game are listed above, once */

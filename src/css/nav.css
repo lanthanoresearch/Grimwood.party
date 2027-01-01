@@ -9,7 +9,7 @@
 #navH.mid{justify-content:center}
 #navH span{display:inline-flex;align-items:center;gap:5px}
 .pg{display:inline-grid;place-content:center;min-width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font:700 12px/1 var(--sans);color:var(--ink)}
-.pg.w{border-radius:6px;padding:0 5px;font-size:11px}.pg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.pg0{color:var(--em2)}
+.pg.w{border-radius:6px;padding:0 5px;font-size:12px}.pg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.pg0{color:var(--em2)}
 /* the keyboard for a controller */
 #osk{position:fixed;z-index:58;left:50%;bottom:calc(42px + var(--sb));transform:translateX(-50%);width:min(620px,calc(100vw - 16px));padding:10px;border-radius:12px;background:linear-gradient(180deg,#171814,#0d0f0d);border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.8);display:grid;gap:8px;pointer-events:none}
 .oskt{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:var(--r);background:rgba(0,0,0,.5);border:1px solid rgba(232,105,43,.55);font-size:var(--fs-l)}

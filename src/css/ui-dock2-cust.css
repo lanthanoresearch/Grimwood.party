@@ -45,7 +45,7 @@
 #cust .ctabs button[aria-selected=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
 #cust .ctabs button[aria-selected=true] svg{color:var(--em2);opacity:1}
 #cust .ctabs button:focus-visible{outline-offset:-2px}
-#cust .ctabs .ctglabel{flex:none;display:grid;gap:1px;margin:0;padding:3px 8px 5px;border:0;font:400 11px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--dim);white-space:nowrap}
+#cust .ctabs .ctglabel{flex:none;display:grid;gap:1px;margin:0;padding:3px 8px 5px;border:0;font:400 12px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--dim);white-space:nowrap}
 #cust .ctabs .ctglabel b{font:400 calc(16px*var(--k))/1.15 var(--serif);color:var(--ink)}
 #cust .ctabs .ctglabel[data-grp=loadout]{margin-top:7px;padding-top:10px;border-top:1px solid var(--pg-line)}
 /* Person and Loadouts as two tabs: a phone only, which has room for the kinds of one of them */
@@ -128,7 +128,7 @@
  #cust .ctabs[data-grp=person] button[data-grp=loadout],#cust .ctabs[data-grp=loadout] button[data-grp=person]{display:none}
  /* (which group is on is said by the two tabs) */
  #cust .ctabs .ctglabel{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
- #cust .ctabs button[data-v]{flex:none;height:44px;min-height:0;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:1px;font-size:calc(11.5px*var(--k));line-height:1.12;text-align:center}
+ #cust .ctabs button[data-v]{flex:none;height:44px;min-height:0;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:1px;font-size:calc(12px*var(--k));line-height:1.12;text-align:center}
  #cust .ctabs button[data-v] svg{width:19px;height:19px}
  #cust .ctabs button[data-v] span{white-space:normal}
 
@@ -170,7 +170,7 @@
  #cust #nm.nmttl{font-size:calc(17px*var(--k))}
  #cust .chead .save{padding:0 11px;font-size:16px}
  #cust .ctabs{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:5px 4px 4px calc(4px + var(--sl))}
- #cust .ctabs button[data-v]{gap:0;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:16px;height:16px}
+ #cust .ctabs button[data-v]{gap:0;font-size:calc(12px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:16px;height:16px}
  #cust .ctabs .csec{grid-column:1/-1;grid-template-columns:1fr;gap:2px;padding:2px;order:-2}
  #cust .ctabs .csec button{min-height:clamp(30px,9.4dvh,36px);font-size:calc(15px*var(--k))}
  #cust .ctabs .lobar{grid-column:1/-1;order:-1;margin:0}
@@ -278,7 +278,7 @@ body:has(#cust:not([hidden])) #toast{bottom:calc(clamp(268px,42dvh,440px) + var(
 .gftc{display:grid;gap:8px;padding:8px;border:1px dashed var(--pg-selb);border-radius:12px;background:rgba(232,105,43,.06)}
 .gftt{display:flex;align-items:center;gap:10px;min-width:0;padding-left:3px}.gftw{display:grid;min-width:0;flex:1}.gftw b{font-weight:400;font-size:var(--fs-m);line-height:1.25}.gftw small{font-size:var(--fs-s);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gftb{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}.gftb button{min-height:40px;padding:0 6px;border-radius:9px;font-size:var(--fs-s);white-space:nowrap}
-#loBtn .badge{position:static;flex:none;min-width:19px;height:19px;padding:0 5px;font-size:11px;line-height:19px;box-shadow:none}
+#loBtn .badge{position:static;flex:none;min-width:19px;height:19px;padding:0 5px;font-size:12px;line-height:19px;box-shadow:none}
 /* Share: the friends to choose from */
 .gfts{display:grid;gap:10px;min-width:0}.gftp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:min(46dvh,330px);padding:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .gftp>.dim{grid-column:1/-1;margin:6px 4px}
