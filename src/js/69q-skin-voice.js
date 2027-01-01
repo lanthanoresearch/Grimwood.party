@@ -72,13 +72,18 @@ function labSkin(L) {
   job('skdrag', () => { const o = buf(.8), s = biq(biq(N(.7), 'bp', rr(650, 1000), .7), 'lp', 2600, .6); envl(s, [[0, 0], [.2, 1], [.7, 0]]); mix(o, norm(s, 1), .02, .22); for (let i = 0; i < 60; i++) crack(o, .02 + rnd() * .65, rr(900, 3800), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(60, 80), .03, 1]], .3, .1); return fade(norm(o, .6), .01, .1) }, 4);
 }
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
-Object.assign(SND, {skroar: ['skroar', 2.3, 19, .9], skgrowl: ['skgrowl', 1.2, 7, 1], skrattle: ['skrattle', .85, 5, 1.2], skhurt: ['skhurt', 1.5, 10, 1], skturn: ['skturn', 1.25, 6, 1.2], skpain: ['skpain', .9, 4.5, 1.1], skhum: ['skhum', .42, 2, 1.7], skstep: ['skstep', .95, 5, 1.1], skdrag: ['skdrag', .5, 2.6, 1.25]});
+Object.assign(SND, {skroar: ['skroar', 2.3, 19, .9], skgrowl: ['skgrowl', 1.2, 7, 1], skrattle: ['skrattle', .85, 5, 1.2], skhurt: ['skhurt', 1.5, 10, 1], skturn: ['skturn', 1.25, 6, 1.2], skpain: ['skpain', .9, 4.5, 1.1], skhum: ['skhum', .42, 2, 1.7], skcall: ['skcall_m', 1.25, 8, 1], skstep: ['skstep', .95, 5, 1.1], skdrag: ['skdrag', .5, 2.6, 1.25]});
 /* the rest about them, as AU_SX and AU_RANK (69-audio-tick) say it for the Beast. The change and the hum are not turned down for anything */
-Object.assign(AU_SX, {skroar: {bus: 'voice', pri: 5, h: 2.4, duck: .4, dh: 1.6, send: .7, echo: 1}, skgrowl: {bus: 'voice', pri: 4, h: 2.4, duck: .1, send: .5}, skrattle: {bus: 'voice', h: 2.4}, skhurt: {bus: 'voice', pri: 4, h: 2.4, duck: .2, send: .6, echo: 1}, skturn: {pri: 4, h: 1.2, send: .5}, skpain: {bus: 'voice', pri: 3, h: 1.6}, skhum: {bus: 'voice', pri: 3, h: 1.6}, skstep: {h: 0}, skdrag: {h: 0, pri: 1}});
-Object.assign(AU_RANK, {skrattle: 0, skhum: 1});
+Object.assign(AU_SX, {skroar: {bus: 'voice', pri: 5, h: 2.4, duck: .4, dh: 1.6, send: .7, echo: 1}, skgrowl: {bus: 'voice', pri: 4, h: 2.4, duck: .1, send: .5}, skrattle: {bus: 'voice', h: 2.4}, skhurt: {bus: 'voice', pri: 4, h: 2.4, duck: .2, send: .6, echo: 1}, skturn: {pri: 4, h: 1.2, send: .5}, skpain: {bus: 'voice', pri: 3, h: 1.6}, skhum: {bus: 'voice', pri: 3, h: 1.6}, skcall: {bus: 'voice', pri: 4, h: 1.6, send: .6, echo: 1}, skstep: {h: 0}, skdrag: {h: 0, pri: 1}});
+Object.assign(AU_RANK, {skrattle: 0, skhum: 1, skcall: 3});
 const SKIN_VOICE = {roar: 'skroar', growl: 'skgrowl', mbreath: 'skrattle', sniff: 'skrattle', clicks: 'skrattle', mdown: 'skhurt', mhurt: 'skhurt'};
+/* the words of a call: the first six a man's, the rest a woman's */
+const SKC = {i: 0};
+{ const f = auPick; auPick = (name, who) => { if (name != 'skcall_m') return f(name, who); const a = AU.rec[SKC.i < 6 ? 'skcall_m' : 'skcall_f'] || AU.rec.skcall_m; return a ? a[SKC.i % a.length] : null } }
 /* whose sound is it? By the number it came with, or by where it is (as paleSnd) */
 { const f = sfx; sfx = (n, p, v = 1, o = {}) => {
+  /* what it calls as a person (53e skinCall): o.s says which words; until the recordings are here it shouts as anybody does */
+  if (n == 'skcall') { const e = G.ents && G.ents.find(x => x.id === o.id); if (e) e.callAt = G.t; SKC.i = o.s | 0; if (!auHas('skcall_m')) return f('shout', p, v, {id: o.id}); return f(n, p, v, {...o, s: null}) }
   if (SKIN_VOICE[n] || n == 'mstep') {
     const e = G.ents && (o.id != null ? G.ents.find(x => x.id === o.id) : p && G.ents.find(x => x.mon && dist2(x.pos, p) < 1));
     if (isSkin(e)) { if ((n == 'growl' || n == 'roar' || n == 'mhurt') && skinIs(e)) return;   /* as a person it cries out like one (skinHit) */
