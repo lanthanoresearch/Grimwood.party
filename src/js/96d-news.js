@@ -7,7 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2027-01-01i', date: '2027-01-01', title: 'Caves, a rifle and a moving moon', items: [
-    'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Aim and you look through its scope: three times nearer, with a dot. Night vision works through it. Pick it in your loadout, or find one.',
+    'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Hold aim and you look down its barrel, two and a half times nearer, with a dot. A quick tap on fire shoots without zooming. Zooming gives no light: night vision and heat vision work with it. Pick it in your loadout, or find one.',
     'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',
     'Toward the end it gets light in the east, and the sun comes up through the trees.',
     'Now and then you come upon rock in the woods: a cave that goes back a little way, an arch, a table of rock, a narrow cleft, or slabs you can walk up from behind.',

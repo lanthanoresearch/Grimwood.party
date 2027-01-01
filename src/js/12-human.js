@@ -193,7 +193,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
   const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null, cam};   // K: what the fur program needs once a pass (19p)
   for (const e of typeof drawSkinwalker == 'function' ? ents : ents.map(skinNow)/* (until its body is there, a Skinwalker as a person is drawn as one: 53e) */) try {
-    if (f && !f(e.of || e)) continue; if (main && SCP.on && (e.of || e) === G.me) continue;   // (your eye is at the glass: 40g)
+    if (f && !f(e.of || e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
     /* someone the picture is about (your person on the menu and the character screen, a portrait: e.show) is drawn as they
        are from close by in the woods, however far back a long lens puts the camera: beyond a few metres the plain body,

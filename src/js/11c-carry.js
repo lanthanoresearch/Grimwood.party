@@ -25,8 +25,8 @@ const longBlade = e => e.aim && inHand(e) && LONGG[inHand(e).k] && e.state == 'o
 /* where the wrist at the trigger is: the butt in the shoulder; in your own view, on your feet, the barrels come up right under the dot */
 function longAim(e, P, D, lf, sg, fpv) {
   if (fpv && CAMV.eo && e.state == 'ok' && !e.prone) {
-    const k = e.rig.k || 1, up = norm(cross(cross(D, [0, 1, 0]), D));
-    return add(madd(e.pos, CAMV.eo, 1 / k), add(mul(D, .25), add(mul(lf, sg * .015), mul(up, -.095))));
+    const k = e.rig.k || 1, q = mineRig(e) && rifleIn(e) ? SCP.k : 0/* (its post comes up under the dot: 40g) */, up = norm(cross(cross(D, [0, 1, 0]), D));
+    return add(madd(e.pos, CAMV.eo, 1 / k), add(mul(D, .25), add(mul(lf, sg * lerp(.015, .003, q)), mul(up, lerp(-.095, -.080, q)))));
   }
   return add(P.che, add(mul(D, .25 - .11 * clamp(abs(e.rig.mgK || 0) / .62)), add(mul(lf, sg * .135), [0, .195 * sizeOf(e), 0])));
 }

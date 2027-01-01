@@ -1,7 +1,7 @@
 /* ===== Realistic mode (86f-realistic): while a night is played nothing stands over the woods but what is named here =====
    Everything else goes, also what is added later. The monster keeps its own display. */
-body.real>:not(canvas,script,style,section,#hud,#touch,#pz,#bSkip,#stall,#load,#dlg,#cd,#edit,#osk,#navR,#navH,#ph,#chQ,#chP,#chT,#vB,#bfc,#spP,#spN,#turnB,#ctOffer,#atp,#atc,#vTip,#aimdot,#aimring,#scope,.must){display:none!important}
-body.real:not(.realm)>:is(#aimdot,#aimring){display:none!important}
+body.real>:not(canvas,script,style,section,#hud,#touch,#pz,#bSkip,#stall,#load,#dlg,#cd,#edit,#osk,#navR,#navH,#ph,#chQ,#chP,#chT,#vB,#bfc,#spP,#spN,#turnB,#ctOffer,#atp,#atc,#vTip,#aimdot,#aimring,.must){display:none!important}
+body.real:not(.realm,.rfl)>:is(#aimdot,#aimring){display:none!important}
 body.real:not(.ears)>#atc{display:none!important}
 body.real>#chT.kb,body.real>#chT .cht,body.real #chTn,body.real #vB span{display:none!important}
 body.real #hud>:not(#map,#mst,#hitf,.must){display:none!important}

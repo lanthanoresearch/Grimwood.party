@@ -1495,3 +1495,9 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **484.** (Jan 1, about 3:27 PM Central; the count of people alive, 480 and 483)
 > Make sure players get the same counter, so they don't know exactly how many players are left, but it should narrow down for them faster.
+
+**485.** (Jan 1, about 4:02 PM Central; the marksman rifle, 456)
+> And the way the rifle should work is if you hold the aim, it in like a half or a quarter second or however long, pretty quick, but not instant, zooms you in down like the scope of the gun, or not like the scope, but like zooms you in down the barrel of the gun and gives you like 2 or 3 times zoom. But if you're carrying the rifle and you just want to do a quick fire, you can just tap the fire button and it will fire without zooming in.
+
+**486.** (Jan 1, about 4:09 PM Central)
+> And make sure while zooming in, it's not adding anything to your light. Like, you can see what you can see. It's zoomed in, but there's no added light. You're just zooming in. If you have night vision, that's going to be a huge bonus, and heat vision will let you see targets, but it's not making light.
