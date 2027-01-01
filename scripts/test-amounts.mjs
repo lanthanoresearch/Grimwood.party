@@ -2,7 +2,7 @@
 // several seeds the woods really hold that many weapons, ammunition, medical things, gear and lights, and that many
 // buildings; None is none; each amount changes only its own; most lies at places and some out in the forest, on dry
 // ground and never inside a tree; one kind switched off stays off; the lands are what they say (open or not, barns on
-// farms); the same seed makes the same woods; a setup from before makes the woods it always made.
+// farms); the same seed makes the same woods; a setup from before makes the same woods every time (new sums with the rock formations and the rifles).
 // Usage: node scripts/test-amounts.mjs [seeds=3]
 import {nodeWorld} from './lib-node-world.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
@@ -37,7 +37,7 @@ ok(E(`loadWorld('AMMO0',{map:1,...${JSON.stringify({...N(2), na: 0})}}),ITEMS.fi
    heat vision goggles and the crates came later and are left out of the sum) */
 ok(count('SAME', {map: 3, ...N(3)}).sum == count('SAME', {map: 3, ...N(3)}).sum, 'the same seed and amounts: the same woods');
 /* (the sums move when a release puts something new into every wood: the farms and the farmhouse, 2026-12-24) */
-const old = {OLD1: [{map: 1, obj: 1, amt: 1, ammo: 2}], OLD2: [{map: 2, obj: 3, amt: 3, ammo: 3}], OLD3: [{map: 4, obj: 0, amt: 0, ammo: 0}]}, OLDSUM = [-181363257, -44980878, -963284440];
+const old = {OLD1: [{map: 1, obj: 1, amt: 1, ammo: 2}], OLD2: [{map: 2, obj: 3, amt: 3, ammo: 3}], OLD3: [{map: 4, obj: 0, amt: 0, ammo: 0}]}, OLDSUM = [-987665562, -478656653, -904087907];
 Object.entries(old).forEach(([s, [o]], i) => { const c = count(s, o); ok(c.sum == OLDSUM[i], `a setup from before makes the woods it always made (${s}: ${c.sum})`) });
 ok(E(`JSON.stringify(amtUp({map:2,amt:3,obj:0,ammo:1,hard:2}))`) == '{"map":2,"hard":2,"nb":1,"na":1,"nl":4,"ng":4,"nm":4,"nw":4}', 'a saved setup from before in the new amounts: ' + E(`JSON.stringify(amtUp({map:2,amt:3,obj:0,ammo:1,hard:2}))`));
 
