@@ -74,7 +74,8 @@ function flyMove(m, I, dt, o = {}) {
   const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
   /* (how high it is: over the land, also where that has just ended under it) */
   const fl = j > -1 ? max(flyFloor(m.pos), hFeat(m.pos[0], m.pos[2], 1)) : flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? F.high; want = [...want];
-  if (o.wd) want = add(mul(want, 1 - o.wk), o.wd);   // (a wind it cannot fly against: 54k)
+  /* a wind it cannot fly against (54k): no faster through it than wings can beat there, and what speed it came in with goes too, the sooner the worse it blows */
+  if (o.wd) { const l = len(want), k = 1 - o.wk; want = add(mul(want, k * min(1, lerp(l, 11, clamp(o.wk * 2)) / (l || 1))), o.wd) }
   if (!o.v) {
     if (want[1] > 0) want[1] *= clamp((high - h) / 3); else if (h > high + .5) want[1] = -min(F.up, h - high);
     /* close over the ground it keeps its feet off it, uphill too; coming down it comes down softly */
@@ -84,7 +85,7 @@ function flyMove(m, I, dt, o = {}) {
   /* the end of the world is as far as it goes */
   if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
-  const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.low / F.drift; const a = 1 - exp(-(soft ? v1 > .3 ? 2.9 : 2.7 : v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
+  const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.low / F.drift; const gu = (o.wk || 0) * 7, a = 1 - exp(-(gu + (soft ? v1 > .3 ? 2.9 : 2.7 : v1 < v0 || v0 > 3 ? kh : 9)) * dt), b = 1 - exp(-(soft ? lerp(10, 3.4, clamp(h / 5)) : abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
   const r = flyGo(m, dt, down); r.down = down; r.fast = fast; return r;
 }

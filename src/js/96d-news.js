@@ -14,7 +14,8 @@ const NEWS = [
     'A monster jumps the way it walks or runs, not toward the dot. The dot is where its attack goes.',
     'Sleeping monsters lie curled up on the ground and cannot turn. You can look around them, or look through their half-closed eyes.',
     'Rain on roofs, the helicopter and every sound of the Shrike are real recordings now.',
-    'As a person, the Skinwalker can call out: hello? Who\'s there? Use its roar button.'
+    'As a person, the Skinwalker can call out: hello? Who\'s there? Use its roar button.',
+    'The wind under the helicopter holds back a Shrike at full speed again: hitting somebody on the rope is very hard, not impossible.'
   ]},
   {id: '2027-01-01b', date: '2027-01-01', title: 'Monsters with real power', items: [
     'Every monster hits with real power: whoever runs and is struck goes flying. The Beast hits hardest and throws farthest. Each of the others has its own strength.',
