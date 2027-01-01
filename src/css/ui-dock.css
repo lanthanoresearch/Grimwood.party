@@ -25,7 +25,7 @@
 .mtile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--em2)}
 .mtile>span{font:400 15px/1.1 var(--serif);white-space:nowrap}
 .mtile small{font-size:12px;line-height:14px;min-height:14px;color:var(--dim);letter-spacing:.03em;white-space:nowrap}
-.mtile .badge{top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;box-shadow:0 0 0 2px #0d0f0d}
+.mtile .badge{top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;font-size:12px;line-height:18px;box-shadow:0 0 0 2px #0d0f0d}
 #mHome #mloPick{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:flex;align-items:center;gap:4px;width:100%;margin:0;padding:3px 4px;border-radius:13px;border:1px solid rgba(236,229,214,.1);background:rgba(0,0,0,.28);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:up .9s .26s var(--ease) both}
 #mHome .mlo .mloB{flex:none;width:40px;height:38px;border:0;border-radius:9px;background:none;color:var(--ink);font:400 25px/1 var(--serif)}
 #mHome .mlo .mloB:hover:not(:disabled),#mHome .mlo .mloB:focus-visible{color:var(--em2);background:rgba(255,248,235,.07)}
@@ -48,7 +48,7 @@
  .mtile{min-height:54px;grid-template-rows:19px auto;gap:2px;padding:5px 3px;border-radius:10px}
  .mtile svg{width:19px;height:19px}.mtile>span{font-size:13px}
  .mtile small{display:none}
- .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:11px;line-height:16px}
+ .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:12px;line-height:16px}
  #mHome #mloPick{padding:2px 3px;border-radius:10px}
  #mHome .mlo .mloB{width:34px;height:30px;font-size:21px}
  #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM small{flex:none}#mHome .mloM b{min-width:0;font-size:15px}

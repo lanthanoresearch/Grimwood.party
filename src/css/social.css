@@ -13,8 +13,8 @@
 .frtag{flex:none;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:var(--fs-xs);white-space:nowrap;letter-spacing:.02em}
 .frtag.ok{color:#bfe0a6;border-color:rgba(143,196,106,.35)}
 /* the lobby's list of people */
-/* a friend, in any list with other people in it: the name in gold, a small sign before it */
-.frn{color:#e9cd84}#plist li.mon .frn,#plist .prow[aria-pressed=true] .frn{color:var(--em)}.fmk{display:inline-block;width:.95em;height:.95em;margin-right:.36em;vertical-align:-.12em;font-style:normal}
+/* a friend, wherever a name is listed: the name in gold, a small sign before it */
+.frn.frn.frn{color:#e9cd84}#plist li.mon .frn,#plist .prow[aria-pressed=true] .frn{color:var(--em)}.fmk{display:inline-block;flex:none;width:.95em;height:.95em;margin-right:.36em;vertical-align:-.12em;font-style:normal}
 .fmk svg{display:block;width:100%;height:100%;fill:#e3bd62;stroke:none}.fmk svg .o{fill:none;stroke:#e3bd62;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #plist li>.frtag{margin-left:auto}#plist li>.dim+.frtag,#plist li>.pm+.frtag{margin-left:0}
 #plist li:has(.prow)>.frtag{margin-left:10px}
@@ -43,7 +43,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .fra{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .fra .sm{min-height:40px;padding:0 16px;font-size:var(--fs-s)}
 .fra .sm svg,.pfa .sm svg{width:17px;height:17px}
-.frmb{position:relative}.frmb .badge{top:-6px;right:-6px;min-width:19px;height:19px;font-size:11px;line-height:19px;padding:0 5px}.frmb.icn{padding:0 11px}.frmb.icn span{display:none}
+.frmb{position:relative}.frmb .badge{top:-6px;right:-6px;min-width:19px;height:19px;font-size:12px;line-height:19px;padding:0 5px}.frmb.icn{padding:0 11px}.frmb.icn span{display:none}
 .frmb.unread{border-color:var(--em)}
 .gosign{display:grid;place-content:center;width:28px;height:40px;color:var(--dim);opacity:.6;pointer-events:none}.gosign svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sm.go{background:var(--em);border-color:var(--em);color:#160802;font-weight:600}.sm.go:hover{background:var(--em2);border-color:var(--em2)}
