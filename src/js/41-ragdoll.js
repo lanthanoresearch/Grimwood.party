@@ -509,7 +509,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const v2 = sunk ? smooth(3.35, 2.55, r.dT) : v, uu = sunk ? max(u, .3 * smooth(.3, 1.2, r.dT)) : u;
       if (u * v2 > 0) for (const [a, b, L] of LY) {
         const A = p[a], B = p[b], d = sub(B, A), l = len(d) || 1e-4, g = L * .92 * uu - l; if (g <= 0) continue;
-        const s = min(g * (sunk ? .15 : .16), r.steep || r.lay ? M ? .021 : .019 : .008 + .011 * smooth(.85, .6, l / L)/* (the more the tighter it is folded) */) * v2 / l / (w[a] + w[b]);
+        const s = min(g * (sunk ? .15 : .16), r.steep || r.lay ? M ? .021 : .019 : .008 + .03 * smooth(.9, .6, l / L)/* (the more the tighter it is folded) */) * v2 / l / (w[a] + w[b]);
         for (let i = 0; i < 3; i++) { const q = d[i] * s; A[i] -= q * w[a]; o[a][i] -= q * w[a] * .9; B[i] += q * w[b]; o[b][i] += q * w[b] * .9 }
       }
     }
@@ -541,7 +541,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const a = p[q], b = o[q], g = gnd[q] + r.rad[q];
       if (a[1] < g + .004) {/* resting on the ground: friction, and contacts soak up the jitter of the solver. A living
         body lands with a little give; a dead one does not bounce at all */
-        const vy = a[1] - b[1]; let fr = (GT ? .5 : dead ? .4 + .4 * settle * (1 - prop) : .4) * (WT ? WT.f[q] * (1 - .8 * prop) : 1), sl = slope && slope[q]; if (sl) fr = min(fr, .12); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++;
+        const vy = a[1] - b[1]; let fr = (GT ? .5 : dead ? shut && r.dT > .5 && r.dT < 2.5 ? .2/* (folded shut, it slides open along the ground) */ : .4 + .4 * settle * (1 - prop) : .4) * (WT ? WT.f[q] * (1 - .8 * prop) : 1), sl = slope && slope[q]; if (sl) fr = min(fr, .12); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++;
         if (sl) { const u = 9.8 / k * h * h * (sl[2] - RAG_GRIP) / (1 + sl[2] * sl[2]); b[0] -= sl[0] * u; b[2] -= sl[1] * u } }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
     }
@@ -551,6 +551,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if ((live || dead) && !AN && !WT && (live ? r.hit > .35 : r.dT > .2)) {
       const u = p.pel, v = o.pel, mx = max(2.2, 1.4 * hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]) / h * k + 1.2) * h / k;
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
+    }
+    /* nor does a dead body rise again once it is down. Where a knee was bent the wrong way or a thigh stood in the belly the joints pushed it
+       right, sixty times a second, and that became speed: somebody who had sunk down where they stood sprang up again to the height of
+       their hips, one in five of those who bled to death. What the ground pushes up is another matter */
+    if (dead && !r.lay && !AN && !WT && !PU.length && r.hit > .03) for (const q of RAGK) {
+      const a = p[q], b = o[q], up = a[1] - r.pp[q][1], mx = (/^(pel|spi|che|hi)/.test(q) ? .3 : .9) * h / k; if (up <= mx || a[1] < gnd[q] + r.rad[q] + .004) continue;
+      a[1] -= (up - mx) * .8; b[1] = max(b[1], a[1] - mx);
     }
     /* someone lying knocked down and not yet pushing up stays still where they lie: no slow turning or limb drift */
     if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > .2) {
