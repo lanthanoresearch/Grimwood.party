@@ -21,7 +21,9 @@ function callBtn(m) { const b = TB.roar, C = callOf(m); if (b.dataset.cn == C.n)
 const powerOf = m => POWERS[MON_PWR[mtypeOf(m)]];
 /* is its power a sight of its own, that can be on (m.pow)? */
 const powerEyes = m => ['heat', 'echo'].includes(MON_PWR[mtypeOf(m)]);
-const powerOn = (P, o) => o ? o[P.opt] !== false : monSightOn(G.me);
+const powerOn = (P, o) => o ? o[P.opt] !== false : powerTonight();
+/* for a monster its own; somebody else, who reads about it: whether any of tonight's has it (each has its own setting: 94m) */
+function powerTonight() { const L = G.me && G.me.mon || G.phase == 'menu' ? [] : monsters(); return L.length ? L.some(monSightOn) : monSightOn(G.me) }
 /* the powers a setup's monsters can have (one line each in the monster's section). K: the kinds (39ba mcKinds) */
 const powersIn = K => MTYPES.map((t, i) => (K || ['b']).some(k => k == t.k || k == 'r' && !t.soon) && POWERS[MON_PWR[i]]).filter((p, i, A) => p && A.indexOf(p) == i);
 /* a line of How to play or a lesson about a button: not when the button does nothing tonight */
