@@ -10,9 +10,9 @@
    Nothing about the guns, the creature or a player is changed. */
 const NERVE = {
   see: [.55, .75],        // seconds to take in that it is there: at least, and up to so much more
-  gap: [.75, .8],         // from one shot to the next, the same way
-  wob: .05,               // how far the aim wanders off (radians), calm and standing
-  fear: .04, run: .03, rush: .035,
+  gap: [1.0, 1.0],         // from one shot to the next, the same way
+  wob: .10,               // how far the aim wanders off (radians), calm and standing
+  fear: .07, run: .05, rush: .07,
   grip: [.8, 1.3],        // in its hands: before the gun could come up
   shoot: [.25, .4, .6],   // how many of them manage to, by their wits
 };
