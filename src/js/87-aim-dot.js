@@ -24,7 +24,7 @@ function aimDotEl() {
    where it will come down; let go to throw. A loaded gun in a hunter's hands aims down the sights instead, on every kind of control;
    an empty one is thrown like a stick, but never by a mere tap (owner message 252): that is only the dry click of an empty gun. */
 function throwAimDown() {
-  IN.thT = performance.now();
+  IN.thT = performance.now(); IN.thE = 0;
   const m = G.me; IN.thw = !!(m && alive(m) && (m.fh ? m.fh.k == 'flare' : m.tool && (m.mon || !(m.tool.ammo > 0)) || m.mon && m.state == 'hold'));
   /* the creature with empty hands: Aim is its grab (46c-monster-combat) */
   if (m && m.mon && alive(m) && !m.tool && m.state != 'hold' && m.state != 'kill') { IN.e.grab = 1; IN.d.grab = 1 }
