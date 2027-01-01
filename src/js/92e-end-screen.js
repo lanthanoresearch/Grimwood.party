@@ -12,7 +12,7 @@ const EN = {mode: '', L: [], hi: -1, lf: -1, at: -1, V: null, key: '', cover: 0,
 const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
-const EN_MK = 44;
+const EN_MK = 20;   // (an X is about 11 m of the woods across: small enough that what lies round it can be seen, owner message 423)
 /* the page on this screen: what is really seen of it, so without the bars a phone's browser lays over the page. A page that is zoomed
    (WebKit then says the window is smaller) is measured as it is unzoomed; while words are typed it stays as it was: the keyboard is no
    smaller screen */
@@ -458,10 +458,12 @@ addEventListener('keydown', e => {
 }, true);
 /* the Back button (98-back): from a body to the map first */
 function endBack() { if (!endLooking() || !endFree_()) return false; endUp(); return true }
+/* the map has the right stick: the list beside it must not scroll along (97b-nav asks; owner message 423) */
+const endPushes = () => G.phase == 'res' && EN.mode == 'map' && !!EN.V && !$('end').hidden && endFree_();
 /* the controller: while looking at someone the sticks and the shoulders are the camera's (86 padPoll) */
 function endPad(B, was, g, a, b, dt) {
   /* on the map the right stick pushes it and the triggers bring it nearer; the rest is the list's */
-  if (G.phase == 'res' && EN.mode == 'map' && EN.V && !$('end').hidden && endFree_()) { const T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, V = EN.V, z = T(7) - T(6), F = V.F; if (abs(z) > .08) endZoom(exp(z * 1.8 * dt), F.x + F.w / 2, F.y + F.h / 2); if (b[0] || b[1]) endMove(EN.V.k, EN.V.wx + b[0] * 420 * dt / V.k, EN.V.wz + b[1] * 420 * dt / V.k); return false }
+  if (endPushes()) { const T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, V = EN.V, z = T(7) - T(6), F = V.F; if (abs(z) > .08) endZoom(exp(z * 1.8 * dt), F.x + F.w / 2, F.y + F.h / 2); if (b[0] || b[1]) endMove(EN.V.k, EN.V.wx + b[0] * 420 * dt / V.k, EN.V.wz + b[1] * 420 * dt / V.k); return false }
   if (!endLooking() || !endFree_()) return false;
   const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, c = v => v * (.35 + .65 * abs(v));
   if (b[0] || b[1]) { const [u, v] = lookBy('pad'); orbTurn(-c(b[0]) * 3 * dt * u, -c(b[1]) * 2.1 * dt * v, dt) }

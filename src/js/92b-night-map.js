@@ -119,6 +119,6 @@ function nmWays(cv, V, R, hi, L, lf = -1) {
   for (const one of own) if (on(one) && one.e.p0) { const x = (one.e.p0[0] - V.x0) * k, y = (one.e.p0[1] - V.z0) * k; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 5.6 * u, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3.2 * u, 0, TAU); c.fill() }   // (where they began)
   /* the blood of the dead, over ink and paper alike. L: whose, where (px of the page) */
   /* (as big as the X there, in metres of the woods) */
-  for (const q of L || []) { c.globalAlpha = lit && (hi != q.i || lf >= 0 && q.n != lf) ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, (q.old ? 9 : 13) * k, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
+  for (const q of L || []) { c.globalAlpha = lit && (hi != q.i || lf >= 0 && q.n != lf) ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, (q.old ? 4.1 : 6) * k, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
 }
 const PAPER = '#e6d9bd';
