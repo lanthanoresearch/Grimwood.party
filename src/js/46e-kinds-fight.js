@@ -16,7 +16,7 @@ const MFIGHT = {
   claw: [{from: .26, at: ['che', 'che', 'che'], t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35], D: [1, 1, 1]},
     /* the three together last as long as the Beast's three and take as much, but the first two come quick and only stagger;
        after the third it is still for a moment */
-    {mv: ['rise', 'face', 'rake'], t0: [0, .06, .04], chain: [.5, .5, .9], len: [.86, .86, 1.12], kn: [.5, .42, 1.05], D: [.88, .74, .76], from: .36, at: ['che', 'nec', 'nec']}],
+    {mv: ['rise', 'face', 'rake'], t0: [0, .06, .04], chain: [.5, .5, .9], len: [.86, .86, 1.12], kn: [.6, .6, 1.3], D: [.88, .74, .76], from: .36, at: ['che', 'nec', 'nec']}],
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */

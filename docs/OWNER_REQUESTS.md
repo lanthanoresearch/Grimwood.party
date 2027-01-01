@@ -1238,3 +1238,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **423.** (Jan 1, 12:15 AM Central, about the X's and blood on the map at the end of a night)
 
 > They should be drawn smaller than now so you can see details and stuff and distinguish people and places. Unless their too close, not much you can do then. They shouldnt be clickable, their just markings on a map. And the control scrolls and moves at the same time
+
+**424.** (Jan 1, about 1:00 AM Central, after update 3)
+
+> Monster doesn't seem to hurt players? I hit them but they keep running. They don't go flying anymore?

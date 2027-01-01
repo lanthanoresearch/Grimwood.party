@@ -224,6 +224,8 @@ function swipeBearing(a, t) {
   const s = a.arm ? -1 : 1, A = s * 1.3, B = -s * .95, p = a.dir > 0 ? A : B, q = a.dir > 0 ? B : A;
   return t < .38 ? lerp(p, 0, smooth(.24, .38, t)) : lerp(0, q, smooth(.38, .53, t));
 }
+/* whoever runs is easily thrown: a claw that takes them fully has them off their feet and flying, whichever monster's it is (owner message 424) */
+const runKn = (H, full, kn) => full && H.state == 'ok' && hypot(H.vel[0], H.vel[2]) > 2.8 ? max(kn, 1.15) : kn;
 /* this frame's slice of the arc: every hunter it passes through gets hit, once per swing */
 function swipeStep(m, a) {
   if (a.t < mfOf(m, 'claw').from || a.t > .58) return;
@@ -249,7 +251,7 @@ function swipeStep(m, a) {
     const P = H.rig && H.rig.w, at = P && P.che ? [...P[mfOf(m, 'claw').at[a.v - 1]]] : add(H.pos, [0, 1.25, 0]);
     if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
     if (full) slotTorn(H, dir);   // (what hangs on the back or the belt: 39m-slots)
-    monHitH(m, H, dmg, dir, lerp(.5, mfOf(m, 'claw').kn[a.v - 1], (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
+    monHitH(m, H, dmg, dir, runKn(H, full, lerp(.5, mfOf(m, 'claw').kn[a.v - 1], (k - MC.rakeK) / (1 - MC.rakeK))), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
   /* furniture, a fence, a bench: it comes apart (88g-smash) */
@@ -288,7 +290,7 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
     /* a real shove: the body goes the way it was hit, off its feet if the blow is big enough */
     if (kn >= .95 || !jolt(H, kn * .9, dir)) {
       if (kn >= .95) { fall(H, 'hit'); H.vel = add(mul(dir, 2.2 + kn * 2.6), [0, .8 + kn * 1.3, 0]); H.ground = false }
-      else { H.vel = add(H.vel, mul(dir, 2.4 * kn)); H.stum = max(H.stum || 0, .6) }
+      else { /* it breaks their stride: a blow from behind never helps them away (owner message 424) */ H.vel = add(mul(H.vel, .3), mul(dir, 2.4 * kn)); H.stum = max(H.stum || 0, .7 + .6 * kn) }
     }
     if (H.state == 'down') H.fallK = [dir[0] * (1 + kn * 1.6), .25 + .35 * kn, dir[2] * (1 + kn * 1.6)];
   } else if (H.state == 'crawl' && kn > .7) { setState(H, 'down'); H.deadDir = 1; H.fallK = mul(dir, 1.5) }
