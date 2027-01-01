@@ -246,7 +246,7 @@ function dashHit(m, v, a) {
 /* ---------- down onto somebody from above (46c trample, as it lands) ----------
    From a roof, out of a tree, off a rock: whoever stands where it comes down goes under it */
 function leapLands(m) {
-  const n = m.anim || m.state != 'ok' ? 0 : (m.topY ?? m.pos[1]) - m.pos[1]; m.topY = null; if (n < 2.6) return; const f = dirOf(m.yaw);
+  const n = m.anim || m.state != 'ok' ? 0 : (m.topY ?? m.pos[1]) - m.pos[1]; m.topY = null; if (n < 2.6 || isShrike(m) && wingOf(m).stun/* (a fall that missed has missed: it is not counted a second time as a leap) */) return; const f = dirOf(m.yaw);
   for (const H of hunters()) {
     if (!alive(H) || H.kst || lowBody(H) && !(H.state == 'down' && H.st < .5)/* (its body met them first) */ || H.state == 'held' || H.state == 'pinned') continue; const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]);
     if (r > 1.35 || abs(v[1]) > 1.5 || !monCanTouch(m, H)) continue; const P = H.rig && H.rig.w;
