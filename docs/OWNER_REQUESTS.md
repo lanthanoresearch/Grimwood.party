@@ -1429,3 +1429,11 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **465.** (Jan 1, 11:52 AM Central)
 
 > Caves need to exist, but not super common or anything. More of the rare parts of the landscape, with cliffs being rare too
+
+**466.** (Jan 1, 12:12 PM Central; about the list of ten small fixes: 1 fire kit, 2 Follow ignored, 3 walking off steep edges, 4 AI hunters win every Hunt, 5 melee through walls, 6 helping up slow, 7 bodies folded, 8 jumps in kill animations, 9 Shrike's flight on the end map, 10 small phones)
+
+> So starting with number 1, that's okay. They don't always have to use what they have. The thing is, if they do need it, they should use it because they have it. Number 2, that, again, like, yes, but also no, like, them ignoring you sometimes is okay. They should still kind of act like people. 3, that's an issue. That needs fixed. 4 definitely needs fixed. It needs to be more 50-50, or at least make it where the AI people don't just dominate. If anything, you can learn how to do really well and stuff like that. But the AI don't need to be slaughtering. Melee definitely shouldn't hit through walls. Definitely make helping someone up way faster. 7 needs to be fixed. That is good. 8 needs fixed. That's good. 9, that's actually the way I prefer it, is just show the path the Shrike takes as all walking. It doesn't need to distinguish it. And then 10, that is a fix. So go ahead and fix that. But those are my thoughts. Just make sure everything goes together really well and doesn't glitch anything out. And just make sure that is good.
+
+**467.** (Jan 1, 12:15 PM Central)
+
+> and you're at 92%. If you can combine them, I would really like it to combine them and then release them all at once or something. If you can't, then that's okay.
