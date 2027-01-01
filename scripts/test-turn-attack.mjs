@@ -82,10 +82,10 @@ if (!ONLY || ONLY == 'm') {
   judge('creature, smash', await run(g, {dT: 2.6, dF: 3.2, act: 'useDown();__step(24,hold);useUp();'}));
   judge('creature, grab', await run(g, {dT: 2.8, dF: 2.4, act: 'throwAimDown();__step(2,hold);throwAimUp();'}), {noLand: 1, got: r => r.tst == 'held' || r.tst == 'pinned'});
   judge('creature, thrown rock', await run(g, {tool: 'rock', dT: 9, dF: 3, act: 'IN.rmb=1;throwAimDown();__step(6,hold);IN.rmb=0;throwAimUp();', wait: 60}), {noLand: 1});
-  /* a loaded leap goes for the dot; a quick hop goes the way it walks */
+  /* a leap goes the way it walks, loaded or not (owner message 436): the dot is where the claws go */
   const leap = n => J(g, `(()=>{__clear();const m=G.me;IN.d.back=1;__step(28);const p=[...m.pos],yw=IN.yaw;window.__ty=0;IN.e.jump=1;IN.d.jump=1;__step(${n});IN.d.jump=0;__step(6);return {dz:m.vel[2],vx:m.vel[0],air:!m.ground,off:abs(wrapA(m.yaw-aimYaw(m))),turn:__ty}})()`);
   const L = await leap(26), H = await leap(2);
-  ok(L.air && L.dz > 6 && L.off < .6 && L.turn < .5, `creature, loaded leap: walking at the camera, it leaps for the dot (${L.dz.toFixed(1)} m/s that way, body ${(L.off * 57.3).toFixed(0)} deg off)`);
+  ok(L.air && L.dz < -6 && Math.abs(L.vx) < 1.5 && L.turn < .5, `creature, loaded leap: walking at the camera, it leaps at the camera, not for the dot (${L.dz.toFixed(1)} m/s)`);
   ok(H.air && H.dz < -2, 'creature, a quick hop still goes the way it walks');
   await g.close();
 }

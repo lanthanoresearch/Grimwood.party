@@ -67,7 +67,7 @@ const by = f => rows.filter(f);
 const good = by(r => r.t.r >= .2 && r.off <= 45 && r.meet != null && r.meet <= 52);
 ok(good.length > pick.length * 3 && good.every(r => r.st == 'caught'), `head-on, slanting or slow leaps catch the trunk (${good.length} that reach it)`);
 ok(by(r => r.s >= 9 && (r.meet == null || r.meet >= 64)).every(r => r.st == 'flop' || r.st == 'passed'), 'fast leaps that meet it at a bad angle do not catch (they flop off or fly past)');
-ok(by(r => r.off >= 72 && r.s >= 9).some(r => r.st == 'flop'), 'some of them flop against it');
+ok(by(r => r.st == 'flop').length <= 1, 'and it stays on its feet: a glancing trunk does not throw it about (owner message 434)');
 ok(by(r => r.st == 'flop').every(r => r.up != null && r.up <= 1.85), 'a flop is a short tumble: up again within 1.85 s (at most 1.3 down, then it gets up)');
 ok(by(r => r.st == 'caught' || r.st == 'other').every(r => r.far < 1.05), 'never latches from further off than its arms reach (about a metre from the bark)');
 ok(by(r => r.st == 'caught').every(r => r.hug < .12), 'on the tree it hugs the bark');

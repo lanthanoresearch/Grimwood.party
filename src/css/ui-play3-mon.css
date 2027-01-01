@@ -53,7 +53,7 @@
 .mxc>.mxm{grid-column:3;grid-row:1;min-width:84px;min-height:40px;padding:0 14px}.mxc>.mxs{grid-column:1/-1;grid-row:2}.mxc>[hidden]{display:none}
 .mxc.ro{grid-template-columns:auto minmax(0,1fr)}.mxc.ro>.mxn{grid-column:2;grid-row:1;color:var(--ink);text-align:right}
 .mxs.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.mxr .mxs.tl{display:flex;gap:4px}.mxr .mxs.tl>button{flex:1 1 auto;min-height:40px;padding:3px 5px;font-size:var(--fs-s);white-space:nowrap}.mxr .mxs.tl>button::after{display:none}
-.mxlv.tl>button{min-height:62px;padding:5px 2px;font-size:var(--fs-s)}.mxlv .ti{width:27px;height:27px}
+.mxlv.tl{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr)}.mxlv.tl>button{min-height:62px;padding:5px 2px;font-size:var(--fs-s)}.mxlv .ti{width:27px;height:27px}
 .mxall{display:grid;gap:10px}.mcard+.mxall,.mxall+.mcard{padding-top:10px;border-top:1px solid rgba(236,229,214,.1)}
 .mxall>.tog{width:100%;min-height:46px;margin:0;padding:2px 0;border:0;background:none;font-size:var(--fs-m);text-align:left}.mxall>.tog[hidden]{display:none}.mxall>.tog small{display:block;margin-top:1px;color:var(--dim);font-size:var(--fs-s);line-height:1.25}.mxall>.tog>span{flex:1;min-width:0}
 .mxl{display:grid;gap:0;text-align:left;container:mxl/inline-size}
@@ -64,7 +64,7 @@
 .dlg.mxd{grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}.mxd>#dlgB{min-height:0;margin:-4px -8px -8px;padding:4px 8px 12px;-webkit-mask:linear-gradient(#000 calc(100% - 14px),transparent);mask:linear-gradient(#000 calc(100% - 14px),transparent);overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
 @media (min-width:700px){.dlg.mxd{width:min(680px,100%)}}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.dlg.mxd{padding:10px 16px;gap:4px 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}.mxd>#dlgR{grid-area:1/2/3/3;margin:0;flex-wrap:nowrap}.mxd>#dlgB{grid-column:1/-1}.dlg.mxd #dlgT{font-size:20px}.dlg.mxd #dlgR>button{min-height:42px;min-width:84px;padding:0 14px}}
-@container mcbox (min-width:480px){.mxlv.tl>button{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;min-height:48px;padding-right:12px}.mxc:not(.ro){grid-template-columns:auto minmax(0,1fr) auto}.mxc:not(.ro)>.mxn{grid-column:2;grid-row:1}}
+@container mcbox (min-width:480px){.mxlv.tl>button{grid-auto-flow:column;justify-content:center;align-items:center;gap:7px;min-height:48px;padding:5px 8px}.mxc:not(.ro){grid-template-columns:auto minmax(0,1fr) auto}.mxc:not(.ro)>.mxn{grid-column:2;grid-row:1}}
 /* what was set apart from the level is lit */
 .mxd>#dlgR>button:disabled{opacity:.45}
 .mxr.own>.mcpt>small{color:var(--em2)}
