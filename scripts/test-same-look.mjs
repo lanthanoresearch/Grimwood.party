@@ -29,7 +29,7 @@ const add = (D, n, js = '') => D.E(`{const l={id:'x'+rid(4),name:'${n}',ap:{...s
 const same = async (A, B, what) => { let a, x; for (let i = 0; i < 120; i++) { a = await A.E(LOOK); x = await B.E(LOOK); if (a == x) break; await sleep(70) } ok(a == x, what + (a == x ? '' : '\n   ' + a + '\n   ' + x)) };
 
 const [A, B] = await Promise.all([device('Ash', 0), device('Fern', 1)]);
-await body(A, 'a.hair=3;a.h=1.1;a.sk=2'); await add(A, 'Winter', 'a.coat=2'); await A.E(`ME.loadouts[1].on=['sea1'];lookSave();0`); await add(A, 'Hunt', 'a.hat=3');
+await body(A, 'a.hair=3;a.h=1.1;a.sk=2;a.hat=0;a.coat=0'/* (never by chance the clothes of a loadout made below) */); await add(A, 'Winter', 'a.coat=2'); await A.E(`ME.loadouts[1].on=['sea1'];lookSave();0`); await add(A, 'Hunt', 'a.hat=3');
 await B.E(`S.vol=.3;S.sens=1.7;S.txt=1.5;setBind('kb','jump',0,'KeyJ');saveAll();0`); await A.E(`S.vol=.8;S.units='met';S.fp=true;setBind('kb','jump',0,'KeyP');saveAll();0`);
 const a0 = await A.E(MINE), b0 = await B.E(MINE);
 /* the phone signs in with the computer's recovery code */
@@ -51,9 +51,13 @@ await B.E(`closeCustNow();{const r=castNight();G.pids=r.pids;startMatch(r.setup)
 await A.E(`ME.loadouts=ME.loadouts.slice(0,2);ME.cur=ME.loadouts[0].id;lookSave();0`); await same(A, B, 'two taken away: gone on both');
 await B.cut(); await B.until(`Net.kind!='online'`, 'cut off'); await add(B, 'Winter', 'a.hat=1;a.coat=1'); await B.E(`ME.lat=0;store.del('lat');ME.at=1;store.set('at',1);0`); await B.back(); await B.until(`Net.kind=='online'&&ACCT.ready`, 'back', 30000);
 await same(A, B, 'loadouts from before, different on each: together on both'); ok(await A.E(`ME.savedLo.map(l=>l.name).join()`) == await A.E(`ME.savedLo[0].name`) + ',Winter,Winter 2', 'none is lost ' + await A.E(`ME.savedLo.map(l=>l.name).join()`));
+/* the first start of a device since all this, and something is changed on it at once, before the account has answered: still none is lost */
+await A.E(`ME.loadouts=ME.loadouts.slice(0,2);ME.cur=ME.loadouts[0].id;lookSave();0`); await same(A, B, 'two again'); await sleep(1100); const lo2 = await A.E(`ME.savedLo.map(l=>l.name).join()`);
+await B.cut(); await B.until(`Net.kind!='online'`, 'cut off'); await add(A, 'Fog', 'a.coat=3;a.hat=0'); await sleep(1300); await B.E(`ME.lat=0;store.del('lat');0`); await add(B, 'Storm', 'a.hat=2;a.coat=1'); await B.E(`{const f=acctHello;window.__hi=f;acctHello=a=>{acctSave();f(a)}}0`); ok(await B.E('ME.lat') === 0, 'not told of the account\'s yet'); await B.back(); await B.until(`Net.kind=='online'&&ACCT.ready`, 'back', 30000); await B.E(`acctHello=window.__hi;0`);
+await same(A, B, 'changed before the account had answered: together on both'); ok(await A.E(`ME.savedLo.map(l=>l.name).join()`) == lo2 + ',Fog,Storm', 'none is lost ' + await A.E(`ME.savedLo.map(l=>l.name).join()`));
 /* a page from before: it sends only what it wears */
-await sleep(1500);   // (what the two still had to save is saved)
-await B.E(`acct('save',{name:ME.name,ap:{...outAp(ME.ap),sk:1},set:S,at:Date.now()});0`); await sleep(400); await A.load(); await A.until(`Net.kind=='online'&&ACCT.ready&&ME.ap.sk==1`, 'an older page changed the skin: it comes along'); ok(await A.E('ME.savedLo.length') == 3, 'and no loadout goes');
+const nLo = await A.E('ME.savedLo.length'); await sleep(1500);   // (what the two still had to save is saved)
+await B.E(`acct('save',{name:ME.name,ap:{...outAp(ME.ap),sk:1},set:S,at:Date.now()});0`); await sleep(400); await A.load(); await A.until(`Net.kind=='online'&&ACCT.ready&&ME.ap.sk==1`, 'an older page changed the skin: it comes along'); ok(await A.E('ME.savedLo.length') == nLo, 'and no loadout goes');
 await same(A, B, 'and the two are one again');
 /* looks as they are kept: no nonsense gets in */
 await B.E(`acct('save',{lo:{at:9e15,p:5,L:[{id:{},name:7,ap:'x'}],cur:null},at:Date.now()});0`); await sleep(500); ok(await A.E(`ME.savedLo.length>0&&!!ME.ap&&isFinite(ME.ap.h)&&ME.lat<=Date.now()+5000`), 'rubbish does no harm');
