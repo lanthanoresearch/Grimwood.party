@@ -16,7 +16,7 @@ const HAIR = {
   keep: 15,                       // how far off the blades an AI stays
 };
 /* its sizes in its own frame: the blades (centre, radius), the small ones, boxes of the hull [half width, bottom, top, front, back] */
-const heliDims = () => HC.dims || (HC.dims = {hub: HC.hub || [0, 2.06, 0], R: HC.rotor || 5.3, tail: HC.tail || [-.32, 1.12, -6.62], r: HC.tailR || .92, box: [HC.hull || [1.1, -1.72, 1.6, 2.9, -2.5], HC.boom || [.25, .3, 1.0, -2.5, -6.4]]});
+const heliDims = () => HC.dims || (HC.dims = {hub: [0, HC.mast, 0], R: HC.rotor, tail: HC.tail.slice(0, 3), r: HC.tail[3], box: [[HC.hull[0], HC.hull[1], HC.hull[2], HC.hull[3], -3.9], [.5, 0, 1.0, -3.9, HC.hull[4] + .7]]});   // (the cabin with its skids, and the tail boom)
 const heliBack = (H, p) => { const d = sub(p, H.p); return [0, 1, 2].map(i => { const a = m3v(H.R, [i == 0, i == 1, i == 2].map(Number)); return dot(d, a) / dot(a, a) }) };
 /* the wind at p: {v, k: how much of its will that takes, 0 to 1}, or null */
 function heliGust(p, H) {

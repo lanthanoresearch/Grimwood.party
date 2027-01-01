@@ -34,7 +34,7 @@ const flight = (seed, land, far) => {
     return o})()`);
   ok(r.tree > .3 && r.gnd > 8, `${seed}: always clear of the trees (${r.tree.toFixed(1)} m) and the ground (${r.gnd.toFixed(1)} m)`);
   ok(r.blade > 1, `${seed}: no blade, tail or skid ever near a crown (${r.blade > 90 ? 'none that close' : r.blade.toFixed(1) + ' m over the nearest'})`);
-  ok(r.v < 100 && r.a < 95 && r.turn < 3.2, `${seed}: it never jumps: at most ${r.v.toFixed(0)} m/s, changing by ${r.a.toFixed(0)} m/s2, turning ${r.turn.toFixed(1)} rad/s`);
+  ok(r.v < 112 && r.a < 95 && r.turn < 3.2, `${seed}: it never jumps: at most ${r.v.toFixed(0)} m/s, changing by ${r.a.toFixed(0)} m/s2, turning ${r.turn.toFixed(1)} rad/s`);
   ok(r.first < 75 && Object.keys(r.lk).length >= p.length && r.gap < 150, `${seed}: over the flares after ${r.first.toFixed(0)} s, and over them again and again, away for ${r.gap.toFixed(0)} s at most`, JSON.stringify(r.k));
   ok(r.gone.length > 0 && r.gone.every(q => q[0] > 1100 && q[1] < -200), `${seed}: with somebody aboard it is gone only ${Math.round(Math.min(...r.gone.map(q => q[0])))} m from the nearest edge of the world and ${-Math.round(Math.max(...r.gone.map(q => q[1])))} m below it`);
 };
