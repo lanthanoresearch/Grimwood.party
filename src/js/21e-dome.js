@@ -9,7 +9,7 @@
    moon and the sun are far outside (owner message 448). */
 /* see: from how near its colours show, near to where they are all there; clr: from how near you see through it, all of it from the second on. The same at every height
    (owner messages 452, 453): from afar the night is only the night, with whatever weather it has */
-const DOME = {top: 640, n: 1024, off: .35, see: 60, clr: [24, 8]};
+const DOME = {top: 640, n: 1024, off: .35, see: 60, clr: [250, 6]};
 let DOML = null;
 function domeLine() {
   if (DOML && DOML.w === RIML && DOML.sd === SEED) return DOML;
@@ -153,7 +153,7 @@ function domeDraw(S, R, VP, cam) {
   const P = S.post || {}, k = (1 - .85 * clamp(max(P.sense || 0, P.echo || 0, P.th || 0))) * lerp(.3, 1, env.dk) * (P.nv ? .5 : 1), h = new Float32Array(24), hk = new Float32Array(6); hits.forEach((q, i) => { h.set(q.slice(0, 4).map((v, j) => j == 3 ? S.time - (T0 - v) : v), i * 4); hk[i] = q[4] });
   const me = S.me && S.me.pos ? add(S.me.pos, [0, S.me.mon ? 2 : 1.25, 0]) : [0, -999, 0];
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(DOM.P.p);
-  setU(DOM.P, {uVP: VP, uCam: cam, uMe: me, uMD: env.moonD, uT: S.time, uK: k, uRch: rch, uNo: T(TNoise, 2), uD: T(R.d, 4), uRes: [R.w, R.h], uPa: rimSkyNight().uPa, uHit: h, uHk: hk, uLn: T(DOM.tx, 5), uGt: g ? [...g.p, g.k] : [0, 0, 0, 0]}); gl.bindVertexArray(emptyVAO);
+  setU(DOM.P, {uVP: VP, uCam: cam, uMe: me, uMD: env.moonV, uT: S.time, uK: k, uRch: rch, uNo: T(TNoise, 2), uD: T(R.d, 4), uRes: [R.w, R.h], uPa: rimSkyNight().uPa, uHit: h, uHk: hk, uLn: T(DOM.tx, 5), uGt: g ? [...g.p, g.k] : [0, 0, 0, 0]}); gl.bindVertexArray(emptyVAO);
   /* the parts of it that are near enough, one call for each run of them */
   const B = DOM.RN / DOM.BND, per = DOM.SEG * DOM.BND * 6, see = k => { const c = DOM.C[k]; return dist(c, cam) < rch + 85 || g && dist(c, g.p) < 130 || hits.some(q => dist(c, q) < 120) };
   for (let b = 0; b < B; b++) { let from = -1; for (let s = 0; s <= DOM.SEC; s++) { const on = s < DOM.SEC && see(b * DOM.SEC + s); if (on && from < 0) from = s; if (!on && from >= 0) { setU(DOM.P, {uTl: [from * DOM.SEG, b * DOM.BND, 0]}); gl.drawArrays(gl.TRIANGLES, 0, per * (s - from)); ST.dc++; from = -1 } } }
@@ -162,6 +162,6 @@ function domeDraw(S, R, VP, cam) {
 /* for the sky (31-sky dmap): how much the night sky is a picture on the dome from where the camera is, and how big that is */
 const domeSky = cam => [G.phase == 'play' ? smooth(70, 330, cam[1] - (domeFar(cam) ? terrainH(cam[0], cam[2]) : 20)) : 0, WORLD_R, DOME.top, 0];
 /* the shape of it about the camera, for the shaders: [how wide, how high, where it stands, near enough to matter] */
-const domeU = (cam, far = 60) => { if (G.phase != 'play' && G.phase != 'over' || domeFar(cam) || domeGap(cam) > far) return [1, 1, 0, 0]; domeS(cam); return [DMS.R, DMS.H, DMS.y, 1] };
+const domeU = (cam, far = 60, all) => { if (G.phase != 'play' && G.phase != 'over' || !all && domeFar(cam) || domeGap(cam) > far) return [1, 1, 0, 0]; domeS(cam); return [DMS.R, DMS.H, DMS.y, 1] };
 /* whatever moves the camera, it never leaves the dome and never cuts into the glass (owner message 453): the last word on where it is (85 draw) */
 function domeCam(c) { if (G.phase != 'play' && G.phase != 'over' || !c || domeFar(c) || domeGap(c) > .42 && domeS(c) <= 1) return c; const p = [...c]; domeKeep(p, .42, {dmO: 0}); return p }

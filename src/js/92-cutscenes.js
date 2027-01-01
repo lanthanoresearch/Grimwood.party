@@ -169,8 +169,8 @@ function riseCam(dt) {
   if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
   fenced('birds', endBirds, t > 5 ? dt : 0);
   /* the sky warms and the sun climbs out of the trees */
-  const u = smooth(0, 9, t);
-  setEnv(lerp(.97, .18, u), lerp(HZ - .07, HZ + .09, smooth(1, 11, t)), true);
+  const u = smooth(0, 9, t), dn = G.inf ? 0 : smooth(.955, 1, nightGone());   /* (a night that ran to its end is light already: it goes on from there, never dark again) */
+  setEnv(lerp(lerp(.97, .2, dn), .18, u), lerp(lerp(HZ - .07, HZ + .03, dn), HZ + .09, smooth(1, 11, t)), true);
   env.fd *= lerp(1.6, .55, smooth(2, 10, t));          // the mist burns off
   env.ex *= lerp(1, 1.12, u);
   wxMorningEnv();                                       // after rain, fog or a closed sky (31b)

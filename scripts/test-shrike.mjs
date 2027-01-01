@@ -95,7 +95,7 @@ if (P('cover')) {
   ok(t.cov == 1 && t.open == 0 && !t.aim && t.life == 100, 'under a tree nobody can be fallen on', t); ok(t.p == 1 && t.still == 1 && t.py > .85 && t.up == 1, 'it sits on a tree top, and flies on', t);
   const b = J(`(()=>{const m=__s;let R=null;for(let i=-9;i<=9&&!R;i++)for(let j=-9;j<=9&&!R;j++){const r=reg(i,j);if(r&&r.S&&HOUSE[r.t])R=r}if(!R)return null;const h=__vic(R.x,R.z),B=HOUSE[R.t];h.pos[1]=R.h+.1;const c=coverOver(h.pos);__air(m,R.x,R.z,B.top+14);m.pos[1]=R.h+B.top+12;__drive(m,90,i=>({pitch:-1.5,atk:i==0,on:i==0?h.id:undefined}));const y=m.pos[1]-R.h;__drive(m,60,()=>({}));return{t:R.t,c,y,h:h.life,B:B.h}})()`);
   if (b) ok(b.c == 2 && b.h == 100 && b.y > b.B - .5, 'a roof stops it: whoever is under it is safe', b);
-  const e = J(`(()=>{const m=__s,R=rimR(1,0);__air(m,R-20,0,14);__drive(m,240,()=>({mx:1,yaw:PI/2,run:1}));return{e:rimDist(m.pos[0],m.pos[2]),st:m.state,air:wingOf(m).air}})()`); ok(e.st == 'ok' && e.air && e.e < 0 && e.e > -9, 'the end of the world holds it', e);
+  const e = J(`(()=>{const m=__s,R=rimR(1,0);__air(m,R-20,0,14);__drive(m,240,()=>({mx:1,yaw:PI/2,run:1}));return{e:rimDist(m.pos[0],m.pos[2]),st:m.state,air:wingOf(m).air}})()`); ok(e.st == 'ok' && e.e < 0 && e.e > -14, 'the end of the world holds it (flown into at speed it falls: 452)', e);
 }
 if (P('edge')) {
   /* flying at the end of the world, falling on something out there, walking off it and opening its wings */
