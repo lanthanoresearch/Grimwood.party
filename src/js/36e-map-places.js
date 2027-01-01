@@ -13,7 +13,7 @@
      p    where, [x, y, z];  w: the word on the map ('' none);  n: it in a few words ('the cabin')
      st, i  of a task: its stage (G.mp.S) and its number there;  done: struck through */
 const MAP_SEARCH = {fuse: 'FUSES?', part: 'PARTS?', sup: 'SUPPLIES?', pack: 'PACK?', keys: 'KEYS?'};
-const MAP_JOB = {case: 'CASE', box: 'BURIED BOX', crate: 'CRATE', gen: 'GENERATOR', valve: 'GAS VALVE', line: 'PHONE LINE', beacon: 'BEACON', fire: 'CAMPFIRE'};
+const MAP_JOB = {case: 'CASE', box: 'BURIED BOX', crate: 'CRATE', gen: 'GENERATOR', valve: 'GAS VALVE', line: 'PHONE LINE', beacon: 'BEACON', fire: 'CAMPFIRE', find: 'SEARCH', take: 'CASE', radio: 'RADIO', car: 'CAR'};
 const MAP_ROAM = 3;   // the public game goes on for ever: its map has the task there is now, and so many of the last ones, struck through
 const MAP_FIX = [[/radio|call for/, 'RADIO'], [/generator/, 'GENERATOR'], [/telephone/, 'PHONE LINE'], [/valve/, 'GAS VALVE'], [/dig/, 'BURIED BOX'], [/beacon/, 'BEACON'], [/\bcar\b/, 'CAR'], [/truck/, 'TRUCK'], [/engine/, 'ENGINE']];   // (by what there is to do there: 55-modes, 55b goalJobs)
 const mapWord = (S, x) => x.j ? MAP_JOB[x.j] || 'CASE' : x.k == 'search' ? MAP_SEARCH[S.what] || 'SEARCH' : x.k == 'fire' ? 'LIGHT FIRE' : x.k == 'reach' ? S.esc ? 'WAY OUT' : 'FLARES' : x.k == 'board' ? S.veh == 'car' ? 'CAR' : 'TRUCK'
@@ -29,6 +29,7 @@ function nightPlaces(e) {
       if (S.Z) add_('drop', S.Z, 'DROP ZONE', 'the drop zone', {st, i: -1});
       if (!S.T || roam && (st > D.st || st < D.st - MAP_ROAM)) return;
       S.T.forEach((x, i) => {
+        if (x.k == 'piece') return;   // (what somebody dropped is on no map)
         const d = D.d[i], done = st < D.st || st == D.st && (d == 1 || d == 2 && !!e && (D.em || {})[st + '|' + i] === e.id), out = x.k == 'board' || x.k == 'reach' && !!S.esc;
         /* what is fixed, started and left from one spot is one place with one word on it, done when all of it is */
         const was = !roam && seen.find(q => q.k == (out ? 'out' : 'task') && dist2(q.p, x.p) < 1.5 || q.k == 'task' && out && dist2(q.p, x.p) < 1.5);

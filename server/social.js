@@ -107,7 +107,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
   const now0 = Date.now();
   for (const a of Object.values(ACC.byId)) {
     // accounts from before friends (made by hand, op 'new') get everything they are missing
-    a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
+    a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.oi = obj(a.oi); a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
     a.made ||= now0; a.seen ||= now0;
     // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
     a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); a.rl = rlOf(a.rl); if (!Array.isArray(a.lo)) delete a.lo; if (!a.look || !Array.isArray(a.look.L)) delete a.look; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
@@ -172,17 +172,28 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
   const SUBJECT = process.env.GW_PUSH_SUBJECT || 'https://grimwood.party';
   // push services are https; plain http (a local test service) only when GW_PUSH_TEST is set
   const okEndpoint = u => { try { const x = new URL(u); return x.protocol == 'https:' || (process.env.GW_PUSH_TEST && x.protocol == 'http:' && ['127.0.0.1', 'localhost'].includes(x.hostname)); } catch (e) { return false; } };
+  /* quiet hours: a.qh {on, a, b: from and to, in minutes of the day, tz: the time zone's name, of: minutes behind UTC if the name means
+     nothing here}. The clock is the player's own, summer time and all. How many seconds until they begin: 0 now, Infinity never */
+  const clocks = new Map();
+  const zoneOk = tz => { if (typeof tz != 'string' || !tz || tz.length > 60) return null; const k = tz.toLowerCase(); let f = clocks.get(k); if (!f) try { f = new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}); clocks.set(k, f); } catch (e) { return null; } return f; };
+  const minuteOf = (q, at) => { const f = zoneOk(q.tz); if (f) { const [h, m] = f.format(at).split(':').map(Number); return h * 60 + m; } return (((Math.floor(at / 6e4) - (q.of || 0)) % 1440) + 1440) % 1440; };
+  function quietIn(a, at = Date.now()) {
+    const q = a.qh; if (!q || !q.on || q.a === q.b) return Infinity;
+    const m = minuteOf(q, at), into = (m - q.a + 1440) % 1440, len = (q.b - q.a + 1440) % 1440;
+    return into < len ? 0 : (1440 - into) * 60;
+  }
   async function pushTo(a, kind, data) {
     if (!wp || !a.subs.length || a.np[kind] === 0) return 0;
     /* nothing rings while they are in a game, on this device or another (owner msg 135): what they missed waits in Friends */
     if (kind != 'test' && inGame(a)) return 0;
+    const calm = quietIn(a); if (kind != 'test' && calm === 0) return 0;   // their quiet hours (owner msg 126): it waits in Friends as well
     if (!allow('push:' + a.id, 12, 3600e3)) return 0;                    // nobody gets more than 12 an hour
     const body = JSON.stringify({k: kind, ff: a.np.ff !== 0, ...data});
     let n = 0;
     for (const s of [...a.subs]) {
       try {
         const d = wp.generateRequestDetails({endpoint: s.endpoint, keys: s.keys}, body,
-          {vapidDetails: {subject: SUBJECT, publicKey: VAPID.publicKey, privateKey: VAPID.privateKey}, TTL: kind == 'inv' ? 900 : kind == 'on' ? 1800 : 3600, urgency: kind == 'play' || kind == 'on' ? 'normal' : 'high', topic: kind == 'play' || kind == 'on' ? kind + (data.id || '').slice(-8) : undefined});
+          {vapidDetails: {subject: SUBJECT, publicKey: VAPID.publicKey, privateKey: VAPID.privateKey}, TTL: Math.min(kind == 'inv' ? 900 : kind == 'on' ? 1800 : 3600, kind == 'test' ? 3600 : calm) /* (a phone that was off does not ring with it in the quiet hours) */, urgency: kind == 'play' || kind == 'on' ? 'normal' : 'high', topic: kind == 'play' || kind == 'on' ? kind + (data.id || '').slice(-8) : undefined});
         const r = await fetch(d.endpoint, {method: d.method, headers: d.headers, body: d.body, signal: AbortSignal.timeout(10e3)});
         if (r.status == 404 || r.status == 410) { a.subs = a.subs.filter(x => x !== s); save(); }
         else if (r.ok) n++;
@@ -352,7 +363,8 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
   /* its name is words from one person to another: only between adults, as with every chat (owner msg 183). Else it goes without one */
   const loSay = a => ({t: 'fr', from: 'server', op: 'lo', L: loWait(a).map(x => ({...x, nm: ageOfAcc(a) == 'a' && ageOfAcc(ACC.byId[x.id]) == 'a' ? x.nm : '', n: ACC.byId[x.id].name || ''}))});
   const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
-  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
+  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, oi: me && me.oi[a.id] ? 1 : 0, ...presFor(a, me)});
+  const hush = (a, id) => !!(a.mute[id] || a.oi[id]);     // told nothing about where this friend is (invites: only mute stops those)
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
 
   /* tell an account's friends when its presence changes; "is playing" pushes go to friends who are away */
@@ -369,7 +381,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
       tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
       // opened a lobby or went into the woods (from the menus or offline): "<name> is playing", to friends who are away
       const joinable = p.st == 'lobby' || p.st == 'night', wasPlaying = before == 'lobby' || before == 'night' || before == 'res';
-      if (joinable && !wasPlaying && !back && pvOf(a).on != 'no' && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0) playPush(f, a, p);
+      if (joinable && !wasPlaying && !back && pvOf(a).on != 'no' && !isLooking(f) && !hush(f, a.id) && f.np.play !== 0) playPush(f, a, p);
     }
     if (p.st == 'off') lastOff.set(id, Date.now());
     else if (before == 'off' && Date.now() - (lastOff.get(id) || 0) > ON_AWAY) setTimeout(() => onPush(id), ON_WAIT);
@@ -387,7 +399,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
   const inOrLeft = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code)) || Date.now() - (leftAt.get(f.id + '>' + code) || 0) < LEFT_MS;
   function playPush(f, a, p) {
     if (!p.code || inOrLeft(f, p.code) || barred(p.code, f.id) || !mayIn(p.code, f.id) || Date.now() - BOOT < BOOT_QUIET) return;
-    const there = others(f).filter(x => !f.mute[x.id] && pvOf(x).on != 'no' && presence(x).code == p.code).map(x => x.id);
+    const there = others(f).filter(x => !hush(f, x.id) && pvOf(x).on != 'no' && presence(x).code == p.code).map(x => x.id);
     if (!there.includes(a.id)) there.unshift(a.id);
     const g = p.g || {}, gk = 'playg:' + p.code + '>' + f.id;
     const data = {id: a.id, n: a.name || 'A friend', more: there.length - 1, c: p.code, g: p.st, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined};
@@ -401,7 +413,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     const st = presence(a).st;
     if (st == 'off' || st == 'lobby' || st == 'night' || pvOf(a).on == 'no') return;
     for (const f of others(a))
-      if (!isLooking(f) && !f.mute[a.id] && f.np.on !== 0 && allow('on:' + a.id + '>' + f.id, 1, ON_PUSH_GAP)) pushTo(f, 'on', {id: a.id, n: a.name || 'A friend'});
+      if (!isLooking(f) && !hush(f, a.id) && f.np.on !== 0 && allow('on:' + a.id + '>' + f.id, 1, ON_PUSH_GAP)) pushTo(f, 'on', {id: a.id, n: a.name || 'A friend'});
   }
   function tell(a, o) { const S = socks.get(a.id); if (S) for (const ws of S) send(ws, {from: 'server', ...o}); }
   function bind(ws, a) {
@@ -443,7 +455,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
     let name = txt(m.name, NAME_MAX); if (!fold(name) || nameOwner(name)) name = randomName();
     const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), look: lookIn(m.lo) || undefined/* (a.lo holds the loadouts friends sent: loWait) */, set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
-      rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
+      rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, oi: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}, nmc: {day: dayKey(now), n: 0}};
     a.st = stOf(null); a.rl = rlOf(null); a.ns = []; achAdd(a, m.ach);
     byTok.set(H(tok), id); byFc.set(fc, id); save();
@@ -462,7 +474,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
   function dropTok(a, h) { delete a.toks[h]; byTok.delete(h); }
   /* remove an account and every trace of it in other accounts */
   function forget(a) {
-    for (const f of others(a)) { delete f.fr[a.id]; delete f.mute[a.id]; tell(f, {t: 'fr', op: 'gone', id: a.id}); }
+    for (const f of others(a)) { delete f.fr[a.id]; delete f.mute[a.id]; delete f.oi[a.id]; tell(f, {t: 'fr', op: 'gone', id: a.id}); }
     for (const b of Object.values(ACC.byId)) { delete b.rin[a.id]; delete b.dec[a.id]; delete b.blk[a.id]; }
     for (const h of Object.keys(a.toks)) byTok.delete(h);
     byFc.delete(a.fc); delete ACC.byId[a.id]; said.delete(a.id); save();
@@ -662,7 +674,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
       if (!a.blk[b.id] && Object.keys(a.blk).length >= BLOCK_MAX) return reply({err: 'You have blocked ' + BLOCK_MAX + ' people, the most there can be.'});
       const wasFr = !!a.fr[b.id];
       a.blk[b.id] = Date.now();
-      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id];
+      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; delete a.oi[b.id]; delete b.oi[a.id];
       delete a.rin[b.id]; delete a.dec[b.id]; delete b.rin[a.id]; delete b.dec[a.id];
       save(); loGone(a); loGone(b);
       if (wasFr) { tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id}); }
@@ -670,11 +682,13 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
       return reply({ok: 1, id: b.id, v: 1, name: b.name || ''});
     }
     if (m.op == 'rm') {
-      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; save(); loGone(a); loGone(b);
+      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; delete a.oi[b.id]; delete b.oi[a.id]; save(); loGone(a); loGone(b);
       tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id});
       return;
     }
-    if (m.op == 'mute') { if (m.v) a.mute[b.id] = 1; else delete a.mute[b.id]; save(); tell(a, {t: 'fr', from: 'server', op: 'up', f: entry(b, a)}); return; }
+    if (m.op == 'mute') {   // what they are told about this friend: v 0 everything, 1 nothing, 2 only invites (a page from before says 0 or 1)
+      delete a.mute[b.id]; delete a.oi[b.id]; if (m.v === 2) a.oi[b.id] = 1; else if (m.v) a.mute[b.id] = 1; save();
+      tell(a, {t: 'fr', from: 'server', op: 'up', f: entry(b, a)}); return; }
     // an invite into the game you are in: friends only, and only to a game with room
     if (m.op == 'inv') {
       if (!a.fr[b.id]) return reply({id: b.id, err: 'You can only invite friends.'});
@@ -774,6 +788,9 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     if (m.op == 'np') {   // which notifications: inv, req, play, on (0 off); ff: the family-friendly filter on their text
       const np = m.np && typeof m.np == 'object' ? m.np : {};
       for (const k of ['inv', 'req', 'play', 'on', 'ff']) if (k in np) a.np[k] = np[k] ? 1 : 0;
+      /* q: quiet hours. A page from before says nothing of them: they stay as they are */
+      const q = np.q && typeof np.q == 'object' ? np.q : null;
+      if (q) a.qh = {on: q.on ? 1 : 0, a: int(q.a, 0, 1439), b: int(q.b, 0, 1439), tz: zoneOk(q.tz) ? q.tz : '', of: Math.max(-900, Math.min(900, Math.round(+q.of) || 0))};
       save(); return reply({ok: 1, np: a.np});
     }
     if (m.op == 'sub') {   // this device's push subscription (endpoint and keys from PushManager.subscribe)
@@ -839,7 +856,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     if (!b || b !== a && b.blk[a.id]) return reply({err: 'This profile cannot be shown. The player may have left, or no longer be listed.', gone: 1, id: m.id, fc: m.fc});
     const pv = pvOf(b), own = b === a;
     const p = {id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
-      st: stFor(b), ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};
+      st: stFor(b), ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined, oi: a.oi[b.id] ? 1 : undefined};
     if (own || pv.made) p.made = b.made;
     if (own || pv.first) p.first = b.st.f || undefined;
     if (own || pv.nfr) p.nfr = Object.keys(b.fr).length;
@@ -921,7 +938,7 @@ export async function makeSocial({with: withOthers = () => false, DATA, send, lo
     ageOfId: id => ageOfAcc(ACC.byId[id]),
     accOf, byId: id => typeof id == 'string' && ACC.byId[id] || null, byFc: fc => ACC.byId[byFc.get(norm(fc, 6))] || null,
     socksOf: id => socks.get(id) || new Set(),
-    areFriends: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].fr[y]),
+    quietIn, areFriends: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].fr[y]),
     hasBlocked: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].blk[y]),
     blocked: (x, y) => !!(x && y && (ACC.byId[x] && ACC.byId[x].blk[y] || ACC.byId[y] && ACC.byId[y].blk[x])),
     save: () => save(),

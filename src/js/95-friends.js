@@ -226,7 +226,7 @@ function frStart() {
   setTimeout(linkRun, 300);
   frChanged();
 }
-function npSay() { Net.send('fr', {op: 'np', np: {inv: np('inv') ? 1 : 0, req: np('req') ? 1 : 0, play: np('play') ? 1 : 0, on: np('on') ? 1 : 0, ff: familyOn() ? 1 : 0}}) }
+function npSay() { Net.send('fr', {op: 'np', np: {inv: np('inv') ? 1 : 0, req: np('req') ? 1 : 0, play: np('play') ? 1 : 0, on: np('on') ? 1 : 0, ff: familyOn() ? 1 : 0, q: quietSay()}}) }
 /* what the server cannot see by itself: a night alone, and whether this page is showing */
 function hereSay(force) {
   const st = G.phase != 'menu' && G.setup && G.setup.solo ? 'solo' : '', vis = document.hidden ? 0 : 1;
@@ -367,7 +367,7 @@ function frUp(f) {
   if (!('lp' in f)) cur.lp = undefined; if (!('seen' in f)) cur.seen = undefined;   // what they stopped showing is not kept from before
   if (!PLAYING.includes(cur.st)) cur.code = cur.g = undefined;   // out of the game: its code goes too (no stale Join)
   const back = frSeenIn(cur);
-  if (old && !f.mute && Date.now() - FR.t0 > 4000) {
+  if (old && hearOf(cur) == 'all' && Date.now() - FR.t0 > 4000) {
     const was = old.st, now = cur.st, nm = cleanName(cur.name) || 'A friend';
     const went = (now == 'lobby' || now == 'night') && (!PLAYING.includes(was) || old.code != cur.code) && !back;
     /* "is online" only after a real while away: a reload or a dropped link (back in seconds) is not news */
@@ -406,7 +406,7 @@ function ncReq(r) {
   sfxNote();
 }
 /* a quiet knock for a card that wants an answer (the menus only; never over a night's sound) */
-function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'function' && AU.ctx && AU.ctx.state == 'running') accTestSound() } catch (e) {} }
+function sfxNote() { try { if (!quietNow() && G.phase == 'menu' && typeof accTestSound == 'function' && AU.ctx && AU.ctx.state == 'running') accTestSound() } catch (e) {} }
 Net.on.fr = m => {
   if (m.from != 'server') return;
   const op = m.op;
@@ -624,7 +624,7 @@ function frDraw() {
       }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + nm); mo.dataset.k = 'm' + f.id; acts.push(mo);
       const row = frRow(nm || 'No name', rowTxt(f), f.st, acts, f.st == 'off' ? 'off' : '', f);
-      if (f.mute) { const i = el('i', 'frmute'); i.innerHTML = svg('bell0'); i.title = 'Muted'; i.setAttribute('role', 'img'); i.setAttribute('aria-label', 'Muted'); row.querySelector('.frt b').append(i) }
+      if (hearOf(f) != 'all') { const i = el('i', 'frmute'), t = f.mute ? 'Muted' : 'Only invites'; i.innerHTML = svg(f.mute ? 'bell0' : 'mail'); i.title = t; i.setAttribute('role', 'img'); i.setAttribute('aria-label', t); row.querySelector('.frt b').append(i) }
       L.append(row);
     }
   }
@@ -656,7 +656,7 @@ function frMore(f) {
     joinable(f) && ['door', justLeft(f.code) ? 'Go back into their game' : 'Join their game', () => frJoin(f.code, f.name)],
     code && !invOut(f, code) && ['mail', 'Invite to your game', () => frInvite(f)],
     frCanMsg() && ['msg', 'Message', () => chpShow('dm', f.id)],
-    [f.mute ? 'bell' : 'bell0', f.mute ? 'Turn notifications on' : 'Mute notifications', () => { Net.send('fr', {op: 'mute', id: f.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again.' : 'No more notifications about ' + nm + '.') }],
+    [f.mute ? 'bell0' : 'bell', 'What you hear about them', () => hearAsk(f)],
     ['x', 'Remove friend', () => frRemove(f), 'bad']]);
 }
 function frRemove(f) {
@@ -825,7 +825,8 @@ function drawNotify(p) {
     togCtl('Someone wants to be friends', np('req'), v => sv('req', v), 'Accept or decline in one tap.'),
     togCtl('A friend starts playing', np('play'), v => sv('play', v), 'When a friend opens a lobby or goes into the woods. As a notification at most once every half hour for each friend.'),
     togCtl('A friend comes online', np('on'), v => sv('on', v), 'When a friend opens the game after a while away. As a notification at most once every three hours for each friend.'),
-    setNote((on ? '' : 'While notifications are off on this device, these show only while the game is open. ') + 'To hear less from one friend: Friends, then the dots next to their name, then Mute.'));
+    setNote((on ? '' : 'While notifications are off on this device, these show only while the game is open. ')+ 'What you hear about one friend is below.'));
+  drawQuiet(p); drawHears(p);
 }
 
 /* ---------- links: ?friend=CODE, ?signin=CODE, ?fr (the Friends panel), ?facc=ID (accept a request) ----------

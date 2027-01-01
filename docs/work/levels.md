@@ -47,7 +47,7 @@ The average of the points of somebody's games, with 10 ordinary games of 35 poin
 | old account: 50 nights, 30 lived, 5 as the monster | hunter | Camper | 33 | 67 % of 45 |
 
 ## What a win is (`nightWin`)
-- A person: alive at the end of a night that went well for the people. Escape and Objectives: out, or alive when the monster dies. Hunt: every
+- A person: alive at the end of a night that went well for the people. Escape: out, or alive when the monster dies. Objectives: everybody who did not leave, once all the pieces are together. Hunt: every
   hunter wins when it dies, also one who is down just then.
 - The monster: alive at the end, and nobody got away, the hunt ran out, or it got at least half of the people (its share, with two of them).
 - Leaving early is never a win. A night without a monster is played, but no game to win or lose.

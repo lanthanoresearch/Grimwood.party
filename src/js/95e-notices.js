@@ -40,7 +40,7 @@ function noteTaken() {
     if (e.checkVisibility && !e.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue;
     const t = document.elementsFromPoint(x, y).find(t => !t.closest('#nc,#achT,#toast')); if (t && t != e && !e.contains(t) && !t.contains(e)) continue;   // something lies over it (the news itself does not count: it is what moves)
     const head = e.closest('header,[role=tablist],.lhead'), act = e.matches('button,input,a');
-    R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') || e.closest('.chcomp') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
+    R.push([r.left, r.top, r.right, r.bottom, e.id == 'bGo' ? 300/* (Start: never, on a tall phone either) */ : head || e.matches('.big,.go,h1,h2') || e.closest('.chcomp') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
   }
   /* in a lobby it stands in the woods, clear of the list, the bar and the countdown (94j) */
   if (LOB_SC.on) for (const k of ['#lobby .lside', '#lbar', '#cd']) { const e = document.querySelector(k), r = e && e.getBoundingClientRect(); if (r && r.width > 4 && r.height > 4) R.push([r.left, r.top, r.right, r.bottom, 400]) }
@@ -59,6 +59,8 @@ function noteSpot(w, h) {
   } });
   return best;
 }
+/* where Start is, once it can be seen (a lobby fades in under a line that is already up) */
+const goAt = () => { const b = $('bGo'); return !b.offsetParent || b.checkVisibility && !b.checkVisibility({visibilityProperty: true, opacityProperty: true}) ? '' : round(b.getBoundingClientRect().top) };
 function notePlace() {
   const L = [$('nc'), $('achT'), $('toast')], here = noteMenus();
   if (here != NOTE.on) { NOTE.on = here; NOTE.key = ''; document.body.classList.toggle('notes', here); if (!here) for (const e of L) for (const k of ['left', 'top', 'right', 'bottom', 'width', 'maxWidth']) e.style[k] = '' }
@@ -69,7 +71,7 @@ function notePlace() {
   const S = L.filter(e => !e.hidden && e.offsetHeight > 4); if (!S.length) { NOTE.key = ''; return }
   const g = 8, hs = S.map(e => e.offsetHeight), h = hs.reduce((a, b) => a + b + g, -g), W = max(...S.map(e => e.offsetWidth));
   /* looked for again only when the pile or the screen under it changes: it does not wander while you read it */
-  const key = [W, h, innerWidth, ...seenY(), ...[...document.querySelectorAll('.scr,#set,#cust,#dlg,#chP,#mHome,#how')].map(e => +e.hidden), PROF.view, G.phase].join();
+  const key = [W, h, innerWidth, ...seenY(), ...[...document.querySelectorAll('.scr,#set,#cust,#dlg,#chP,#mHome,#how')].map(e => +e.hidden), goAt(), PROF.view, G.phase].join();
   const fresh = !NOTE.key; if (key != NOTE.key) { NOTE.key = key; NOTE.at = noteSpot(W, h) }
   /* the card under the pointer stays under it, whatever comes or goes around it */
   const hn = NC.list.find(n => n.hold && n.el.isConnected), H = NOTE.held;

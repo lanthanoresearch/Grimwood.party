@@ -60,10 +60,10 @@ const ok = (c, what, more) => { console.log((c ? '  ok    ' : '  FAIL  ') + what
   for (let i = 0; i < 4; i++) { belt(); seen.push((await hands()).k) }
   ok(seen.join() == 'flaregun,knife,decoy,flare', 'each press of Belt steps to the next thing: all of them, not just two (' + seen.join(', ') + ')');
   await set(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:3,hf:1}}`);
-  belt(); const h1 = await hands();
-  ok(h1.k == 'flaregun' && h1.ev.includes('flaregun'), 'pulling something off the belt announces what is in your hands (' + h1.ev.join(',') + ')');
-  belt(); belt(); const h2 = await hands();
-  ok(h2.k == 'decoy' && h2.ev.includes('decoy') && h2.ev.length >= 3, 'the announcement follows each belt item (' + h2.ev.join(',') + ')');
+  /* what the card says is read off what is carried (86f grabHave, grabPick) */
+  const said = []; for (let i = 0; i < 3; i++) { E('globalThis.__w=grabHave(G.me);0'); belt(); said.push(J('grabPick(__w,grabHave(G.me))')) }
+  ok(said[0] && said[0][0] == 'flaregun' && said[0][1] === '', 'pulling something off the belt shows what is in your hands', said);
+  ok(said.map(q => q && q[0]).join() == 'flaregun,knife,decoy' && (await hands()).k == 'decoy', 'it follows each thing off the belt', said);
 
   await set(`{tool:${mk('axe')},pk:{hf:2}}`);
   belt(); const f0 = await hands();

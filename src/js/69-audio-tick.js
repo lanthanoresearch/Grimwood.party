@@ -189,5 +189,6 @@ function audioTick(dt, S_) {
   else { AU.hushed = 0; auAmbience(dt, ear, S_.mons, S_); auMusic(dt, ear, fwd, S_) }
   auBody(dt, G.me, S_.dread, S.fp); auMonsterSelf(dt, G.me);
   if (S_.live) auCreature(dt, ear, S_.mons);
+  fenced('helicopter sound', heliSound, dt, ear);   // 63d
   auEmitEnd(); auMovers(dt); auFollows(dt); if (AU.tick % 64 == 0) { auSweep(); auRecMon() }
 }

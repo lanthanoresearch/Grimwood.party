@@ -33,10 +33,10 @@ const monMid = (m, y) => skinIs(m) ? 1.2 : y;
 /* ---------- the person ----------
    The creature seen as a person: what only people have is kept here (SKW_OWN), everything else is its own (where it is, how it
    stands, what it holds, what its arms are doing), so all that is written for people works on it as it is. */
-const SKW_OWN = new Set(['of', 'mon', 'mtype', 'ap', 'rig', 'life', 'maxLife', 'limb', 'wound', 'brk', 'cut', 'belt', 'sleeve', 'pk', 'lt', 'nvg', 'helm', 'hat', 'back', 'hip', 'wt', 'fh', 'ob', 'hold',
+const SKW_OWN = new Set(['of', 'mon', 'mtype', 'ap', 'rig', 'life', 'maxLife', 'limb', 'wound', 'brk', 'cut', 'belt', 'sleeve', 'pk', 'lt', 'nvg', 'helm', 'amr', 'hat', 'back', 'hip', 'wt', 'fh', 'ob', 'hold',
   'name', 'own', 'ai', 'human', 'dis', 'en', 'tired', 'seat', 'lad', 'offs', 'by', 'vic', 'kst', 'ask', 'brb', 'headless', 'torn', 'killer', 'lastMon', 'cold', 'warm', 'chr', 'brn', 'sore', '_hs', '_hsk', 'fat', 'dz', 'daze',
   'bt', 'rush', 'ank', 'willF', 'tag', 'tagAt', 'tagA', 'nt', 'tm', 'esc', 'sk', 'thr', 'skin', 'jaw', 'carry', 'lie', 'gy', 'go', 'gp', 'gf', 'gtr', 'show', 'man']);
-const SKW_BARE = () => ({mon: false, mtype: 0, limb: [1, 1, 1, 1], wound: [0, 0, 0, 0], brk: [0, 0, 0, 0], cut: [0, 0, 0, 0], belt: 0, sleeve: 0, pk: {}, lt: null, nvg: null, helm: null, back: null, hip: [], wt: null, fh: null,
+const SKW_BARE = () => ({mon: false, mtype: 0, limb: [1, 1, 1, 1], wound: [0, 0, 0, 0], brk: [0, 0, 0, 0], cut: [0, 0, 0, 0], belt: 0, sleeve: 0, pk: {}, lt: null, nvg: null, helm: null, amr: null, back: null, hip: [], wt: null, fh: null,
   hold: [null, null], name: '', own: null, ai: null, dis: 0, en: 100, tired: false, dz: 0, daze: 0, skin: 0});
 /* its looks without the quick legs or the bad footing that may go with them: it moves and hits as anybody does */
 const skinPlain = a => ({...a, sp: 2, str: 2, ey: 2, tg: 2, sta: 2, ft: 5});
@@ -147,7 +147,7 @@ function skinStep(m, I, dt) {
   if (!skinIs(m)) { m.charge = 0; const p0 = [...m.pos]; f(m, skinIdle(I), dt); return skinGrow(m, p0, dt) }
   if (typeof m.dis != 'number') { const l = m.dis; m.dis = 0; m.skD = l } const l = m.skD; m.dis = l; const p = skinSelf(m); p.dis = m.skd || 0; p.en = 60; p.tired = false;
   nsHunMove(p, skinBusy(m) ? skinIdle(I) : skinAsk(I), dt); m.skd = p.dis } }
-{ const f = nsCanPredict; nsCanPredict = e => f(e) && !(skinIs(e) && (e.ov || e.psh)) }
+{ const f = nsCanPredict; nsCanPredict = e => f(e) && !(skinIs(e) && e.ov) }
 /* how fast: a run is SKW.run whoever it looks like, a walk is anybody's; both slower while it changes or is hurt */
 function skinMul(e, run) {
   const m = e.of; if (!m) return skinHeld(e) ? SKW.slow : 1; if (skinBusy(m)) return SKW.slow;

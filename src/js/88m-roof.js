@@ -7,7 +7,9 @@ function roofOpen(r, u, w) { const W = wallOf(r); return !!(W && W.rf && W.rf.so
 function roofRect(t, n, t0, t1) { const s = n & 1 ? 1 : -1, b = ROOF_BAY[t][n - 200 >> 1]; return s > 0 ? [b[0], b[1], t0, t1] : [-b[1], -b[0], t0, t1] }
 /* everybody: open from now on */
 function roofDo(r, n, t0, t1, dx, dz, v, old) {
-  if (!ROOF_BAY[r.t][n - 200 >> 1]) return false; smashList(); const M = wallsOf(), key = wallKey(r); let W = M.get(key); if (!W) M.set(key, W = {r, holes: [], dm: {}, g: null}); if (W.holes.some(h => h.n == n && t0 < h.t1 && t1 > h.t0 && abs(t0 - h.t0) < .3)) return false;
+  /* (a place that is coming down gets no more holes: in the list they would stand after its fall, and whoever joins later has no such roof any more) */
+  { const W0 = wallOf(r); if (!ROOF_BAY[r.t] || !ROOF_BAY[r.t][n - 200 >> 1] || W0 && W0.fall) return false }
+  smashList(); const M = wallsOf(), key = wallKey(r); let W = M.get(key); if (!W) M.set(key, W = {r, holes: [], dm: {}, g: null}); if (W.holes.some(h => h.n == n && t0 < h.t1 && t1 > h.t0 && abs(t0 - h.t0) < .3)) return false;
   const q = roofRect(r.t, n, t0, t1), hole = {n, t0, t1, d: [dx, dz], v, lv: []}; (W.rf = W.rf || []).push(q); W.holes.push(hole); wallHeap(W, hole, (q[0] + q[1]) / 2, (t0 + t1) / 2, roofLine(HOUSE[r.t], (q[0] + q[1]) / 2), old); return true;
 }
 /* the picture: everything above the walls inside that piece of roof comes out, boards torn where its edge meets them */
@@ -33,7 +35,7 @@ function roofTear(W, hole) {
 function roofHost(dt) {
   if (!G.host || G.phase != 'play') return; for (const m of G.ents) {
     if (!m.mon || !monShown(m) || !alive(m)) continue; { const q = m.rfIn; if (q) { if (G.t > q.t || m.ground && G.t > q.t - .5) m.rfIn = null; else { const k = 1 - exp(-6 * dt); m.pos[0] += (q.x - m.pos[0]) * k; m.pos[2] += (q.z - m.pos[2]) * k } } } const r = m.state == 'tree' ? null : structAt(m.pos[0], m.pos[2]), B = r && ROOF_BAY[r.t] && HOUSE[r.t]; if (!B) { m.rfT = 0; m.rfV = 0; continue }
-    const [u, w] = toLoc(r, m.pos[0], m.pos[2]), y = m.pos[1] - r.h; if (!m.ground) { m.rfV = min(m.rfV || 0, m.vel[1]); continue } if (abs(y - roofLine(B, u) - .08) > .4 || abs(u) > B.w + .1 || abs(w) > B.l + .1 || roofOpen(r, u, w)) { m.rfT = 0; m.rfV = 0; continue }
+    const [u, w] = toLoc(r, m.pos[0], m.pos[2]), y = m.pos[1] - r.h; if (!m.ground) { m.rfV = min(m.rfV || 0, m.vel[1]); continue } if (abs(y - roofLine(B, u) - .08 + roofSag(r, u, w)) > .4 || abs(u) > B.w + .1 || abs(w) > B.l + .1 || roofOpen(r, u, w)) { m.rfT = 0; m.rfV = 0; continue }
     const hard = (m.rfV || 0) < -5.5; m.rfV = 0; m.rfT = (m.rfT || 0) + dt; const at = [m.pos[0], m.pos[1], m.pos[2]]; if (!(m.rfS > G.t)) { m.rfS = G.t + .55; emit('snd', {n: 'crackb', p: at, v: .8}) } if (!hard && m.rfT < 1.25) continue; m.rfT = 0; roofBreak(r, u, w, m);
   }
 }

@@ -82,7 +82,7 @@ function keptPack() {
     put('go', r2(e.gore || 0)); put('ns', r2(e.nos || 0)); put('cx', r2(e.chr || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('mt', e.mtype); put('sk', e.skin); if (skinIs(e) && e.form) o.dp = e.dis;/* a Skinwalker walks on as the person it was (53e) */ o.f = round(e.life); o.ml = e.maxLife; if (isShrike(e) && alive(e)) put('wa', wingOf(e).air ? 4 : wingOf(e).perch);/* in the air, or what it sits on (53g) */ if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
-    put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e) || wkOn(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('bn', e.bnd && e.bnd.some(v => v) && e.bnd); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
+    put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('ar', itWire(e.amr)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e) || wkOn(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('bn', e.bnd && e.bnd.some(v => v) && e.bnd); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
     /* a body that has no line in the results (someone who left and came back as somebody new, 94c-leave) */
     if (!rows.has(e.id)) o.x = {n: e.name, ap: e.ap};
     return o;
@@ -118,7 +118,7 @@ function keptBuild(R, K) {
     else {
       const p = R.P.find(p => p.id == o.i) || {n: o.x && o.x.n, ap: o.x && o.x.ap};
       e = mkHunter({id: o.i, ap: cleanAp(p.ap), name: p.n, pos: [...o.p], yaw: o.y}); e.lt = null;
-      Object.assign(e, {lt: o.lt || null, nvg: o.nv || null, helm: o.hm || null, back: o.bs || null, wt: o.wt || null, hip: o.hp || [], ...(o.pk ? {pk: {...o.pk}} : {}), belt: o.be || 0, sleeve: o.sv || 0, life: o.f || 0, crouch: !!o.c, prone: !!o.pn, seat: o.se || null, away: !!o.aw, how: o.hw});
+      Object.assign(e, {lt: o.lt || null, nvg: flareIn(o.nv) || null, helm: o.hm || null, amr: flareIn(o.ar) || null, back: o.bs || null, wt: o.wt || null, hip: o.hp || [], ...(o.pk ? {pk: {...o.pk}} : {}), belt: o.be || 0, sleeve: o.sv || 0, life: o.f || 0, crouch: !!o.c, prone: !!o.pn, seat: o.se || null, away: !!o.aw, how: o.hw});
       kitSoon(e.ap);
     }
     e.look = e.yaw; e.vel = [0, 0, 0]; e.tool = o.tl || null; e.state = o.s; e.end = {p: [...o.p], y: o.y};

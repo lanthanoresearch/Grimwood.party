@@ -96,7 +96,7 @@ function frGameCard(code, fresh, first) {
   if (!code) return;
   const id = 'pl' + code, shown = NC.list.find(n => n.id == id);
   first = shown && shown.first || first;   // the friend named first stays first while the card is up
-  const F = FR.fr.filter(f => f.code == code && PLAYING.includes(f.st) && !f.mute).sort((a, b) => (b.id == first) - (a.id == first));
+  const F = FR.fr.filter(f => f.code == code && PLAYING.includes(f.st) && hearOf(f) == 'all').sort((a, b) => (b.id == first) - (a.id == first));
   if (!F.length || gameIsMine(code) || !np('play')) { if (shown) ncDrop(id); return }
   if (!shown && (!fresh || Date.now() - (NOTNOW[code] || 0) < LEFT_QUIET)) return;
   /* the friend who went in first, then the rest */

@@ -6,17 +6,17 @@ import {nodeSim} from './lib-node-sim.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++ };
 const S = nodeSim({seed: 'PLACES', land: 1, monsters: 1, hunters: 3}), {ev, json} = S;
 /* a night of this mode in the same woods */
-const night = (mode, x = {}) => ev(`Object.assign(G.setup,${JSON.stringify({mode, goals: 0, cold: 0, ...x})});modeStart(G.setup);0`);
+const night = (mode, x = {}) => ev(`Object.assign(G.setup,${JSON.stringify({mode, goals: 0, cold: 0, pcs: 0, ...x})});modeStart(G.setup);0`);
 const L = (e = 'G.me') => json(`nightPlaces(${e})`), key = l => l.map(q => q.k + q.w + q.p.map(v => v.toFixed(1)) + q.done).join('|');
 /* a canvas that writes down what is drawn on it, to see what the sheet gets and where */
 ev(`globalThis.__sheet=(L)=>{const n=1536,c={canvas:{width:n,height:n},save(){},restore(){},beginPath(){},moveTo(x,y){__pt.push(x,y)},lineTo(x,y){__pt.push(x,y)},closePath(){},fill(){},stroke(){},arc(){},quadraticCurveTo(a,b,x,y){__pt.push(x,y)},bezierCurveTo(a,b,c,d,x,y){__pt.push(x,y)}};globalThis.__pt=[];MAPT.u=n/900;const O=mapJot(c,L);return O.map(m=>({k:m.q.k,w:m.q.w,done:m.q.done,x:m.x,y:m.y,r:m.r,at:m.at,wd:inkWide(m.q.w,MAP_H[m.q.k]*2)}))};0`);
-/* one Objectives night of every kind there is: radio, truck, signal fires, flares; and one with several jobs */
-const nights = []; { const had = new Set(); for (const goals of [0, 1, 3, 5, 7]) for (let i = 0, n = 0; i < 12 && n < 3; i++) { const x = {seed: 'N' + i, goals}; ev('REGL.forEach(r=>{r.cold=0});0'); night('obj', x); const s = json('G.mp.S.map(s=>s.k).join()'); if (!had.has(s)) { had.add(s); nights.push(x); n++ } } ok(had.size >= 7 && [...had].some(s => /fire/.test(s)), 'Objectives nights of ' + had.size + ' kinds: ' + [...had].join(' / ')) }
+/* Objectives as it is now (setup.pcs, 55f): two and ten of them; and one night of every kind a host from before has: radio, truck, signal fires, flares */
+const nights = []; { const had = new Set(); for (const goals of [0, 1, 3, 5, 7]) for (let i = 0, n = 0; i < 12 && n < 3; i++) { const x = {seed: 'N' + i, goals}; ev('REGL.forEach(r=>{r.cold=0});0'); night('obj', x); const s = json('G.mp.S.map(s=>s.k).join()'); if (!had.has(s)) { had.add(s); nights.push(x); n++ } } ok(had.size >= 7 && [...had].some(s => /fire/.test(s)), 'Objectives nights of ' + had.size + ' kinds: ' + [...had].join(' / ')); for (const goals of [2, 10]) nights.push({seed: 'P' + goals, goals, pcs: 1}) }
 for (const mode of ['classic', 'night', 'hunt', 'reach', 'obj', 'roam']) for (const x of mode == 'obj' ? nights : [{seed: 'A'}]) {
-  night(mode, x); const l = L(), P = json('G.mp.S.map(s=>({k:s.k,esc:s.esc,T:(s.T||[]).map(t=>t.p)}))'), t = l.filter(q => q.k == 'task' || q.k == 'out');
+  night(mode, x); const l = L(), P = json('G.mp.S.map(s=>({k:s.k,esc:s.esc,T:(s.T||[]).filter(t=>t.k!="piece").map(t=>t.p)}))'), t = l.filter(q => q.k == 'task' || q.k == 'out');
   const all = (mode == 'roam' ? P.slice(0, 1) : P).flatMap(s => s.T), miss = all.filter(p => !t.some(q => Math.hypot(q.p[0] - p[0], q.p[2] - p[2]) < 1.6)), name = mode + (mode == 'obj' ? ' ' + json('G.mp.S.map(s=>s.k)').join('+') : '');
   ok(!miss.length && l.filter(q => q.k == 'start').length == 1 && l.every(q => q.p.every(Number.isFinite) && q.w && q.n && !q.done), `${name}: all ${all.length} task places are on it (${l.map(q => q.w).join(', ')})`);
-  ok(!l.some(q => q.w == 'FIX' || q.w == 'SEARCH'), `${name}: each says what it is`);
+  ok(!l.some(q => q.w == 'FIX' || q.w == 'SEARCH' && !x.pcs), `${name}: each says what it is`);
   if (P.some(s => s.esc)) ok(l.some(q => q.k == 'out' && q.w == 'WAY OUT'), `${name}: the way out too`);
   ok(!l.some(q => 'has' in q) && !/"has"/.test(JSON.stringify(l)), `${name}: not which place holds it`);
   const D = json(`__sheet(nightPlaces(G.me))`), T = D.filter(m => m.k != 'fire'), box = m => [m.at[0], m.at[1], m.wd, 1];
@@ -42,7 +42,7 @@ night('obj', {seed: 'B'}); const sh = json(`(()=>{const e=H[1],o=[];e.lt=null;e.
 ok(!sh[0] && sh[1] > 1 && sh[2] == sh[1] && !sh[3] && sh[4] == sh[1], `mapShows: with a map in the hand, open or folded, and for whoever has it next; nothing without (${sh})`);
 /* winter: every campsite burns (55-modes modeStart) */
 night('night', {seed: 'A'}); { const n = L().filter(q => q.k == 'fire').length, w = json(`(()=>{const c=COLD.win;COLD.win=1;const n=nightPlaces(G.me).filter(q=>q.k=='fire').length;COLD.win=c;return n})()`), c = json(`REGL.filter(r=>r.t=='camp'&&r.S).length`); ok(n > 0 && w >= n && w <= c + json('PLIGHTS.filter(p=>p.fire).length'), `the fires that burn are on it (${n}; in winter ${w}, ${c} campsites)`) }
-/* Objectives as jobs in any order, with a drop zone (fix/missions): the list as it is made there */
-ev(`G.setup.mode='obj';const p=(x,z)=>[x,terrainH(x,z),z];G.mp={S:[{k:'jobs',need:3,Z:p(30,40),T:[{k:'job',j:'case',p:p(90,20),nm:'the barn'},{k:'job',j:'beacon',p:p(-80,60),nm:'the beacon'},{k:'job',j:'valve',p:p(10,-120),nm:'the valve'}]}],seed:'x'};G.md.st=0;G.md.d=[1];0`);
-{ const l = L(); ok(['CASE', 'BEACON', 'GAS VALVE', 'DROP ZONE'].every(w => l.some(q => q.w == w)) && l.find(q => q.w == 'CASE').done && !l.find(q => q.w == 'BEACON').done, 'missions in any order: cases, the beacon, the drop zone'); ok(json(`__sheet(nightPlaces(G.me)).filter(m=>m.k!='fire').every(m=>m.at)`), 'all with their words') }
+/* Objectives, any order: what is done is struck through; what somebody dropped is on no map */
+night('obj', {seed: 'P', goals: 5, pcs: 1}); ev(`for(const e of G.ents)e.ai=null;for(const i of [0,3])modeDo(H[1],{i,st:0});0`);
+{ const l = L().filter(q => q.k == 'task'); ok(l.length == 5 && l.filter(q => q.done).map(q => q.i).join() == '0,3', 'pieces in any order: the first and the fourth are struck through'); ev(`killH(H[1],'claw');pcStep(pcS());0`); ok(json('G.md.cs.filter(Boolean).length') == 2 && key(L().filter(q => q.k == 'task')) == key(l), '  where the pieces of somebody dead lie it does not show') }
 console.log(bad ? bad + ' failed' : 'what stands on the map: ok'); process.exit(bad ? 1 : 0);

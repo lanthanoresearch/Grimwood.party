@@ -69,3 +69,19 @@
   steps to where it can, or is left out (p.off). Mark 1 and none make the woods they always made (sums in test-places-ground).
 - The host marks with the highest every page there can make (dn), so 1 when one of them is older; a page that comes later and cannot make it waits.
 - Measured: scripts/qa-places-ground.mjs [seeds] [mark] (50 woods, half a minute). Pictures: scripts/shots-ground.mjs. Test: scripts/test-places-ground.mjs.
+
+## The same land at every amount (message 383): src/js/20g-same-land.js
+"The only difference when you turn up the density of objects would be like the man-made objects ... It doesn't really change the density of the
+forest in general or of the landscape."
+- Before: the amount of buildings also chose how many cliffs, ponds and rivers there were, and which kind of wood stood where. One seed at two
+  amounts was two different woods. Trees that were not the same as at Normal: Woodland 154% (None), 130% (Few), 149% (Many), 160% (A lot) of the
+  number there; Meadows 30, 28, 44 and 67%.
+- Now (opt.dens 3): the land is always made as at Normal, with its bridges, fallen trunks and boulders (landFirst). Then None leaves out all
+  places but the camps, Few about every second one, and Many and A lot add theirs (20c), off what was there first. What is not the same is where
+  something stands or a way to its door runs: about 2% of the trees at None, 3% at Few, 5% at Many, 8 to 11% at A lot. Rocks draw their
+  numbers one by one, so one that is left out moves no other.
+- Trees on every 100 m square, over all amounts: Deep Forest 214 to 229, Woodland 147 to 157, Mixed 108 to 116, Farmland 52 to 57 (in rows, hedges
+  and the woods between fields), Meadows 23 to 24 (open grass).
+- Things grow with it: places about 4 / 31 / 72 / 155 / 397, buildings 0 / 15 / 37 / 90 / 245, things to find 0 / 61 / 358 / 1230 / 4470.
+- Wrecks by the road grow with it too. A page from before cannot make these woods: with one in the lobby the host makes the older ones (dn).
+- Tests: scripts/test-same-land.mjs, test-density. Pictures of the same spots at two amounts: scripts/shots-same-land.mjs.

@@ -23,7 +23,7 @@ function gftGot(m) {
   for (const x of GFT.L) if (GFT.gone.has(x.g)) Net.send('fr', {op: 'lodone', g: x.g});   // (the line was down when I answered)
   GFT.L = GFT.L.filter(x => !GFT.gone.has(x.g));
   /* told once for each, on this device; a muted friend's only waits in the window */
-  const seen = store.get('gftseen', []), was = new Set(Array.isArray(seen) ? seen : []), nw = GFT.L.filter(x => !was.has(x.g) && !(frById(x.id) || {}).mute);
+  const seen = store.get('gftseen', []), was = new Set(Array.isArray(seen) ? seen : []), nw = GFT.L.filter(x => !was.has(x.g) && hearsAll(x.id));
   store.set('gftseen', GFT.L.map(x => x.g));
   if (LO_POP.open) ncDrop('gft');   // (the window shows it already)
   else if (nw.length == 1) ncCard({id: 'gft', k: 'gft', title: nw[0].name + ' from ' + nw[0].by, text: 'A loadout for you.', acts: [['Look', 'big', () => gftLook(nw[0].g)], ['Later', 'txt']], ttl: 12});

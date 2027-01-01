@@ -175,8 +175,8 @@ async function dmGot(m) {
     /* a hunter in a night: it comes in on the phone (96h), not as a card over the game */
     if (typeof phDm == 'function' && phDm(who)) { delete DM.typing[who]; chatChanged(); return }
     const f = frById(who), nm = cleanName(f && f.name) || 'A friend';
-    if (typeof ncCard == 'function') ncCard({id: 'dm' + who, k: 'msg', title: nm, text: chatNight() ? 'Sent you a message' : bad ? x : cleanText(x, 90), ttl: 8, acts: [['Reply', 'big', () => chpOpen('dm', who, true)]]});
-    if (typeof sfx == 'function' && AU.ctx) sfx('click', null, .3);
+    if (typeof ncCard == 'function' && hearsAll(who)) ncCard({id: 'dm' + who, k: 'msg', title: nm, text: chatNight() ? 'Sent you a message' : bad ? x : cleanText(x, 90), ttl: 8, acts: [['Reply', 'big', () => chpOpen('dm', who, true)]]});
+    if (typeof sfx == 'function' && AU.ctx && mayRing(who)) sfx('click', null, .3);
   }
   delete DM.typing[who];
   chatChanged();

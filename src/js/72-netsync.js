@@ -39,6 +39,7 @@ function nsWire(e) {
   const o = packEnt(e);
   /* copies: the rules change limbs, wounds and what is carried in place, and what was sent last (nsDiff) must not change with them */
   for (const k in o) if (o[k] && typeof o[k] == 'object') o[k] = Array.isArray(o[k]) ? o[k].slice() : {...o[k]};
+  if (o.ar && o.ar.a) o.ar.a = o.ar.a.slice();   // (the plates of a suit: 88q)
   if (o.v) o.v = o.v.map(r1);
   if (o.en != null) o.en = round(o.en);
   if (o.f != null) o.f = r1(o.f);
@@ -378,7 +379,7 @@ function nsCanPredict(e) {
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
     return true;
   }
-  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35) && !e.lad && !e.offs;
+  return (e.state == 'ok' || e.state == 'crawl') && !e.hng && !heliUp(e) && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35) && !e.lad && !e.offs;
 }
 function nsOwn(me, I, dt) {
   const w = NSY.W.get(me.id), P = NSY.pr; if (I) me.at = I.at || null;

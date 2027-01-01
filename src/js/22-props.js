@@ -239,7 +239,7 @@ const PT = {
   lampdead: { mesh: () => lamppostMesh(0), r: 1, clear: 1.4, col: [{ c: [0, 0], r: .14, top: 4.6 }], far: 1 },
   fire:     { mesh: () => fireMesh(1), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI], [.45, .44, 1.6, PI]], fire: [0, .05, 0] },
   fireCold: { mesh: () => fireMesh(0), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI]] },
-  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
+  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1, .35, CARUN], [0, -.33, .64, .78, 1.4, 1, .35, CARUN], [1.13, .60, .2, .1, .95, 0, 0, CARUN], [1.5, .43, .2, .1, .95, 0, 0, CARUN], ...CAR_WHEELS.map(([x, z, X, Z]) => [x, z, X, Z, .7, 0])] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
   outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
   stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], ladder: LADDER_STAND, far: 1 },
@@ -290,7 +290,8 @@ const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * 
 
 function buildProps(R, land, sites) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
-  const taken = [];          /* circles already used by something */
+  const same = XS.on && XS.v > 2, taken = same ? FIRSTL.taken.slice() : [];          /* circles already used by something */
+  if (same) ROCKC = FIRSTL.rocks;   /* (the land was there first: 20g) */
   /* (the cheap questions first: with places everywhere, 20c, this is asked thousands of times) */
   const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && !(XS.on && xsPath(x, z, r)) &&
     taken.every(t => { const R = t[2] + r, a = t[0] - x, b = t[1] - z; return a > R || a < -R || b > R || b < -R || hypot(a, b) > R }) &&
@@ -339,7 +340,7 @@ function buildProps(R, land, sites) {
         put(R() < .12 ? 'fenceB' : 'fence', x, z, q[2] + PI / 2 + (R() - .5) * .06);
       }
     }
-    for (let k = 0, n = 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
+    for (let k = 0, n = same ? round((3 + R() * 3) * [.5, .7, 1, 1.6, 2.4][XS.lv]) : 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
       const q = along(P, 60 + R() * (Lr - 120)); if (!q) continue;
       const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6)), old = !flip && R() < .4;   /* an old pickup now and then (22e) */
       const [x, z] = side(q, sd);
@@ -414,6 +415,7 @@ function buildProps(R, land, sites) {
     }
   }
   /* bridges, each fitted to its own gap: 22b-spans */
+  if (!same) {
   spansBuild(R, sites, taken);
   /* rock outcrops: clusters of big boulders (chunks add the rocks) */
   for (let k = 0; k < 16; k++) {
@@ -426,6 +428,7 @@ function buildProps(R, land, sites) {
       const t = (R() - .5) * 2 * C.hs * .85, a = C.a + t, rr = C.R + C.up * (4 + R() * 6);
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
+  }
   }
   /* old crates, a long walk from the start (40b) */
   gunCrates(R, spot, sites, free, slope);
@@ -484,7 +487,7 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z), Y = propY(P, u, w);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = 'metal' } } continue }
+    if (P.k == 'car') { if (lowOf() < 1 && y < Y + .6) continue;   /* (lying under it: 88u) */ const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = 'metal' } } continue }
     if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h && !lieOver(P.y + c, h)) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of carCol(P)) {
       if (!Array.isArray(q) || !q[5]) continue;
@@ -501,13 +504,14 @@ function propSurf(x, z, y, h) {
    the AI took the end of a footbridge for a wall and walked round in circles beside it) */
 function propHit(p, rad, feet, thru) {
   for (const P of propsAt(p[0], p[2])) {
+    if (sweep.car && VEH[P.k]) continue;
     if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */
     const T = PT[P.k], [u, w] = pL(P, p[0], p[2]), Y = propY(P, u, w), y = p[1] - Y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad, carG(P)) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     if (T.hf && T.hf(u, w, y, rad, feet == null ? null : feet - P.y, P)) return true;
     for (const q of carCol(P)) {
-      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && Y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
+      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && Y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && feet == null /* (nobody walks under it) */ && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }

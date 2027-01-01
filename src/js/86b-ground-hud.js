@@ -11,7 +11,7 @@ function groundHudEls() {
   p.innerHTML = '<b></b><span></span><i><u></u></i>';
   $('hud').append(p); GH.el = p;
   /* the touch button: pressing it is the jump/get-up input, held for as long as the finger stays */
-  const b = document.createElement('button'); b.id = 'gup'; b.className = 'gup'; b.hidden = true; b.textContent = 'Get up';
+  const b = document.createElement('button'); b.id = 'gup'; b.className = 'gup'; b.hidden = true; b.innerHTML = '<span>Get up</span>' + svg('stand');
   b.setAttribute('aria-label', 'Get up');
   /* (also when the button goes while the finger is still on it, or the jump stayed held: 322) */
   const up = ev => { if (ev) ev.stopPropagation(); if (b._pid == null || ev && ev.pointerId != b._pid) return; b._pid = null; IN.d.jump = 0; b.classList.remove('on') }; b._off = up;

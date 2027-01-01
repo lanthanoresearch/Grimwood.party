@@ -19,6 +19,7 @@ const JOBS = [
   {id: 'sheet', of: 'use', own: 'oMap', r: 'h', s: 'Open a map', n: 'Open the map you hold, and fold it again', w: 'With a map of the area in your hands.'},
   {id: 'punch', of: 'use', own: 'oPunch', r: 'h', s: 'Punch', n: 'Punch, or jab with your torch or flashlight', w: 'With nothing else in your hands.'},
   {id: 'hlight', of: 'use', own: 'light', r: 'h', s: 'Light (hold)', n: 'Held down with only a light: flashlight on or off, torch out', w: 'Light does this at once.'},
+  {id: 'chop', of: 'use', fix: 1, r: 'h', s: 'Cut down a tree', n: 'Cut down a tree with an axe', w: 'Stand before the trunk and keep swinging: half a minute or more, less with every friend who helps. It falls away from you. A machete only does for a thin one.'},
   {id: 'claw', of: 'use', own: 'oClaw', r: 'm', need: 1, s: 'Claws', n: 'Strike with your claws', w: 'Again for a combo, hold to smash, at a gallop a barge, a stomp on someone on the ground.'},
   {id: 'club', of: 'use', own: 'oClub', r: 'm', s: 'Club', n: 'Club with what you hold', w: 'With anything in your fist.'},
   {id: 'slam', of: 'use', own: 'oSlam', r: 'm', s: 'Slam', n: 'Slam down who you hold', w: 'With someone in your hands.'},
@@ -43,11 +44,10 @@ const JOBS = [
   {id: 'give', of: 'act', fix: 1, r: 'h', s: 'Hand it over', n: 'Give a teammate what they ask you for', w: 'Only while they ask.'},
   {id: 'task', of: 'act', fix: 1, r: 'h', s: 'The night\'s jobs', n: 'Do what the night asks for', w: 'In the ways to play that have things to do.'},
   {id: 'branch', of: 'act', own: 'oBranch', r: 'h', s: 'Break a branch', n: 'Break a branch off a tree', w: 'When nothing else is near.'},
-  {id: 'over', of: 'act', own: 'oOver', r: 'h', s: 'Climb over', n: 'Climb over a fence', w: 'Running into one takes you over it too.'},
+  {id: 'over', of: 'act', own: 'oOver', r: 'h', s: 'Climb over', n: 'Climb over a fence or onto a car', w: 'Running into a fence takes you over it too.'},
   {id: 'sit', of: 'act', own: 'oSit', r: 'h', s: 'Sit down', n: 'Sit down by a fire or on a bench', w: 'When nothing else is near.'},
   {id: 'tent', of: 'act', own: 'oTent', r: 'h', s: 'Put up a tent', n: 'Put a fallen tent back up', w: 'Hold it beside one.'},
   {id: 'decoy', of: 'act', own: 'oDecoy', r: 'h', s: 'Set up a decoy', n: 'Set up a heat decoy', w: 'Hold it with one off your belt in your hands, or beside one that is half done.'},
-  {id: 'push', of: 'act', own: 'oPush', r: 'a', s: 'Push a dead tree', n: 'Push a dead tree over', w: 'Hold it with both hands on the trunk.'},
   {id: 'self', of: 'act', own: 'bind', r: 'h', need: 1, s: 'Tie your wound (hold)', n: 'Held with nothing near: tie off your own wound', w: 'Tie off your wound does this at once.'},
   {id: 'tapdrop', of: 'act', own: 'drop', r: 'a', dev: ['pad'], s: 'Put it down (tap)', n: 'Tapped with nothing near: put down what you hold', w: 'Drop does this at once.'},
   /* Jump */
@@ -74,7 +74,7 @@ const JOBS = [
   {id: 'back', of: 'sback', fix: 1, r: 'h', s: 'Swap', n: 'Swap what you hold with what is on your back', w: 'With empty hands it comes into them; with nothing on your back, what you hold goes there.'},
   /* Goggles and helmet */
   {id: 'nvg', of: 'head', fix: 1, r: 'h', s: 'Take off goggles', n: 'Take off night goggles', w: 'Switching them on and off has a control of its own.'},
-  {id: 'helm', of: 'head', own: 'oHelm', r: 'h', s: 'Take off a helmet', n: 'Take off a helmet', w: 'Once the goggles are off.'},
+  {id: 'helm', of: 'head', own: 'oHelm', r: 'h', s: 'Take off a helmet', n: 'Take off a helmet, then body armour', w: 'Once the goggles are off. With empty hands Drop takes armour off too.'},
 ];
 const JOB = Object.fromEntries(JOBS.map(j => [j.id, j]));
 /* the actions made for jobs that had none: only there, and only listed, once you ask for one */
@@ -99,7 +99,7 @@ const jobLbl = id => bindLbl(jobAct(id));
 const JBIT = {help: 1, flame: 2, take: 4, ask: 8, team: 16, sit: 32, branch: 64, climb: 128, finish: 256, tent: 512, sling: 1024, task: 2048, push: 4096, tag: 8192, over: 16384, decoy: 32768, mkfire: 65536}, JALL = 131071;
 const jOk = (e, id) => e.jm == null || !!(e.jm & JBIT[id]);
 /* which job something interact() offers is */
-const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', setup: 'decoy', mkfire: 'mkfire', feed: 'mkfire', sling: 'sling', mode: 'task', ladder: 'climb'};
+const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', setup: 'decoy', mkfire: 'mkfire', feed: 'mkfire', sling: 'sling', mode: 'task', ladder: 'climb'};
 /* what the Pick up controls held down now may do together (IN.jd: 'act' and the jobs' own controls) */
 function jobMask(d = IN.jd) {
   if (!d || !d.size) return JALL;

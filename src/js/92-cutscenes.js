@@ -13,7 +13,8 @@ function stageCam(dt) {
   return resStage(dt);
 }
 /* lights (and mist) the stages add to the scene */
-function stageLights(LC, parts) {
+function stageLights(LC, parts, props, dt) {
+  if (props) { finCar(props, LC, parts, dt); finFill(LC) }   // 92a
   if (G.phase == 'menu') menuLights(LC);
   else if (G.phase == 'res') { endMist(parts); endFill(LC) }
   else if (G.phase == 'rise') riseMist(parts);
@@ -73,11 +74,27 @@ function startRise() {
   RS.hist = false; keptStart();   // the night stays as it is now (92c)
   if (typeof acctStat == 'function') fenced('account totals', acctStat, R);   // the account's totals (95-friends); never stops the sunrise
   if (typeof lvCred == 'function') fenced('totals of those who left', lvCred, R);   // ...and those of anyone who left part way (94c-leave)
+  const W = lightWho(), L = lightSet(W.subj, W.mon);
+  Object.assign(RISE, {...L, t: 0, ft: 0, hold: 0, live: W.live, shown: 0, T: finLen(R), film: null, shot: -1, car: null, fill: null});
+  /* what ended it, in a scene of its own (92a); the plain sunrise when there is none */
+  RISE.film = fenced('ending', finPlan, R) || null;
+  if (RISE.film) RISE.C = RISE.film[0].foc && RISE.film[0].foc.pos ? [...RISE.film[0].foc.pos] : L.C;
+  for (const e of G.ents) if (!e.mon) { e.anim = null; e.use = null; e.act = null }
+  allStill();
+  G.phase = 'rise'; G.ct = 0;
+  show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
+  /* the pause screen goes with the night (online it ended while you were in it): so does the pause, and the sound that
+     stopped when you went away and came back (97-life) comes back for the sunrise, as Resume would have */
+  paused = false; if (!LIFE.away) lifeUnmute();
+  capShow('', '');
+}
+/* who the plain sunrise is about: the living round you, or the biggest group of them; else (or when it got away) the monster. only: the living alone */
+function lightWho(only) {
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
   /* (the hunt is over and it is still alive: it is the one who got away, owner message 240) */
-  const off = R.w == 'time' && monsters().find(alive);
+  const off = !only && (G.R || {}).w == 'time' && monsters().find(alive);
   if (live.length && !off) {
     const me = G.me && live.includes(G.me) ? G.me : null;
     let best = me || live[0], bn = 0;
@@ -87,7 +104,11 @@ function startRise() {
     mon = off || monsters().find(alive) || monsters()[0];
     if (mon) subj = [mon];
   }
-  if (!subj.length) subj = [G.ents[0]];
+  if (!subj.length && !only) subj = [G.ents[0]];
+  return {subj, mon, live: live.length};
+}
+/* the plain sunrise for these people (or this monster): where the camera is, and which way the monster goes */
+function lightSet(subj, mon) {
   const C = subj.reduce((a, e) => add(a, mul((orbLip(e) || {a: e.pos}).a/* (gone over the edge: where they stood) */, 1 / subj.length)), [0, 0, 0]);
   /* camera on the side away from the sunrise, looking toward it through the trees; the clearest of a few angles */
   const sun = [1, 0, .25], base = atan2(-sun[0], -sun[2]), rad = mon ? 9 : 6.5 + subj.length * .5;
@@ -107,32 +128,13 @@ function startRise() {
       if (v > gs) { gs = v; go = f }
     }
   }
-  Object.assign(RISE, {t: 0, ft: 0, hold: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
-  for (const e of subj) if (!e.mon) { e.anim = null; e.use = null; e.act = null }
-  allStill();
-  G.phase = 'rise'; G.ct = 0;
-  show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
-  /* the pause screen goes with the night (online it ended while you were in it): so does the pause, and the sound that
-     stopped when you went away and came back (97-life) comes back for the sunrise, as Resume would have */
-  paused = false; if (!LIFE.away) lifeUnmute();
-  capShow('', '');
+  return {subj, C, cam0: best, mon, go};
 }
 /* in the films nobody is moved by the night's own rules: whoever was on the way somewhere stands still, all of them, not only
    those the camera is on; else their legs go on running where they stand (owner message 275) */
 function allStill(but) { for (const e of G.ents) if (e !== but && e.state != 'dead') { e.vel = [0, 0, 0]; e.aim = 0; e.run = 0 } }
-function riseCam(dt) {
-  allStill(RISE.mon);
-  /* (it takes as long on every phone: the frame loop counts no frame as more than .05 s, and a slow phone came to the results when
-     they were nearly over) */
-  const s = RISE, n = performance.now(), real = s.ft ? min(1, (n - s.ft) / 1000) : 0; s.ft = n; s.t += running && dt >= .05 ? max(dt, real) : dt; const t = s.t;
-  if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
-  fenced('birds', endBirds, t > 5 ? dt : 0);
-  /* the sky warms and the sun climbs out of the trees */
-  const u = smooth(0, 9, t);
-  setEnv(lerp(.97, .18, u), lerp(HZ - .07, HZ + .09, smooth(1, 11, t)), true);
-  env.fd *= lerp(1.6, .55, smooth(2, 10, t));          // the mist burns off
-  env.ex *= lerp(1, 1.12, u);
-  wxMorningEnv();                                       // after rain, fog or a closed sky (31b)
+/* one frame of the plain sunrise at t of T seconds, on what s says (lightSet) */
+function lightCam(s, dt, t, T) {
   /* the people stand and look toward the light; the monster turns away from it and goes */
   for (const e of s.subj) {
     if (e.mon) {
@@ -150,19 +152,36 @@ function riseCam(dt) {
   const C = add(s.C, [0, 1.15, 0]);
   const c0 = s.cam0 || add(C, [-6, .4, 0]);
   const dir = norm(sub(c0, C)), side = norm(cross(dir, [0, 1, 0]));
-  const k = smooth(0, RISEL, t);
+  const k = smooth(0, T, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .45);
   /* and nobody stands in the camera, whoever they are */
   for (const e of G.ents) { if (!e.pos || e.out) continue; const r = e.mon ? 2.6 : .8, x = cam[0] - e.pos[0], z = cam[2] - e.pos[2], d = hypot(x, z); if (d < r && abs(cam[1] - e.pos[1]) < (e.mon ? 4 : 2.2)) { const q = d > .01 ? 1 / d : 0; cam[0] = e.pos[0] + (q ? x * q : dir[0]) * r; cam[2] = e.pos[2] + (q ? z * q : dir[2]) * r; cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45) } }
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
-  const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
-  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
-  if (t > RISEL - 1.6) capHide();
-  skipBtn(t < RISEL - 1, () => { s.t = max(s.t, RISEL - 1) });
-  if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false); return endStage(dt) }
-  return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
+  return {cam, D, fov: lerp(.5, .42, k)};
+}
+function riseCam(dt) {
+  if (!RISE.film) allStill(RISE.mon);
+  /* (it takes as long on every phone: the frame loop counts no frame as more than .05 s, and a slow phone came to the results when
+     they were nearly over) */
+  const s = RISE, T = s.T || RISEL, n = performance.now(), real = s.ft ? min(1, (n - s.ft) / 1000) : 0; s.ft = n; s.t += running && dt >= .05 ? max(dt, real) : dt; const t = s.t;
+  if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
+  fenced('birds', endBirds, t > 5 ? dt : 0);
+  /* the sky warms and the sun climbs out of the trees */
+  const u = smooth(0, 9, t);
+  setEnv(lerp(.97, .18, u), lerp(HZ - .07, HZ + .09, smooth(1, 11, t)), true);
+  env.fd *= lerp(1.6, .55, smooth(2, 10, t));          // the mist burns off
+  env.ex *= lerp(1, 1.12, u);
+  wxMorningEnv();                                       // after rain, fog or a closed sky (31b)
+  let v = fenced('ending', finFilm, dt, t); if (!v && s.film) finOver();   // (it failed: the plain one from here on)
+  v = v || {...lightCam(s, dt, t, T), foc: s.subj[0]}; const {cam, D} = v; if (v.air) env.fd *= .8;
+  const fade = smooth(0, 1.6, t) * smooth(T, T - 1.2, t) * (v.cut ?? 1);
+  if (t > min(3.5, T * .3) && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
+  if (t > T - 1.6) capHide();
+  skipBtn(t < T - 1, () => { s.t = max(s.t, T - 1) });
+  if (t >= T) { capHide(); skipBtn(false); finOver(); resScene(G.R, false); return endStage(dt) }
+  return {cam, D, fov: v.fov, foc: v.foc, fade};
 }
 /* the results' words; with more than one monster they speak of them all */
 const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((m => { const b = !m.length || m.some(x => x.g == null || x.g > .1); return m.length > 1 ? b ? 'The monsters bled out' : 'The monsters are dead' : b ? 'It bled out' : 'It is dead' })(R.M || [])) : 'Dawn');
@@ -188,7 +207,7 @@ function capHide() { $('cap').classList.remove('on') }
 let skipFn = null;
 function skipBtn(on, fn) { const b = $('bSkip'); if (on) { skipFn = fn; if (b.hidden) b.hidden = false } else if (!b.hidden) { b.hidden = true; skipFn = null } }
 $('bSkip').onclick = () => { if (skipFn) skipFn(); $('bSkip').hidden = true };
-addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape' || e.code == 'Space' || e.code == 'Enter') && (G.phase == 'rise' || G.phase == 'cut')) { e.preventDefault(); $('bSkip').click() } });
+addEventListener('keydown', e => { if (!e.repeat && !$('bSkip').hidden && (e.code == 'Escape' || e.code == 'Space' || e.code == 'Enter') && (G.phase == 'rise' || G.phase == 'cut' || heliOwn())) { e.preventDefault(); $('bSkip').click() } });
 
 /* ---------- results ---------- */
 const RS = {R: null, f: -1, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => fmtDist(v);

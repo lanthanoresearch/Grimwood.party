@@ -140,7 +140,7 @@ function orbFlight(dt) {
    The same camera, on whoever is watched. The mouse, a drag, the right stick turn it (they move IN.yaw and IN.pitch as in
    play: 86 look); wheel, pinch and triggers zoom; a click, Right or D, the right edge or the right bumper is the next
    one, a right click, Left or A, the left edge or the left bumper the one before. */
-const watching = () => !!(G.phase == 'play' && G.me && !alive(G.me) && !G.winner && (G.me.out || (G.me.deadT || 0) > 1.2));
+const watching = () => !!(G.phase == 'play' && G.me && (!alive(G.me) || rideLeft()) && !G.winner && (G.me.out || rideLeft() || (G.me.deadT || 0) > 1.2));
 function specCam(e, dt) {
   /* falling off the edge of the world, or gone over it: that view is its own (21c). Whoever is next is a blink away */
   if (rimOver(e.pos, e.ground || e.state == 'dead' ? 1.5 : .3)) { const v = camFor(e, dt); Object.assign(OC, {on: 1, who: e.id, aim: [...e.pos], fly: null, y: IN.yaw, p: clamp(IN.pitch, ORB_DN, ORB_UP), hold: 0}); return v }

@@ -63,7 +63,7 @@ export async function prepare(g) {
    flare:(h)=>{h.pk.hf=2;DG.tap='hk'},
    goggles:(h)=>{h.nvg=it('nvg',{up:1});DG.tap='q'},
    branch:(h)=>{let b=null,q=null;for(let i=0;i<400&&!b;i++){const a=i*2.4,r=20+i*.4,p=[cos(a)*r,0,sin(a)*r];p[1]=terrainH(p[0],p[2]);if(waterAt(p[0],p[2])!=null)continue;h.pos=[...p];b=branchFor(h)}if(b)h.yaw=h.look=atan2(b.pos[0]-h.pos[0],b.pos[2]-h.pos[2])},
-   sit:(h)=>{for(const r of REGL){for(let a=0;a<12;a++)for(const d of[1.5,2.5,3.5]){const p=[r.x+sin(a)*d,r.h,r.z+cos(a)*d],s=seatNear(p,1.3);if(s){h.pos=[...p];h.yaw=h.look=atan2(s[0]-p[0],s[2]-p[2]);return}}}},
+   sit:(h)=>{for(const r of REGL){if(!r.S)continue;/* (only a place has a height) */for(let a=0;a<12;a++)for(const d of[1.5,2.5,3.5]){const p=[r.x+sin(a)*d,r.h,r.z+cos(a)*d],s=seatNear(p,1.3);if(s){h.pos=[...p];h.yaw=h.look=atan2(s[0]-p[0],s[2]-p[2]);return}}}},
    throw:(h)=>{h.tool=it('rock',{vr:7});DG.tap='thr'},
   };
   globalThis.askHand0=(a,b)=>{const mid=[(a.pos[0]+b.pos[0])/2,a.pos[1]+1.12,(a.pos[2]+b.pos[2])/2];b.ask=null;refreshHold(a);refreshHold(b);DG.gv=()=>{a.act={k:'give',t:0,len:.9,p:mid,w:handOfSlot(a,'lt'),sl:'lt',to:b.id};b.act={k:'recv',t:0,len:.9,p:mid,w:okL(b,0)?0:1}}};

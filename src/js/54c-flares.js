@@ -192,8 +192,8 @@ function flareLies(it, dt) { if (it.k == 'flare' && it.lit) { it.fuel -= dt; if 
 /* ---------- the wire ----------
    A page from before the flares gets things it knows: a hand flare as a torch, a flare shell as shotgun shells, each with a
    mark by which a page of today turns it back (70-net itWire, putItem). */
-function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } else if (o.k == 'walkie') { o.k = 'tq'; o.wk = 1 } return o }
-function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } else if (v && v.wk && v.k == 'tq') { v.k = 'walkie'; delete v.wk } return v }
+function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } else if (o.k == 'walkie') { o.k = 'tq'; o.wk = 1 } else if (o.k == 'armor') { o.k = 'helm'; o.am = 1 } else if (o.k == 'duo') { o.k = 'nvg'; o.du = 1 } /* (39q) */ return o }
+function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } else if (v && v.wk && v.k == 'tq') { v.k = 'walkie'; delete v.wk } else if (v && v.am && v.k == 'helm') { v.k = 'armor'; delete v.am } else if (v && v.du && v.k == 'nvg') { v.k = 'duo'; delete v.du } return v }
 const flarePack = () => skyFlares().map(f => [f.u, f.id, f.t, f.w, f.end, f.S]);
 function flareUnpack(L) { skyFlares().length = 0; if (Array.isArray(L)) for (const a of L) if (Array.isArray(a) && Array.isArray(a[5]) && a[5].length) skyFlares().push({u: a[0], id: a[1], t: a[2], w: a[3] || [0, 0], end: a[4] || 0, S: a[5], nb: 5, roof: 0}) }
 /* the events: one shot, one turning somewhere, one struck (85 fxHook). Your own come at once, a moment before the clock of
@@ -341,15 +341,15 @@ function flareMeshes() {
   const h = [[0, .022, -.026], [0, -.012, -.039], [0, -.046, -.053], [0, -.076, -.067], [0, -.090, -.074]]; g.tube(h, [.0140, .0148, .0152, .0150, .0128], 12, OR, {ur: 1, cap: OR});
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) box(g, [s * .0142, -.020 - i * .0115, -.0425 - i * .0050], [.0016, .0030, .0085], rotYXZ(0, .40, 0), D);
   g.tube([[0, -.088, -.0735], [0, -.097, -.078]], [.0062, .0046], 8, M, {ur: 1, cap: M});                        /* the ring for a lanyard */
-  const f = new Mesh(); f.tube([[0, 0, -.115], [0, 0, .098]], [.0145, .0145], 14, RD, {ur: 1, cap: RD}); f.tube([[0, 0, -.030], [0, 0, .030]], [.0149, .0149], 14, 25, {ur: 1});
-  f.tube([[0, 0, -.146], [0, 0, -.140], [0, 0, -.112]], [.0150, .0164, .0164], 14, D, {ur: 1, cap: D}); f.tube([[0, 0, .098], [0, 0, .110]], [.0120, .0098], 12, D, {ur: 1, cap: 25});
+  const f = new Mesh(); f.tube([[0, 0, -.115], [0, 0, .098]], [.0145, .0145], 14, RD, {ur: 1, cap: RD}); f.tube([[0, 0, -.030], [0, 0, .030]], [.0149, .0149], 14, 29, {ur: 1});
+  f.tube([[0, 0, -.146], [0, 0, -.140], [0, 0, -.112]], [.0150, .0164, .0164], 14, D, {ur: 1, cap: D}); f.tube([[0, 0, .098], [0, 0, .110]], [.0120, .0098], 12, D, {ur: 1, cap: 29});
   /* two shells side by side: brass ends, orange cases */
-  const s = new Mesh(); for (const x of [-1, 1]) { s.tube([[x * .017, .0145, -.030], [x * .017, .0145, .026]], [.0142, .0142], 12, OR, {ur: 1, cap: 25}); s.tube([[x * .017, .0145, -.038], [x * .017, .0145, -.034], [x * .017, .0145, -.026]], [.0160, .0160, .0148], 12, M, {ur: 1, cap: M}) }
+  const s = new Mesh(); for (const x of [-1, 1]) { s.tube([[x * .017, .0145, -.030], [x * .017, .0145, .026]], [.0142, .0142], 12, OR, {ur: 1, cap: 29}); s.tube([[x * .017, .0145, -.038], [x * .017, .0145, -.034], [x * .017, .0145, -.026]], [.0160, .0160, .0148], 12, M, {ur: 1, cap: M}) }
   /* Its shells ride in three loops on the left of the barrel, where whoever holds it sees them: that is the only place that
      says how many shots are left (owner message 238: nothing on the screen for people). fgs1..3: so many are left */
   const at = i => { const a = [.98, .16, -.66][i]; return [.0315 * cos(a), .040 + .0315 * sin(a)] }, S = {};
   for (let i = 0; i < 3; i++) { const [x, y] = at(i); g.tube([[x, y, .086], [x, y, .102]], [.0112, .0112], 10, 21, {ur: 1}); g.tube([[x, y, .086], [x, y, .102]], [.0100, .0100], 10, 21, {ur: 1}) }
-  for (let n = 1; n <= 3; n++) { const c = new Mesh(); for (let i = 0; i < n; i++) { const [x, y] = at(i); c.tube([[x, y, .070], [x, y, .128]], [.0098, .0098], 12, RD, {ur: 1, cap: 25}); c.tube([[x, y, .0615], [x, y, .0645], [x, y, .0715]], [.0110, .0110, .0101], 12, 24, {ur: 1, cap: 24}) } S['fgs' + n] = c.build() }
+  for (let n = 1; n <= 3; n++) { const c = new Mesh(); for (let i = 0; i < n; i++) { const [x, y] = at(i); c.tube([[x, y, .070], [x, y, .128]], [.0098, .0098], 12, RD, {ur: 1, cap: 29}); c.tube([[x, y, .0615], [x, y, .0645], [x, y, .0715]], [.0110, .0110, .0101], 12, 24, {ur: 1, cap: 24}) } S['fgs' + n] = c.build() }
   /* the holster at the hip: a dark sleeve round the barrel, a strap to the belt */
   const o = new Mesh(); loft(o, [[.185, .038, .0215, .0225, 2.4], [.180, .038, .0262, .0270, 2.4], [.100, .038, .0268, .0280, 2.6], [.030, .037, .0262, .0300, 2.8], [.018, .037, .0250, .0290, 2.8]], 21, {n: 18}); box(o, [-.0275, .044, -.010], [.0022, .016, .045], I3, 21); box(o, [0, .037, .060], [.0278, .0290, .0040], I3, 24);
   return {flaregun: g.build(), flare: f.build(), fshell: s.build(), fholster: o.build(), ...S};

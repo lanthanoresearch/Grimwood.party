@@ -265,7 +265,7 @@ const lvNewHost = e => LB.newHost && e.own && e.own == LB.newHost.old && Date.no
     if (!G.host) lvForget(e);
     toast(cleanName(e.name) + ' left the game.' + us, us ? 5 : 3); modeTone('leave'); return;
   }
-  if (ev.type == 'lvw') { say('Everyone still in it is disconnected. The night ends in ' + (ev.s > 120 ? round(ev.s / 60) + ' minutes' : ev.s + ' seconds') + ' unless they come back.', 7); return }
+  if (ev.type == 'lvw') { say('Everyone still in it is disconnected. The night ends in ' + (ev.s > 120 ? round(ev.s / 60) + ' minutes' : ev.s + ' seconds') + ' unless they come back.', 7, 1); return }
   return f0(ev);
 } }
 /* everyone but the host: a dropped connection is said once (the host says it as it happens, lvGone) */

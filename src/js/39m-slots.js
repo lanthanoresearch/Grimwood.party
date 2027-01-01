@@ -138,8 +138,6 @@ function beltDo(e, code) {
     else { const it = hipOf(e).splice(hipAt(e, k), 1)[0]; if (!it) return false; if (e.tool) e.wt = e.tool; it.o = 1; e.tool = it; e.pk.u = k }
   }
   e.cd = max(e.cd || 0, .25); e.rl = 0; refreshHold(e);
-  /* tell this player what is in their hands now (85-fx-camera-input 'hand') */
-  emit('hand', {id: e.id, k: (inHand(e) || e.lt || {}).k || ''});
   if (k != 'flare') emit('snd', {n: 'pick', p: e.pos, id: e.id});
   return true;
 }
@@ -214,7 +212,7 @@ function slotsOld(e) {
 /* ---------- taking something up ----------
    takePlan says where a thing would go and what would be left lying where it lay; the prompt says it (takeSay), takeItem does it and
    the AI asks it. null: it is of no use to them, and is not offered.
-   {to: 'tool' | 'back' | 'lt' | 'fh' | 'belt' | 'load' | 'head' | a number in e.hip, out: [places whose things are left there], away: what is
+   {to: 'tool' | 'back' | 'lt' | 'fh' | 'belt' | 'load' | 'head' | 'amr' | a number in e.hip, out: [places whose things are left there], away: what is
    in the way goes to its own place first} */
 function beltVictim(e) {
   const p = pkOf(e), l = p.l, H = hipOf(e);
@@ -224,6 +222,7 @@ function beltVictim(e) {
 }
 function takePlan(e, it) {
   const k = it.k, p = pkOf(e), one = arms(e) < 2, M = mainOf(e), room = loopsOf(e) < BELT_N;
+  if (k == 'armor') return armWants(e, it) ? {to: 'amr', out: e.amr ? ['amr'] : []} : null;
   if (HEADK[k]) return {to: 'head', out: e[HEADK[k]] ? [HEADK[k]] : []};
   if (k == 'fshell' ? flareFull(e, it) : AMMO_FOR[k] && beltFull(e, it)) return null;
   if (k == 'fshell' || AMMO_FOR[k]) return {to: 'load', out: []};
@@ -273,7 +272,8 @@ function takeItem(e, it) {
   const P = takePlan(e, it); if (!P) return false;
   const at = {p: it.p ? [...it.p] : add(e.pos, [0, .5, 0]), yaw: it.yaw}, k = it.k, p = pkOf(e);
   G.items = G.items.filter(x => x !== it); G.dirty.set(it.id, null); it.fly = 0; it.lean = 0; it.q = null; it.stuck = 0; delete it.o; delete it.thr;
-  if (P.to == 'head') { for (const s of P.out) layAt(e, s, at); if (k == 'nvg' || k == 'thg') it.up = 1; else delete it.up; e[HEADK[k]] = it }
+  if (P.to == 'head') { for (const s of P.out) layAt(e, s, at); if (HEADK[k] == 'nvg') { it.up = 1; delete it.hv } else delete it.up; e[HEADK[k]] = it }
+  else if (P.to == 'amr') { for (const s of P.out) layAt(e, s, at); it.a = it.a || [...ARM_FULL]; e.amr = it; emit('snd', {n: 'clang', p: e.pos, id: e.id, v: .5}) }
   else if (P.to == 'load') { if (k == 'flaregun') { const n = min(it.ammo, FLG.max - fgN(e)); p.fg = fgN(e) + n; it.ammo -= n; G.items.push(it); G.dirty.set(it.id, it); emit('snd', {n: 'load', p: e.pos, id: e.id}) } else beltTake(e, it) }
   else if (P.to == 'fh') { handsBack(e); if (e.lt && arms(e) < 2) ltAway(e); e.fh = it; e.fgT = 0 }
   else if (P.same) { const m = atPlace(e, P.to), o = m.o, l = m.lit; layAt(e, P.to, at); if (o) it.o = o; if (k == 'flash') it.lit = l; if (typeof P.to == 'number') hipOf(e).splice(P.to, 0, it); else e[P.to] = it }
@@ -340,7 +340,7 @@ function slotsLeave(e) {
   if (p.walkie) wkDrop(e, out());
   /* the tin with the fires left in it, loose rounds and shells (an older night's), and what was on the head */
   for (const [c, k] of [['fkit', 'fkit'], ['rv', 'rounds'], ['sg', 'shells']]) if (p[c] > 0) { slotDrop(e, {id: G.nid++, k, n: p[c]}, out()); p[c] = 0 }
-  for (const s of ['nvg', 'helm']) if (e[s]) { delete e[s].up; dropItem(e, s) }
+  for (const s of ['nvg', 'helm', 'amr']) if (e[s]) { delete e[s].up; dropItem(e, s) }
   refreshHold(e);
 }
 /* a hard blow of the creature tears loose what hangs on the back or the belt, now and then (46c) */
