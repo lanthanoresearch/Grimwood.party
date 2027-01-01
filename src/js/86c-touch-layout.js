@@ -145,7 +145,7 @@ const HUDT = [
   ['achT', .5, (h, o) => o.st + 12], ['mwC', .5, (h, o) => o.H * .94 - o.sb - h]];
 /* the ones you press: there is always a place for them */
 const HUDB = {gup: 1, turnB: 1};
-const HUDP = {s: '', on: 0};
+const HUDP = {s: '', on: 0}, HUDW = ['pz', 'chT', 'vB', 'spP', 'bfc'];
 const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
 /* how wide its words are; the ones cut off with dots, or a list that is cut, stay as they are */
 function hudWords(e) {
@@ -160,7 +160,11 @@ function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
   let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
-  for (const i of ['pz', 'chT', 'vB', 'spP', 'bfc']) s += ($(i) ? $(i).offsetWidth : 0) + ',';   // (bfc: boot or forgive, 94l)
+  /* how wide they are: asking makes the page lay itself out at once, which is dear on a phone; so only when one of them shows, hides or
+     says something else, and otherwise a few times a second */
+  let q = innerWidth + document.body.className; for (const i of HUDW) { const e = $(i); q += e ? (e.hidden ? 'h' : e.className + e.style.display + e.textContent) : '-' }
+  const now = performance.now(); if (q != HUDP.q || force || !(now - HUDP.wt < 250)) { HUDP.q = q; HUDP.wt = now; HUDP.w = ''; for (const i of HUDW) HUDP.w += ($(i) ? $(i).offsetWidth : 0) + ',' }
+  s += HUDP.w;   // (bfc: boot or forgive, 94l)
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
   if (s == HUDP.s && !force) return; HUDP.s = s; HUDP.on = 1;
   NAH.bx = null; askPlace.k = '';   // (the words over people look again at what is in their way)

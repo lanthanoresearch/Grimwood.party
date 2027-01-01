@@ -16,6 +16,7 @@ const NEWS = [
     'AI people who are cold or in the dark make a fire if they have what it takes.',
     'Bodies lie and move better.',
     'The phone comes up after the map or what you hold is put away.',
+    'A small stutter twice a second on phones during a night is gone.',
     'A quick tap on a thing always picks it up, also when the phone stutters or the connection is slow.',
     'Goggles no longer go on over a gas mask, a hockey mask or a sack.',
     'On small phones nothing is cut off any more, and no words are tiny.'
