@@ -1457,3 +1457,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **472.** (Jan 1, 12:45 PM Central; right after 471, about the customization glitch)
 
 > And lag and glitches
+
+**473.** (Jan 1, 12:50 PM Central; asked where it lags and what else went wrong)
+
+> Phone, gameplay. And it wasnt letting me pick stuff up.
