@@ -262,7 +262,7 @@ function pcMay(e, S, x, i) {
   /* what somebody dropped: a player close by takes it themselves if they want it */
   if (x.k == 'piece') return !HELP.in || G.t - ((G.md.ct || {})[x.i] || 0) > 20;
   if (!HELP.in) return G.t - (HELP.la > HELP.gone ? HELP.la : HELP.gone) > (HELP.la > HELP.gone ? 25 : HELP_T.gone[hardOf()]);   // (nobody real left: slowly on, one after the other)
-  if (HELP.me > 0 && HELP.ai <= HELP.me || (HELP.mT > 0 || HELP.far > 150) && HELP.aT <= HELP.mT || HELP.ownI === i || (HELP.near.get(i) || 0) >= HELP_T.near) return true;
+  if (helpFree() || HELP.me > 0 && HELP.ai < helpUpTo(HELP.me) || (HELP.mT > 0 || HELP.far > 150) && HELP.aT < helpUpTo(HELP.mT) || HELP.ownI === i || (HELP.near.get(i) || 0) >= HELP_T.near) return true;
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && ((HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7 && G.t - HELP.la > 25) }
   if (G.t - HELP.t0 > HELP_T.left[hardOf()] && HELP.own < helpShare()) { HELP.own++; HELP.ownI = i; return true }
   return false;

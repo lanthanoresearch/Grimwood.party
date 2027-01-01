@@ -1445,3 +1445,7 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 **469.** (Jan 1, 12:30 PM Central)
 
 > the way that AI should be at pretty much everything is, if you're playing really good, they should play worse. If you're playing bad, then, like, they should match your level, kinda. So, like, if you're playing bad, they're not going ahead and tanking everything and completing it all for you and making the game suck. Obviously, it gets a lot more complicated when there's a bunch of players in there, and it's not just you, but the AI should be average. They shouldn't be better. If anything, they should be worse than the players who are playing. So average to worse. That's the way it should work.
+
+**470.** (Jan 1, 12:40 PM Central)
+
+> Actually, that does depend on how you set them. If you set them to normal, then they're going to be average. If you set them to bad, they're going to be worse than the average player. But if you set them to good, they're going to be better. So, like, they'll actually be going and completing stuff and doing things and actually be worth something if you have them set to competent or whatever.

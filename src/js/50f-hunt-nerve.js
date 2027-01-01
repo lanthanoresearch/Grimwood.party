@@ -17,10 +17,14 @@ const NERVE = {
   shoot: [.25, .4, .6],   // how many of them manage to, by their wits
 };
 const nerveOn = e => !!modeOf().howl && !e.human && !e.mon;
-/* AI people are average at best, and never better than whoever plays (owner message 469): one who has hurt the monster more than the
-   players have on average shoots worse and slower from then on, the more the worse, until the players have caught up. 1: as they are.
+/* Set to Decent, AI people are average and never better than whoever plays: one who has hurt the monster more than the players have on
+   average shoots worse and slower from then on, the more the worse, until the players have caught up. Clueless: from the start, and
+   more so. Capable: they are good, and stay it (owner messages 469, 470). 1: as they are.
    This and the aim itself hold in every mode; the grip, the empty gun and the group are for Hunt */
-const nerveOver = e => { const R = realOnes(hunters()); return R.length ? 1 + 1.4 * clamp(((e.sd || 0) - R.reduce((n, h) => n + (h.sd || 0), 0) / R.length - 60) / 240) : 1 };
+function nerveOver(e) {
+  const c = compOf(), R = c > 1 ? [] : realOnes(hunters()); if (!R.length) return 1;
+  return [1.3, 1][c] + 1.4 * clamp(((e.sd || 0) - [.5, 1][c] * R.reduce((n, h) => n + (h.sd || 0), 0) / R.length - [0, 60][c]) / 240);
+}
 const gunLoaded = e => !!e.tool && !!GUNS[e.tool.k] && e.tool.ammo > 0;
 const gunEmpty = e => !!e.tool && !!GUNS[e.tool.k] && !(e.tool.ammo > 0);
 /* roughly normal, -3..3 */
