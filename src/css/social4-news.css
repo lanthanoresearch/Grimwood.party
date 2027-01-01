@@ -6,7 +6,7 @@
  background:linear-gradient(180deg,rgba(16,17,14,.74),rgba(8,10,9,.82));border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
  transition:border-color .18s,transform .18s var(--ease),background .18s;animation:up .9s .4s var(--ease) both}
 .mnews:hover,.mnews:focus-visible{border-color:rgba(232,105,43,.5);transform:translateY(-2px)}
-.mnk{display:flex;align-items:center;gap:8px;font:600 11px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+.mnk{display:flex;align-items:center;gap:8px;font:600 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
 .mndot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 0 3px rgba(232,105,43,.18),0 0 10px rgba(232,105,43,.8);animation:nwPulse 2.4s ease-in-out infinite}
 .mnews b{font:400 var(--fs-l)/1.22 var(--serif);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .mnews small{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
@@ -21,7 +21,7 @@
 .nwd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
 .nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
 .nwr.top .nwd time{color:var(--em)}
-.nwnew,.nwlat{font:700 11px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
+.nwnew,.nwlat{font:700 12px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
 .nwnew{color:#160802;background:var(--em)}
 .nwlat{color:var(--em);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
 .nwb h3{margin:0 0 10px;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--ink)}
@@ -61,7 +61,7 @@
  .mnews{right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));width:auto;max-width:42vw;padding:8px 12px 9px;gap:2px;border-radius:8px}
  .mnews b{font-size:var(--fs-s);-webkit-line-clamp:1}
  .mnews small{display:none}
- .mnk{font-size:10px}
+ .mnk{font-size:12px}
  .nwr{grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
  .nwd time{letter-spacing:.07em}
  .nwb h3{font-size:var(--fs-l);margin-bottom:8px}

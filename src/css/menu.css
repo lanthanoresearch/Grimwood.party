@@ -196,7 +196,7 @@ button:disabled{cursor:default}
 .mlo .mloB:hover:not(:disabled),.mlo .mloB:focus-visible{color:var(--em);background:rgba(255,248,235,.06)}
 .mlo .mloB:disabled{opacity:.25}
 .mloM{flex:1;min-width:0;text-align:center;line-height:1.15}
-.mloM small{display:block;color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.mloM small{display:block;color:var(--dim);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .mloM b{display:block;font:400 17px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* profile loadout buttons */
@@ -207,7 +207,7 @@ button:disabled{cursor:default}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .mlo{padding:1px 4px;gap:4px}
  .mlo .mloB{height:32px;width:32px;font-size:22px}
- .mloM small{font-size:9px}
+ .mloM small{font-size:12px}
  .mloM b{font-size:15px}
 }
 @media (max-height:400px) and (min-aspect-ratio:4/5){

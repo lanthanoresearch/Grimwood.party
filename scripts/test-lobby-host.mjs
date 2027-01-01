@@ -258,7 +258,7 @@ try {
     const cB = await hostAndJoin(B, [], 'Night owls'), cD = await hostAndJoin(D, [C], 'Night owls');
     await A.E(`openPlay();playView('open');LB.list=null;listAsk()`);
     await A.until(`['${cB}','${cD}'].every(c=>[...$('olist').children].some(b=>b.dataset.code==c))`, 'both games named "Night owls" listed');
-    const rows = JSON.parse(await A.E(`JSON.stringify(${GAMES}.map(b=>({c:b.dataset.code,t:b.textContent,fr:!!b.querySelector('.hfr')})))`));
+    const rows = JSON.parse(await A.E(`JSON.stringify(${GAMES}.map(b=>({c:b.dataset.code,t:b.textContent,fr:!!b.querySelector('.fmk')})))`));
     const rb = rows.find(r => r.c == cB), rd = rows.find(r => r.c == cD);
     log('   rows:', rows.map(r => r.t).join(' || '));
     ok(rb && rd && /Night owls/.test(rb.t) && /Night owls/.test(rd.t) && /Hosted by Bram/.test(rb.t) && /Hosted by Dov/.test(rd.t), 'same name, told apart by who hosts them');
@@ -278,7 +278,7 @@ try {
     await C.until(`LB.host&&LB.code=='${cD}'`, 'Cleo hosts Dov\'s game now');
     await sleep(1500);
     await A.E(`playView('open');LB.list=null;listAsk()`);
-    await A.until(`[...$('olist').children].some(b=>b.dataset.code=='${cD}'&&/Hosted by Cleo/.test(b.textContent)&&b.querySelector('.hfr'))`, 'after the hand-over the list says Cleo (a friend) hosts it');
+    await A.until(`[...$('olist').children].some(b=>b.dataset.code=='${cD}'&&/Hosted by Cleo/.test(b.textContent)&&b.querySelector('.fmk'))`, 'after the hand-over the list says Cleo (a friend) hosts it');
     /* an invite says whose game it is */
     await B.E(`frInvite(FR.fr.find(f=>f.name=='Ada'))`);
     await A.until(`NC.list.some(n=>n.id=='inv${cB}')`, 'Ada gets Bram\'s invite');

@@ -195,7 +195,7 @@ function chatFeed(l) {
   if (chatNight()) { if (typeof phLine == 'function') phLine(l); return }
   const f = $('chF'); if (!f || !vcs('feed') || chpOpen()) return;
   const p = el('p', 'chl' + (l.me ? ' me' : ''));
-  p.append(el('b', null, chatName(l)), document.createTextNode(' ' + chatText(l)));
+  p.append(frName(el('b', null, chatName(l)), l.me ? '' : chatWho(l.id).fc || l.fc), document.createTextNode(' ' + chatText(l)));
   f.append(p); while (f.children.length > 6) f.firstChild.remove();
   setTimeout(() => p.classList.add('old'), 9000); setTimeout(() => p.remove(), 11000);
 }
