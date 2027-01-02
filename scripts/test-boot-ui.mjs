@@ -43,7 +43,7 @@ if (part == 'menus') {
   await tap('#tBoot'); await tap('#tAutob'); v = await T(); ok(v[0][0] == 'false' && v[1][0] == 'true' && (c => c.boot === false && c.autob === true)((await sent(g, 'lob')).at(-1)?.cfg || await J(g, 'lobCfg()')), 'both turned round, and the others are told', v);
   ok(await E(`presetOf().opt.boot===false&&presetOf().opt.autob===true`), 'a saved setup keeps them');
   await tap('#tFF'); v = await T(); ok(v.every(x => x[0] == 'false' && x[1]), 'friendly fire off: both off and greyed out', v); await tap('#tFF'); v = await T(); ok(v[1][0] == 'true', 'and as they were when it is on again');
-  await E(`advReset();0`); v = await T(); ok(v[0][0] == 'true' && v[1][0] == 'false', 'Back to the defaults: on and off'); await E(`closeAdv();0`);
+  await E(`setupReset('adv');0`); v = await T(); ok(v[0][0] == 'true' && v[1][0] == 'false', 'Back to the defaults: on and off'); await E(`closeAdv();0`);
   await E(`LB.stage=0;LB.locked=1;lobbyUI();0`); ok(await E(`/Boot whoever kills youOn/.test($('sumAdv').textContent)&&!/Kind of game/.test($('sumList').textContent)`), 'everybody in the lobby can read them');
   /* the pause */
   await E(NIGHT); await E(`show('pause');pauseCode();0`); ok(await E(`!$('pcCode').hidden&&$('pcOpen').textContent=='Friends join with this code'`), 'the pause has the code'); await pic('pause'); await E(`toMenu();0`);

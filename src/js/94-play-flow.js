@@ -1391,7 +1391,7 @@ function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
   return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !!o.gunfull == (a.mode == 'hunt') && !Object.values(items).includes(false);
 }
-/* back to the defaults: 94o-setup-reset advReset */
+/* back to the defaults: 94o-setup-reset setupReset */
 /* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
 function openAdv(at) {
   const from = at && document.activeElement, s = at && $(at); $('adv').hidden = false; openAdv.from = from && $('hostOnly').contains(from) ? from : null;
