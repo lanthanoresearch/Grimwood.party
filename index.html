@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="e9850c4398b7">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="23a3aafec242">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -29654,8 +29654,11 @@ const wDisturb = waterDisturb, wSplash = waterSplash;
 /* hip and mouth height, the width the flow catches (legs, then the trunk), mass and volume, how deep the
    feet hang when swimming, breath, and where swimming starts and stops (relative to the hip) */
 const WBODY_M = {hip: MJ.pel[1] * MK, mouth: 2.45, lw: .5, tw: .8, m: 280, V: .28, draft: 2.1, air: 150, swimIn: 1.4, swimOut: 1.26};
+/* the Skinwalker and the Shrike go lower than the Beast: their faces would be under long before its are, so they swim sooner (owner
+   message 497: recovered from a dive, it crawled along the bottom with its head under) */
+const WBODY_LOW = {...WBODY_M, swimIn: 1.14, swimOut: 1};
 function wBody(e) {
-  if (e.mon) return WBODY_M;
+  if (e.mon) return mtypeOf(e) >= 2 ? WBODY_LOW : WBODY_M;
   const k = sizeOf(e), b = e.ap ? e.ap.b || 0 : 0, key = k * 100 + b;
   if (e._wbk === key) return e._wb;
   const m = 72 * k * k * k * (1 + .2 * b);
@@ -29694,6 +29697,7 @@ function wMouth(e, B) {
 
 /* ---------- every sim step, for everyone alive ---------- */
 function waterStep(e, dt) {
+  if (!e.wsw && e.wclb) e.wclb = null;   // (knocked or taken off it halfway out: it is not climbing any more, and can swim again)
   const B = wBody(e), q = wQ(e.pos[0], e.pos[2]);
   if (!q) { waterDry(e, dt, B); return }
   const L = e.wL = q.L;
@@ -29768,6 +29772,8 @@ function torchWet(e, L) {
   return e.under > .6 || e.state == 'down' && e.wd > .25;
 }
 function waterDry(e, dt, B) {
+  /* halfway out onto the bank: they finish climbing (given up here, they never swam again: owner message 497) */
+  if (e.wsw && e.wclb) { e.under = 0; e.wp = 0; e.wdx = e.wdz = 0; breathStep(e, dt, B); return }
   if (e.wsw) { e.wsw = 0; if (e.state != 'dead') e.ground = false }
   e.wL = null; e.wd = e.wr = e.wp = 0; e.wdx = e.wdz = e.wcx = e.wcz = e.wspd = 0; e.wA = 1; e.under = 0; e.wbob = 0; e.wcar = 0; e.wdu = 0; e.wsc = null;
   breathStep(e, dt, B);
@@ -29872,7 +29878,7 @@ function wCatch(e) {
   const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1]);
   if ((q.L - bed) / B.hip < B.swimIn || e.pos[1] > q.L - B.draft) return false;
   const v = max(0, -e.vel[1]);
-  if (e.state == 'ok' || e.state == 'crawl') { e.wsw = 1; e.wpl = min(v * .13, max(0, q.L - bed - B.draft - .15)) }
+  if (e.state == 'ok' || e.state == 'crawl') { e.wsw = 1; e.wclb = null; e.wpl = min(v * .13, max(0, q.L - bed - B.draft - .15)) }
   else { e.pos[1] = max(bed, q.L - .35); e.ground = true; e.vel[1] = 0; return true }
   e.pos[1] = q.L - B.draft; e.vel[1] = 0; e.vel[0] *= .4; e.vel[2] *= .4; e.ground = false; e.landed = 0; e.wL = q.L;
   return true;
@@ -36684,7 +36690,7 @@ function flyHead(m, I, dt) {
   m.jaw = damp(m.jaw || 0, m.roarT > 0 ? .9 : m.anim && m.anim.n == 'claw' ? .7 : 0, 9, dt); m.roarT = max(0, (m.roarT || 0) - dt); monRegen(m, dt); monFright(m, dt);
   m.pow = 0; m.eye = damp(m.eye, 0, 6, dt); m.look = I.yaw; m.pitch = I.pitch; m.aimO = I.ao; m.aimD = I.ad; m.at = I.at || null; if (I.canc) monCancel(m);
   m.hs = max(0, (m.hs || 0) - dt); if (m.anim) { m.anim.t += dt * (m.anim.sp || 1) * (m.hs > 0 ? .15 : 1); if (m.anim.t > m.anim.len) m.anim = null }
-  m.carry = null; m.carryBig = false; m.wd = 0; m.wr = 0; m.wL = null; m.wsw = 0; m.crouch = false; m.charge = 0; m.landed = 0; m.fallY = m.pos[1];
+  m.carry = null; m.carryBig = false; m.wd = 0; m.wr = 0; m.wL = null; m.wsw = 0; m.wclb = null; m.crouch = false; m.charge = 0; m.landed = 0; m.fallY = m.pos[1];
 }
 const flyIdle = I => ({...IDLE, yaw: I.yaw, pitch: I.pitch, ao: I.ao, ad: I.ad});
 function airStep(m, I, dt) {
@@ -38827,7 +38833,7 @@ function spotOK(x, z, far = 0, cl = 1) {
   if (propHit([x, h + .8, z], cl + .2)) return false;
   let t = 0; treesNear(x, z, q => { if (hypot(q.x - x, q.z - z) < (q.r || .4) + cl) t = 1 }); return !t;
 }
-/* the monsters' start: plenty far from the hunters (who start by the overlook at the middle), the same on every machine */
+/* a place for a monster plenty far from the hunters (who start by the overlook at the middle), the same on every machine: when 55k finds none */
 function farSpot(seed, k, avoid = []) {
   const h = codeSeed(String(seed) + 'far'), R0 = clamp(WR * .3, 220, 360);
   /* (and, for the first tries, not sitting on the way out: the flares are the hunters' to reach) */
@@ -38942,9 +38948,9 @@ function modeStart(s) {
   pcSync();
   /* nobody is listening for the noise you make */
   if (noMon()) for (const x of G.mp.S) if (x.say) x.say = x.say.replace(/ It will hear (it|you)\./, '');
-  /* the monsters start plenty far away (owner msg 88), each somewhere else */
-  let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
-  for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]); m.sp0 = [q[0], q[1]] /* (where it began: 55j) */ } }
+  /* where each monster starts: anywhere, drawn anew every night (55k) */
+  let k = 0; const at = [], exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
+  for (const m of G.ents) if (m.mon) { const q = monStart(s, k, G.mp.S, at) || farSpot(s.seed, k, exits); k++; if (q) { at.push(q); m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]); m.sp0 = [q[0], q[1]] /* (where it began: 55j) */ } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
   for (const e of G.ents) e.cold = e.frz = e.wet = e.wk = e.wkA = 0; coldFx(0);
 }
@@ -39115,8 +39121,7 @@ function respawnH(h) {
 /* keep: only somewhere else, with the life and the wounds it has (94f-pub-role) */
 function respawnM(m, keep) {
   const H = hunters().filter(h => alive(h) && !h.out);
-  let q = null;
-  for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
+  let q = monBack(H);   // (55k)
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
   const e = mkMonster({id: m.id, mtype: m.mtype, mx: m.mx, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: keep ? m.life : m.maxLife, maxLife: m.maxLife});
   e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (keep) e.gore = m.gore; roleKeep(m, e); if (m.ai) e.ai = mkMonAI(m.skin || 0, e);
@@ -40796,6 +40801,38 @@ function sprStart() {
 { const f = modeIntro; modeIntro = () => { fenced('apart', sprStart); f() } }
 /* somebody who comes late starts somewhere by themselves too */
 { const f = lateSpot; let on = 0; lateSpot = () => { if (on || !sprOf()) return f(); on = 1; try { return respawnSpot() } finally { on = 0 } } }
+/* ===== Where a monster begins (owner message 497): anywhere =====
+   It used to begin in one and the same ring, some 300 m out. Now every night draws it anew, for each monster by itself: close by in the dark, a fair
+   way off, far out in the woods, or between the people and the first place they have to go to. Nobody is told. The night's own number decides, so every
+   device has the same place. Never in their sight or on top of somebody, never on the way out itself, and two of them never in one spot.
+   near: as close as it gets to where the people set out (hunt: when it is the one being hunted); gap: between two of them; out: from a way out;
+   kinds: [how often of 1, from, to (m)] and what is left over is "between" */
+const MSTART = {near: 95, hunt: 160, gap: 70, out: 110, kinds: [[.2, 0, 190], [.28, 190, 350], [.3, 350, 640]], side: 45};
+/* s: the night's setup, k: which monster, S: the stages (55-modes modePlan), L: where the others begin. [x, z, kind 0..3] or null */
+function monStart(s, k, S, L) {
+  const M = MSTART, R = rng(codeSeed(String(s.seed) + (s.mid || '') + 'begin' + k)), low = modeId(s) == 'hunt' ? M.hunt : M.near, maxR = WR - 120;
+  const exits = (S || []).filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p)), goals = (S && S[0] && S[0].T || []).map(t => t.p).filter(p => p && hypot(p[0], p[2]) > low + 60);
+  let u = R(), kind = 3; for (let i = 0; i < 3; i++) { if (u < M.kinds[i][0]) { kind = i; break } u -= M.kinds[i][0] } if (kind == 3 && !goals.length) kind = floor(R() * 3);
+  const g = kind == 3 && goals[floor(R() * goals.length)];
+  for (let t = 0; t < 220; t++) {
+    if (t == 150 && kind) kind = 1;   // (no room there tonight: somewhere in the middle of the woods)
+    let x, z;
+    if (kind == 3) { const q = lerp(.45, .85, R()), d = hypot(g[0], g[2]), w = (R() - .5) * 2 * M.side; x = g[0] * q - g[2] / d * w; z = g[2] * q + g[0] / d * w }
+    else { const [, a, b] = M.kinds[kind], r0 = max(a, low), r = sqrt(lerp(r0 * r0, max(b, r0 + 60) ** 2, R())), y = R() * TAU; x = cos(y) * r; z = sin(y) * r }
+    if (hypot(x, z) < low || hypot(x, z) > maxR || exits.some(p => hypot(p[0] - x, p[2] - z) < M.out) || L.some(p => hypot(p[0] - x, p[1] - z) < M.gap)) continue;
+    if (t < 190 && hypot(x, z) < 170 && los([0, terrainH(0, 0) + 1.7, 0], [x, terrainH(x, z) + 1.8, z])) continue;   // (not in plain view of where they set out)
+    if (spotOK(x, z, 0, t < 150 ? 3 : 1) && (t >= 190 || camClear(x, z))) return [x, z, kind];
+  }
+  return null;
+}
+/* a monster that comes back in the middle of a night: as little to be counted on. Out of sight and hearing of whoever is alive, nearer or farther */
+function monBack(H) {
+  for (let t = 0; t < 160; t++) {
+    const a = random() * TAU, r = sqrt(lerp(0, 560 ** 2, random())), o = H.length ? H[floor(random() * H.length)].pos : [0, 0, 0], x = o[0] + cos(a) * r, z = o[2] + sin(a) * r;
+    if (!H.some(h => dist2(h.pos, [x, 0, z]) < 130) && hypot(x, z) < WR - 120 && spotOK(x, z)) return [x, z];
+  }
+  return null;
+}
 /* ===== Sound lab =====
    Every sound is synthesized while the game loads, so the game always has sound, at once and offline; real recordings
    take over one by one as they arrive (64b-audio-rec). Voices run through a model of a throat and mouth
@@ -62523,6 +62560,11 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01l', date: '2027-01-01', title: 'You never know where it starts', items: [
+    'Where a monster begins is random every night. It can be far out in the woods, close by in the dark, or between you and where you have to go. Each monster gets its own spot, and nobody is told.',
+    'Fixed: after climbing out of the water onto a bank, you or a monster could not swim any more and walked along the bottom instead.',
+    'Fixed: the flying monster and the Skinwalker start to swim before their heads are under. Dive from the sky into deep water, and you come up swimming.',
+  ]},
   {id: '2027-01-01k', date: '2027-01-01', title: 'From the air, the night is the night', items: [
     'What the flying monster sees below follows the real light. Under a bright moon the woods lie there lit by it. When clouds cover the moon, or on a dark night, they stay dark.',
     'Climbing never makes anything brighter. The farther away something is, the less of it you can make out, until there is only night. You never see where the world ends.',
