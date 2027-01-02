@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="1eb66f880c71">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="e9850c4398b7">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -17769,8 +17769,8 @@ vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;
 #endif
 }`;
 /* the character shaders (people and the monster) live in 13-charshader.js */
-const IVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uIm[16];uniform float uTime,uFarT;out vec2 vU;out vec3 vP;flat out vec3 vR,vF;flat out float vH;flat out vec2 vC;
-void main(){int k=int(iQ.x);vC=vec2(k%8,k/8);vec4 m=uIm[k];vec3 f=normalize(vec3(uCam.x-iP.x,0.,uCam.z-iP.z));vec3 r=vec3(f.z,0.,-f.x)*(iQ.y>.5?1.:-1.);float s=iP.w;vec3 up=vec3(0.,1.,0.);vec3 P=iP.xyz+r*aP.x*m.x*s+up*(m.y+(m.z-m.y)*aP.y)*s;if(uFarT>0.&&distance(iP.xz,uCam.xz)<uFarT)P=vec3(0,-999,0);vP=P+f*.8*s;vR=r;vF=f;vU=vec2((float(k%8)+aP.x*.5+.5)/8.,(float(k/8)+aP.y)/2.);vH=iQ.z;gl_Position=uVP*vec4(P,1.);}`;
+const IVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uIm[16];uniform float uTime,uFarT,uUp;out vec2 vU;out vec3 vP;flat out vec3 vR,vF;flat out float vH;flat out vec2 vC;
+void main(){int k=int(iQ.x);vC=vec2(k%8,k/8);vec4 m=uIm[k];vec3 f=normalize(vec3(uCam.x-iP.x,0.,uCam.z-iP.z));vec3 r=vec3(f.z,0.,-f.x)*(iQ.y>.5?1.:-1.);float s=iP.w;vec3 up=vec3(0.,1.,0.);if(uUp>0.){/* looked down on, a tree is a crown, not the edge of a card: it leans away from you */vec3 e=normalize(uCam-iP.xyz);float t=uUp*smoothstep(.25,.9,e.y)*.85;up=vec3(0.,cos(t),0.)-f*sin(t);}vec3 P=iP.xyz+r*aP.x*m.x*s+up*(m.y+(m.z-m.y)*aP.y)*s;if(uFarT>0.&&distance(iP.xz,uCam.xz)<uFarT)P=vec3(0,-999,0);vP=P+f*.8*s;vR=r;vF=f;vU=vec2((float(k%8)+aP.x*.5+.5)/8.,(float(k/8)+aP.y)/2.);vH=iQ.z;gl_Position=uVP*vec4(P,1.);}`;
 const IFS=`in vec2 vU;in vec3 vP;flat in vec3 vR,vF;flat in float vH;flat in vec2 vC;uniform sampler2D uIA,uIN;out vec4 o;${LIT}
 void main(){vec2 sz=vec2(textureSize(uIA,0)),gx=dFdx(vU),gy=dFdy(vU),dx=gx*sz,dy=gy*sz;float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
  /* never past the middle of this picture's own edge texels: far away the sheet is read blurred, and the foot of the tree above drew a line in the sky over the top of this one */
@@ -17788,32 +17788,33 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
   vec3 q=d*170.;vec3 ce=floor(q);float h=h1(ce.xy+ce.z*17.3);vec3 fr=fract(q)-.5;float st=step(.992,h)*smoothstep(.28,.0,length(fr))*(.4+2.5*fract(h*917.));st*=.75+.25*sin(uTime*3.+h*900.);c+=vec3(.75,.85,1.)*st*uDk*(1.-k)*smoothstep(.02,.25,d.y)*.28;
   float md=acos(min(dot(d,uMD),1.));float disc=smoothstep(.0235,.0222,md);vec2 mp=(d.xz-uMD.xz)*22.;vec3 mc=vec3(1.5,1.55,1.5)*(.55+.6*texture(uNo,mp*.35+.2).r)*(1.-.5*smoothstep(.5,.6,texture(uNo,mp*.2+.6).g));c=mix(c,mc,disc*uDk);c+=vec3(.05,.06,.075)*exp(-md*22.)*uDk;c=mix(c,mix(cd,cn,uDk),k*.88);}
  float sd=acos(clamp(dot(d,uSD),-1.,1.));float r=uSunR;c+=(vec3(11.,2.1,.22)*smoothstep(r,r*.95,sd)+vec3(1.5,.30,.04)*exp(-sd*18.)+vec3(.6,.13,.02)*exp(-sd*5.))*(1.-uDk);o=vec4(c,1.);}`;
-const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform float uPud;uniform vec4 uWl;uniform vec2 uGz;/* the moon through the clouds */uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk,uUp/* in the air: 34f */;uniform vec4 uGf;/* mist (31d): density, how much of the land it covers; z, w: how much better far and near things show in the dark than the eyes' setting says */uniform vec2 uGw,uLt;/* what counts as lit by a light: from, to */uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;${echoUni()}${SKY}
+const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform float uPud;uniform vec4 uWl;uniform vec2 uGz;/* the moon through the clouds */uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk,uUp,uUpM/* in the air, and how much moon: 34f */;uniform vec4 uGf;/* mist (31d): density, how much of the land it covers; z, w: how much better far and near things show in the dark than the eyes' setting says */uniform vec2 uGw,uLt;/* what counts as lit by a light: from, to */uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;${echoUni()}${SKY}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 ${fogGLSL()}${mirrorGLSL()}/* mist holds what light the sky has, more toward the moon */
 /* the air between the trees glows towards the lightning: trunks stand black against it */
 vec3 boltAir(vec3 r){float b=max(dot(r,normalize(vec3(uWl.x,.3,uWl.z))),0.);return vec3(.10,.125,.17)*uWl.w*(.07+.42*b*b+.8*pow(b,10.));}
 vec3 fogCol(vec3 r){float mm=max(dot(r,uMD),0.);return boltAir(r)*.5+uFC*(1.+uGf.z*.9+uGf.w*.3)*(1.25+.5*max(r.y,0.)+uGz.x*(2.2*pow(mm,5.)+5.*pow(mm,40.)));}
-/* from high up (34f): how much of this is gone in the dark. The land with its distance, and the sky low down with it, so that there is no line between them.
-   What a lamp or a fire lights stays, as far as it lights; b: so bright in itself that it is one */
-float upDk(vec3 r,vec3 P,float F,bool sky,float b){if(sky)return smoothstep(.20,-.04,r.y);float k=1.-exp(-F*F*.0011),l=0.;for(int i=0;i<uNL;i++){vec3 q=P-uLP[i].xyz;l=max(l,exp(-dot(q,q)/max(uLP[i].w*uLP[i].w*.16,9.)));}return k*(1.-max(min(l,1.),b));}
+/* from high up (34f): how much of what lies there still shows, 0..1. Only its distance counts and how far tonight's light lets you see (uFd2), and towards the end of
+   the land it goes sooner, so that no edge shows. What a lamp or a fire lights stays, as far as it lights; b: so bright in itself that it is one */
+float upLit(vec3 P,float b){float l=0.;for(int i=0;i<uNL;i++){vec3 q=P-uLP[i].xyz;l=max(l,exp(-dot(q,q)/max(uLP[i].w*uLP[i].w*.16,9.)));}return max(min(l,1.),b);}
 void main(){vec4 cA=texture(uC,v);if(badF(dot(cA,vec4(1.)))){/* a dot gone wrong takes the colour of those beside it */cA=vec4(uFC,1.);for(int i=0;i<4;i++){vec4 q=texture(uC,v+uPx*vec2(i<2?float(i)*4.-2.:0.,i<2?0.:float(i)*4.-10.));if(!badF(dot(q,vec4(1.))))cA=q;}}vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  if(uAO>0.&&d<1.){float z=lz(d);if(z<45.){float k=0.,R=min(.09,.42/z);for(int i=0;i<8;i++){float an=(float(i)+jit)*2.4,ra=(float(i)+.5+jit*.5)/8.5;vec2 q=vec2(cos(an)*uPx.x/uPx.y,sin(an))*ra*R;float e=z-lz(texture(uD,v+q).r);float rr=ra*.42;k+=smoothstep(.02+z*.004,.12+z*.004,e)*smoothstep(1.1,.3,e);}c*=1.-uAO*k/8.*smoothstep(45.,25.,z);}}
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
  if(cA.a>1.02&&!sky){float pd=min(cA.a-1.,1.);vec2 w=(texture(uNo,P.xz*.9+uTime*vec2(.07,.05)).rg-texture(uNo,P.xz*.9+.37-uTime*vec2(.05,.08)).rg)*(.02+.10*uPud);vec3 q=reflect(r,normalize(vec3(w.x,1.,w.y)));q.y=abs(q.y)+.004;
-  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
+  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);if(uUp>0.)op=mix(op,uFd*(exp(-clamp(y0/hs,-2.5,60.))-exp(-clamp((y0+F*ry)/hs,-1.5,60.)))/(ry/hs),uUp)/* from high above it is a thin layer on the ground */;op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
     out against it as silhouettes */
- if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=(1.-uFk*(1.-uGf.y*uGf.y))*(1.+1.1*uGf.y*uGf.y)/* (fog is pale: it holds what light there is) */;
+ float vis=sky?1.-uUp*smoothstep(.20,-.04,r.y):1.;
+ if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no)),li=smoothstep(uLt.x,uLt.y,lu);if(uUp>0.){float la=upLit(P,smoothstep(.35,1.2,dot(cA.rgb,vec3(.6,.3,.1))));k2*=1.-uUp*smoothstep(uRim.x-190.,uRim.x-30.,length(P.xz));li=mix(li,la,uUp);vis=mix(1.,max(k2,la),uUp);}c*=mix(k2,1.,li);fc*=(1.-uFk*(1.-uGf.y*uGf.y))*(1.+1.1*uGf.y*uGf.y)/* (fog is pale: it holds what light there is) */;
   /* the eye does not set itself for the whole picture at once: with a light in your hand the dark ground round it still
      shows (31-weather WX.nb). Dim things are lifted, bright ones hardly, and never past each other */
   c*=1.+(uGf.z*exp(-F*F*.0012)+uGf.w*exp(-F*F*.016))/(1.+lu/.0035);}
- c=c*T+fc*(1.-T);if(uUp>0.)c*=1.-uUp*upDk(r,P,F,sky,smoothstep(.35,1.2,dot(cA.rgb,vec3(.6,.3,.1))));/* high up the land under you goes (owner message 487) */if(uWl.w>.002)c+=boltAir(r)*(1.-exp(-(sky?min(400.,34./max(r.y,.02)):F)*.011))/* the sky down by the trees glows as much as the air before them, or the far woods would stand there paler than the sky */;
+ c=(sky?c*vis:c)*T+fc*vis*(1.-T);if(uUpM>0.)c+=skyG(normalize(vec3(r.x,.03,r.z)))*uSkM*uUpM*(1.-vis)*smoothstep(-.45,0.,r.y);/* (high up the haze goes with what lies under it; what is too far to see is the night air itself, a little paler by the horizon under a moon, the same for land and sky: 34f) */if(uWl.w>.002)c+=boltAir(r)*(1.-exp(-(sky?min(400.,34./max(r.y,.02)):F)*.011))/* the sky down by the trees glows as much as the air before them, or the far woods would stand there paler than the sky */;
  /* mist lying in the hollows and over the water: 31d */
- if(uGf.x>0.){/* (grain that changes from frame to frame: a fixed pattern showed as a weave on small screens) */vec4 g=fogWalk(r,F,fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5),fogCol(r));c=c*g.a+g.rgb*(1.-uUp*smoothstep(.20,-.04,r.y));}
+ if(uGf.x>0.){/* (grain that changes from frame to frame: a fixed pattern showed as a weave on small screens) */vec4 g=fogWalk(r,F,fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5),fogCol(r));c=c*g.a+g.rgb*vis;}
  /* mist banks drifting far below the rim, over the chasm */
  for(int k=1;k>=0;k--){float yp=uRim.y-float(k)*48.;if(r.y<-.0005){float t=(yp-uCam.y)/r.y;if(t>0.&&t<(sky?1e5:L)){vec3 H=uCam+r*t;float rr=length(H.xz)-uRim.x;if(rr>-8.){
   float n=texture(uNo,H.xz*.0019+uTime*vec2(.0009,.0006)+float(k)*.37).r*.62+texture(uNo,H.xz*.0071-uTime*vec2(.0013,.0004)).g*.38;
@@ -17962,12 +17963,12 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);const teU={uFar:0,uBl:S.blood,uPth:S.open,...fieldU(),uHol:WIN.hol,...SEA.n?trkU():0},teD=c=>{gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++};/* (where a well or a pit is the ground has a hole in it: 22h) */const hU=holeU(cam),pits=hU[2]?vis.filter(holeChunk):[];if(pits.length){use(PR.tp);setU(PR.tp,{...teU,uPit:hU});for(const c of pits)teD(c);use(PR.te)}setU(PR.te,teU);for(const c of vis)if(!pits.length||!holeChunk(c))teD(c);
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);fenced('cliff',()=>rimCliffDraw(LU,cam,fr,S.warm));/* 21c */
  use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it||b.nm||b.m.nm/* (what has just come down is not overgrown: 88ta, 88ua) */?0:b.ug?.3:1,uMs:b.mo||0/* less moss: patches of it (22b, 22c) */,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uStf:b.tree||b.m.stf?1:0,uBend:b.ug?1:0,uSnw:b.it||b.m.ns/* (a fresh cut: 88ta) */?0:1});if(b.nr)mapNearer(()=>drawI(b.m,b.o,b.n));else drawI(b.m,b.o,b.n)}
- use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);/* 34f */
+ use(PR.im);setU(PR.im,{uUp:FLND.k,uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}fenced('far woods',farWoods,S);a2c(0);/* 34f */
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonV,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:env.morn||0,uCam:cam,uDm:domeSky(cam),...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */try{waterPass(S,R,LU,VP,cam,fr)}catch(x){oops('water draw',x)}
  fenced('rotor',heliBlur,S,R,VP);/* 54i */fenced('echo bodies',echoBodies,S,R,VP);/* 87c */
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(echoProg(S.post.echo),{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uUp:FLND.k,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uSkM:WX.sk,uGf:[(WCAM.under?0:WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?((WX.gf||0)<.02?3:6)/* a thin mist needs few looks */:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF],...echoU(S,R)});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(echoProg(S.post.echo),{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uUp:FLND.k,uUpM:FLND.k*FLND.mo*.3,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))*FLND.far/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uSkM:WX.sk,uGf:[(WCAM.under?0:WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?((WX.gf||0)<.02?3:6)/* a thin mist needs few looks */:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF],...echoU(S,R)});
  try{rimSkyPass(S,R,SU,cam)}catch(x){oops('edge',x)}/* 31e */fenced('dome',domeDraw,S,R,VP,cam);/* 21e */
  if(paN&&!S.white){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
  if(!S.white)fenced('rain',wxDraw,S,R,VP,LU);/* drops, splashes, leaves on the wind: 31c-weather-draw.js */
@@ -21131,15 +21132,41 @@ function snowHollows(cam) {
   for (const g of G.gibs || []) if (g.pos) { const d = dist(g.pos, cam); if (d < 30) L.push([d + 20, g.pos, .45]) }
   L.sort((a, b) => a[0] - b[0]); for (let i = 0; i < min(8, L.length); i++) { const p = L[i][1]; H.set([p[0], terrainH(p[0], p[2]), p[2], L[i][2]], i * 4) }
 }
-/* ===== The night from high up (owner messages 461, 487) =====
-   On the ground the night closes in a few dozen metres off. Whoever climbs away from it (the Shrike, the helicopter, a camera that flies) leaves it behind: the
-   higher, the less there is to see, until everything below is one even black with the sky over it, and nothing tells the woods from the dome. Only fires and
-   lamps show where the ground is. (30-render CMF upDk; the sky beyond the edge 31e) Coming down it is never darker than it was.
-   k: 0 near the ground .. 1 from some 70 m up. Past the edge of the land it counts from the edge: whoever falls there falls through the colours */
-const FLND = {k: 0};
+/* ===== The night from high up (owner messages 461, 487, 493, 496) =====
+   What you see from the air is what the night's own light shows you, never more than it. Under a clear moon the woods below lie there moonlit, as they do for
+   whoever stands in them, and go dim with their distance; under clouds they are black from a few metres up. Climbing nothing below ever gets brighter: how far
+   you see grows with the height at most as fast as the height itself, up to what the moon allows, and past that it is all night. Low down by the horizon the sky
+   goes with the land, and the land goes before its end comes (30-render CMF upLit), so there is no line and no edge anywhere. Fires and lamps show.
+   k: 0 near the ground .. 1 from some 70 m up. Past the edge of the land it counts from the edge: whoever falls there falls through the colours.
+   far: what the distance at which the dark closes in is changed by (on WX.fd2, so 1 is "as on the ground", less is farther) */
+const FLND = {k: 0, mo: 0, far: 1, R: 0, seed: null, n: 0, b: null, q: null, o: 0};
 function farLand(cam) {
-  const g = rimDist(cam[0], cam[2]) > -6 ? rimH(cam[0], cam[2]) : terrainH(cam[0], cam[2]);
-  FLND.k = /^(menu|res|rise)$/.test(G.phase) ? 0 : smooth(18, 70, cam[1] - g) * smooth(.5, .97, env.dk);
+  const F = FLND, g = rimDist(cam[0], cam[2]) > -6 ? rimH(cam[0], cam[2]) : terrainH(cam[0], cam[2]), h = cam[1] - g;
+  F.k = /^(menu|res|rise)$/.test(G.phase) ? 0 : smooth(18, 70, h) * smooth(.5, .97, env.dk);
+  /* by the moon: WX.vis is how far an unlit shape shows tonight, clouds, fog and the darkness chosen and all */
+  const on = F.k > 0 && WX.fd2 > 0, R = on ? 1 / sqrt(WX.fd2) : 0, mo = on ? smooth(26, 62, WX.vis) : 0;
+  F.mo = mo; F.R = on ? max(R, min(R * lerp(1, 3.4, mo), 250, h * 2.6)) : 0; F.far = on ? (R / F.R) ** 2 : 1;
+  farTrees(cam, F.R > 105);
+}
+/* Trees are drawn up to Q.R. Seeing farther than that, every tree of the world stands where it stands (the same treeAt), as a small picture: looked up a
+   little each frame, the nearest first, and only when somebody is up there under the moon */
+function farTrees(cam, on) {
+  const F = FLND, key = SEED + '/' + (MAPK.td || 0) + '/' + SEA.n; F.on = on; if (F.seed !== key) { F.seed = key; F.q = null; F.n = F.o = 0 }
+  if (!on) return;
+  if (!F.q) { /* blocks of trees, the nearest to where you are first */
+    F.q = []; const B = 16, w = ceil(WORLD_R / (TS * B)) + 1; for (let j = -w; j < w; j++) for (let i = -w; i < w; i++) { const x = (i + .5) * B * TS, z = (j + .5) * B * TS; if (rimDist(x, z) < B * TS) F.q.push([hypot(x - cam[0], z - cam[2]), i * B, j * B, B]) }
+    F.q.sort((a, b) => b[0] - a[0]); F.a = new Float32Array(1 << 17); F.n = F.o = 0;
+  }
+  const t0 = performance.now(), lim = window.__T ? 1e9 : Q === QUAL.low ? 1.6 : 2.5;
+  while (F.q.length && performance.now() - t0 < lim) {
+    const [, i0, j0, B] = F.q.pop(); for (let j = j0; j < j0 + B; j++) for (let i = i0; i < i0 + B; i++) { const t = treeAt(i, j); if (!t || treeGone(t)) continue; const o = F.n * 12; if (o + 12 > F.a.length) { const n = new Float32Array(F.a.length * 2); n.set(F.a); F.a = n } F.a[o] = t.x; F.a[o + 1] = t.y - .1; F.a[o + 2] = t.z; F.a[o + 3] = t.s; F.a[o + 4] = t.sp; F.a[o + 5] = frac(t.a); F.a[o + 6] = 1; F.n++ }
+  }
+}
+/* drawn after the near ones (30-render): those within Q.R are left to them */
+function farWoods() {
+  const F = FLND; if (!F.on || F.k <= 0 || !F.n) return;
+  if (F.o < F.n) { if (!F.b) F.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, F.b); gl.bufferData(gl.ARRAY_BUFFER, F.a.subarray(0, F.n * 12), gl.STATIC_DRAW); F.o = F.n }
+  const s = instB; instB = F.b; setU(PR.im, {uFarT: Q.R - 6, uUp: F.k}); drawI(MS.quad, 0, F.n); instB = s;
 }
 /* ===== The creature's sight: red night vision with heat on top =====
    Its normal sight is plain night sight, like a person's. Its special sight (Q / the eye button) is layered:
@@ -62496,6 +62523,10 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01k', date: '2027-01-01', title: 'From the air, the night is the night', items: [
+    'What the flying monster sees below follows the real light. Under a bright moon the woods lie there lit by it. When clouds cover the moon, or on a dark night, they stay dark.',
+    'Climbing never makes anything brighter. The farther away something is, the less of it you can make out, until there is only night. You never see where the world ends.',
+  ]},
   {id: '2027-01-01j', date: '2027-01-01', title: 'Natural maps, black from above, and your screen stays put', items: [
     'The game no longer turns your screen. Hold your phone upright or sideways, and that is how it stays. If you want it turned for you, switch on "Turn my screen for me" in Settings, Display, and pick which way.',
     'High up at night there is nothing below you but black. You cannot tell the ground from the edge of the world until you come down. Fires and lamps still show.',
