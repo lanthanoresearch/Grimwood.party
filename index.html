@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="f37a318175ca">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="1eb66f880c71">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -774,9 +774,6 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  .sr.sg.long{grid-template-columns:minmax(0,1fr)}.sr.sg.long .seg{width:100%;order:2;margin-top:2px}.sr.sg.long .seg button[data-v]{flex:1}
 }
 
-/* 'Turn the game sideways' (81-screen-turn.js): offered for a few seconds on a phone that does not turn pages by itself */
-#turnB{position:fixed;left:50%;top:calc(24% + var(--st));transform:translateX(-50%);width:max-content;max-width:90vw;z-index:4;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 20px 0 14px;border-radius:27px;background:rgba(10,12,10,.86);border:1px solid var(--em);color:var(--ink);font-size:var(--fs-m);line-height:1.2;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .2s ease both}
-#turnB[hidden]{display:none}#turnB svg{width:30px;height:30px;fill:none;stroke:var(--em);stroke-width:1.7;transform:rotate(-90deg)}#turnB.up svg{transform:none}
 
 /* a key that two jobs share, or a job without a button (81b-keys.js) */
 .key.two{border-color:#c4502c;color:#ffc9ae}.srl small.bad{display:block;color:#f0a184;font-size:var(--fs-xs)}
@@ -3375,7 +3372,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 /* (the narrow column beside the choices: Share is its symbol) */
 .lside>#codeRow:not(.open) #bShareG{width:42px;padding:0;justify-content:center}.lside>#codeRow:not(.open) #bShareG span{display:none}
 #bInvS{grid-column:1/-1;justify-content:center;min-height:42px;gap:8px;font-size:var(--fs-s)}#bInvS svg{width:18px;height:18px}#bInvS[hidden]{display:none}
-.tog.invall{box-sizing:border-box;min-height:50px;padding:6px 14px;border:1px solid rgba(236,229,214,.13);border-radius:10px;background:var(--card);font-size:var(--fs-m)}.tog.invall[hidden]{display:none}.tog.invall>span{min-width:0}.tog.invall small{font-size:var(--fs-s);line-height:1.25;margin-top:1px}
+#tInvAll{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;box-sizing:border-box;min-height:50px;padding:6px 14px;text-align:left;line-height:1.15;font-size:var(--fs-m)}#tInvAll[hidden]{display:none}#tInvAll svg{grid-row:1/span 2;align-self:center}#tInvAll>span{align-self:end;min-width:0}#tInvAll small{grid-column:2;align-self:start;margin:0;padding:0;text-align:left;font-size:var(--fs-s);line-height:1.25;white-space:normal}
 .lhead>#codeRow #bInvS{min-height:40px;margin-left:-8px;padding:0 11px;border-width:0 0 0 1px;border-radius:0 9px 9px 0;background:none}.lhead>#codeRow #bInvS span{display:none}.lhead>#codeRow:has(#bInvS:not([hidden])) .cbt .sm:last-child{border-radius:0}
 @media (min-width:900px) and (min-height:501px){
  #lobby:not(.inlobby) .lside>#codeRow:not(.open){row-gap:2px}#lobby:not(.inlobby) .lside>#codeRow:not(.open)>div:first-child{display:contents}
@@ -3750,7 +3747,7 @@ body:has(#cd:not([hidden])) .lbar #lnote{visibility:hidden}   /* (nobody waits a
 @media (max-height:500px) and (min-aspect-ratio:4/5){#lobMon:not([hidden]){display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;gap:6px 18px}#lobMon>:is(h2,.mcbox){grid-column:1/-1}#lobMon>.lpr{grid-column:2;align-self:center}#lobMon>.tog{min-height:44px;padding-block:3px;border-top:0}#secNote{align-self:center}}
 /* ===== Realistic mode (86f-realistic): while a night is played nothing stands over the woods but what is named here =====
    Everything else goes, also what is added later. The monster keeps its own display. */
-body.real>:not(canvas,script,style,section,#hud,#touch,#pz,#bSkip,#stall,#load,#dlg,#cd,#edit,#osk,#navR,#navH,#ph,#chQ,#chP,#chT,#vB,#bfc,#spP,#spN,#turnB,#ctOffer,#atp,#atc,#vTip,#aimdot,#aimring,.must){display:none!important}
+body.real>:not(canvas,script,style,section,#hud,#touch,#pz,#bSkip,#stall,#load,#dlg,#cd,#edit,#osk,#navR,#navH,#ph,#chQ,#chP,#chT,#vB,#bfc,#spP,#spN,#ctOffer,#atp,#atc,#vTip,#aimdot,#aimring,.must){display:none!important}
 body.real:not(.realm,.rfl)>:is(#aimdot,#aimring){display:none!important}
 body.real:not(.ears)>#atc{display:none!important}
 body.real>#chT.kb,body.real>#chT .cht,body.real #chTn,body.real #vB span{display:none!important}
@@ -3952,7 +3949,7 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
    <!-- a private game shows its code (Copy, Share); an open one only a link to share (msg 64) -->
    <div class="codecard" id="codeRow"><div><p class="dim" id="codeL">Friends join with this code</p><div id="code"></div></div><div class="cbt"><button class="sm" id="bCopy">Copy</button><button class="sm ico" id="bShareG" aria-label="Share a link to this game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div><button class="sm ico" id="bInvS" aria-label="Invite friends" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite friends</span></button></div>
    <!-- a private game being set up: every friend at once (95-friends invAllUI) -->
-   <button class="tog invall" id="tInvAll" aria-pressed="false" hidden><span>Invite all my friends<small></small></span><i></i></button>
+   <button class="sm ico advb invall" id="tInvAll" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4M18.500 8v6M15.500 11h6"/></svg><span>Invite all my friends</span><small></small></button>
    <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
    <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" aria-label="Invite friends" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
@@ -4005,6 +4002,7 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
+   <button class="sm ico advb" id="bMainR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset to defaults</span><small>Mode, map, people, monsters</small></button>
   </div>
   <!-- the open lobby's people area: the figures stand in the woods behind this card -->
   <div id="lobStage" hidden aria-hidden="true"></div>
@@ -6764,19 +6762,20 @@ class ShrikeRig extends Rig {
     const Rp = rotYXZ(yw - twi, cp + lerp(-.30, .10, lvl), pr * .8), Rs = rotYXZ(yw - twi * .3, cp - .04, pr), Rc = rotYXZ(yw + twi, cp - lerp(.02, .16, lvl), pr);
     const heave = .085 * hard * sin(TAU * b + PI + .5), pel = add(add(e.pos, mul(fw, -.40 * lvl)), [0, .92 + .16 * lvl + heave + .035 * sin(c * 1.15) * (1 - hard * .5) + .42 * hold - .28 * sin(PI * clamp(off / .3)) * (w.air ? 1 : 0), 0]);
     /* the stroke: down and forward, up and back; the outer wing a little behind the inner; folded a little on the way up */
-    const amp = .90 * pow(hard, .7), rise = w.air ? smooth(.10, .34, off) * smooth(.62, .40, off) : 0, base = .06 + .13 * hard + .14 * (1 - hard) + .22 * rch, sg_ = lerp(.50, .12, lvl);
+    const amp = .90 * pow(hard, .7), rise = w.air ? smooth(.10, .34, off) * smooth(.62, .40, off) : 0, base = .06 + .13 * hard + .14 * (1 - hard) + .22 * rch,
+      /* (up as far as they go, down only a little under level: hanging down beside its legs for half of every slow beat they looked folded, and only gliding fast spread. Owner message 487) */ bt = q => { const x = cos(TAU * q); return .34 * x + .33 * (x + sqrt(x * x + .06)) }, sg_ = lerp(.50, .12, lvl);
     const L0 = add(mul(lf, cos(pr)), mul(up, sin(pr))), U0 = sub(mul(up, cos(pr)), mul(lf, sin(pr))), uW = sub(mul(U0, cos(sg_)), mul(fw, sin(sg_))), fW = add(mul(fw, cos(sg_)), mul(U0, sin(sg_)));
     const arm = [], leg = [];
     for (let i = 0; i < 2; i++) {
       const sg = i ? -1 : 1, bend = clamp(S.yr * sg * .03 * lvl, -.12, .12);
-      let th = lerp(base + amp * cos(TAU * b), 1.15, rise) + bend, t2 = lerp(base + amp * cos(TAU * (b - .07)), 1.0, rise) + bend, op = 1 - .40 * hard * max(0, -sin(TAU * (b - .03)));
-      op *= smooth(.12, .62, off); op = lerp(min(1, op + .06 * (1 - hard)), 1, wide); th = lerp(th, .34, wide); t2 = lerp(t2, .52, wide); const dir = (t, s) => add(add(mul(L0, sg * cos(t) * cos(s)), mul(uW, sin(t) * cos(s))), mul(fW, sin(s)));
-      let a1 = dir(th, -lerp(1.05, .40, op)), a2 = dir(t2, lerp(1.05, .30, op)), Bh = mul(fW, -1), tw = .10 - .42 * hard * sb * (.5 + .5 * op);
+      let th = lerp(base + amp * bt(b), 1.15, rise) + bend, t2 = lerp(base + amp * bt(b - .07), 1.0, rise) + bend, op = 1 - .10 * hard * max(0, -sin(TAU * (b - .03)));   // (spread all the way through a beat, slow or fast: owner message 487)
+      op *= smooth(.04, .34, off); op = lerp(min(1, op + .06 * (1 - hard)), 1, wide); th = lerp(th, .34, wide); t2 = lerp(t2, .52, wide); const dir = (t, s) => add(add(mul(L0, sg * cos(t) * cos(s)), mul(uW, sin(t) * cos(s))), mul(fW, sin(s)));
+      let a1 = dir(th, -lerp(1.05, .28, op)), a2 = dir(t2, lerp(1.05, .20, op)), Bh = mul(fW, -1), tw = .10 - .42 * hard * sb * (.5 + .5 * op);
       if (dv > 0) { /* folded back along the body, and out and up as the feet come forward */ const q = this.d.dvQ || 0, u = lerp(0, 1, q), T = [Rc[3], Rc[4], Rc[5]], K = [-Rc[6], -Rc[7], -Rc[8]], O = mul(lf, sg);
         const d1 = norm(add(add(mul(O, lerp(.20, .62, u)), mul(T, lerp(-.85, .35, u))), mul(K, lerp(.35, .75, u)))), d2 = norm(add(add(mul(O, lerp(.08, .55, u)), mul(T, lerp(.80, .62, u))), mul(K, lerp(.25, .7, u)))); a1 = norm(mix3(a1, d1, dv)); a2 = norm(mix3(a2, d2, dv)); op = lerp(op, lerp(.08, .74, u) + .05 * sin(c * 31 + i), dv); Bh = mix3(Bh, add(mul(T, -1), mul(K, .4)), dv); tw *= 1 - dv }
       if (hk > 0) { const O = mul(lf, sg), T = [Rc[3], Rc[4], Rc[5]], wv = sin(c * 17 + i * 2.1), d1 = norm(add(add(mul(O, .7), [0, .75 + .25 * wv, 0]), mul(T, .15))), d2 = norm(add(add(mul(O, .35 + .3 * wv), [0, .9, 0]), mul(T, -.25 * wv))); a1 = norm(mix3(a1, d1, hk)); a2 = norm(mix3(a2, d2, hk)); op = lerp(op, .42 + .22 * sin(c * 23 + i * 1.3), hk); Bh = mix3(Bh, add(mul(T, -1), [0, .5, 0]), hk); tw *= 1 - hk }
       if (e.fpv && dv < .01 && hk < .01) { /* from its own eyes (nobody else sees this): the stroke comes round in front of them, else it would never see its own wings */
-        const g = max(.62 * lvl, (hard * .5 + .5) * smooth(.08, .36, b) * smooth(.96, .66, b)) * .95, O = mul(L0, sg); a1 = norm(mix3(a1, norm(add(add(mul(O, .62 - .14 * lvl), [0, .14 + .22 * lvl, 0]), mul(fw, .66))), g)); a2 = norm(mix3(a2, norm(add(add(mul(O, .12), [0, .24 - .04 * lvl, 0]), mul(fw, .92))), g)) }
+        const g = max(.62 * max(lvl, .85 * off)/* (hovering and slow as well: 487) */, (hard * .5 + .5) * smooth(.08, .36, b) * smooth(.96, .66, b)) * .95, O = mul(L0, sg); a1 = norm(mix3(a1, norm(add(add(mul(O, .62 - .14 * lvl), [0, .14 + .22 * lvl, 0]), mul(fw, .66))), g)); a2 = norm(mix3(a2, norm(add(add(mul(O, .12), [0, .24 - .04 * lvl, 0]), mul(fw, .92))), g)) }
       const el = mul(a1, this.l[0]), wr = madd(el, a2, this.l[1] * .985); arm[i] = {v: wr, po: sub(el, mul(wr, .46)), d: norm(add(mul(a2, 1), mul(fW, .25))), op, B: Bh, tw};
       /* the legs: they hang and swing after it when it hovers, lie out behind when it goes, reach ahead to land, to strike and to take hold */
       const hip = add(pel, m3v(Rp, sub(J['hi' + (i ? 'R' : 'L')], J.pel))), ax = [-Rp[3], -Rp[4], -Rp[5]], ff = [Rp[6], Rp[7], Rp[8]], lg = S.lag[i] = damp(S.lag[i], clamp(af * .05, -.3, .3), 5, dt);
@@ -13547,7 +13546,7 @@ function paintCorn(S) {
    The host marks the night (opt.dens, castNight 94). A night without the mark is made exactly as it always was: nothing here runs. */
 /* the mark of a night's woods (opt.dens). 3: the land itself is the same at every amount (20g-same-land); 2: everything stands on its ground (22g);
    1: more places (this file), as pages from before make them. densOn: which of them a night is, 0 for none of it */
-const DENS_V = 4 /* 4: with rock formations and caves (22i) */, densOn = o => !amtOn(o) ? 0 : o.dens >= 3 ? o.dens : o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
+const DENS_V = 5 /* 4: with rock formations and caves (22i); 5: spread as people settle, not evenly (siteThin) */, densOn = o => !amtOn(o) ? 0 : o.dens >= 3 ? o.dens : o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
 /* which mark a page must know to make these woods */
 const densNeed = o => o && o.dens >= 2 ? o.dens : densOn(o) ? 1 : 0;
 /* at None, Few, Normal, Many, A lot.  b: metres to the nearest building, on average over the woods; p: to the nearest place of any kind;
@@ -13559,6 +13558,10 @@ const DENS = {
 };
 /* what the added buildings are, on each land */
 const DENS_K = [{cabin: .6, house: .3, barn: .1}, {cabin: .4, house: .36, barn: .24}, {cabin: .24, house: .4, barn: .36}, {cabin: .3, house: .38, barn: .32}, {cabin: .16, house: .42, barn: .42}];
+/* How thin people are on the ground here, for what c (2 buildings, 3 small places): under 1 they live close together, over 1 it is a long way to
+   the next. Two soft waves over the land, by its own number: a few houses, a bit of woods, one by itself, a wide gap, the next few. Until mark 5
+   the next one always went where the way was longest, so they all stood equally far apart (owner message 492: natural, not a pattern) */
+const siteThin = (x, z, c) => { const o = c == 2 ? 0 : 61, w = 1.05 * n2(x / 290 + 17 + o, z / 290 + 43 - o) + .75 * n2(x / 125 + 71 - o, z / 125 + 5 + o); return c == 2 ? clamp(exp(2.3 * w) * 1.5, .36, 2.3) : clamp(exp(1.1 * w) * 1.1, .5, 1.95) };
 /* round each: half its length and a step (nothing of its own on a path), its level ground, the ground without trees, and where its door leads out */
 const DENS_T = {barn: {f: 9.6, R: 13, clr: 17, door: [0, 9.2]}, house: {f: 9.4, R: 11, clr: 14, door: [0, 8.9]}, cabin: {f: 5.6, R: 8, clr: 9.5, door: [0, 5.2]}, camp: {f: 5.2, R: 6, clr: 9, door: [2.4, 3.4]}, wreck: {f: 3.6, R: 6, clr: 7, door: [2.4, 0]}, lamp: {f: 3, R: 6, clr: 7, door: [1, 2.6]}};
 /* on: this night has them. g: 64 m cells -> the places near; green: the open middles of yards and hamlets */
@@ -13618,8 +13621,8 @@ function densePlaces(map, lv, v = 1) {
   };
   const add_ = (t, x, z, yaw, h, o_ = {}) => { const r = {i: 100 + floor(nr / 40), j: nr % 40, t, x, z, yaw, h, S: true, R: T[t].R, clr: T[t].clr, xs: 1, ...o_}; nr++; regs.set(r.i * 1000 + r.j, r); REGL.push(r); S.push(r); xsAdd(r); return r };
   /* ---- the way to the nearest place, over the whole of the woods ---- */
-  const G_ = [], st = 46, rG = WR - 60; for (let j = -ceil(rG / st); j <= rG / st; j++) for (let i = -ceil(rG / st); i <= rG / st; i++) { const x = (i + (j & 1) * .5) * st, z = j * st; if (hypot(x, z) < rG) G_.push([x, z, 1e9, 1e9]) }
-  const near = (r, c) => { for (const g of G_) { const d = hypot(g[0] - r.x, g[1] - r.z); if (d < g[c]) g[c] = d } }, mean = c => G_.reduce((a, g) => a + g[c], 0) / G_.length;
+  const G_ = [], st = 46, rG = WR - 60; for (let j = -ceil(rG / st); j <= rG / st; j++) for (let i = -ceil(rG / st); i <= rG / st; i++) { const x = (i + (j & 1) * .5) * st, z = j * st; if (hypot(x, z) < rG) G_.push([x, z, 1e9, 1e9, ...(v > 4 ? [siteThin(x, z, 2), siteThin(x, z, 3)] : [1, 1])]) }
+  const near = (r, c) => { for (const g of G_) { const d = hypot(g[0] - r.x, g[1] - r.z); if (d < g[c]) g[c] = d } }, far = (g, c) => g[c] / g[c + 2], mean = c => G_.reduce((a, g) => a + far(g, c), 0) / G_.length;
   for (const r of S) { if (HOUSE[r.t]) near(r, 2); near(r, 3) }
   const pickK = W => { const s = Object.values(W).reduce((a, b) => a + b, 0); let v = R() * s; for (const k in W) if ((v -= W[k]) <= 0) return k; return Object.keys(W)[0] };
   /* put places of the kinds W where the way is longest until it is down to goal */
@@ -13627,8 +13630,8 @@ function densePlaces(map, lv, v = 1) {
     for (const k of [1, 1.55]) {
       const bad = new Set(); let m = mean(c);
       for (let n = 0; n < 2600 && m > goal; n++) {
-        let top = 0; for (const g of G_) if (!bad.has(g) && g[c] > top) top = g[c]; if (top < goal * .8) break;
-        const L = G_.filter(g => g[c] > top * .74 && !bad.has(g)), g = L[floor(R() * L.length)]; let r = null;
+        let top = 0; for (const g of G_) if (!bad.has(g) && far(g, c) > top) top = far(g, c); if (top < goal * .8) break;
+        const L = G_.filter(g => far(g, c) > top * (v > 4 ? .2 : .74) && !bad.has(g)), g = L[floor(R() * L.length)]; let r = null;
         const t0 = pickK(W); for (let a = 0; a < 9 && !r; a++) { const t = a > 5 && c == 2 ? 'cabin' : t0, q = R() * TAU, d = sqrt(R()) * 34, x = g[0] + sin(q) * d, z = g[1] + cos(q) * d, h = fits(t, x, z, null, null, k); if (h != null) r = add_(t, x, z, 0, h) }
         if (!r) { bad.add(g); continue }
         /* its door toward the nearest path, else down the slope */
@@ -13648,7 +13651,7 @@ function densePlaces(map, lv, v = 1) {
   };
   const rad = t => t == 'barn' ? 18 : t == 'house' ? 16.5 : t == 'cabin' ? 12.5 : 7.5, more = DENS.more[lv];
   const village = r => {
-    if (R() > DENS.yard[lv]) return; const n = 1 + floor(R() * more), L = [];
+    const q = v > 4 ? siteThin(r.x, r.z, 2) : 1; if (R() > DENS.yard[lv] * (v > 4 ? min(1.25, .9 / q) : 1)) return; const n = 1 + floor(R() * more + (q < .75 ? R() * .8 : 0)), L = [];
     if (r.t == 'barn') L.push('house', R() < .6 ? 'cabin' : 'barn', 'cabin', 'barn'); else if (r.t == 'house') L.push(R() < .75 ? 'barn' : 'cabin', 'cabin', R() < .5 ? 'house' : 'cabin', 'barn'); else L.push(R() < .3 ? 'barn' : 'cabin', R() < .5 ? 'house' : 'cabin', 'cabin', R() < .4 ? 'barn' : 'cabin');
     yard(r, L.slice(0, n), rad);
   };
@@ -17766,8 +17769,8 @@ vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;
 #endif
 }`;
 /* the character shaders (people and the monster) live in 13-charshader.js */
-const IVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uIm[16];uniform float uTime,uFarT,uUp;out vec2 vU;out vec3 vP;flat out vec3 vR,vF;flat out float vH;flat out vec2 vC;
-void main(){int k=int(iQ.x);vC=vec2(k%8,k/8);vec4 m=uIm[k];vec3 f=normalize(vec3(uCam.x-iP.x,0.,uCam.z-iP.z));vec3 r=vec3(f.z,0.,-f.x)*(iQ.y>.5?1.:-1.);float s=iP.w;vec3 up=vec3(0.,1.,0.);if(uUp>0.){/* looked down on, a tree is a crown, not the edge of a card: it leans away from you */vec3 e=normalize(uCam-iP.xyz);float t=uUp*smoothstep(.25,.9,e.y)*.85;up=vec3(0.,cos(t),0.)-f*sin(t);}vec3 P=iP.xyz+r*aP.x*m.x*s+up*(m.y+(m.z-m.y)*aP.y)*s;if(uFarT>0.&&distance(iP.xz,uCam.xz)<uFarT)P=vec3(0,-999,0);vP=P+f*.8*s;vR=r;vF=f;vU=vec2((float(k%8)+aP.x*.5+.5)/8.,(float(k/8)+aP.y)/2.);vH=iQ.z;gl_Position=uVP*vec4(P,1.);}`;
+const IVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uIm[16];uniform float uTime,uFarT;out vec2 vU;out vec3 vP;flat out vec3 vR,vF;flat out float vH;flat out vec2 vC;
+void main(){int k=int(iQ.x);vC=vec2(k%8,k/8);vec4 m=uIm[k];vec3 f=normalize(vec3(uCam.x-iP.x,0.,uCam.z-iP.z));vec3 r=vec3(f.z,0.,-f.x)*(iQ.y>.5?1.:-1.);float s=iP.w;vec3 up=vec3(0.,1.,0.);vec3 P=iP.xyz+r*aP.x*m.x*s+up*(m.y+(m.z-m.y)*aP.y)*s;if(uFarT>0.&&distance(iP.xz,uCam.xz)<uFarT)P=vec3(0,-999,0);vP=P+f*.8*s;vR=r;vF=f;vU=vec2((float(k%8)+aP.x*.5+.5)/8.,(float(k/8)+aP.y)/2.);vH=iQ.z;gl_Position=uVP*vec4(P,1.);}`;
 const IFS=`in vec2 vU;in vec3 vP;flat in vec3 vR,vF;flat in float vH;flat in vec2 vC;uniform sampler2D uIA,uIN;out vec4 o;${LIT}
 void main(){vec2 sz=vec2(textureSize(uIA,0)),gx=dFdx(vU),gy=dFdy(vU),dx=gx*sz,dy=gy*sz;float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
  /* never past the middle of this picture's own edge texels: far away the sheet is read blurred, and the foot of the tree above drew a line in the sky over the top of this one */
@@ -17791,12 +17794,15 @@ ${fogGLSL()}${mirrorGLSL()}/* mist holds what light the sky has, more toward the
 /* the air between the trees glows towards the lightning: trunks stand black against it */
 vec3 boltAir(vec3 r){float b=max(dot(r,normalize(vec3(uWl.x,.3,uWl.z))),0.);return vec3(.10,.125,.17)*uWl.w*(.07+.42*b*b+.8*pow(b,10.));}
 vec3 fogCol(vec3 r){float mm=max(dot(r,uMD),0.);return boltAir(r)*.5+uFC*(1.+uGf.z*.9+uGf.w*.3)*(1.25+.5*max(r.y,0.)+uGz.x*(2.2*pow(mm,5.)+5.*pow(mm,40.)));}
+/* from high up (34f): how much of this is gone in the dark. The land with its distance, and the sky low down with it, so that there is no line between them.
+   What a lamp or a fire lights stays, as far as it lights; b: so bright in itself that it is one */
+float upDk(vec3 r,vec3 P,float F,bool sky,float b){if(sky)return smoothstep(.20,-.04,r.y);float k=1.-exp(-F*F*.0011),l=0.;for(int i=0;i<uNL;i++){vec3 q=P-uLP[i].xyz;l=max(l,exp(-dot(q,q)/max(uLP[i].w*uLP[i].w*.16,9.)));}return k*(1.-max(min(l,1.),b));}
 void main(){vec4 cA=texture(uC,v);if(badF(dot(cA,vec4(1.)))){/* a dot gone wrong takes the colour of those beside it */cA=vec4(uFC,1.);for(int i=0;i<4;i++){vec4 q=texture(uC,v+uPx*vec2(i<2?float(i)*4.-2.:0.,i<2?0.:float(i)*4.-10.));if(!badF(dot(q,vec4(1.))))cA=q;}}vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  if(uAO>0.&&d<1.){float z=lz(d);if(z<45.){float k=0.,R=min(.09,.42/z);for(int i=0;i<8;i++){float an=(float(i)+jit)*2.4,ra=(float(i)+.5+jit*.5)/8.5;vec2 q=vec2(cos(an)*uPx.x/uPx.y,sin(an))*ra*R;float e=z-lz(texture(uD,v+q).r);float rr=ra*.42;k+=smoothstep(.02+z*.004,.12+z*.004,e)*smoothstep(1.1,.3,e);}c*=1.-uAO*k/8.*smoothstep(45.,25.,z);}}
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
  if(cA.a>1.02&&!sky){float pd=min(cA.a-1.,1.);vec2 w=(texture(uNo,P.xz*.9+uTime*vec2(.07,.05)).rg-texture(uNo,P.xz*.9+.37-uTime*vec2(.05,.08)).rg)*(.02+.10*uPud);vec3 q=reflect(r,normalize(vec3(w.x,1.,w.y)));q.y=abs(q.y)+.004;
-  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);if(uUp>0.)op=mix(op,uFd*(exp(-clamp(y0/hs,-2.5,60.))-exp(-clamp((y0+F*ry)/hs,-1.5,60.)))/(ry/hs),uUp)/* from high above it is a thin layer on the ground */;op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
+  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
@@ -17805,9 +17811,9 @@ void main(){vec4 cA=texture(uC,v);if(badF(dot(cA,vec4(1.)))){/* a dot gone wrong
   /* the eye does not set itself for the whole picture at once: with a light in your hand the dark ground round it still
      shows (31-weather WX.nb). Dim things are lifted, bright ones hardly, and never past each other */
   c*=1.+(uGf.z*exp(-F*F*.0012)+uGf.w*exp(-F*F*.016))/(1.+lu/.0035);}
- c=c*T+fc*(1.-T);if(uUp>0.){/* moonlit from above; the farther it is the more it goes into the haze, and past its edge there is the same haze: no line where the land ends (owner message 462) */vec3 hz=skyG(normalize(vec3(r.x,.03,r.z)))*uSkM*.62;if(sky)c=mix(c,hz,uUp*smoothstep(.16,-.02,r.y));else{c*=1.+uUp*(1.5+2.2*uGz.x);float g_=1.-exp(-pow(max(F-40.,0.)*.0019,1.6));c=mix(c,hz,uUp*g_);}}if(uWl.w>.002)c+=boltAir(r)*(1.-exp(-(sky?min(400.,34./max(r.y,.02)):F)*.011))/* the sky down by the trees glows as much as the air before them, or the far woods would stand there paler than the sky */;
+ c=c*T+fc*(1.-T);if(uUp>0.)c*=1.-uUp*upDk(r,P,F,sky,smoothstep(.35,1.2,dot(cA.rgb,vec3(.6,.3,.1))));/* high up the land under you goes (owner message 487) */if(uWl.w>.002)c+=boltAir(r)*(1.-exp(-(sky?min(400.,34./max(r.y,.02)):F)*.011))/* the sky down by the trees glows as much as the air before them, or the far woods would stand there paler than the sky */;
  /* mist lying in the hollows and over the water: 31d */
- if(uGf.x>0.){/* (grain that changes from frame to frame: a fixed pattern showed as a weave on small screens) */vec4 g=fogWalk(r,F,fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5),fogCol(r));c=c*g.a+g.rgb;}
+ if(uGf.x>0.){/* (grain that changes from frame to frame: a fixed pattern showed as a weave on small screens) */vec4 g=fogWalk(r,F,fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5),fogCol(r));c=c*g.a+g.rgb*(1.-uUp*smoothstep(.20,-.04,r.y));}
  /* mist banks drifting far below the rim, over the chasm */
  for(int k=1;k>=0;k--){float yp=uRim.y-float(k)*48.;if(r.y<-.0005){float t=(yp-uCam.y)/r.y;if(t>0.&&t<(sky?1e5:L)){vec3 H=uCam+r*t;float rr=length(H.xz)-uRim.x;if(rr>-8.){
   float n=texture(uNo,H.xz*.0019+uTime*vec2(.0009,.0006)+float(k)*.37).r*.62+texture(uNo,H.xz*.0071-uTime*vec2(.0013,.0004)).g*.38;
@@ -17956,12 +17962,12 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);const teU={uFar:0,uBl:S.blood,uPth:S.open,...fieldU(),uHol:WIN.hol,...SEA.n?trkU():0},teD=c=>{gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++};/* (where a well or a pit is the ground has a hole in it: 22h) */const hU=holeU(cam),pits=hU[2]?vis.filter(holeChunk):[];if(pits.length){use(PR.tp);setU(PR.tp,{...teU,uPit:hU});for(const c of pits)teD(c);use(PR.te)}setU(PR.te,teU);for(const c of vis)if(!pits.length||!holeChunk(c))teD(c);
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);fenced('cliff',()=>rimCliffDraw(LU,cam,fr,S.warm));/* 21c */
  use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it||b.nm||b.m.nm/* (what has just come down is not overgrown: 88ta, 88ua) */?0:b.ug?.3:1,uMs:b.mo||0/* less moss: patches of it (22b, 22c) */,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uStf:b.tree||b.m.stf?1:0,uBend:b.ug?1:0,uSnw:b.it||b.m.ns/* (a fresh cut: 88ta) */?0:1});if(b.nr)mapNearer(()=>drawI(b.m,b.o,b.n));else drawI(b.m,b.o,b.n)}
- use(PR.im);setU(PR.im,{uUp:FLND.k,uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}fenced('far woods',farWoods,S);a2c(0);/* 34f */
+ use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);/* 34f */
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonV,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:env.morn||0,uCam:cam,uDm:domeSky(cam),...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */try{waterPass(S,R,LU,VP,cam,fr)}catch(x){oops('water draw',x)}
  fenced('rotor',heliBlur,S,R,VP);/* 54i */fenced('echo bodies',echoBodies,S,R,VP);/* 87c */
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(echoProg(S.post.echo),{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uUp:FLND.k,uFd2:(WX.fd2||0)/(1+20*FLND.k)**2*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:(WX.fk||0)*(1-.4*FLND.k),uSkM:WX.sk,uGf:[(WCAM.under?0:WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?((WX.gf||0)<.02?3:6)/* a thin mist needs few looks */:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF],...echoU(S,R)});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(echoProg(S.post.echo),{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uUp:FLND.k,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uSkM:WX.sk,uGf:[(WCAM.under?0:WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?((WX.gf||0)<.02?3:6)/* a thin mist needs few looks */:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF],...echoU(S,R)});
  try{rimSkyPass(S,R,SU,cam)}catch(x){oops('edge',x)}/* 31e */fenced('dome',domeDraw,S,R,VP,cam);/* 21e */
  if(paN&&!S.white){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
  if(!S.white)fenced('rain',wxDraw,S,R,VP,LU);/* drops, splashes, leaves on the wind: 31c-weather-draw.js */
@@ -19302,7 +19308,7 @@ function rimSkyStar(cam) {
 }
 /* the passes: after the scene is put together (30-render), into its picture R.f2. Skipped entirely at 0 */
 function rimSkyPass(S, R, SU, cam) {
-  const k = RSK.k; rimSkySound(RSK.q, S.time);
+  const k = RSK.k * (1 - FLND.k)/* from high up it goes with everything below (34f) */; rimSkySound(RSK.q, S.time);
   if (k <= .001) return;
   rimSkyWarm();
   const low = Q === QUAL.low, b = R.bl[low ? 1 : 0];
@@ -21125,30 +21131,15 @@ function snowHollows(cam) {
   for (const g of G.gibs || []) if (g.pos) { const d = dist(g.pos, cam); if (d < 30) L.push([d + 20, g.pos, .45]) }
   L.sort((a, b) => a[0] - b[0]); for (let i = 0; i < min(8, L.length); i++) { const p = L[i][1]; H.set([p[0], terrainH(p[0], p[2]), p[2], L[i][2]], i * 4) }
 }
-/* ===== The land from the air (owner message 461) =====
-   On the ground the night closes in a few dozen metres off, and no trees are drawn past Q.R. Whoever is high up (the Shrike, the helicopter, a camera that
-   flies) looks down on all of it: the darkness gives way with the height, the haze is a layer on the ground (30-render CMF, uUp), and every tree of the world
-   stands where it stands (the same treeAt), as a small picture. They are looked up a little each frame, the nearest first, only once somebody is in the air.
-   k: 0 on the ground .. 1 from some 70 m up */
-const FLND = {k: 0, seed: null, n: 0, b: null, q: null, o: 0, t: 0};
+/* ===== The night from high up (owner messages 461, 487) =====
+   On the ground the night closes in a few dozen metres off. Whoever climbs away from it (the Shrike, the helicopter, a camera that flies) leaves it behind: the
+   higher, the less there is to see, until everything below is one even black with the sky over it, and nothing tells the woods from the dome. Only fires and
+   lamps show where the ground is. (30-render CMF upDk; the sky beyond the edge 31e) Coming down it is never darker than it was.
+   k: 0 near the ground .. 1 from some 70 m up. Past the edge of the land it counts from the edge: whoever falls there falls through the colours */
+const FLND = {k: 0};
 function farLand(cam) {
-  const up = G.phase == 'menu' ? 0 : cam[1] - max(terrainH(cam[0], cam[2]), 0), F = FLND; F.k = smooth(22, 75, cam[1] - terrainH(cam[0], cam[2])) * smooth(.5, .97, env.dk);
-  const key = SEED + '/' + (MAPK.td || 0) + '/' + SEA.n; if (F.seed !== key) { F.seed = key; F.q = null; F.n = F.o = 0 }
-  if (F.k <= 0 || up <= 0 && !F.q) return;
-  if (!F.q) { /* blocks of trees, the nearest to where you are first */
-    F.q = []; const B = 16, w = ceil(WORLD_R / (TS * B)) + 1; for (let j = -w; j < w; j++) for (let i = -w; i < w; i++) { const x = (i + .5) * B * TS, z = (j + .5) * B * TS; if (rimDist(x, z) < B * TS) F.q.push([hypot(x - cam[0], z - cam[2]), i * B, j * B, B]) }
-    F.q.sort((a, b) => b[0] - a[0]); F.a = new Float32Array(1 << 17); F.n = F.o = 0;
-  }
-  const t0 = performance.now(), lim = window.__T ? 1e9 : Q === QUAL.low ? 1.6 : 2.5;
-  while (F.q.length && performance.now() - t0 < lim) {
-    const [, i0, j0, B] = F.q.pop(); for (let j = j0; j < j0 + B; j++) for (let i = i0; i < i0 + B; i++) { const t = treeAt(i, j); if (!t || treeGone(t)) continue; const o = F.n * 12; if (o + 12 > F.a.length) { const n = new Float32Array(F.a.length * 2); n.set(F.a); F.a = n } F.a[o] = t.x; F.a[o + 1] = t.y - .1; F.a[o + 2] = t.z; F.a[o + 3] = t.s; F.a[o + 4] = t.sp; F.a[o + 5] = frac(t.a); F.a[o + 6] = 1; F.n++ }
-  }
-}
-/* drawn after the near ones (30-render): those within Q.R are left to them */
-function farWoods() {
-  const F = FLND; if (F.k <= 0 || !F.n) return;
-  if (F.o < F.n) { if (!F.b) F.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, F.b); gl.bufferData(gl.ARRAY_BUFFER, F.a.subarray(0, F.n * 12), gl.STATIC_DRAW); F.o = F.n }
-  const s = instB; instB = F.b; setU(PR.im, {uFarT: Q.R - 6, uUp: F.k}); drawI(MS.quad, 0, F.n); instB = s;
+  const g = rimDist(cam[0], cam[2]) > -6 ? rimH(cam[0], cam[2]) : terrainH(cam[0], cam[2]);
+  FLND.k = /^(menu|res|rise)$/.test(G.phase) ? 0 : smooth(18, 70, cam[1] - g) * smooth(.5, .97, env.dk);
 }
 /* ===== The creature's sight: red night vision with heat on top =====
    Its normal sight is plain night sight, like a person's. Its special sight (Q / the eye button) is layered:
@@ -24404,7 +24395,7 @@ const shakeAim=e=>.028*scaredOf(e);
    All of it comes from the seed, the same on every page, so nothing of it is ever sent. The host marks the night's setup
    (opt.loot, castNight): a night of a host on an older page has no mark and is filled the way that page fills it. A guest on an
    older page is told the things once (lootTell). */
-const LOOT_V = 2/* 2: maps too (36d mapLoot) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
+const LOOT_V = 4/* 2: maps too (36d mapLoot); 3: more ammunition (LOOT_AM); 4: nobody's favourite places, and two guns keep their distance (LOOT_GE, apart) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
 const LGK = ['nw', 'na', 'nm', 'ng', 'nl'];
 /* things at a place of this kind, at Few, Normal, Many and A lot. wild: in the whole of the woods */
 const LOOT_N = {
@@ -24422,7 +24413,12 @@ const LOOT_N2 = {
   wild: [12, 45, 130, 380],
 };
 let LOOT_T = LOOT_N;
-/* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1) */
+/* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1). From mark 3 on there is LOOT_AM times as much
+   ammunition on top, since there is a third kind of gun to feed, and more of it is the rifle's (owner message 487) */
+let LOOT_AM = 1;
+/* From mark 4 on a barn, a silo or a wagon holds much the same as a house: until then a silo was three quarters weapons and a barn had twice a
+   house's (owner message 491: native to buildings, never in clumps, not unfair) */
+const LOOT_GE = {barn: [.25, .19, .2, .13, .23], silo: [.27, .19, .2, .12, .22], farm: [.2, .15, .24, .13, .28], wild: [.07, .07, .32, .15, .39]};
 const LOOT_G = {
   house: [.21, .19, .23, .13, .24], cabin: [.21, .19, .23, .13, .24], barn: [.41, .18, .12, .10, .19],
   camp: [.21, .20, .20, .13, .26], wreck: [.20, .23, .21, .12, .24], lamp: [.14, .14, .26, .12, .34], silo: [.75, .1, .05, .05, .05], farm: [.45, .1, .15, .1, .2],
@@ -24431,7 +24427,7 @@ const LOOT_G = {
 /* of each group: how often each kind (a thing of its own kind's number as near as can be, counted over all the woods), and
    where it rather lies */
 const LOOT_K = {
-  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: .8, fshell: .45}, nm: {tq: 1.1, med: 1},
+  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: .8/* (1.1 from mark 3 on: lootItems) */, fshell: .45}, nm: {tq: 1.1, med: 1},
   ng: {decoy: 6, helm: 2.6, nvg: .7, thg: .7}, nl: {torch: 1.25, flash: 1, flare: .75},
 };
 const LOOT_LIKE = {barn: {fork: .7, machete: .4, axe: .3, shells: .3, knife: -.4, bat: -.4}, house: {knife: .7, bat: .5, shotgun: .4, med: .2, flash: .2, fork: -1.2, spear: -1.2}, cabin: {rifle: .5, rrounds: .4, axe: .5, knife: .4, machete: .3, shells: .2, fork: -.8, spear: -.4}, wreck: {bat: .5, bar: .5, flare: .5, revolver: .3, flash: .4, fork: -2, spear: -2}, car: {bar: .6, bat: .4, flare: .5, flash: .4, fork: -2, spear: -2},
@@ -24507,13 +24503,13 @@ function lootLay(k, x, z, yaw) {
 }
 
 function lootItems(o) {
-  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N;
+  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N; LOOT_AM = o.loot >= 3 ? 1.45 : 1; LOOT_K.na.rrounds = o.loot >= 3 ? 1.1 : .8;
   const its = o.items || {}, off = k => its[k] === false || (k == 'flare' || k == 'fshell') && (o.fg == null || k == 'fshell' && !fgOn(o)) || o.guns === false && (GUNS[k] || AMMO_FOR[k]), KS = LGK.map(g => Object.keys(LOOT_K[g]).filter(k => !off(k))), LV = LGK.map((g, i) => KS[i].length ? amtLv(o, g) : 0), full = amtLv(o, 'na') > 0;
   /* (the old gun crates keep what 40b laid in them: all of it, or at Few now and then something) */
   const crate = i => LGK.some((g, j) => LOOT_K[g][i.k] && LV[j] && (LV[j] > 1 || hsh(i.id, 5, 889) < .3)) && GCRATES.some(c => hypot(c.x - i.p[0], c.z - i.p[2]) < .8);
   ITEMS = ITEMS.filter(i => !LGK.some(g => LOOT_K[g][i.k]) || crate(i)); let id = LOOT_ID;
   const put = (k, q, on) => { id++; ITEMS.push({id, k, ...q, ...(k == 'torch' ? {fuel: 300, lit: 0} : k == 'flare' ? {fuel: HFL.T, lit: 0} : k == 'fshell' ? {n: 1} : AMMO_FOR[k] ? {n: AMMO_N[k][2]} : GUNS[k] ? {ammo: full ? GUNS[k].cap : 0} : {})}); lootMark(q.p[0], q.p[2], on) };
-  const want = (t, G_ = LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] : 0);
+  const ev = o.loot >= 4, want = (t, G_ = ev && LOOT_GE[t] || LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] * (g == 1 ? LOOT_AM : 1) : 0);
 
   /* every place: [kind of place (how much), spots, its own frame (to the world, turned, height), a number of its own] */
   const L_ = {};
@@ -24528,29 +24524,34 @@ function lootItems(o) {
   /* how many of each group and kind there should be by now, less how many there are: the next one is what is most wanting. So the numbers
      come out even over the woods, and two houses are still not alike */
   const dG = LV.map(() => 0), dK = {}; for (const g of LGK) for (const k in LOOT_K[g]) dK[k] = 0;
-  const kind = (g, like, n, j, have) => {
-    const K = KS[g], s = K.reduce((a, k) => a + LOOT_K[LGK[g]][k], 0); for (const k of K) dK[k] += LOOT_K[LGK[g]][k] / s;
-    return K.map(k => [dK[k] + (like[k] || 0) + .5 * hsh(n, j * 13 + g, k.charCodeAt(0) * 31 + k.length) - (have[k] ? .7 : 0), k]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
+  /* mark 4: how close the next one of its sort already lies, 1 right here to 0 far enough away: any gun for a gun, else its own kind; for a group, any of
+     that group. How far is enough follows from how many of them there will be in these woods */
+  const LAID = {}, TOT = LV.map(() => 0); if (ev) for (const t in LOOT_T) if (L_[t]) want(t).forEach((e, g) => TOT[g] += e * L_[t].length);
+  const WA = PI * WR * WR, sort_ = k => GUNS[k] ? 'gun' : k, laid = (k, p) => { for (const q of [sort_(k), LGK.find(g => LOOT_K[g][k])]) (LAID[q] = LAID[q] || []).push(p) };
+  const apart = (q, n, p) => { if (!LAID[q]) return 0; const D = clamp(.75 * sqrt(WA / max(3, n)), 30, 420); let m = D; for (const a of LAID[q]) m = min(m, hypot(a[0] - p[0], a[2] - p[2])); return 1 - m / D };
+  const kind = (g, like, n, j, have, at) => {
+    const K = KS[g], W = k => LOOT_K[LGK[g]][k] * (ev && GUNS[k] ? 1.4/* (as many guns as before: no place has more than its share of them now) */ : 1), s = K.reduce((a, k) => a + W(k), 0); for (const k of K) dK[k] += W(k) / s;
+    return K.map(k => [dK[k] + (like[k] || 0) + .5 * hsh(n, j * 13 + g, k.charCodeAt(0) * 31 + k.length) - (have[k] ? .7 : 0) - (at ? 1.1 * apart(sort_(k), TOT[g] * (GUNS[k] ? K.reduce((a, q) => a + (GUNS[q] ? W(q) : 0), 0) : W(k)) / s, at) : 0), k]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
   };
   for (const t in LOOT_T) {
     const A = L_[t]; if (!A) continue; const E = want(t), m = E.reduce((a, b) => a + b, 0); if (!m) continue;
-    const like = LOOT_LIKE[t] || {}, dP = LV.map(() => 0), sp = m < 1 ? 1 : clamp(m * .8, 1, 4);
+    const like = ev && t == 'silo' ? {} : LOOT_LIKE[t] || {}, dP = LV.map(() => 0), sp = m < 1 ? 1 : clamp(m * .8, 1, 4);
     A.sort((a, b) => a.h - b.h);
     A.forEach((P, i) => {
       /* the number of things: spread evenly over the places of this kind, so that all of them together hold what they should */
       const n = floor(m + ((i + hsh(P.n, 1, 883)) / A.length - .5) * sp + .5); E.forEach((e, g) => { dP[g] += e; dG[g] += e });
-      const have = {}, hg = {}, used = [], rm = {}, free = P.S.map((s, j) => [s, hsh(P.n, j, 885)]);
+      const c0 = P.W(0, 0), at = ev ? [c0[0], 0, c0[1]] : null, have = {}, hg = {}, used = [], rm = {}, free = P.S.map((s, j) => [s, hsh(P.n, j, 885)]);
       for (let j = 0; j < n; j++) {
-        const gs = E.map((e, g) => [e ? dP[g] + .6 * dG[g] + .3 * hsh(P.n, j, 890 + g) - (m < 4 && hg[g] ? .6 : 0) : -1e9, g]).filter(q => q[0] > -1e8).sort((a, b) => b[0] - a[0]);
+        const gs = E.map((e, g) => [e ? dP[g] + .6 * dG[g] + .3 * hsh(P.n, j, 890 + g) - (m < 4 && hg[g] ? .6 : 0) - (ev && g == 1 ? .8 * apart('na', TOT[1], at) : 0) : -1e9, g]).filter(q => q[0] > -1e8).sort((a, b) => b[0] - a[0]);
         let done = 0;
         for (const [, g] of gs) {
           if (done) break;
-          for (const k of kind(g, like, P.n, j, have)) {
+          for (const k of kind(g, like, P.n, j, have, at)) {
             const h = LOOT_H[k] || 0, S = free.filter(([s]) => h ? s[3] == 9 && k != 'torch' || s[3] == 3 || s[3] == 2 && h < .5 : s[3] < 9).map(([s, q]) => [q + (rm[s[5]] || 0) * .8 - (h ? s[3] == 9 ? .8 : 0 : s[2] > .3 ? .45 : 0), s]).sort((a, b) => a[0] - b[0]);
             for (const [, s] of S) {
               const q = lootSet(P, s, k, h, P.n * 97 + j); if (!q) continue;
               if (used.some(u => h || u[4] ? hypot(u[0] - q.p[0], u[2] - q.p[2]) < .30 + (h + u[4]) * .45 && abs(u[1] - q.p[1]) < .7 : hypot(u[0] - q.p[0], u[2] - q.p[2]) < .30 && abs(u[1] - q.p[1]) < .3)) continue;
-              put(k, q, 0); used.push([...q.p, q.lean ? .1 : h]); free.splice(free.findIndex(f => f[0] === s), 1); rm[s[5]] = (rm[s[5]] || 0) + 1; have[k] = hg[g] = 1; dK[k]--; dP[g]--; dG[g]--; done = 1; break;
+              put(k, q, 0); if (ev) laid(k, q.p); used.push([...q.p, q.lean ? .1 : h]); free.splice(free.findIndex(f => f[0] === s), 1); rm[s[5]] = (rm[s[5]] || 0) + 1; have[k] = hg[g] = 1; dK[k]--; dP[g]--; dG[g]--; done = 1; break;
             }
             if (done) break;
           }
@@ -24578,20 +24579,20 @@ function lootSet(P, s, k, h, n) {
 
 /* ---- out in the woods ---- */
 function lootWild(o, LV, KS, put) {
-  const N = LV.map((lv, g) => lv ? floor(LOOT_G.wild[g] * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
+  const N = LV.map((lv, g) => lv ? floor((o.loot >= 4 ? LOOT_GE : LOOT_G).wild[g] * (g == 1 ? LOOT_AM : 1) * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
   if (!all.length) return;
-  const pick = (g, n) => { const D = LOOT_K[LGK[g]], w = k => D[k] * (GUNS[k] ? .45 : k == 'nvg' ? .4 : 1), s = KS[g].reduce((a, k) => a + w(k), 0); let v = hsh(n, 9, 893) * s; for (const k of KS[g]) if ((v -= w(k)) <= 0) return k; return KS[g][0] };
+  const pick = (g, n) => { const D = LOOT_K[LGK[g]], w = k => D[k] * (GUNS[k] ? (o.loot >= 4 ? .2 : .45) : k == 'nvg' ? .4 : 1), s = KS[g].reduce((a, k) => a + w(k), 0); let v = hsh(n, 9, 893) * s; for (const k of KS[g]) if ((v -= w(k)) <= 0) return k; return KS[g][0] };
   const ok = (x, z) => !structAt(x, z) && lootFree(x, z) && !lootAt(x, z, 5) && !spNear(x, z, .4) && !natNear(x, z, .4) && !ROCKC.some(C => hypot(C.x - x, C.z - z) < C.r + 3), Tr = TRAILS.filter(T => T.pts.length > 1), late = [];
   all.forEach(([, g], n) => {
     const k = pick(g, n), way = hsh(n, 1, 894), yaw = hsh(n, 2, 894) * TAU;
-    if (n % 6 == 5) late.push([k, n, yaw]);
+    if (o.loot >= 4 ? n % 14 == 13 : n % 6 == 5) late.push([k, n, yaw]);
     else for (let t = 0; t < 60; t++) {
       let x, z;
       if (way < .4 && t < 30 && Tr.length) {/* dropped beside a path */
         const T = Tr[floor(hsh(n, t, 895) * Tr.length)].pts, i = floor(hsh(n, t, 896) * (T.length - 1)), f = hsh(n, t, 897), dx = T[i + 1][0] - T[i][0], dz = T[i + 1][1] - T[i][1], l = hypot(dx, dz) || 1, s = (hsh(n, t, 898) < .5 ? -1 : 1) * (1.1 + hsh(n, t, 899) * 1.3);
         x = T[i][0] + dx * f - dz / l * s; z = T[i][1] + dz * f + dx / l * s;
       } else {/* at the foot of a tree, where somebody sat down and never got up; in the open just in the grass. More of them where people are */
-        const a = hsh(n, t, 900) * TAU, d = way < .75 ? 45 + sqrt(hsh(n, t, 901)) * 470 : 60 + sqrt(hsh(n, t, 901)) * (WR - 150); x = cos(a) * d; z = sin(a) * d;
+        const a = hsh(n, t, 900) * TAU, d = way < .75 && !(o.loot >= 4) ? 45 + sqrt(hsh(n, t, 901)) * 470 : 60 + sqrt(hsh(n, t, 901)) * (WR - 150); x = cos(a) * d; z = sin(a) * d;
         const T = treeAt(floor(x / TS), floor(z / TS)), b = hsh(n, t, 902) * TAU; if (T && T.r > .12) { x = T.x + cos(b) * (T.r * 1.25 + .4); z = T.z + sin(b) * (T.r * 1.25 + .4) } else if (t < 25) continue;
       }
       if (hypot(x, z) < 32 || !ok(x, z)) continue; const q = lootLay(k, x, z, yaw); if (!q) continue;
@@ -24622,8 +24623,10 @@ function itemsFor(o) {
 }
 /* host: somebody plays from an older page (their inputs do not say otherwise, 72 nsTag), which filled the woods its own way. It is told
    once, with the next snapshot, what is not there and all that is; the others hear it too and nothing changes for them */
-function lootTell() {
+function lootTell(lt) {
   if (!LOOT_B || !G.setup || G.lootT === G.setup) return; G.lootT = G.setup;
+  /* (one that knows the places but fills them by an older mark: its numbers run on from the same first one, so whatever is past ours is not there) */
+  if (lt >= 1) { let n = LOOT_ID; for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) { G.dirty.set(i.id, i); n = max(n, i.id) } const here = new Set(G.items.map(i => i.id)); for (let i = LOOT_ID + 1; i < n + 250; i++) if (!here.has(i)) G.dirty.set(i, null); return }
   const now = ITEMS, o = G.setup.opt; ITEMS = [...LOOT_B]; amountItems(o); flareItems({...o, loot: 0}); const was = ITEMS; ITEMS = now;
   const here = new Set(G.items.map(i => i.id)); for (const i of was) if (!here.has(i.id)) G.dirty.set(i.id, null);
   for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) G.dirty.set(i.id, i);
@@ -25921,6 +25924,8 @@ function rareSet(o) {
   o = o || {}; const h = k => hsh(SEED & 4095, (SEED >> 12) & 4095, k), its = o.items || {}, n = mgOdds(o), noGuns = its.shotgun === false && its.revolver === false && its.rifle === false || o.guns === false || !ammoOf(o);
   return RARE_K.map((k, i) => [h(961 + i), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(k => its[k] !== false && !(k == 'lmg' && noGuns && n < 2)).slice(0, floor(n) + (h(951) < n % 1 ? 1 : 0));
 }
+/* the places the goggles can lie at, tonight's first */
+const duoPlaces = () => REGL.map((r, n) => [hsh(n, 5, 954), r, n]).filter(([, r]) => r.S && ['house', 'cabin', 'barn', 'camp', 'wreck'].includes(r.t) && rimDist(r.x, r.z) < (XS.v > 4 ? -140 : -40) && hypot(r.x, r.z) > 200).sort((a, b) => a[0] - b[0]);
 function rareLay(all) {
   const o = G.setup && G.setup.opt || {}, L0 = rareSet(o), on = k => (all ? (o.items || {})[k] !== false : L0.includes(k)) && !G.items.some(i => i.k == k);
   if (G.items.some(i => i.id > RARE_ID && i.id < RARE_ID + 10)) return;
@@ -25931,7 +25936,7 @@ function rareLay(all) {
     if (c) { for (const i of inn(c)) { G.items = G.items.filter(x => x !== i); G.dirty.set(i.id, null) } const w = pW(c, 0, 0); put({id: RARE_ID + 1, k: 'armor', p: [w[0], c.y + .19, w[1]], yaw: c.yaw, a: [...ARM_FULL]}) }
   }
   if (on('duo')) {
-    const L = REGL.map((r, n) => [hsh(n, 5, 954), r, n]).filter(([, r]) => r.S && ['house', 'cabin', 'barn', 'camp', 'wreck'].includes(r.t) && rimDist(r.x, r.z) < -40 && hypot(r.x, r.z) > 200).sort((a, b) => a[0] - b[0]);
+    const L = duoPlaces();
     for (const [, r, n] of L) {
       const P = {W: (u, w) => toW(r, u, w), yaw: r.yaw, y: r.h, gu: 0, gw: 0};
       for (const [, s] of LSC[r.t].filter(s => s[3] == 1 && typeof s[2] == 'number' && s[2] > .02).map((s, j) => [hsh(n, j, 955), s]).sort((a, b) => a[0] - b[0])) {
@@ -25946,10 +25951,11 @@ function rareLay(all) {
    number, so every sheet has the same; it stays when the thing is long gone, whoever drew it does not know */
 const RARE_R = 65;
 function rareMarks() {
-  const o = G.setup && G.setup.opt; if (!o || !GCRATES.length) return [];
+  const o = G.setup && G.setup.opt; if (!o) return [];
   const n = mgLuck(o) ? floor(hsh(SEED & 4095, 5, 78) * GCRATES.length) : -1, M = [], mark = (c, w, k) => { const a = hsh(SEED & 4095, k, 956) * TAU, d = (.25 + .55 * hsh(SEED & 4095, k, 957)) * RARE_R; M.push({k: 'rare', w, p: [c.x + cos(a) * d, 0, c.z + sin(a) * d], done: 0}) };
   if (n >= 0) mark(GCRATES[n], 'BIG GUN?', 1);
-  if (rareSet(o).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
+  if (GCRATES.length && rareSet(o).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
+  if (XS.v > 4 && rareSet(o).includes('duo')) { const L = duoPlaces()[0]; if (L) mark(L[1], 'GOGGLES?', 3) }
   return M;
 }
 /* ---------- the suit: putting it on and off ---------- */
@@ -26584,6 +26590,15 @@ function gunCrates(R, spot, sites, free, slope) {
   GCRATES = [];
   /* (a night with an older mark, 20c: where they always were, for the pages from before) */
   const near = XS.v >= 4 ? MG.near : 1e5, out = s => max(near, hypot(s.x, s.z));
+  /* (from mark 5 on each stands behind a building somewhere, far from the others, anywhere but the last stretch to the edge: owner message 491) */
+  if (XS.v > 4) {
+    const L = sites.filter(s => HOUSE[s.t] && hypot(s.x, s.z) > 190 && hypot(s.x, s.z) < 760 && rimDist(s.x, s.z) < -140).sort((a, b) => hsh(a.i, a.j, 88) - hsh(b.i, b.j, 88));
+    for (const D of [520, 320, 0]) for (const s of L) {
+      if (GCRATES.length > 2) return; if (GCRATES.some(c => hypot(c.x - s.x, c.z - s.z) < max(D, 60))) continue;
+      for (let k = 0; k < 14; k++) { const a = R() * TAU, d = (s.R || 8) + 3 + R() * 5, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (free(x, z, 1.2) && slope(x, z) < (k < 9 ? .5 : 1.1)) { GCRATES.push(addProp('gcrate', x, z, R() * TAU)); break } }
+    }
+    if (GCRATES.length) return;
+  }
   const add_ = (x, z) => { const p = addProp('gcrate', x, z, R() * TAU); GCRATES.push(p) };
   const S = sites.filter(s => s.t != 'lamp' && hypot(s.x, s.z) > MG.far + 20).sort((a, b) => out(a) - out(b) || hsh(a.i, a.j, 88) - hsh(b.i, b.j, 88));
   for (const s of S) { let ok = 0; for (let k = 0; k < 14 && !ok; k++) { const a = R() * TAU, d = (s.R || 8) + 6 + R() * 5, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (hypot(x, z) > MG.far && free(x, z, 1.2) && slope(x, z) < (k < 9 ? .5 : 1.1)) { add_(x, z); ok = 1 } } if (ok) break }
@@ -43226,7 +43241,7 @@ function nsClean(I) {
 }
 function nsInput(e, m, I) {
   nsClean(I);
-  if (!(m.lt >= LOOT_V)) lootTell();   // an older page: it filled the woods its own way (39c-loot)
+  if (!(m.lt >= LOOT_V)) lootTell(+m.lt || 0);   // an older page: it filled the woods its own way (39c-loot)
   e.vt = isFinite(m.vt) ? clamp(+m.vt, G.t - NS_BACK, G.t) : null;
   const c = +m.c;
   if (!isFinite(c)) { nsUseIn(e, I, m.q); return }   // an older page: as it comes
@@ -43831,12 +43846,12 @@ const KEYS0={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',jum
  flare:'Digit1',hflare:'Digit2'};
 /* ready-made layouts */
 /* (a: the first key of an action, a2 the second; the rest as the actions themselves have it: 81-binds) */
-const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',prone:'KeyC',talk:'CapsLock',torch:'KeyQ',flare:'KeyU',sback:'KeyO'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'KeyP',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma',flare:'Digit9',hflare:'Digit0',aim2:'Quote',map:'BracketRight',pause:'Backslash',sback:'KeyR'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash',flare:'Digit9',hflare:'Digit0',use2:'KeyE',aim2:'KeyQ',lookL:'KeyA',lookR:'KeyD',lookU:'KeyW',lookD:'KeyS',phone:'KeyY',talk:'KeyZ',prone:'KeyX',map:'BracketRight',sback:'KeyR'}]};
+const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',prone:'KeyC',talk:'CapsLock',torch:'KeyQ',flare:'KeyU',sback:'KeyO',ask:'KeyI'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'KeyP',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma',flare:'Digit9',hflare:'Digit0',aim2:'Quote',map:'BracketRight',pause:'Backslash',sback:'KeyR',ask:'KeyG'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash',flare:'Digit9',hflare:'Digit0',use2:'KeyE',aim2:'KeyQ',lookL:'KeyA',lookR:'KeyD',lookU:'KeyW',lookD:'KeyS',phone:'KeyY',talk:'KeyZ',prone:'KeyX',map:'BracketRight',sback:'KeyR',ask:'KeyF'}]};
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
-const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
+const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6,grab:7}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5,grab:4}]};
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,realistic:false,glow:false,grab:true/* nothing on the screen; things that light up; what you just took: 86f-realistic */,heads:'close',hear:false,units:'imp',bright:1,zoomp:1,zoomm:1/* how far off the camera is from a person, and from a monster: 85 camFor */,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
+const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,realistic:false,glow:false,grab:true/* nothing on the screen; things that light up; what you just took: 86f-realistic */,heads:'close',hear:false,units:'imp',bright:1,zoomp:1,zoomm:1/* how far off the camera is from a person, and from a monster: 85 camFor */,input:'auto',full:true,turn:false,ori:'land'/* does the game turn the screen, and which way: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','less'];
@@ -43936,7 +43951,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   ...realRows(sv),/* 86f */
   segCtl('Torch and flashlight position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=TQ.ot=null}),'How high you hold them. '+(DEV=='touch'?'Their button changes':'T, the mouse wheel or the D-pad change')+' it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'));
-  if(GW_BUILD){const v=btnCtl('Version '+GW_BUILD,'Get the newest',e=>updGet(e.currentTarget),'The game gets new versions by itself. This looks for one now.');v.querySelector('button').hidden=!updOnline();p.append(v)}}
+  if(GW_BUILD){const v=btnCtl('Version '+GW_BUILD,'Get the newest',e=>updGet(e.currentTarget),'The game gets new versions by itself. This looks for one now.');v.querySelector('button').hidden=!updOnline();p.append(v)}p.append(...resetRows())/* 94o */}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
   /* the preset, across the whole list, with what it is for under its name */
   const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Pick a preset, or change any option below.');q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);
@@ -43946,7 +43961,8 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','The night should be dark, but you should still make out the ground and the trees without a light.'),
   togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},['The game fills the screen while you play. Menus stay the way you hold your device.','The game stays inside the browser while you play.']),
   /* names over people (52u); everybody wears theirs on a tag anyway */realOver(segCtl('Names above heads',[['close','When close'],['look','When you look'],['always','Always'],['off','Off']],headsVal(),sv(v=>S.heads=v),'Only over somebody you can see, never over somebody hiding. The monster never sees names. Everybody wears a name tag too.')),
-  ...(TOUCH0?[segCtl('Which way up in a game',[['auto','As I hold it'],['land','Sideways'],['port','Upright']],S.ori,v=>scrSet(v),'As I hold it: turn your phone once and the game stays that way, next time too, until you turn it back. A phone that can not be held sideways by a page (an iPhone) turns as you turn it.')]:[]))}
+  ...(TOUCH0?[togCtl('Turn my screen for me',S.turn===true,v=>scrSet(v),[scrCanLock()?'While you play, your screen goes the way you picked and stays there.':'This phone does not let a page turn its screen: it turns when you turn it.','Your screen stays the way you hold it, upright or sideways. The game never turns it.']),
+   ...(S.turn===true?[segCtl('Turn it',[['land','Sideways'],['port','Upright']],scrLike(),v=>scrSet(true,v))]:[])]:[]))}
  if(setTab=='sound'){p.append(
   ...mixRows(),/* 80c-sound-mix.js */
   togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),['Both ears hear everything. For one earbud, or hearing on one side.','You hear which side a sound comes from.']),
@@ -44105,7 +44121,7 @@ const jobOf = j => [].concat(j.of);
 /* a control's jobs on a device (Settings shows them) */
 const jobsOf = (a, dev) => JOBS.filter(j => (!j.dev || j.dev.includes(dev)) && jobOf(j).includes(a));
 /* does the job have a filled control of its own on this device */
-const jobOwn = (j, dev) => !!j.own && dev != 'touch' && bindsOf(dev, j.own).some(Boolean);
+const jobOwn = (j, dev) => !!j.own && dev != 'touch' && bindsOf(dev, j.own).some(t => t && !(HOLD_OF[j.own] && jobOf(j).includes(HOLD_OF[j.own][0]) && bindHeld(dev, j.own, t)));   // (the shared one held down is not a control of its own)
 /* does the shared control do this job right now, on this device (the one in use if not said) */
 function jobHere(id, dev = DEV) {
   const m = S.sep && S.sep[id]; if (!m || !JOB[id] || dev == 'touch') return true;/* (a job of before that is no more: sling, tq) */
@@ -44440,7 +44456,7 @@ const ACTS = [
   {id: 'run', g: 'Move', n: 'Run', c: 'a', k: ['ShiftLeft'], p: ['b10']},
   {id: 'jump', g: 'Move', n: 'Jump', c: 'a', k: ['Space'], p: ['b0']},
   {id: 'crouch', g: 'Move', n: 'Crouch, crawl, stand', c: 'a', k: ['KeyC'], p: ['b1']},
-  {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ']},
+  {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ'], p: ['b11']},
   {id: 'use', g: 'Hands', n: 'Use', c: 'a', k: ['M0', 'Slash'], p: ['b7']},
   {id: 'aim', g: 'Hands', n: 'Aim', c: 'a', k: ['M2', 'ShiftRight'], p: ['b6']},
   {id: 'cancel', g: 'Hands', n: 'Cancel', c: 'a', k: ['Tab'], p: ['b11']},
@@ -44449,15 +44465,15 @@ const ACTS = [
   {id: 'sback', g: 'Hands', n: 'Back', c: 'h', k: ['KeyY', 'M3'], p: ['b14'], d: 'Swap what you hold with what is on your back.'},
   {id: 'flare', g: 'Hands', n: 'Belt', c: 'h', k: ['KeyR'], p: ['b15'], d: 'Take out what you used last, or put it away. Hold it to choose. 1 to 5 take one too.'},
   {id: 'bind', g: 'Hands', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
-  {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
+  {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: ['KeyU'], p: ['b2']},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
   {id: 'torch', g: 'Light and gear', n: 'Torch or flashlight higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
-  {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD']},
+  {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD'], p: ['b3']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Ability', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'What your monster can do. The Beast sees heat. The Pale One sees sound. The Skinwalker changes shape.' + (MTYPES[3].soon ? '' : ' The Shrike takes off and lands.')},
-  {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
+  {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], p: ['b5'], d: 'Aim with empty hands grabs too.'},
   {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars, the Shrike screeches. The Pale One clicks: the sound shows it the woods. The Skinwalker as a person calls out.'},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', g: 'Look', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12']},
@@ -44479,12 +44495,14 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
 /* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
-   long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down, the phone or your voice (owner message 358) */
-const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240]};
+   long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down, the phone or your voice (owner message 358),
+   your light on or off or held lower, and Cancel, which does nothing while nothing is held back, or lie down. Pick up does its own part at once; held on, it asks the
+   teammate before you (owner message 488: nothing is without a control. Not on Crouch: each press of that is one step, however long it is held, message 284) */
+const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240], torchDn: ['light', 400], prone: ['cancel', 380], ask: ['act', 500]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
 const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
-const holdHas = (a, e) => a == 'talk' ? !!vcs('voice') : a == 'head' ? !!e.nvg : a == 'torch' ? !!lvKind(e) : !!e.lt;
+const holdHas = (a, e) => /^(prone|ask)$/.test(a) ? false : a == 'talk' ? !!vcs('voice') : a == 'head' ? !!e.nvg : /^torch/.test(a) ? !!lvKind(e) : !!e.lt;
 /* is this action held on this input, because the one it is tapped for is on it too */
 const bindHeld = (dev, a, t) => !!t && !!HOLD_OF[a] && bindHas(dev, HOLD_OF[a][0], t);
 
@@ -44512,7 +44530,7 @@ function bindSync() { const K = {}; for (const a in KEYS0) { const b = bindsOf('
    added since then keeps off the keys they had picked */
 function bindMove() {
   S.kb = S.kb && typeof S.kb == 'object' ? S.kb : {}; S.pb = S.pb && typeof S.pb == 'object' ? S.pb : {}; S.sep = S.sep && typeof S.sep == 'object' ? S.sep : {};
-  if (S.bv >= 1) { bindMove2(); return } S.bv = 2; S.kb = {}; S.pb = {}; S.vib = S.shake ?? 1;   // (the shaking of a controller was the camera's setting)
+  if (S.bv >= 1) { bindMove2(); bindMove3(); return } S.bv = 3; S.kb = {}; S.pb = {}; S.vib = S.shake ?? 1;   // (the shaking of a controller was the camera's setting)
   const K = {...KEYS0, ...(KBL[S.kbl] || KBL.wasd)[1], ...S.keys}, V = S.vc || {}, had = Object.keys(KEYS0), old = new Set(had.map(a => K[a])), mine = new Set;
   /* Belt and Back came later than many of these keys: they keep off a key you had picked yourself */
   if (/^Digit/.test(K.flare) && !/^(ijkl|arrows)$/.test(S.kbl)) K.flare = KEYS0.flare;
@@ -44534,11 +44552,21 @@ function bindMove() {
    new ones keep off everything you had changed */
 const SLOT_KEYS = ['KeyR', 'KeyY', 'KeyU', 'KeyO', 'KeyJ', 'KeyK', 'KeyL', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
 function bindMove2() {
-  if (S.bv >= 2) return; S.bv = 2; delete S.kb.hflare; delete S.pb.hflare;
+  if (S.bv >= 2) return; S.bv = 2; const later = [['kb', 'ask'], ['pb', 'prone']].filter(([k, a]) => !S[k][a]); for (const [k, a] of later) S[k] = {...S[k], [a]: [null, null]};/* (they came after these two: bindMove3) */ delete S.kb.hflare; delete S.pb.hflare;
   for (const j of ['sling', 'tq']) { if (S.sep[j]) { S.sep = {...S.sep}; delete S.sep[j] } const o = j == 'tq' ? 'oTq' : 'oSling'; delete S.kb[o]; delete S.pb[o] }
   for (const [dev, F] of [['kb', SLOT_KEYS], ['pad', ['b15', 'b14', 'b13', 'b12', 'b11']]]) for (const a of ['flare', 'sback']) {
     const b = bindsOf(dev, a), n = b.map(t => t && bindClash(dev, a, t).length ? null : t); if (n[0] == b[0] && n[1] == b[1]) continue;
     if (!n[0]) n[0] = F.find(t => !bindClash(dev, a, t).length) || null; bindSet_(dev, a, n);
+  }
+  for (const [k, a] of later) { S[k] = {...S[k]}; delete S[k][a] }
+}
+
+/* and then (S.bv 3, owner message 488) everything got a control from the start: the ones that had none keep off what you had changed */
+function bindMove3() {
+  if (S.bv >= 3) return; S.bv = 3;
+  for (const [dev, a, F] of [['kb', 'ask', SLOT_KEYS], ['pad', 'grab', ['b5', 'b15', 'b14', 'b13']], ['pad', 'torchDn', ['b3', 'b13', 'b15']], ['pad', 'prone', ['b11', 'b13', 'b15']], ['pad', 'ask', ['b2', 'b15']]]) {
+    const b = bindsOf(dev, a); if (!b.some(t => t && bindClash(dev, a, t).length)) continue;
+    const t = F.find(t => !bindClash(dev, a, t).length); bindSet_(dev, a, [t || null, null]);
   }
 }
 
@@ -44589,10 +44617,11 @@ function actLive(a) {
 /* an input went down (on 1) or up (on 0). dev: 'kb' (keys, mouse, wheel) or 'pad'. Returns whether it did something */
 function bindTok(dev, tok, on) {
   const key = dev + ':' + tok; let any = false;
-  if (!on) { for (const [a, h] of BH) if (h.delete(key)) { any = true; if (!h.size) { BH.delete(a); actOff(a, dev) } } return any }
+  if (!on) { if (IN.cpk == key) IN.cp = 0; for (const [a, h] of BH) if (h.delete(key)) { any = true; if (!h.size) { BH.delete(a); actOff(a, dev) } } return any }
   const L = ACTS.filter(A => jobShown(A) && bindHas(dev, A.id, tok) && actLive(A.id)).map(A => A.id), spec = L.some(a => ACT[a].c == 's');
   /* something being held back is called off, and that is all this press does (85b) */
-  if (L.includes('cancel')) { if (BLT.on) { beltShut(); return true } const alone = L.length < 2; if ((alone ? cancelLoad : padCancel)()) return true }
+  if (L.includes('cancel')) { if (BLT.on) { beltShut(); return true } const alone = L.filter(a => a != 'prone').length < 2; if ((alone ? cancelLoad : padCancel)()) return true }
+  if (L.includes('cancel') && L.includes('prone')) { IN.cp = performance.now(); IN.cpk = key; any = true }   // (bindTick: held long enough, it lies you down)
   for (const a of L) {
     if (a == 'cancel' || spec && ACT[a].c != 's') continue;
     /* two on one input, one tapped and one held (HOLD_OF): the held one waits for bindTick, the tapped one for letting go.
@@ -44620,7 +44649,7 @@ function padTalk(B, was) {
 function padTalkEnd() { if (PTK.on) { PTK.on = 0; vPttUp() } }
 /* the controller is gone, or another way of playing took over: nobody is left talking */
 function padTalkTick() { if (PTK.on && (DEV != 'pad' || !padOf())) padTalkEnd() }
-function bindFree() { padTalkEnd(); beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
+function bindFree() { padTalkEnd(); beltShut(); letGoAll(); IN.cp = 0; if (BH.has('talk')) vPttUp(); BH.clear() }
 /* what each action does when its input goes down */
 function actOn(a, dev, tok) {
   const me = G.me, j = ACT[a].job; if (j) { jobOn(j); return }
@@ -44683,6 +44712,8 @@ function bindTick(dt) {
   beltTick();   // the row of things on the belt (86d)
   keyLook(dt);  // turning with keys or buttons (97e)
   for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; if (h == 'talk') { const k = (/^b\d/.test(tok) ? 'pad:' : 'kb:') + tok; BH.set('talk', new Set([k])) }/* (it lasts until that button is let go) */ actOn(h, DEV, tok) } }
+  /* lie down or get up, on one button with Cancel */
+  if (IN.cp && performance.now() - IN.cp > HOLD_OF.prone[1]) { IN.cp = 0; if (actLive('prone')) actOn('prone', DEV, IN.cpk.split(':')[1]) }
   padTalkTick();
 }
 
@@ -44808,7 +44839,7 @@ function drawBinds(p, dev) {
   /* a controller walks and looks with its sticks: buttons for that come last */
   const stick = A => dev == 'pad' && /^(fwd|back|left|right|look.)$/.test(A.id), L = ACTS.filter(A => !A.job && jobShown(A));
   for (const A of [...L.filter(A => !stick(A)), ...L.filter(stick)]) {
-    const h = stick(A) ? 'Walk and look without the sticks' : A.g; if (h != g) { g = h; p.append(setHead(h)) }
+    const h = stick(A) ? 'Walk and look (the sticks do it; add buttons if you like)' : A.g; if (h != g) { g = h; p.append(setHead(h)) }
     row(A); if (JUI.open[A.id] && jobMany(A.id, dev)) p.append(jobList(A.id, dev));
     for (const O of jobRows(A.id)) row(O, 1);
   }
@@ -44820,13 +44851,15 @@ function bindTaken() {
   b(old ? 'Trade places' : 'Move it here', 'sm', () => bindResolve('swap')); b('Use it for both', 'sm', () => bindResolve('both')); b('Cancel', 'txt', bindEnd);
   w.append(r); return w;
 }
+/* a controller walks and looks with its sticks */
+const padStickN = a => /^(fwd|back|left|right)$/.test(a) ? padSwap() ? 'Right stick' : 'Left stick' : /^look/.test(a) ? padSwap() ? 'Left stick' : 'Right stick' : '';
 /* one action's row: its name with what it does (81a), its two inputs, and the arrow that puts it back. sub: a job with a
    control of its own, under the one it came from */
 function bindRow(A, dev, sub) {
   const r = el('div', 'sr kr2' + (sub ? ' sub' : '')), b = bindsOf(dev, A.id), on_ = BCAP && BCAP.dev == dev && BCAP.a == A.id;
   r.append(jobHead(A.id, dev, A.n));
   for (const s of [0, 1]) {
-    const on = on_ && BCAP.slot == s, cl = bindClash(dev, A.id, b[s]), k = el('button', 'key' + (on ? ' w' : '') + (b[s] ? '' : ' none') + (cl.length ? ' clash' : ''), on ? dev == 'kb' ? 'Press a key' : 'Press a button' : b[s] ? tokName(dev, b[s]) : s ? 'Add' : 'Not set');
+    const on = on_ && BCAP.slot == s, cl = bindClash(dev, A.id, b[s]), k = el('button', 'key' + (on ? ' w' : '') + (b[s] ? '' : ' none') + (cl.length ? ' clash' : ''), on ? dev == 'kb' ? 'Press a key' : 'Press a button' : b[s] ? (bindHeld(dev, A.id, b[s]) ? 'Hold ' : '') + tokName(dev, b[s]) : s ? 'Add' : dev == 'pad' && padStickN(A.id) || 'Not set');
     k.dataset.a = A.id; k.dataset.s = s; k.setAttribute('aria-label', `${A.n}, ${s ? 'second' : 'first'}: ${tokName(dev, b[s])}`); k.onclick = () => bindCapture(dev, A.id, s); r.append(k);
   }
   const z = el('button', 'kz'); z.innerHTML = svg('undo');
@@ -44867,23 +44900,17 @@ function drawPad(p) {
   drawBinds(p, 'pad');
 }
 /* ===== Full screen, and which way up the game is =====
-   (owner: "if I rotate my screen and I want to play sideways, it remembers and it lets me stay sideways. It doesn't
-   switch me back and forth"; msg 59: menus stay the way you hold the device; msg 123: whatever way it is held is the way
-   it goes into the game, unless Settings says otherwise)
-   - The game keeps ONE thing in mind: the way the player last turned the phone themselves (TRN.want, kept on this device).
-     A turn the page or the browser made (full screen left, a lock let go) is never taken for one.
-   - Sideways, the screen is held sideways from the start of the night until the player is out of the game's lobby again:
-     the sunset, dying, the results, the lobby and the next night never turn it. Held upright it is left alone (the phone
-     itself turns it when the player does).
-   - While the screen is held sideways the page is not told that the phone was turned upright. The phone's own tilt says
-     so: a real turn, from steadily sideways to steadily upright. Where the phone is set to never turn by itself, a small
-     button offers it instead, so lying on your side changes nothing.
-   - Android holds the screen only in full screen (or as an installed app); an iPhone never does, and there the phone turns
-     the page by itself, so there is nothing to do. A hold that is refused is tried again only on a tap, a few times. */
+   (owner message 487: "It should keep your screen the orientation you have it ... It doesn't switch your screen unless you turn on the toggle and tell it
+   you want it to switch you into one or another orientation")
+   - As the game comes it never turns the screen and never holds it: the page is the way the phone has it, upright or sideways, in the menus and in a night,
+     and turns only when the player turns the phone. Nothing is remembered and nothing is offered.
+   - Settings, Display, "Turn my screen for me" (S.turn), with the way they like best (S.ori 'land' or 'port'): then a night is held that way, from its start
+     until the player is out of the game's lobby again.
+   - Android holds the screen only in full screen (or as an installed app); an iPhone never does: there the phone turns the page. A hold that is refused is
+     tried again only on a tap, a few times. */
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const fsCan=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};let fsFail=0;
-const TRN = {want: null, lock: null, at: -1e9, fail: 0, last: null, turns: null, tilt: null, tk: null, tt: 0, check: 0, askAt: 0, pre: null, out: 0, chip: null, chipT: 0, chipNo: 0, listen: 0, relock: 0};
-{const w=store.get('ori',null),a=store.get('oriT',null);TRN.want=w=='land'||w=='port'?w:null;TRN.turns=a===1||a===0?a:null}
+const TRN = {lock: null, at: -1e9, fail: 0, pre: null, out: 0, relock: 0};
 const scrNow=()=>performance.now();
 const scrCanLock=()=>!!(TOUCH0&&window.screen&&screen.orientation&&screen.orientation.lock);
 /* installed on the home screen, Android holds the screen without full screen */
@@ -44894,10 +44921,8 @@ function scrWay(){const o=window.screen&&screen.orientation&&screen.orientation.
 /* a night, or (once one was played) the game's results and lobby after it */
 const playNow=()=>typeof G!='undefined'&&!!G.setup&&G.phase!='menu';
 const scrRoom=()=>playNow()||['lobby','wait','line'].some(i=>!$(i).hidden);
-/* the way it should be held now: 'landscape', 'portrait', or null (leave it to the phone) */
-const scrWant=()=>S.ori=='land'?'landscape':S.ori=='port'?'portrait':TRN.want=='land'?'landscape':null;
-function scrPick(w){if(TRN.want==w)return;TRN.want=w;store.set('ori',w)}
-function scrLearn(v){if(TRN.turns===v)return;TRN.turns=v;store.set('oriT',v)}
+/* the way the player asked for, or null: the phone's own affair */
+const scrLike=()=>S.ori=='port'?'port':'land',scrWant=()=>S.turn!==true?null:scrLike()=='port'?'portrait':'landscape';
 function scrHold(){const w=scrWant();if(!scrCanLock())return;
  if(!w){scrFree();return}
  if(TRN.lock==w||TRN.fail>3||!fsOn()&&!scrApp())return;
@@ -44905,14 +44930,12 @@ function scrHold(){const w=scrWant();if(!scrCanLock())return;
  try{const p=screen.orientation.lock(w);p&&p.then&&p.then(()=>{TRN.fail=0;TRN.at=scrNow()},()=>{if(TRN.lock==w)TRN.lock=was&&was!=w?was:null;TRN.fail++})}catch(x){TRN.lock=null;TRN.fail++}}
 function scrFree(){if(!TRN.lock)return;TRN.lock=null;TRN.at=scrNow();try{screen.orientation.unlock()}catch(x){}}
 function fsLeave(){if(fsOn())try{const p=(document.exitFullscreen||document.webkitExitFullscreen).call(document);p&&p.catch&&p.catch(()=>{})}catch(e){}}
-/* into a night: the way the phone is held goes in with it. Held upright, a player who last played sideways goes sideways */
-function scrEnter(){if(!TOUCH0)return;const w=scrWay();
- /* sideways with nothing holding it: this phone turns pages by itself */if(w=='land'&&!TRN.lock)scrLearn(1);
- if(S.ori=='auto'&&TRN.want!='land')scrPick(w);
+/* into a night */
+function scrEnter(){if(!TOUCH0)return;
  notePre();TRN.going=1;if(!window.__T||window.__scr){if(navigator.userActivation&&navigator.userActivation.isActive)keepFull(null,1);else if(fsOn()||scrApp())scrHold()}TRN.going=0}
 /* remember how the player had the device before the game took over; out of the game again, put it back */
 function notePre(){if(!TRN.pre)TRN.pre={fs:fsOn()};TRN.out=0}
-function restorePre(){if(!TRN.pre)return;const pre=TRN.pre;TRN.pre=null;scrChip(null);scrFree();if(!pre.fs)fsLeave()}
+function restorePre(){if(!TRN.pre)return;const pre=TRN.pre;TRN.pre=null;scrFree();if(!pre.fs)fsLeave()}
 /* when the switch is on, every tap or click in a night tries to get back to full screen; when it is off, the game never asks */
 function keepFull(e,force){if(window.__T&&!window.__scr||capt||e&&e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  /* (paused, the browser's own bar may be wanted: only the way back into the night takes full screen) */
@@ -44926,54 +44949,18 @@ function keepFull(e,force){if(window.__T&&!window.__scr||capt||e&&e.target&&/INP
 document.addEventListener('fullscreenchange',()=>{TRN.at=scrNow();if(!fsOn()){TRN.lock=null}else TRN.fail=0});
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
 function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}if(playNow())keepFull(null,1)}else fsLeave()}
-/* the setting was changed */
-function scrSet(v){S.ori=v;saveAll();TRN.fail=0;if(v!='auto')scrChip(null);if(TRN.pre){if(playNow())keepFull(null,1);else scrHold()}}
-
-/* the page turned. By the player, unless the game or the browser just did something that turns it */
-function scrTurned(){if(!TOUCH0)return;const w=scrWay();if(w==TRN.last)return;TRN.last=w;
- if(TRN.lock){/* held, and turned all the same (coming back from another app): held again, but never in a circle */
-  if(w!=(TRN.lock=='landscape'?'land':'port')&&scrNow()-TRN.at>800&&TRN.relock<3){TRN.relock++;TRN.lock=null;scrHold()}return}
- if(scrNow()-TRN.at<2500)return;
- scrLearn(1);scrPick(w);scrChip(null);if(TRN.pre)scrHold()}
-TRN.last=scrWay();
+/* the settings were changed: the switch, and the way they like best */
+function scrSet(on,way){S.turn=on===true;if(way)S.ori=way;saveAll();TRN.fail=0;if(TRN.pre){if(S.turn&&playNow())keepFull(null,1);else scrHold()}}
+/* held, and turned all the same (coming back from another app): held again, but never in a circle */
+function scrTurned(){if(!TOUCH0||!TRN.lock||scrWay()==(TRN.lock=='landscape'?'land':'port')||scrNow()-TRN.at<800||TRN.relock>2)return;TRN.relock++;TRN.lock=null;scrHold()}
 if(window.screen&&screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',scrTurned);
 addEventListener('orientationchange',()=>setTimeout(scrTurned,60));addEventListener('resize',()=>setTimeout(scrTurned,60));
-addEventListener('visibilitychange',()=>{if(document.hidden)return;TRN.at=scrNow();TRN.tk=null;TRN.relock=0;if(TRN.pre&&fsOn()&&TRN.lock){TRN.lock=null;scrHold()}});
-
-/* the tilt of the phone itself (Android gives it without asking). TRN.tilt: 'land' or 'port' once it has been held so,
-   clearly, for a second; lying flat or in between changes nothing */
-function scrTilt(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;
- let x=abs(g.x),y=abs(g.y);const o=screen.orientation;/* a tablet whose own upright is wide */if(o&&/^land/.test(o.type)==(o.angle%180==0))[x,y]=[y,x];
- const k=x>6.8&&x>2.2*y?'land':y>6.8&&y>2.2*x?'port':null,n=scrNow();
- if(k!=TRN.tk){TRN.tk=k;TRN.tt=n;return}
- if(!k||n-TRN.tt<1100||k==TRN.tilt)return;
- const was=TRN.tilt;TRN.tilt=k;scrTilted(k,was)}
-function scrTilted(k,was){if(!TRN.pre)return;
- if(S.ori!='auto')return;
- if(k=='port'&&was=='land'&&TRN.lock=='landscape'){
-  /* turned upright. In the lobby the phone has its way; in a night too, where it turns pages by itself (checked: a page that
-     then stays sideways means it does not, and nothing has changed) */
-  if(TRN.turns===1){scrFree();TRN.check=scrNow()+1600}else if(!playNow())scrFree();else scrChip('port')}
- else if(k=='land'&&!TRN.lock&&scrWay()=='port'&&playNow())TRN.askAt=scrNow()+900;
- else if(k=='land'&&TRN.chip&&!TRN.chip.hidden)scrChip(null)}
-function scrTick(){
- if(playNow()){if(TOUCH0)notePre()}else if(TRN.pre){if(scrRoom())TRN.out=0;else if(!TRN.out)TRN.out=scrNow();else if(scrNow()-TRN.out>1200)restorePre()}
- const L=!!TRN.pre&&scrCanLock();if(L!=!!TRN.listen){TRN.listen=L;TRN.tk=TRN.tilt=null;TRN.askAt=0;(L?addEventListener:removeEventListener)('devicemotion',scrTilt)}
- const n=scrNow();
- if(TRN.check&&n>TRN.check){TRN.check=0;if(!TRN.lock&&TRN.pre){if(scrWay()=='land'){scrLearn(0);scrHold();if(playNow())scrChip('port')}else{TRN.last='port';scrPick('port')}}}
- /* the phone itself has the page sideways in a night: it stays so */
- if(playNow()&&!TRN.lock&&!TRN.check&&TRN.pre&&S.ori=='auto'&&n-TRN.at>2600&&scrWay()=='land'){TRN.last='land';scrLearn(1);scrPick('land');if(fsOn()||scrApp())scrHold()}
- /* held sideways, and the page stayed upright: this phone does not turn pages by itself */
- if(TRN.askAt&&n>TRN.askAt){TRN.askAt=0;if(TRN.tilt=='land'&&scrWay()=='port'&&!TRN.lock){scrLearn(0);if(playNow()&&!paused)scrChip('land')}}
- if(TRN.chip&&!TRN.chip.hidden&&(n>TRN.chipT||!playNow()||paused||!TOUCH))scrChip(null)}
-setInterval(scrTick,250);
-/* 'Turn the game sideways': a button for a few seconds, only where the phone does not turn it. Two times a night at most */
-function scrChip(w){let c=TRN.chip;if(!w){if(c)c.hidden=true;return}
- if(w=='land'&&scrWant()=='portrait'||TRN.chipG!==G.setup&&(TRN.chipG=G.setup,TRN.chipNo=0)||TRN.chipNo++>1)return;
- if(!c){c=TRN.chip=el('button');c.id='turnB';document.body.append(c);c.addEventListener('click',()=>{const v=c.dataset.w;scrChip(null);TRN.fail=0;scrPick(v);if(v=='land')keepFull(null,1);else{scrFree();TRN.tilt='port'}})}
- c.dataset.w=w;c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>'+(w=='land'?'Turn the game sideways':'Turn the game upright')+'</span>';c.classList.toggle('up',w=='port');c.hidden=false;TRN.chipT=scrNow()+7000}
-/* where the page cannot turn itself: said once on a device, or whenever Settings asks for sideways */
-function rotHint(){if(!TOUCH||scrWay()=='land'||S.ori=='port'||scrCanLock()&&S.full&&fsCan())return;if(S.ori!='land'&&(TRN.want=='port'&&store.get('oriS',0)))return;store.set('oriS',1);const r=$('rot');r.hidden=false;r.style.opacity=1;setTimeout(()=>r.style.opacity=0,3000);setTimeout(()=>r.hidden=true,3700)}
+addEventListener('visibilitychange',()=>{if(document.hidden)return;TRN.at=scrNow();TRN.relock=0;if(TRN.pre&&fsOn()&&TRN.lock){TRN.lock=null;scrHold()}});
+setInterval(()=>{if(playNow()){if(TOUCH0)notePre()}else if(TRN.pre){if(scrRoom())TRN.out=0;else if(!TRN.out)TRN.out=scrNow();else if(scrNow()-TRN.out>1200)restorePre()}},250);
+/* where the page cannot turn itself: said only to whoever asked for a game that is held sideways */
+function rotHint(){if(!TOUCH||S.turn!==true||scrLike()!='land'||scrWay()=='land'||scrCanLock()&&S.full&&fsCan())return;const r=$('rot');r.hidden=false;r.style.opacity=1;setTimeout(()=>r.style.opacity=0,3000);setTimeout(()=>r.hidden=true,3700)}
+/* (what was kept on this device about how the phone was held last) */
+for(const k of['ori','oriT','oriS'])store.del(k);
 /* ===== Settings, Controls: what each control really does, and giving a job a control of its own (80b-jobs) =====
    Every row in the key and button lists says under its name what that control does. A control with several jobs opens
    to a list of them: each with what it is and when, and 'Give it its own control' (which at once asks for the key or
@@ -45697,13 +45684,13 @@ function grpHud() {
    Each has a place it belongs, and moves to the nearest free one: never on a button, never on another line.
    [id, across (0 left, .5 middle, 1 right), where it belongs from the top (how high it is, the screen)] */
 const HUDT = [
-  ['gup', .5, (h, o) => o.H * .76 - o.sb - h], ['turnB', .5, (h, o) => o.H * .3 + o.st - h / 2], ['gnd', .5, (h, o) => o.H * .57 - o.sb - h], ['pr', .5, (h, o) => o.H * (o.H <= 500 ? .66 : .7) - h],
+  ['gup', .5, (h, o) => o.H * .76 - o.sb - h], ['gnd', .5, (h, o) => o.H * .57 - o.sb - h], ['pr', .5, (h, o) => o.H * (o.H <= 500 ? .66 : .7) - h],
   ['mobj', 0, (h, o) => o.st + 14], ['vT', 0, (h, o) => o.H * .34 + o.st], ['toast', .5, (h, o) => o.H - o.sb - 20 - h], ['phP', 1, (h, o) => o.st + 20 + o.hit], ['mlb', .5, (h, o) => o.H - o.sb - 16 - h], ['stall', .5, (h, o) => o.st + 14], ['tip', .5, (h, o) => o.st + 14],
   ['msg', .5, (h, o) => o.H * .22], ['spName', .5, (h, o) => o.H - o.sb - 18 - h], ['kitr', .5, (h, o) => o.st + 10],
   /* the card of an achievement; what the game is, for somebody who joined in the middle of it (322) */
   ['achT', .5, (h, o) => o.st + 12], ['mwC', .5, (h, o) => o.H * .94 - o.sb - h]];
 /* the ones you press: there is always a place for them */
-const HUDB = {gup: 1, turnB: 1};
+const HUDB = {gup: 1};
 const HUDP = {s: '', on: 0}, HUDW = ['pz', 'chT', 'vB', 'spP', 'bfc'];
 const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
 /* how wide its words are; the ones cut off with dots, or a list that is cut, stay as they are */
@@ -52617,7 +52604,7 @@ function endFill(LC) {
    - a list the browser does not move under a finger is moved by hand;
    - a finger still down from the night presses nothing when it is lifted. */
 const EH = {b: null, id: 0, x: 0, y: 0, t: 0, on: 0, L: null, y0: 0, s0: 0, own: 0, at: 0, not: null, nt: 0, wait: 0, off: new Set()};
-const EH_NIGHT = ['touch', 'pz', 'pause', 'rot', 'turnB', 'tip', 'spP', 'spN'];
+const EH_NIGHT = ['touch', 'pz', 'pause', 'rot', 'tip', 'spP', 'spN'];
 const ehHide = () => { for (const i of EH_NIGHT) { const e = $(i); if (e && !e.hidden && !$('end').contains(e)) e.hidden = true } };
 const ehUp = () => G.phase == 'res' && !$('end').hidden;
 /* what belongs to the night is put away, and a finger still down on it lets go */
@@ -54817,7 +54804,7 @@ function lobbyUI() {
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
   document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
-  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
+  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF); $('bMainR').hidden = !LB.host || locked || !!LB.pub; $('bMainR').disabled = sameMain(SET);
   $('bPre').hidden = $('bPre').disabled = locked;
   $('roHint').textContent = $('roHint2').textContent = $('roHintAdv').textContent = LB.host ? 'Locked while the lobby is open. Everyone stays in while you change them.' : 'Only the host can change these.';
   $('bSumEdit').hidden = !LB.host || !!LB.pub;
@@ -54961,7 +54948,7 @@ $('tBoot').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false
 $('tAutob').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false) { SET.opt = {...SET.opt, autob: !autobSet(SET)}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night' && !mxEach(SET)) mxPut(-1, 'b', !SET.monBack) };
-$('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; svL() } };
+$('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; SET.gf = {...SET.gf, [SET.mode]: SET.opt.gunfull}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
 $('tLate').onclick = lateFlip;
@@ -55754,17 +55741,12 @@ function advSum(c, o) {
   $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Legendary finds: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'spr', 'dark', 'wx', 'kit', 'leg', 'lives'];
+const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'spr', 'dark', 'kit', 'leg', 'lives'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !!o.gunfull == (a.mode == 'hunt') && !Object.values(items).includes(false);
 }
-/* back to the defaults: only what is under Advanced (the main options stay as they are) */
-function advReset() {
-  if (!LB.host || setLocked()) return;
-  const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  mixKeep(); delete o.ff; delete o.ffm; delete o.boot; delete o.autob; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
-}
+/* back to the defaults: 94o-setup-reset setupReset */
 /* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
 function openAdv(at) {
   const from = at && document.activeElement, s = at && $(at); $('adv').hidden = false; openAdv.from = from && $('hostOnly').contains(from) ? from : null;
@@ -55774,7 +55756,7 @@ function openAdv(at) {
 }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) (openAdv.from || $('bAdv')).focus({preventScroll: true}) }
 $('bAdv').onclick = () => openAdv();
-$('bInv').onclick = $('bInvS').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;
+$('bInv').onclick = $('bInvS').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = () => setupReset('adv'); $('bMainR').onclick = () => setupAsk('main');
 /* ===== Game setup for modes, the always-on public game, presets, joining and leaving (docs/work/modes.md) =====
    - The mode and the night's length are main options; when the monster wakes is under Advanced options.
    - Presets: name the setup you have and keep it; load or delete it later (this device).
@@ -55820,7 +55802,8 @@ function wakeUI(c) {
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
   SET.mode = v;   // Late join stays as set, for the modes that allow it
-  SET.opt = {...SET.opt, gunfull: v == 'hunt', gunfullSet: false};   // Hunt starts with full guns by default; other modes off
+  /* Hunt starts with full guns as it comes, the other modes do not; what was chosen for a mode is there again when you come back to it */
+  const g = SET.gf && typeof SET.gf == 'object' ? SET.gf : {}; SET.opt = {...SET.opt, gunfull: typeof g[v] == 'boolean' ? g[v] : v == 'hunt', gunfullSet: typeof g[v] == 'boolean'};
   svL();
 };
 
@@ -58238,6 +58221,45 @@ function secUI(n) {
 function monVeil() { return !!(G.setup && G.setup.sec && G.me && !G.me.mon && alive(G.me) && !G.me.out && (G.phase == 'cut' || G.phase == 'play') && !G.winner) }
 /* the monsters this page may speak of: those it has met */
 const monKnown = () => monVeil() ? monsters().filter(m => MW.met.has(m.id)) : monsters();
+/* ===== How a game is set up stays as it was, on every device its own, until somebody puts it back (owner message 489) =====
+   SET is kept on the device with every change (94-play-flow saveSet): the next game there begins as the last one was set up. Nothing but these two puts it
+   back: the main options, and the ones under Advanced. They are on the setup itself and in Settings, Game.
+   (Its name, who can join and what you want to be are not options: they stay.) */
+const MAIN_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'soloWho', 'pick', 'cast', 'bar', 'no', 'sec', 'fill', 'late'], MAIN_OPT = ['map', 'sea', 'wx', 'tough', 'hard', ...AMTS.map(a => a[0])];
+const sameMain = s => MAIN_KEYS.every(k => k == 'pick' || JSON.stringify(s[k] ?? null) == JSON.stringify(SET_DEF[k] ?? null) || k == 'cast' && mcDef(s)) && MAIN_OPT.every(k => (s.opt[k] ?? SET_DEF.opt[k]) == SET_DEF.opt[k]) && !s.each && s.opt.mnv == null;
+/* one Beast, anybody's, with nothing of its own changed (the setup writes its monsters down as soon as it is looked at) */
+const mcDef = s => { const L = s.cast && s.cast.L; return !L || L.length == 1 && L[0].k == 'b' && /^[ra]$/.test(L[0].w || 'r') && !Object.keys(L[0].x || {}).length };
+/* the player's own setup: while they run a game that is not theirs it waits in LB.mine */
+const setupMine = () => LB.mine || SET;
+/* part 'main' or 'adv' of a setup, as the game comes */
+function setupStd(s, part) {
+  const o = {...s.opt}, D = JSON.parse(JSON.stringify(SET_DEF));
+  if (part == 'main') { for (const k of MAIN_KEYS) s[k] = D[k]; delete s.each; for (const k of MAIN_OPT) o[k] = D.opt[k]; delete o.mnv; delete o.obj; const g = (s.gf || {})[s.mode]; o.gunfullSet = typeof g == 'boolean'; o.gunfull = o.gunfullSet ? g : false }
+  else { for (const k of ADV_KEYS) o[k] = D.opt[k]; for (const k of ['ff', 'ffm', 'boot', 'autob', 'specM', 'items']) delete o[k]; delete s.gf; o.gunfull = s.mode == 'hunt'; o.gunfullSet = false }
+  s.opt = o; return s;
+}
+function setupReset(part) {
+  const s = setupMine(); if (s === SET && LB.host && LB.code && setLocked()) { toast('Not while your game is open. Close it first.', 4); return }
+  if (s === SET) { mixKeep(); mxWas = null } setupStd(s, part);
+  if (s === SET && LB.host && !$('lobby').hidden) svL(); else saveSet();
+  toast(part == 'adv' ? 'Advanced options are back to the defaults' : 'The game setup is back to the defaults');
+}
+const setupAsk = (part, then) => dlgOpen({title: part == 'adv' ? 'Reset the advanced options?' : 'Reset the game setup?', text: part == 'adv' ? 'Everything under Advanced options goes back to how the game comes. The main options stay.' : 'Mode, map, people and monsters go back to how the game comes. The advanced options and your saved setups stay.',
+  buttons: [['Cancel', 'txt'], ['Reset', 'big', () => { setupReset(part); then && then() }]], cls: 'ask', focus: 0});
+
+/* ---------- in Settings, Game ---------- */
+/* what Settings itself goes back to. The controls have a button of their own for each way of playing (81c); words and blood, the hand you use, the
+   account and who may write to you are left alone */
+const SETS_STD = ['realistic', 'glow', 'grab', 'pick', 'kitw', 'heads', 'hear', 'units', 'bright', 'zoomp', 'zoomm', 'full', 'turn', 'ori', 'fp', 'torch', 'vol', 'volSfx', 'volAmb', 'volMusic', 'mono', 'txt', 'calm', 'softl', 'shake'];
+function setsReset() {
+  for (const k of SETS_STD) if (k in SET0) S[k] = JSON.parse(JSON.stringify(SET0[k])); S.gfx = {p: 'auto'}; saveAll(); accApply(); gfxApply(); scrSet(false); if (typeof menuSync == 'function') menuSync(); drawSet(); toast('Your settings are back to the defaults');
+}
+function resetRows() {
+  return [setHead('Back to the defaults'),
+    btnCtl('Game setup', 'Reset', () => setupAsk('main'), 'Mode, map, people and monsters of the games you make. They stay as you left them on this device until you reset them.'),
+    btnCtl('Advanced options of a game', 'Reset', () => setupAsk('adv'), 'Everything under Advanced options when you make a game.'),
+    btnCtl('All settings', 'Reset', () => dlgOpen({title: 'Reset all settings?', text: 'Game, graphics, display, audio and accessibility go back to how the game comes, on this device. Your controls, your account and your person stay.', buttons: [['Cancel', 'txt'], ['Reset', 'big', setsReset]], cls: 'ask', focus: 0}), 'Everything here on this device. Each way of playing has its own button under Controls.')];
+}
 /* ===== Depth of field for the character screen =====
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
    distance (a little for things in front). Samples on a golden-angle spiral; sharp things in front are not
@@ -58554,27 +58576,27 @@ function frUninvite(f) {
   delete FR.invTo[f.id]; Net.send('fr', {op: 'uninv', id: f.id, code: i.code}); toast('Invite to ' + (cleanName(f.name) || 'your friend') + ' taken back'); frChanged();
 }
 const invOut = (f, c) => { const i = FR.invTo[f.id]; return i && i.code == c && Date.now() - i.at < 900e3 };
-/* a private game being set up: one box for all friends (owner message 374). It is on while everybody who is not here has an invite,
-   so it is always true, whoever was invited or taken back by hand. Off for each new game: nobody is asked by surprise. */
+/* a private game being set up: one button for all friends (owner messages 374, 494). It says how many it reaches and how many have an
+   invite, whoever was invited or taken back by hand, and there is nothing to press while they all have one. One taken back: on the Friends page */
 const invOff = (f, c) => !invOut(f, c) && (FR.invNo && FR.invNo.code == c && FR.invNo.ids.includes(f.id) || LB.kicked && LB.kickedIn == c && LB.kicked.has('a' + f.id));   // (cannot come into this game)
 function invLot(c) { const here = new Set(inGamePeople().map(p => p.fc)); return FR.fr.filter(f => !here.has(f.fc) && !(c && f.code == c) && !invOff(f, c)) }
 function invAllUI() {
   const b = $('tInvAll'), c = myGameCode(), can = LB.host && !LB.solo && LB.stage && !LB.pub && !SET.open && Net.kind == 'online' && ACCT.ready, L = can ? invLot(c) : [], n = L.length, k = c ? L.filter(f => invOut(f, c)).length : 0, w = FR.lot;
   b.hidden = !n; { const t = can && FR.got && !FR.fr.length ? 'Add friends' : 'Invite friends'; $('bInvS').querySelector('span').textContent = t; $('bInvS').setAttribute('aria-label', t) }   // (none yet: the same button, and its page says how)
   if (!n) return;
-  b.setAttribute('aria-pressed', w ? !!w.on : k == n); b.querySelector('small').textContent = w && w.on ? 'Inviting ' + n + '...' : k ? (k < n ? k + ' of ' + n : n > 1 ? n + ' friends' : '1 friend') + ' invited' : n + (n > 1 ? ' friends' : ' friend');
+  b.disabled = !!w || k == n; b.querySelector('small').textContent = w ? 'Inviting ' + n + '...' : k ? (k < n ? k + ' of ' + n : n > 1 ? n + ' friends' : '1 friend') + ' invited' : n + (n > 1 ? ' friends' : ' friend');
 }
 /* sent once the game has its code, as only then somebody can come in; the server does the lot in one go and says so once */
 function invAllGo() {
   const w = FR.lot, c = myGameCode(); if (!w || w.sent) return;
   if (!LB.host || LB.solo || SET.open || w.key != LB.key) { FR.lot = null; return }
   if (!c) return;
-  w.sent = c; Net.send('fr', w.on ? {op: 'invall', code: c} : {op: 'uninvall', code: c, ids: FR.fr.filter(f => invOut(f, c)).map(f => f.id)});
+  w.sent = c; Net.send('fr', {op: 'invall', code: c});
   setTimeout(() => { if (FR.lot == w) { FR.lot = null; if (myGameCode() == c) toast('That did not get through. Try again.', 4); frChanged() } }, 6000);
 }
 $('tInvAll').onclick = () => {
-  if (FR.lot && FR.lot.sent) return;   // (on its way)
-  FR.lot = FR.lot ? null : {on: $('tInvAll').getAttribute('aria-pressed') != 'true', key: LB.key}; invAllGo(); invAllUI();
+  if (FR.lot) return;   // (on its way)
+  FR.lot = {key: LB.key}; invAllGo(); invAllUI();
 };
 function invAllGot(m) {
   FR.lot = null; if (m.code != myGameCode()) return;   // (an answer that took too long still counts)
@@ -62474,6 +62496,19 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01j', date: '2027-01-01', title: 'Natural maps, black from above, and your screen stays put', items: [
+    'The game no longer turns your screen. Hold your phone upright or sideways, and that is how it stays. If you want it turned for you, switch on "Turn my screen for me" in Settings, Display, and pick which way.',
+    'High up at night there is nothing below you but black. You cannot tell the ground from the edge of the world until you come down. Fires and lamps still show.',
+    'Houses stand the way people really settle: a few together, a stretch of woods, one by itself, then the next few. Before, they were all about as far apart.',
+    'Guns, ammunition and gear belong to the buildings, a fair share in each. No more piles of guns in one spot, and no favourite places.',
+    'The legendary finds can be anywhere on the map now. Each one that is out there is circled roughly on the paper map, the goggles too.',
+    'The flying monster spreads its wings all the way from the first beat, and keeps them spread when it hovers or flies slowly.',
+    'Every action has a key and a controller button from the start. On a controller, press the right stick in and hold it to lie flat, and hold the light button to lower your torch. Anything you changed yourself stays as it was.',
+    'More rifle ammunition is lying around, and it is closer.',
+    '"Invite all my friends" is a button now: one press, and everybody who is not here yet gets an invite.',
+    'The game you set up stays just as you left it on each of your devices, also after you were in the public game or somebody else\'s.',
+    'New buttons put things back to the defaults: one for the main options, one for the advanced ones, and one for your settings. They are in Settings, Game. Nothing resets by itself.'
+  ]},
   {id: '2027-01-01i', date: '2027-01-01', title: 'Caves, a rifle and a moving moon', items: [
     'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Hold aim and you look down its barrel, two and a half times nearer, with a dot. A quick tap on fire shoots without zooming. Zooming gives no light: night vision and heat vision work with it. Pick it in your loadout, or find one.',
     'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',
