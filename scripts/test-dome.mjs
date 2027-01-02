@@ -69,8 +69,12 @@ if (P('heli')) {
   ok(r.every(q => q[2][1] == 1 && q[4][1] > .9 && q[5][1] > .2 && q[5][1] < 1), 'no hole and no cut: past the glass it only grows dim, and then it is gone', r);
 }
 if (P('air')) {
-  const a = J(`(()=>{env.dk=1;G.phase='play';const g=terrainH(-120,150),o=[2,15,20,30,45,60,75,300].map(h=>{farLand([-120,g+h,150]);return +FLND.k.toFixed(2)});const e=domeAt(.8,4),y=rimH(...e);farLand([e[0],y-40,e[1]]);o.push(FLND.k);env.dk=.3;farLand([-120,g+300,150]);o.push(FLND.k);env.dk=1;farLand([-120,g+2,150]);return o})()`);
-  ok(a[0] == 0 && a[1] == 0 && a.slice(0, 8).every((v, i) => !i || v >= a[i - 1]) && a[6] == 1 && a[7] == 1, 'the higher, the less there is to see below, and never the other way round', a); ok(a[8] == 0 && a[9] == 0, 'not for whoever falls past the edge, and not by day', a);
+  const H = [2, 15, 20, 30, 45, 60, 75, 110, 160, 300, 560], a = J(`(()=>{env.dk=1;G.phase='play';farTrees=()=>0;const g=terrainH(-120,150),run=(vis,fd)=>{WX.vis=vis;WX.fd2=1/fd/fd;return ${JSON.stringify(H)}.map(h=>{farLand([-120,g+h,150]);return [+FLND.k.toFixed(2),+(1/sqrt(WX.fd2*FLND.far)).toFixed(1)]})},o={moon:run(62,62),cloud:run(12,12),eyes:run(62,95),black:run(5,9)};const e=domeAt(.8,4),y=rimH(...e);farLand([e[0],y-40,e[1]]);o.off=[FLND.k,FLND.far];env.dk=.3;WX.fd2=0;farLand([-120,g+300,150]);o.off.push(FLND.k,FLND.far);env.dk=1;farLand([-120,g+2,150]);return o})()`);
+  const see = (q, i) => Math.exp(-((H[i] / q[i][1]) ** 2));
+  ok(['moon', 'cloud', 'eyes', 'black'].every(n => H.every((h, i) => !i || see(a[n], i) <= see(a[n], i - 1) + 1e-6)), 'climbing, the ground below never shows brighter than it did, whatever the night', a.moon);
+  ok(H.every((h, i) => h < 20 || see(a.cloud, i) < .07) && H.every((h, i) => h < 20 || see(a.black, i) < .01), 'under clouds or on the blackest night it is dark below', a.cloud);
+  ok(see(a.moon, 7) > .6 && see(a.moon, 8) > .4 && see(a.moon, 9) < .3 && see(a.moon, 10) < .01, 'under a clear moon the woods lie there moonlit, and go with the distance', H.map((h, i) => +see(a.moon, i).toFixed(2)));
+  ok(a.off[0] == 0 && a.off[1] == 1 && a.off[2] == 0 && a.off[3] == 1, 'not for whoever falls past the edge, and not by day', a.off);
   const s = J(`(()=>{const o=[];G.phase='play';for(const d of [-400,-245,-200,-100,-40,-10,-3]){const[x,z]=domeAt(.8,d);const p=[x,terrainH(x,z)+1.7,z];RSK.t=null;rimSkySee({time:1,me:G.me,post:{}},p);o.push([d,RSK.k])}return o})()`);
   ok(s[0][1] == 0 && s.slice(2).every(q => q[1] === s[6][1] && q[1] > .9), 'what you see of the sky beyond depends on where you are, at once, with no line to cross', s);
 }

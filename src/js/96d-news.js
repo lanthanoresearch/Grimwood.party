@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01k', date: '2027-01-01', title: 'From the air, the night is the night', items: [
+    'What the flying monster sees below follows the real light. Under a bright moon the woods lie there lit by it. When clouds cover the moon, or on a dark night, they stay dark.',
+    'Climbing never makes anything brighter. The farther away something is, the less of it you can make out, until there is only night. You never see where the world ends.',
+  ]},
   {id: '2027-01-01j', date: '2027-01-01', title: 'Natural maps, black from above, and your screen stays put', items: [
     'The game no longer turns your screen. Hold your phone upright or sideways, and that is how it stays. If you want it turned for you, switch on "Turn my screen for me" in Settings, Display, and pick which way.',
     'High up at night there is nothing below you but black. You cannot tell the ground from the edge of the world until you come down. Fires and lamps still show.',

@@ -1531,3 +1531,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **495.** (Jan 1, about 7:15 PM Central)
 > No, I don't need you to start any of those new stuff or whatever. Leave version X alone or whatever, and don't work on the dev controls or anything like that. So just finish up everything you have for the current update, and that'll be it.
+
+**496.** (Jan 1, evening, Central)
+> Make sure that the lighting is realistic for the monster as he flies up. So as he flies up, the night gets dark, or like the landscape below him gets dark. It should stay realistically lit. So like if it's moonlit or really bright, then you should see the map really bright. But if it's dark, then it should stay dark. It shouldn't get any brighter or anything like that. And the farther off into the distance, the less light he can see, and the farther off, the harder it is to see. So it gets hard and you're not going to see defined edges of the world or anything. But it needs to be realistic.
