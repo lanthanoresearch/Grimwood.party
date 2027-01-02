@@ -1,0 +1,17 @@
+// Where monsters begin (55k, owner message 497): different every night, near, far or in the way; the same on every device; never in sight of
+// where the people set out, never in water or a house. Logic only. Usage: node scripts/test-mon-start.mjs
+import {nodeSim} from './lib-node-sim.mjs';
+let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c && more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
+const sim = (seed, land) => nodeSim({seed, land, ai: 0, rand: 3, hunters: 3, monsters: 3}), A = sim('BEGIN', 1), B = sim('BEGIN', 1);
+const night = (S, mode, n, x = {}) => JSON.parse(S.ev(`{Object.assign(G.setup,${JSON.stringify({mode, goals: 4, pcs: 1, flares: 1, ...x})},{mid:'m${n}'});modeStart(G.setup);0};JSON.stringify(monsters().map(m=>({p:m.pos,wet:waterAt(m.pos[0],m.pos[2])!=null,in:!!structAt(m.pos[0],m.pos[2])||Math.hypot(m.pos[0],m.pos[2])<170&&los([0,terrainH(0,0)+1.7,0],[m.pos[0],m.pos[1]+1.8,m.pos[2]]),s:m.sp0})))`));
+for (const mode of ['survive', 'obj', 'reach', 'hunt']) {
+  const L = []; let same = 1, apart = 1e9, bad = 0, twice = 1; for (let n = 0; n < 60; n++) { const M = night(A, mode, n); if (n < 8) { if (JSON.stringify(night(B, mode, n)) != JSON.stringify(M)) same = 0; if (JSON.stringify(night(A, mode, n)) != JSON.stringify(M)) twice = 0 } for (const m of M) { L.push(Math.hypot(m.p[0], m.p[2])); if (m.wet || m.in) bad++ } for (const a of M) for (const b of M) if (a !== b) apart = Math.min(apart, Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])) }
+  const low = mode == 'hunt' ? 160 : 95, near = L.filter(r => r < 200).length / L.length, mid = L.filter(r => r >= 200 && r < 350).length / L.length, far = L.filter(r => r >= 350).length / L.length;
+  ok(same && twice, mode + ': every device puts them in the same places');
+  ok(!bad && Math.min(...L) >= low - .01 && Math.max(...L) < 1040 && apart >= 69, mode + ': never in water, in a house, in plain view or next to the people, or on top of each other', [Math.round(Math.min(...L)), Math.round(Math.max(...L)), Math.round(apart)]);
+  ok(near > (mode == 'hunt' ? .05 : .13) && near < .5 && mid > .15 && far > .15, mode + ': near, a fair way off and far, each of them often enough', [near, mid, far].map(v => +v.toFixed(2)));
+}
+{ const r = JSON.parse(A.ev(`{const o=[0,0,0,0],w=[];for(let n=0;n<300;n++){const s={...G.setup,mode:'reach',mid:'q'+n};const P=modePlan(s),q=monStart(s,0,P.S,[]);if(!q){o.push(n);continue}o[q[2]]++;if(q[2]==3){const g=P.S[0].T[0].p,d=Math.hypot(g[0],g[2]),t=(q[0]*g[0]+q[1]*g[2])/d;w.push([t/d,Math.abs(q[0]*g[2]-q[1]*g[0])/d])}}window.__r={o,w,a:new Set(w.map(v=>v[0].toFixed(2))).size}}JSON.stringify(window.__r)`));
+  ok(r.o.length == 4 && r.o.every(n => n > 35), 'every kind of start comes up, and there is always a place', r.o); ok(r.w.every(v => v[0] > .4 && v[0] < .9 && v[1] < 46), 'between them and where they have to go: on the way, a little to the side'); }
+{ const r = JSON.parse(A.ev(`{G.setup.mode='survive';const H=hunters().filter(h=>alive(h)),d=[];for(let i=0;i<200;i++){const q=monBack(H);if(q)d.push(Math.min(...H.map(h=>Math.hypot(h.pos[0]-q[0],h.pos[2]-q[1]))))}window.__r=[d.length,Math.min(...d),Math.max(...d)]}JSON.stringify(window.__r)`)); ok(r[0] == 200 && r[1] >= 130 && r[2] > 350, 'one that comes back later: out of sight, and not always as far', r.map(Math.round)) }
+console.log(fails ? fails + ' FAILED' : 'ALL GOOD'); process.exit(fails ? 1 : 0);

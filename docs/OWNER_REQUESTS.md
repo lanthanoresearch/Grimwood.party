@@ -1534,3 +1534,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **496.** (Jan 1, evening, Central)
 > Make sure that the lighting is realistic for the monster as he flies up. So as he flies up, the night gets dark, or like the landscape below him gets dark. It should stay realistically lit. So like if it's moonlit or really bright, then you should see the map really bright. But if it's dark, then it should stay dark. It shouldn't get any brighter or anything like that. And the farther off into the distance, the less light he can see, and the farther off, the harder it is to see. So it gets hard and you're not going to see defined edges of the world or anything. But it needs to be realistic.
+
+**497.** (Jan 1, after 8 PM Central, after the lighting release)
+> a glitch where I dived from the sky into water, and then when my creature recovered, he was crawling along the bottom of the water as if he were on land. And it was only when I exited the water and then went back in that I started swimming. Also, be a little bit more creative with where you place the monster and stuff like that. He can be farther away, he might be randomly close, and he might even be between them and their objective. It should just be random every time, and they have no idea.

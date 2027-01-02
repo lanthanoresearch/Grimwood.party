@@ -4,9 +4,10 @@
 import {bootNode} from './lib-node-game.mjs';
 const seed = +((process.argv.find(a => a.startsWith('seed=')) || '').slice(5) || 5);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
+/* (it begins where its own test has room: where a night really puts it is test-mon-start's) */
 let now = 1e6; const P = [];
 async function page(name, k, old) {
-  const g = await bootNode({role: 'h', seed: seed + k, day: false, pre: "SET.mon=1;SET.mk='b';SET.wake=0"});
+  const g = await bootNode({role: 'h', seed: seed + k, day: false, pre: "SET.mon=1;SET.mk='b';SET.wake=0;monStart=()=>null"});
   g.ev(`{const d=document;globalThis.document=new Proxy(d,{get:(t,k)=>k=='hidden'?false:k=='visibilityState'?'visible':k=='hasFocus'?()=>true:d[k],set:()=>true})}globalThis.__TM=new Map();globalThis.__tn=1;globalThis.setTimeout=(f,ms=0)=>{__TM.set(__tn,[__NOW+ms,f]);return __tn++};globalThis.clearTimeout=n=>{__TM.delete(n)};globalThis.__NOW=${now};toMenu();globalThis.__out=[];performance.now=()=>globalThis.__NOW;globalThis.__NOW=${now};Net.id='page${name}xxx';Net.kind='tabs';Net.tr=m=>{__out.push(JSON.stringify(m))};ME.name='${name}';ME.dev='${name}dev';0`);
   g.name = name; g.old = old; g.J = s => JSON.parse(g.ev(`JSON.stringify(${s})`)); P.push(g); return g;
 }

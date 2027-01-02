@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01l', date: '2027-01-01', title: 'You never know where it starts', items: [
+    'Where a monster begins is random every night. It can be far out in the woods, close by in the dark, or between you and where you have to go. Each monster gets its own spot, and nobody is told.',
+    'Fixed: after climbing out of the water onto a bank, you or a monster could not swim any more and walked along the bottom instead.',
+    'Fixed: the flying monster and the Skinwalker start to swim before their heads are under. Dive from the sky into deep water, and you come up swimming.',
+  ]},
   {id: '2027-01-01k', date: '2027-01-01', title: 'From the air, the night is the night', items: [
     'What the flying monster sees below follows the real light. Under a bright moon the woods lie there lit by it. When clouds cover the moon, or on a dark night, they stay dark.',
     'Climbing never makes anything brighter. The farther away something is, the less of it you can make out, until there is only night. You never see where the world ends.',
