@@ -10,8 +10,8 @@ const NEWS = [
     'Pick 0 to 12 humans and 0 to 3 monsters. Monsters no longer take a human\'s place, so a full game is 12 humans and 3 monsters.',
     'Play with only humans or with only monsters. With no humans you are a monster yourself.',
     'The number of players now always means how many real people can be in the game: 12 humans and 1 monster is 1 of 13 players. A monster the AI plays does not count.',
-    'The helicopter can get you out before you reach the flares. It spots a light in your hand from farther away, keeps its own light on you, and comes down for you, or lets its rope down in the nearest gap between the trees.',
-    'Every slider is a row of blocks now, in the game\'s own style, and clicks from one to the next: in settings, and where you choose how many humans, how long and how many objectives.',
+    'The helicopter can pick you up before you reach the flares, if you are lucky. It is rare that it passes right over you. But if it does and you have a light, or its spotlight finds you, there is a good chance it comes down. It lowers the rope over you, or in the nearest gap between the trees.',
+    'All sliders look alike now: a thick bar with a block to hold. Where you pick a number, like how many humans, it is a row of blocks and snaps from one to the next.',
   ]},
   {id: '2027-01-01l', date: '2027-01-01', title: 'You never know where it starts', items: [
     'Where a monster begins is random every night. It can be far out in the woods, close by in the dark, or between you and where you have to go. Each monster gets its own spot, and nobody is told.',

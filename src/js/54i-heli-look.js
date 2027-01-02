@@ -156,7 +156,7 @@ function heliBlur(S, R, VP) {
 /* where the searchlight looks, from the clock: over the ground round the place, at whoever waits there, ahead of it on the way */
 function heliAim(H, h, t) {
   /* (somebody it has found: the light stays on them) */
-  if (h.tr != null && h.k == 'fly') { const e = G.ents.find(e => e.id === h.tr); if (e && alive(e) && !e.out && hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]) < HC.far_ + 15) return add(e.pos, [0, .4, 0]) }
+  if (h.tr != null && h.k == 'fly') { const e = G.ents.find(e => e.id === h.tr); if (e && alive(e) && !e.out && hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]) < HC.eye + 20) return add(e.pos, [0, .4, 0]) }
   const s = heliPlace(h.i, h), g = (x, z) => [x, terrainH(x, z) + .3, z];
   if (s && (h.k != 'fly' || H.hov > .5 || hypot(H.p[0] - s.f[0], H.p[2] - s.f[2]) < 55)) {
     const W = h.rs || h.sn ? hunters().filter(e => alive(e) && !e.out && dist2(e.pos, s.f) < HC.near + 5 && !(e.hng > 0)) : [];

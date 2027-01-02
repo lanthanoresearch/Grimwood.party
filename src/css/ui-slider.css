@@ -1,8 +1,8 @@
-/* Every slider of the game is one thing (owner messages 500, 501): a row of square blocks, lit up to where it stands, with one bigger block to hold, like the buttons.
-   --v how far along (0..1), --c how many blocks. One with few steps (.stp; --n how many, --k which) has a block for each of them: the one you hold is one of them and clicks from one to the next. */
-:is(.srs,.esz,.cf) input[type=range]{--tw:26px;--th:32px;--bh:22px;--gap:4px;--c:14;--off:#383a35;--gc:#10120f;
- --tr:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--c) - var(--gap)),var(--gc) 0 calc(100%/var(--c))),linear-gradient(90deg,var(--em) calc(var(--tw)/2 + (100% - var(--tw))*var(--v,0)),var(--off) 0)}
-.cf input[type=range]{--th:28px;--bh:16px;--gap:3px;--tr:repeating-linear-gradient(90deg,var(--off) 0 calc(100%/var(--c) - var(--gap)),transparent 0 calc(100%/var(--c)))}
+/* Every slider of the game is one thing (owner messages 500 to 502): a thick square-cornered bar, lit up to where it stands, and a block to hold, like the buttons. --v how far along (0..1).
+   An amount (how loud, how bright) is one solid bar. A number of things (.stp, 94q; --n how many, --k which) is a row of blocks, one for each: the one you hold is one of them and snaps from one to the next.
+   Blocks only where it snaps. */
+:is(.srs,.esz,.cf) input[type=range]{--tw:26px;--th:32px;--bh:22px;--gap:4px;--off:#383a35;--tr:linear-gradient(90deg,var(--em) calc(var(--tw)/2 + (100% - var(--tw))*var(--v,0)),var(--off) 0)}
+.cf input[type=range]{--th:28px;--bh:16px;--tr:linear-gradient(var(--off),var(--off))}
 :is(.srs,.esz,.cf) input[type=range]::-webkit-slider-runnable-track{height:var(--bh);border-radius:3px;background:var(--tr)}
 :is(.srs,.esz,.cf) input[type=range]::-moz-range-track{height:var(--bh);border-radius:3px;background:var(--tr)}
 :is(.srs,.esz,.cf) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:var(--tw);height:var(--th);margin-top:calc((var(--bh) - var(--th))/2);border-radius:7px;background:var(--grip);border:2px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}

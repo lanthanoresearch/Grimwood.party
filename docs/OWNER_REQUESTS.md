@@ -1549,3 +1549,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **501.** (Jan 1, evening, Central; right after 500; no picture came with it: read as the row of blocks in the game setup)
 > for the settings, change all of the sliders to match kind of what this slider looks like.
+
+**502.** (Jan 1, evening, Central; after the report that the helicopter found 9 of 10 people with a light)
+> The sliders need to be consistent, and unless they're going to be snappy and snap to each little section or whatever, then they need to probably just be one continuous slider and not be broken into segments, but still be built like the way they are. and getting picked up in the woods shouldn't be a sure thing at all. And it should be more of a rare thing of if you actually make it underneath the helicopter. But if you are underneath the helicopter and you have a light or something, or if it spots you in the spotlight, then it might pick you up, and there'd be a pretty good chance of that.

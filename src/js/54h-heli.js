@@ -18,9 +18,10 @@
    Nothing here draws or sounds: 54i-heli-look, 54j-heli-ride (being picked up), 63d-audio-heli. */
 const HC = {
   seats: 4, near: 9,             // people it takes at once, how near the rope they must stand (metres)
-  side: 40, anyN: 6, again: 75, extra: 1, apart: 110, guard: 38, eye: 90, far_: 90, spot: 9.5, hold: 2.5, stops: 1, gap_: 30, lights: 200,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
-  /* (owner message 500: it gets people out before they are at the flares) far_ how far off it sees a light somebody carries, spot how wide its own light is, hold how long its light stays where
-     it lost them behind a crown, stops how often between two visits to the flares it goes down for somebody in the woods, gap_ how far from them the rope may come down where there is no room over them, lights: a light from so far off draws it */
+  side: 40, anyN: 6, again: 75, extra: 1, apart: 110, guard: 38, eye: 90, under: 34, luck: .8, spot: 9.5, hold: 2.5, stops: 1, gap_: 30,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
+  /* (owner messages 500, 502: away from the flares it is rare to be found, for it goes where chance takes it. But whoever is under it with a light, or in its own light, has a good chance) under how near
+     under it a light somebody carries is noticed, luck how likely it is that they notice at all as it goes by, spot how wide its own light is, hold how long its light stays where it lost them behind a crown,
+     stops how often between two visits to the flares it goes down for somebody in the woods, gap_ how far from them the rope may come down where there is no room over them */
   far: 1250,                     // how far beyond the edge of the world it goes before it is gone
   fast: 38, slow: 27,            // metres a second: across the map, coming in
   away: 80,                      // with people aboard, and coming back for the others: as fast as it can (owner message 405: back after about a minute)
@@ -224,9 +225,9 @@ function heliRoom(p, R = HC.gap_) {
 /* does whoever flies it see e from H (heliAt)? Near enough, not under a roof or in the water, some light on them, and no crown of a
    living tree in between. Right at the flares only a roof hides anybody: that is where it looks, and it is bright there */
 function heliSees(H, h, e) {
-  const d = hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]); if (d > (heliLit(e) ? HC.far_ : HC.eye) || !heliCan(e) || wxUnder(e.pos)) return false;
+  const d = hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]); if (d > HC.eye || !heliCan(e) || wxUnder(e.pos)) return false;
   const [, fd] = heliFlares(e.pos); if (fd < 9) return true;
-  const L = heliAim(H, h, G.t); if (!(fd < 14 || heliLit(e) || hypot(L[0] - e.pos[0], L[2] - e.pos[2]) < HC.spot)) return false;
+  const L = heliAim(H, h, G.t); if (!(fd < 14 || heliLit(e) && (fd < HC.side || d < HC.under) || hypot(L[0] - e.pos[0], L[2] - e.pos[2]) < HC.spot)) return false;
   const y = e.pos[1] + 1.4, u = [(H.p[0] - e.pos[0]) / max(1, H.p[1] - y), (H.p[2] - e.pos[2]) / max(1, H.p[1] - y)]; let free = 1;
   solids(e.pos[0], e.pos[2], 34, c => { if (free) for (const t of c.trees) { if (TREES[t.sp].dead) continue;
     for (const k of [.5, .7, .88]) { const h_ = t.y + t.H * k - y; if (h_ > 0 && hypot(e.pos[0] + u[0] * h_ - t.x, e.pos[2] + u[1] * h_ - t.z) < t.H * .085 * (1.5 - k)) { free = 0; return } } } });
@@ -277,7 +278,10 @@ function heliWatch(h, S) {
   const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)) && !(h.k == 'fly' && h.i0 == 9 && G.t - h.t < 6)/* (first up out of the gap it was in) */; let tr = null;
   if (may) for (const e of hunters()) {
     /* a glance is not enough: a second or so of it */
-    const sees = heliSees(H, h, e); if (sees) e.hst = G.t; const see = sees || e.id === h.tr && heliCan(e) && !wxUnder(e.pos) && G.t - (e.hst || -9) < HC.hold && G.t >= (e.hst || 0)/* (a crown goes by between them: its light stays there) */; e.hsn = see ? (e.hsn || 0) + (sees ? 1 : 0) : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
+    let sees = heliSees(H, h, e);
+    /* (in the woods: as it goes by they notice somebody, or they do not) */
+    if (sees && e.id !== h.tr && heliFlares(e.pos)[1] > HC.side) { const q = e.hrl; if (!q || G.t - q[0] > 15 || G.t < q[0]) e.hrl = [G.t, random() < HC.luck]; else q[0] = G.t; sees = e.hrl[1] }
+    if (sees) e.hst = G.t; const see = sees || e.id === h.tr && heliCan(e) && !wxUnder(e.pos) && G.t - (e.hst || -9) < HC.hold && G.t >= (e.hst || 0)/* (a crown goes by between them: its light stays there) */; e.hsn = see ? (e.hsn || 0) + (sees ? 1 : 0) : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
     /* anywhere else (owner message 410): a light down there, or somebody in its own, and it keeps its light on them; whom it still has in it after a moment and a half it goes down to */
     if (off && ((h.fs || 0) >= (h.cp ? HC.stops + 2 : HC.stops) || G.t < ((h.sk ||= {})[e.id] || 0) || rimDist(e.pos[0], e.pos[2]) > -25)) continue; if (off && see && (!tr || e.id === h.tr)) tr = e;
     if (e.hsn < (off ? HC.anyN : 5) || d >= best || off && e.id !== h.tr) continue;
@@ -316,18 +320,13 @@ function heliCome(h, i, quiet) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), d = hypot(s.f[0] - from[0], s.f[2] - from[1]), yb = d > 4 ? atan2(s.f[0] - from[0], s.f[2] - from[1]) : h.yb || 0, o = {i, go: 1, yb, sn: quiet ? 0 : 1};
   heliGo(h, heliOver({...h, ...o}), [0, 0], d < 110 ? h.dp ? 15 : 11 : HC.slow, o);
 }
-/* a leg from a that goes by about 20 m beside somebody and well on past them (never a short one: it does not turn on the spot) */
-function heliOverfly(a, p) { const u = norm([p[0] - a[0], 0, p[2] - a[1]]), d = hypot(p[0] - a[0], p[2] - a[1]), l = max(360, d + 90), s = (random() < .5 ? -1 : 1) * 20 * l / max(60, d); return [a[0] + u[0] * l + u[2] * s, a[1] + u[2] * l - u[0] * s] }
 /* off over the forest, looking about, by a place well away from here and well inside the world, ahead of it rather than behind; it leaves
    that place toward the flares that are next */
 function heliRoam(h) {
   const [x, z, vx, vz] = heliXZ(h, G.t), v = hypot(vx, vz) || 1, n = heliPlace(heliNext(h, heliStage(), 1)).f; let b = null, bs = -1e9;
-  /* (a light somebody carries under the open sky is seen from far off: now and then it goes that way rather than another. And one leg in six it has a feeling where somebody
-     without one could be, and searches there with its own light) */
-  const W = hunters().filter(e => heliCan(e) && !(G.t < ((h.sk || {})[e.id] || 0)) && !wxUnder(e.pos)), c = random(), L = c < .1 ? W.filter(e => heliLit(e) && hypot(e.pos[0] - x, e.pos[2] - z) < HC.lights) : c > .84 && W.length ? [W[floor(random() * W.length) % W.length]] : [];
-  for (let k = 0; k < 16 + L.length * 2; k++) {
-    const e = k > 15 && L[(k - 16) >> 1], a = random() * TAU, r = lerp(.15, .8, random()) * WR, q = e ? heliOverfly([x, z], e.pos) : [cos(a) * r, sin(a) * r], d = hypot(q[0] - x, q[1] - z), far = hypot(n[0] - q[0], n[2] - q[1]);
-    const s = -max(0, 330 - d) - max(0, d - 640) - max(0, 200 - far) - max(0, far - 800) * .5 + (v > 3 ? 160 * min(.3, ((q[0] - x) * vx + (q[1] - z) * vz) / (d * v)) : 0) + random() * 60 + (e && hypot(q[0], q[1]) < WR * .84 ? 260 : 0); if (s > bs) { bs = s; b = q }
+  for (let k = 0; k < 16; k++) {
+    const a = random() * TAU, r = lerp(.15, .8, random()) * WR, q = [cos(a) * r, sin(a) * r], d = hypot(q[0] - x, q[1] - z), far = hypot(n[0] - q[0], n[2] - q[1]);
+    const s = -max(0, 330 - d) - max(0, d - 640) - max(0, 200 - far) - max(0, far - 800) * .5 + (v > 3 ? 160 * min(.3, ((q[0] - x) * vx + (q[1] - z) * vz) / (d * v)) : 0) + random() * 60; if (s > bs) { bs = s; b = q }
   }
   /* (the flares lie behind it as a rule: it comes round in a wide turn and never stops to turn on the spot) */
   const u = norm([n[0] - b[0], 0, n[2] - b[1]]), l = norm([b[0] - x, 0, b[1] - z]), k = u[0] * l[0] + u[2] * l[2], w = k > .2 ? u : norm(add(mul(norm(sub(u, mul(l, k - .001))), 1), mul(l, .25)));
