@@ -307,11 +307,11 @@ function enMapAt(op, cam) {
    never while a finger or the wheel is on the page or just was, and after each turn the page has at least as long again
    for itself. Without this it was busy without a pause for as long as a slow phone needed, and the list, the marks and
    the buttons did not answer (owner messages 214 and 216; scripts/test-end-freeze.mjs) */
-const ENHAND = {n: new Set(), t: -1e9, next: 0};
-const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
+const ENHAND = {n: new Set(), t: -1e9, next: 0, tn: 0};   // tn: fingers on the glass
+const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || (ENHAND.n.size || ENHAND.tn) > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
 /* (the map itself, for whoever looks at it: it goes on being drawn between one push and the next) */
-const endTurnMap = () => endTurn() || G.phase == 'res' && performance.now() >= ENHAND.next && !ENHAND.n.size && performance.now() - ENHAND.t > 90 && performance.now() - EN.t0 > 250;
+const endTurnMap = () => endTurn() || G.phase == 'res' && performance.now() >= ENHAND.next && !ENHAND.n.size && !(ENHAND.tn && performance.now() - ENHAND.t < 4000) && performance.now() - ENHAND.t > 90 && performance.now() - EN.t0 > 250;
 /* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
    map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
    that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
@@ -321,6 +321,8 @@ const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms *
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
   if (d > 0) { if (e.isPrimary) ENHAND.n.clear(); ENHAND.n.add(e.pointerId) } else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
 }, {capture: true, passive: true});
+/* (a finger that scrolls the list is no pointer any more as soon as the browser takes it over, but it is still on the glass) */
+for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) $('end').addEventListener(n, e => { ENHAND.tn = e.touches.length; ENHAND.t = performance.now() }, {capture: true, passive: true});
 /* one frame. If anything in it throws, the map with its list is still there and everything on it can be pressed: the
    flight or the view that failed is given up */
 function endStage(dt) {
