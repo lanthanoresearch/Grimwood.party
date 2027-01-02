@@ -78,7 +78,7 @@ function endPlaces() {
 /* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
 function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
 /* the results are gone: nothing of the map stays in memory */
-function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; EN.peek = 0; EN.L = []; EN.V = EN.V0 = EN.ink0 = null; clearTimeout(EN.zt); EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = 0; for (const i of ['enM', 'enY']) $(i).width = $(i).height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+function endShut() { if (!EN.R) return; EN.R = null; nmStop(); endNoSheet(); EN.cut = null; EN.peek = 0; EN.L = []; EN.V = EN.V0 = EN.ink0 = null; clearTimeout(EN.zt); EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.land = 0; for (const i of ['enM', 'enY']) $(i).width = $(i).height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
@@ -104,17 +104,33 @@ function endDate(R) { const e = $('ek'); for (let n = 0; n < 5; n++) { resWords(
 function endLand(R) {
   const [W, H] = enBox(), F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
   EN.key = key; if (EN.at_ != R.at) { EN.at_ = R.at; NMAP.land = 0 }   // (another size of the same night: the old drawing stays until the new one is there)
-  EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endInk();
+  EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endNoSheet(); endInk();
+}
+/* C takes the place of the drawing that lies there; the one of the whole night is kept */
+function endLay(C) { const old = $('enM'); if (C === old) return; if (old.full && old.inkV === EN.V0) EN.ink0 = old; old.removeAttribute('id'); C.id = 'enM'; old.replaceWith(C) }
+/* does a drawing fill the frame in view V? */
+const endFills = (C, V) => { const o = C && C.full && C.inkV; if (!o) return false; const F = V.F, x = V.wx + (F.x - V.W / 2) / V.k, z = V.wz + (F.y - V.H / 2) / V.k; return x >= o.x0 - .5 && z >= o.z0 - .5 && x + F.w / V.k <= o.x0 + o.w + .5 && z + F.h / V.k <= o.z0 + o.h + .5 };
+/* the whole sheet (92b nmSheet), once for a night and a size of the screen. EN.VA: its view; EN.all: the drawing, when it is done */
+const endNoSheet = () => { NMAP.sheet++; EN.all = EN.VA = null };
+function endSheet() {
+  const A = EN.V0; if (!A || EN.VA || A.k <= endK0() * 1.02) return; const k = endK0(), V = EN.VA = endPu(nmAt(A.F, A.W, A.H, k, ...endKeep(k, A.wx, A.wz))), o = 1 + 2 * NM_OVER, q = EN.q;
+  nmSheet(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, cv => { cv.full = 1; EN.all = cv; if (EN.R && EN.V && EN.mode == 'map') { endBest(); enMapAt(1, null); endRest() } });
+}
+/* the map was moved past what is drawn for it: the nearest drawing that fills the frame lies there at once, until the one for just this
+   view is done (it used to be bare paper round the old one) */
+function endBest() {
+  const V = EN.V; if (!V) return; endLand0(); if (endFills($('enM'), V)) return;
+  const C = [EN.ink0, EN.all].find(C => C && C !== $('enM') && endFills(C, V)); if (!C) return; nmStop(); NMAP.land = 2; EN.ik = C.inkV; endLay(C);
 }
 /* back at the whole night: its drawing is still there, whole, and is laid down at once instead of being drawn again before your eyes */
 function endLand0() {
   const V = EN.V, A = EN.V0, C = EN.ink0; if (!V || !A || !C || C.inkV !== A || C === $('enM') || abs(V.k / A.k - 1) > 1e-6 || hypot(V.wx - A.wx, V.wz - A.wz) * A.k > .1) return;
-  NMAP.job++; NMAP.land = 2; EN.ik = null; const old = $('enM'); old.removeAttribute('id'); C.id = 'enM'; old.replaceWith(C);
+  nmStop(); NMAP.land = 2; EN.ik = null; endLay(C);
 }
 /* the drawing for the view the map is in now. q: pixels of it to a pixel of the page */
 function endInk() {
   const V = endPu(EN.V), o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
-  nmLand(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
+  nmLand(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, (cv, first) => { NMAP.land = 2; cv.full = 1; endSheet(); if (first || !EN.R) return; endLay(cv); if (EN.mode == 'map') enMapAt(1, null) });
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
@@ -172,34 +188,47 @@ function endHi(i, lf = -1) {
 /* Somebody who had more than one life: a small button on their row goes through the ways of them on the map, all together, then
    the first, the second and so on, and all together again (owner message 276) */
 function endLives(q, say) {
-  const n = q.mon ? 0 : (q.p.lvs || []).length + 1; if (n < 2 || !q.row) return;
+  const n = q.mon ? 0 : (q.p.lvs || []).length + 1; if (!n || !q.row || n < 2 && !(q.p.tr && q.p.tr.length > 3)) return;
   let b = q.lvb; const k = EN.hi == q.i && EN.lf >= 0 ? EN.lf : -1;
   if (!say) {
-    const W = q.row.closest('.rwf') || (() => { const w = el('div', 'rwf'); q.row.replaceWith(w); w.append(q.row); return w })(); W.classList.add('lvs');
-    b = q.lvb = el('button', 'rwlv'); b.type = 'button'; b.append(el('span'), el('i')); b.lastChild.setAttribute('aria-hidden', 'true');
-    b.onclick = e => { e.stopPropagation(); if (EN.mode != 'map') return; const k = EN.hi == q.i ? EN.lf : -1; endHi(q.i, k + 1 < n ? k + 1 : -1) };
+    const W = q.row.closest('.rwf') || (() => { const w = el('div', 'rwf'); q.row.replaceWith(w); w.append(q.row); return w })(); W.classList.add(n < 2 ? 'rwpath' : 'lvs');
+    b = q.lvb = el('button', n < 2 ? 'rwlv one' : 'rwlv'); b.type = 'button'; b.append(el('span'), el('i')); b.lastChild.setAttribute('aria-hidden', 'true'); if (n < 2) b.lastChild.innerHTML = EN_PATH;
+    b.onclick = e => { e.stopPropagation(); if (EN.mode != 'map') return; if (n < 2) { endHi(EN.hi == q.i && b.classList.contains('on') ? -1 : q.i); if (EN.hi == q.i) endSee(q); return } const k = EN.hi == q.i ? EN.lf : -1; endHi(q.i, k + 1 < n ? k + 1 : -1); endSee(q) };
     b.addEventListener('focus', () => { if (DEV != 'touch' && EN.hi != q.i) endHi(q.i) }); b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch' && !EN.g && EN.hi != q.i) endHi(q.i) });
     b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && !EN.g && EN.lf < 0 && EN.hi == q.i) endHi(-1) });   // (one of their lives stays lit until another row is)
     q.row.after(b);
   }
-  if (!b) return; const t = k < 0 ? n + ' lives' : 'Life ' + (k + 1) + ' of ' + n; if (b.firstChild.textContent != t) b.firstChild.textContent = t;
+  if (!b) return; if (n < 2) { const on = EN.hi == q.i; b.firstChild.textContent = 'Path'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', q.name + ': path on the map'); return } const t = k < 0 ? n + ' lives' : 'Life ' + (k + 1) + ' of ' + n; if (b.firstChild.textContent != t) b.firstChild.textContent = t;
   b.classList.toggle('on', k >= 0); b.setAttribute('aria-label', q.name + ': ' + (k < 0 ? 'show each of the ' + n + ' lives on the map' : t));
 }
+/* On a touch screen nothing lights up under a pointer, and a tap on a row goes to the person: so each person's row has a button for their
+   path (owner message 503). Pressed again, or with a tap on the map, all of them are there as before. */
+const EN_PATH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c9 0 1-8 7-9 4-.700 5-2 5-4"/><circle cx="5" cy="20" r="1.600"/><path d="M14.500 2.500l5 5M19.500 2.500l-5 5"/></svg>';
+/* the map shows all of that path: the whole night again if it lies outside, or is too small to follow */
+function endSee(q) {
+  const V = EN.V, F = V.F, o = (x, z) => { const a = V.X(x), b = V.Y(z); return a < F.x || b < F.y || a > F.x + F.w || b > F.y + F.h }; let off = V.k < EN.V0.k * .8;
+  for (const e of nmLives(q.p)) for (let i = 0, t = e.tr || []; i + 1 < t.length && !off; i += 2) off = o(t[i], t[i + 1]); if (off && !endAt0()) { EN.nr = null; endWhole() }
+}
 /* ---------- moving the map ---------- */
+/* the middle of the frame stays where the frame shows nothing past the sheet, or past what the night itself takes up */
+function endKeep(k, wx, wz) {
+  const A = EN.V0, F = A.F, fx = F.x + F.w / 2 - A.W / 2, fy = F.y + F.h / 2 - A.H / 2, keep = (v, c, h0, h) => { const a = min(-INK_SHEET, c - h0) + h, b = max(INK_SHEET, c + h0) - h; return a > b ? (a + b) / 2 : clamp(v, a, b) };
+  return [keep(wx + fx / k, A.wx + fx / A.k, F.w / 2 / A.k, F.w / 2 / k) - fx / k, keep(wz + fy / k, A.wz + fy / A.k, F.h / 2 / A.k, F.h / 2 / k) - fy / k];
+}
 /* k px a metre with (wx, wz) in the middle (mid: of the free part, not of the screen), kept to the sheet */
 function endMove(k, wx, wz, mid) {
   const A = EN.V0; if (!A || EN.mode != 'map') return; const F = A.F, fx = F.x + F.w / 2 - A.W / 2, fy = F.y + F.h / 2 - A.H / 2; k = clamp(k, endK0(), endK1()); if (!isFinite(k + wx + wz)) return;
   if (mid) { wx -= fx / k; wz -= fy / k }
-  /* the middle of the frame stays where the frame shows nothing past the sheet, or past what the night itself takes up */
-  const keep = (v, c, h0, h) => { const a = min(-INK_SHEET, c - h0) + h, b = max(INK_SHEET, c + h0) - h; return a > b ? (a + b) / 2 : clamp(v, a, b) };
-  wx = keep(wx + fx / k, A.wx + fx / A.k, F.w / 2 / A.k, F.w / 2 / k) - fx / k; wz = keep(wz + fy / k, A.wz + fy / A.k, F.h / 2 / A.k, F.h / 2 / k) - fy / k;
-  EN.V = nmAt(F, A.W, A.H, k, wx, wz); endLand0();
+  [wx, wz] = endKeep(k, wx, wz);
+  EN.V = nmAt(F, A.W, A.H, k, wx, wz); endBest();
   /* at rest: the ways at once, the land anew when it has become too coarse or ends in the picture */
   clearTimeout(EN.zt); EN.zt = setTimeout(endRest, 160); if (EN.mv) return; EN.mv = requestAnimationFrame(() => { EN.mv = 0; if (EN.R && EN.V && EN.mode == 'map') fenced('night map', () => { enMapAt(1, null); endMarks() }) });
 }
 function endRest() {
   if (!EN.R || !EN.V || EN.mode != 'map') return; if (EN.pts.size) { EN.zt = setTimeout(endRest, 160); return } fenced('night map', endDraw);
   const V = EN.V, o = EN.ik || EN.V0, r = V.k / o.k, F = V.F, a = [V.wx + (F.x - V.W / 2) / V.k, V.wz + (F.y - V.H / 2) / V.k], b = [a[0] + F.w / V.k, a[1] + F.h / V.k];
+  /* the whole sheet or nearly: that one is on its way already (or begins now), and nothing else is drawn */
+  if (V.k < endK0() * 1.2 && !EN.all && EN.V0.k > endK0() * 1.02) { nmStop(); endSheet(); return }
   if (r > 1.2 || r < .83 || a[0] < o.x0 || a[1] < o.z0 || b[0] > o.x0 + o.w || b[1] > o.z0 + o.h) { EN.ik = V; endInk() }
 }
 /* nearer or further round the point (x, y) of the screen */

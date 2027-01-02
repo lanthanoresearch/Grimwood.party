@@ -93,7 +93,7 @@ function heliOver(h) { const p = heliPlace(h.i, h), y = h.yb || 0, c = cos(y), s
 function heliY(h, t) {
   const go = h.k == 'fly', W = go ? min(1.6, hypot(...h.va) > 3 ? 9 : t - h.t, h.i < 0 ? 9 : h.t + h.T - t) : 0/* (past the ends of a leg that others follow: straight on) */, S = heliStage(); let sum = 0, n = 0;
   for (let q = W > .02 ? -3 : 0; q <= (W > .02 ? 3 : 0); q++) {
-    const T_ = t + q / 3 * W, over = go ? T_ - clamp(T_, h.t, h.t + h.T) : 0, [x0, z0, vx, vz] = heliXZ(h, T_), x = x0 + vx * over, z = z0 + vz * over, sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z);
+    const T_ = t + q / 3 * W, over = go ? T_ - clamp(T_, h.t, h.t + h.T) : 0, [x0, z0, vx, vz] = heliXZ(h, T_), x = x0 + vx * over, z = z0 + vz * over, sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z) + 8 * smooth(42, 84, hypot(vx, vz))/* (racing off it looks less closely where the ridges are: higher over them) */;
     if (sl > 0) for (const T of h.at ? [...S.T, heliBeside(h.at)] : S.T) { const p = heliSite(T), d = hypot(x - p.f[0], z - p.f[2]); if (d < 74) y = lerp(y, min(y, heliNear(p, d)), sl * (1 - smooth(38, 74, d))) }
     y = lerp(y, -260, smooth(WR + 380, WR + HC.far - 80, hypot(x, z)));   // (out over the edge it goes down behind the world)
     const w = 4 - abs(q); sum += y * w; n += w;

@@ -49,7 +49,7 @@ const livesPack = L => { const n = clamp(floor(260 / L.length), 10, LIFE_PTS); r
 const nmLives = e => [...(e.lvs || []), e];
 
 /* ---- where it is on the screen ---- */
-const NMAP = {land: 0, job: 0};   // land: there is a drawing of this night (it may still be growing)
+const NMAP = {land: 0, job: 0, busy: 0, sheet: 0};   // land: there is a drawing of this night (it may still be growing)
 /* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
    outside the world once made the land kilometres wide, and drawing it stopped the page for minutes: no button of the
    results answered (owner message 216). So whatever comes in is looked at once, here, before anything uses it */
@@ -87,17 +87,29 @@ function nmView(R, F, W, H) {
 /* ---- the land ----
    The very sheet that people carry (36c inkSheetGen), a few milliseconds at a time and never while a finger is on the page (92e endTurn). The first
    drawing of a night grows where it can be seen; a later one (nearer, or further along) takes the place of the one before when
-   it is done */
-function nmLand(V, sw, sh, q, done) {
-  const job = ++NMAP.job, wc = G.worldCode, first = !NMAP.land, cv = first ? $('enM') : document.createElement('canvas'); cv.width = sw; cv.height = sh; cv.inkV = V;
-  let it; const on = () => job == NMAP.job && G.worldCode == wc;   // (stops if another drawing begins or another night's woods are loaded)
-  const later = () => setTimeout(() => {
-    if (!on()) return; if (!endTurnMap()) return later();
-    const t = performance.now(), ms = G.phase == 'rise' ? 4 : first ? 8 : 5; let end = false;
+   it is done. Nothing else is done on the page while the map lies there, so most of the time goes into it (owner message 503: zoomed out on a
+   phone it took half a minute, and two thirds of that was waiting between two strokes) */
+function nmDraw(cv, V, q, on, turn, done) {
+  let it; const later = () => setTimeout(() => {
+    if (!on()) return; if (!turn()) return later();
+    const t = performance.now(), ms = G.phase == 'rise' ? 4 : 12; let end = false;
     try { it = it || inkSheetGen(cv.getContext('2d'), V, q); do end = it.next().done; while (!end && performance.now() - t < ms) } catch (x) { oops('night map', x); end = true }   // (what is drawn by then stays)
-    endSpent(performance.now() - t, first ? .6 : 1); if (end) done(cv, first); else later();
-  }, 12);
-  if (first) NMAP.land = 1; later();
+    endSpent(performance.now() - t, .4); if (end) done(); else later();
+  }, G.phase == 'rise' ? 12 : 4);
+  later();
+}
+const nmCanvas = (V, sw, sh, cv = document.createElement('canvas')) => { cv.width = sw; cv.height = sh; cv.inkV = V; cv.full = 0; return cv };
+/* (stops if another drawing begins or another night's woods are loaded) */
+function nmLand(V, sw, sh, q, done) {
+  const job = ++NMAP.job, wc = G.worldCode, first = !NMAP.land, cv = nmCanvas(V, sw, sh, first ? $('enM') : undefined);
+  NMAP.busy = 1; if (first) NMAP.land = 1; nmDraw(cv, V, q, () => job == NMAP.job && G.worldCode == wc, endTurnMap, () => { NMAP.busy = 0; done(cv, first) });
+}
+const nmStop = () => { NMAP.job++; NMAP.busy = 0 };
+/* The whole sheet, out of sight, as soon as the map of the night is there: zoomed out it only has to be laid down (92e endBest). It waits
+   for whatever is being drawn for the view itself */
+function nmSheet(V, sw, sh, q, done) {
+  const job = ++NMAP.sheet, wc = G.worldCode, cv = nmCanvas(V, sw, sh);
+  nmDraw(cv, V, q, () => job == NMAP.sheet && G.worldCode == wc, () => !NMAP.busy && endTurnMap(), () => done(cv));
 }
 /* ---- the ways ----
    Everybody's way through the night over the land, on cv (its own view V, NM_OVER round the screen), each one unbroken line. Never a

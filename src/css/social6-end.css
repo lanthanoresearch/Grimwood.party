@@ -155,7 +155,10 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end .rwlv i{width:6px;height:6px;border-right:1.800px solid currentColor;border-bottom:1.800px solid currentColor;transform:rotate(-45deg)}
 #end .rwlv:hover{border-color:#ece4d0}#end .rwlv.on{background:var(--pg-sel,rgba(232,105,43,.2));border-color:var(--pg-selb,#e8692b)}
 #end:is(.look,.fly) .rwlv{display:none}
-@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px;top:50%}}
+/* one life: a button for their path, where there is a touch screen (92e endLives) */
+#end .rwlv.one{display:none;min-width:84px}#end .rwlv.one i{width:18px;height:18px;border:0;transform:none}#end .rwlv.one svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#end.thumb:not(.look,.fly) .rwlv.one{display:inline-flex}#end.thumb .rwf.rwpath>.rw{padding-right:102px}#end.thumb .rwf.rwpath.ai>.rw{padding-right:160px}#end.thumb .rwf.rwpath.ai .rwlv{right:70px;top:50%;translate:0 -50%}#end.thumb .rwf.rwpath.has:not(.ai)>.rw{min-height:82px}#end.thumb .rwf.rwpath.has:not(.ai)>.rw .rs{padding-right:60px}
+@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px;top:50%}#end.thumb .rwf.rwpath.ai .rwlv{right:66px;top:50%}}
 /* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
 #tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}

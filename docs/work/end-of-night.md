@@ -70,6 +70,12 @@ you can kind of hover around them and view them and stuff like that, and it's re
   (94 `wayOn`); a flight goes by the clock, not by the frame. `scripts/test-end-freeze.mjs` proves it, `scripts/probe-end-freeze.mjs` measures it on a slowed page.
 - Tests: `scripts/test-end-night.mjs` (Node, 20 nights), `scripts/test-end-ui.mjs` (mouse, keys, touch, controller, calm), pictures: `scripts/shots-end-night.mjs`.
 
+- Zooming out never waits (owner message 503): as soon as the map of the night is drawn, the whole sheet is drawn once out of sight (92b `nmSheet`, 92e `endSheet`, `EN.all`). Moved past
+  what is drawn for it, the map takes the nearest drawing that fills the frame (`endBest`) until the one for just this view is done. The drawing takes up most of the page's time while
+  nobody touches it (12 ms of work, 8 ms of rest); a touch still stops it at once.
+- On a touch screen every person's row has a button for their path (`endLives`, `.rwlv.one`): a tap on the row goes to the person, so without it nobody's path could be lit there. If the path
+  lies outside what the map shows, the whole night comes back (`endSee`).
+
 ## With the edge of the world and the weather
 - Over the edge there is no body to look at. The list says "Fell off the world"; the mark lies on the map where they went over, and the flight comes down on the land there,
   behind the lip, looking out where they fell (92d `orbLip`, `orbSubject.lip`). Nobody's body is drawn or recorded below `KEPT_DEEP` (92c `keptGone`). What lies under the edge
