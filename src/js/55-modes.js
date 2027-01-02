@@ -57,7 +57,7 @@ function spotOK(x, z, far = 0, cl = 1) {
   if (propHit([x, h + .8, z], cl + .2)) return false;
   let t = 0; treesNear(x, z, q => { if (hypot(q.x - x, q.z - z) < (q.r || .4) + cl) t = 1 }); return !t;
 }
-/* the monsters' start: plenty far from the hunters (who start by the overlook at the middle), the same on every machine */
+/* a place for a monster plenty far from the hunters (who start by the overlook at the middle), the same on every machine: when 55k finds none */
 function farSpot(seed, k, avoid = []) {
   const h = codeSeed(String(seed) + 'far'), R0 = clamp(WR * .3, 220, 360);
   /* (and, for the first tries, not sitting on the way out: the flares are the hunters' to reach) */
@@ -172,9 +172,9 @@ function modeStart(s) {
   pcSync();
   /* nobody is listening for the noise you make */
   if (noMon()) for (const x of G.mp.S) if (x.say) x.say = x.say.replace(/ It will hear (it|you)\./, '');
-  /* the monsters start plenty far away (owner msg 88), each somewhere else */
-  let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
-  for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]); m.sp0 = [q[0], q[1]] /* (where it began: 55j) */ } }
+  /* where each monster starts: anywhere, drawn anew every night (55k) */
+  let k = 0; const at = [], exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
+  for (const m of G.ents) if (m.mon) { const q = monStart(s, k, G.mp.S, at) || farSpot(s.seed, k, exits); k++; if (q) { at.push(q); m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]); m.sp0 = [q[0], q[1]] /* (where it began: 55j) */ } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
   for (const e of G.ents) e.cold = e.frz = e.wet = e.wk = e.wkA = 0; coldFx(0);
 }
@@ -345,8 +345,7 @@ function respawnH(h) {
 /* keep: only somewhere else, with the life and the wounds it has (94f-pub-role) */
 function respawnM(m, keep) {
   const H = hunters().filter(h => alive(h) && !h.out);
-  let q = null;
-  for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
+  let q = monBack(H);   // (55k)
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
   const e = mkMonster({id: m.id, mtype: m.mtype, mx: m.mx, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: keep ? m.life : m.maxLife, maxLife: m.maxLife});
   e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (keep) e.gore = m.gore; roleKeep(m, e); if (m.ai) e.ai = mkMonAI(m.skin || 0, e);

@@ -31,8 +31,11 @@ const wDisturb = waterDisturb, wSplash = waterSplash;
 /* hip and mouth height, the width the flow catches (legs, then the trunk), mass and volume, how deep the
    feet hang when swimming, breath, and where swimming starts and stops (relative to the hip) */
 const WBODY_M = {hip: MJ.pel[1] * MK, mouth: 2.45, lw: .5, tw: .8, m: 280, V: .28, draft: 2.1, air: 150, swimIn: 1.4, swimOut: 1.26};
+/* the Skinwalker and the Shrike go lower than the Beast: their faces would be under long before its are, so they swim sooner (owner
+   message 497: recovered from a dive, it crawled along the bottom with its head under) */
+const WBODY_LOW = {...WBODY_M, swimIn: 1.14, swimOut: 1};
 function wBody(e) {
-  if (e.mon) return WBODY_M;
+  if (e.mon) return mtypeOf(e) >= 2 ? WBODY_LOW : WBODY_M;
   const k = sizeOf(e), b = e.ap ? e.ap.b || 0 : 0, key = k * 100 + b;
   if (e._wbk === key) return e._wb;
   const m = 72 * k * k * k * (1 + .2 * b);
@@ -71,6 +74,7 @@ function wMouth(e, B) {
 
 /* ---------- every sim step, for everyone alive ---------- */
 function waterStep(e, dt) {
+  if (!e.wsw && e.wclb) e.wclb = null;   // (knocked or taken off it halfway out: it is not climbing any more, and can swim again)
   const B = wBody(e), q = wQ(e.pos[0], e.pos[2]);
   if (!q) { waterDry(e, dt, B); return }
   const L = e.wL = q.L;
@@ -145,6 +149,8 @@ function torchWet(e, L) {
   return e.under > .6 || e.state == 'down' && e.wd > .25;
 }
 function waterDry(e, dt, B) {
+  /* halfway out onto the bank: they finish climbing (given up here, they never swam again: owner message 497) */
+  if (e.wsw && e.wclb) { e.under = 0; e.wp = 0; e.wdx = e.wdz = 0; breathStep(e, dt, B); return }
   if (e.wsw) { e.wsw = 0; if (e.state != 'dead') e.ground = false }
   e.wL = null; e.wd = e.wr = e.wp = 0; e.wdx = e.wdz = e.wcx = e.wcz = e.wspd = 0; e.wA = 1; e.under = 0; e.wbob = 0; e.wcar = 0; e.wdu = 0; e.wsc = null;
   breathStep(e, dt, B);
@@ -249,7 +255,7 @@ function wCatch(e) {
   const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1]);
   if ((q.L - bed) / B.hip < B.swimIn || e.pos[1] > q.L - B.draft) return false;
   const v = max(0, -e.vel[1]);
-  if (e.state == 'ok' || e.state == 'crawl') { e.wsw = 1; e.wpl = min(v * .13, max(0, q.L - bed - B.draft - .15)) }
+  if (e.state == 'ok' || e.state == 'crawl') { e.wsw = 1; e.wclb = null; e.wpl = min(v * .13, max(0, q.L - bed - B.draft - .15)) }
   else { e.pos[1] = max(bed, q.L - .35); e.ground = true; e.vel[1] = 0; return true }
   e.pos[1] = q.L - B.draft; e.vel[1] = 0; e.vel[0] *= .4; e.vel[2] *= .4; e.ground = false; e.landed = 0; e.wL = q.L;
   return true;

@@ -13,7 +13,7 @@ Owner message 88 (verbatim in docs/OWNER_REQUESTS.md). Fit the original vibe: cr
 
 ## Length and start
 - Lengths: 2, 5, 10, 15, 20, 25, 30, 45 minutes, 1 hour, 2 hours, or infinite (last one standing).
-- The monster starts plenty far away from the hunters; it can start at the same time, or 30 s, 1 min (and more)
+- Where a monster starts is drawn anew every night (55k-mon-start, owner message 497): near (95-190 m), a fair way off, far (to 640 m) or between the people and their first task; nobody is told; it can start at the same time, or 30 s, 1 min (and more)
   after.
 
 ## Joining rules that cannot be cheated
@@ -42,7 +42,7 @@ Built:
 - `src/js/55-modes.js`: the modes (Classic, Survive the night, Hunt, Escape, Objectives, and the open woods), the
   plan of tasks made from the night's seed on every page (searches with lanterns, fixing a radio or a truck, calling
   for help, lighting signal fires, red flares to reach, a truck to board), progress kept by the host and sent as
-  `mode` events and in the full state (`M`), the monsters' far start (220-360 m out) and sleep at the start
+  `mode` events and in the full state (`M`), the monsters' start (anywhere: 55k) and sleep at the start
   (`setup.wake`), Hunt and open-woods respawns somewhere else, the monster coming back in Survive the night (and the
   cold: frost at the edges, AI go to the fires), escaping, win rules per mode, Classic with no time limit ending with
   the last one standing, the task line in a corner of the screen (what, how many, an arrow and the distance), lights

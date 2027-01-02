@@ -173,7 +173,7 @@ function flyHead(m, I, dt) {
   m.jaw = damp(m.jaw || 0, m.roarT > 0 ? .9 : m.anim && m.anim.n == 'claw' ? .7 : 0, 9, dt); m.roarT = max(0, (m.roarT || 0) - dt); monRegen(m, dt); monFright(m, dt);
   m.pow = 0; m.eye = damp(m.eye, 0, 6, dt); m.look = I.yaw; m.pitch = I.pitch; m.aimO = I.ao; m.aimD = I.ad; m.at = I.at || null; if (I.canc) monCancel(m);
   m.hs = max(0, (m.hs || 0) - dt); if (m.anim) { m.anim.t += dt * (m.anim.sp || 1) * (m.hs > 0 ? .15 : 1); if (m.anim.t > m.anim.len) m.anim = null }
-  m.carry = null; m.carryBig = false; m.wd = 0; m.wr = 0; m.wL = null; m.wsw = 0; m.crouch = false; m.charge = 0; m.landed = 0; m.fallY = m.pos[1];
+  m.carry = null; m.carryBig = false; m.wd = 0; m.wr = 0; m.wL = null; m.wsw = 0; m.wclb = null; m.crouch = false; m.charge = 0; m.landed = 0; m.fallY = m.pos[1];
 }
 const flyIdle = I => ({...IDLE, yaw: I.yaw, pitch: I.pitch, ao: I.ao, ad: I.ad});
 function airStep(m, I, dt) {
