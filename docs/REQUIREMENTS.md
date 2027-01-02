@@ -174,7 +174,7 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [ ] (ui-phone) Leaving the app mutes sound and pauses (msg 49)
 - [x] The game never turns the screen: it is as you hold the phone, in menus and in play. Only with 'Turn my screen for me' (Settings, Display; off as it comes) it goes sideways or upright, whichever you picked there (msg 487) [81-screen-turn.js]
 - [x] Every action has a key and a controller button from the start, in every ready-made layout (msg 488) [81-binds.js]
-- [x] Places lie naturally: groups, gaps, lone ones; things belong to buildings, no clumps, no favourite places; legendary things anywhere, circled on the paper map (msgs 491, 492) [20c siteThin, 39c, 40b, 39q; test-spread]
+- [x] Places lie naturally: groups, gaps, lone ones; things belong to buildings, no clumps, no favourite places; legendary things anywhere, circled on the paper map (msgs 491, 492) [20c siteThin, 39c, 40b, 39q; test-natural]
 - [x] A game's setup stays on each device as you left it; only 'Reset' puts the main or the advanced options back (msg 489) [94o-setup-reset.js]
 - [x] After play, restores your own setup (upright, not full screen) (msg 59) [81-screen-turn.js notePre/restorePre]
 - [x] Tries to go full screen in gameplay (msg 59) [80-settings.js S.full]
