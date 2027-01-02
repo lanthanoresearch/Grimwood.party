@@ -1,5 +1,5 @@
-// Which way up the game is (81-screen-turn.js; owner: "if I want to play sideways, it remembers and it lets me stay
-// sideways. It doesn't switch me back and forth"). A made-up phone: how it is held, whether it turns pages by itself,
+// Which way up the game is (81-screen-turn.js; owner message 487: it never turns the screen by itself; only with "Turn my
+// screen for me" in Settings, and then the way picked there). A made-up phone: how it is held, whether it turns pages by itself,
 // full screen and the hold on the screen, with the rules of Android (a hold only in full screen, let go when that ends)
 // or of an iPhone (no hold, no full screen). Every turn of the page is counted through a whole game.
 // Usage: node scripts/test-screen-turn.mjs [root]
@@ -51,26 +51,24 @@ async function evening(x, h) {
   await x.night(); await x.w(500); await x.play(); await x.w(2800); const z = await x.D();
   return {a, z};
 }
-{ console.log('Android, turns pages by itself, held sideways');
-  const x = await phone({hold: 'land', auto: true}), {a, z} = await evening(x);
-  ok(a.way == 'land' && !a.flips, 'goes in sideways, without a turn (' + a.flips + ')'); ok(z.way == 'land' && !z.flips, 'stays sideways through settings, another app, dying, results, lobby and the next night (' + z.flips + ')');
-  await x.hold('flat'); await x.w(400); let d = await x.D(); ok(d.way == 'land' && !d.flips, 'laid flat: still sideways');
-  await x.hold('land'); await x.w(1500); await x.hold('port'); await x.w(3600); d = await x.D(); ok(d.way == 'port' && d.flips == 'port', 'the player turns it upright: it follows, once (' + d.flips + ')');
-  ok(await x.E(`store.get('ori')`) == 'port', 'and that is kept');
-  await x.tap(); await x.w(400); await x.results(); await x.w(300); await x.lobby(); await x.w(1500); await x.tap(); await x.night(); await x.play(); await x.tap(); await x.w(500); d = await x.D(); ok(d.way == 'port' && !d.flips, 'the next night is upright');
-  await x.hold('land'); await x.w(500); d = await x.D(); ok(d.way == 'land' && d.flips == 'land', 'turned sideways again: it follows');
-  await x.menu(); await x.w(2200); d = await x.D(); ok(d.way == 'land' && !d.flips && !d.fs, 'out in the main menu full screen is over, and it is as it is held'); await x.c.close() }
-{ console.log('Android, held upright, last played sideways');
-  const x = await phone({hold: 'port', auto: true, kept: {ori: 'land', oriT: 1}}); await x.tap(); await x.night(); await x.w(600); await x.play(); await x.w(2500); let d = await x.D();
-  ok(d.way == 'land' && d.flips == 'land', 'starts and turns sideways, once (' + d.flips + ')'); await x.c.close() }
-{ console.log('Android, never turns pages by itself (rotation locked)');
-  const x = await phone({hold: 'land', auto: false}); await x.tap(); await x.night(); await x.play(); await x.w(3200); let d = await x.D(); ok(d.way == 'port' && !d.flips, 'goes in as the page is: upright');
-  ok(await x.p.isVisible('#turnB'), 'a button offers to turn it'); await x.p.touchscreen.tap(...await x.p.evaluate(() => { const r = document.getElementById('turnB').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })); await x.w(600); d = await x.D(); ok(d.way == 'land' && d.flips == 'land', 'tapped: sideways');
-  const {a, z} = await evening(x); ok(!a.flips && !z.flips && z.way == 'land', 'and it stays through the whole evening (' + a.flips + '|' + z.flips + ')');
-  await x.hold('port'); await x.w(2500); d = await x.D(); ok(d.way == 'land' && !d.flips, 'lying on your side does not turn it'); await x.c.close() }
-{ console.log('iPhone: no hold, no full screen');
-  const x = await phone({hold: 'port', auto: true, ios: true}); const {a, z} = await evening(x); ok(!a.flips && !z.flips && z.way == 'port', 'upright stays upright'); await x.hold('land'); await x.w(500); const d = await x.D(); ok(d.way == 'land' && !d.locks && await x.E(`store.get('ori')`) == 'land', 'turned: kept, and nothing is asked of the browser'); await x.c.close() }
-{ console.log('The setting');
-  const x = await phone({hold: 'port', auto: true, kept: {set: {ori: 'land'}}}); await x.tap(); await x.night(); await x.play(); await x.w(2500); let d = await x.D(); ok(d.way == 'land', 'Sideways: a phone held upright goes sideways');
-  await x.E(`scrSet('port')`); await x.w(300); d = await x.D(); ok(d.way == 'port', 'changed to Upright in the night'); await x.hold('land'); await x.w(2000); d = await x.D(); ok(d.way == 'port' && !d.flips, 'and it stays upright'); await x.c.close() }
+const L = {
+  async held() { console.log('Android, turns pages by itself, as the game comes');
+    for (const h of ['land', 'port']) { const x = await phone({hold: h, auto: true, kept: {ori: 'land', oriT: 1, set: {ori: 'land'}}}), {a, z} = await evening(x), o = h == 'land' ? 'port' : 'land';
+      ok(a.way == h && !a.flips && z.way == h && !z.flips && !z.locks, h + ': in and through a whole evening as it is held, never turned, never held (' + a.flips + '|' + z.flips + ')');
+      await x.hold(o); await x.w(600); let d = await x.D(); ok(d.way == o && d.flips == o, 'the player turns the phone: it follows, once');
+      await x.w(2500); await x.tap(); await x.w(400); d = await x.D(); ok(d.way == o && !d.flips, 'and it stays there');
+      await x.menu(); await x.w(2200); d = await x.D(); ok(!d.flips && !d.fs, 'out in the main menu full screen is over, and nothing turned'); await x.c.close() } },
+  async stuck() { console.log('Android, never turns pages by itself (rotation locked)');
+    const x = await phone({hold: 'land', auto: false}), {a, z} = await evening(x); ok(a.way == 'port' && !a.flips && !z.flips && !z.locks && !await x.E(`!!$('turnB')`), 'the page stays as the phone has it, and nothing asks');
+    await x.E(`scrSet(true,'land')`); await x.w(500); const d = await x.D(); ok(d.way == 'land', 'with the switch on it goes sideways'); await x.c.close() },
+  async apple() { console.log('iPhone: no hold, no full screen');
+    const x = await phone({hold: 'port', auto: true, ios: true}), {a, z} = await evening(x); ok(!a.flips && !z.flips && z.way == 'port', 'upright stays upright'); await x.hold('land'); await x.w(500); const d = await x.D(); ok(d.way == 'land' && !d.locks, 'turned: it follows, and nothing is asked of the browser'); await x.c.close() },
+  async set() { console.log('The switch');
+    const x = await phone({hold: 'port', auto: true, kept: {set: {turn: true, ori: 'land'}}}); await x.tap(); await x.night(); await x.play(); await x.w(1500); let d = await x.D(); ok(d.way == 'land' && d.flips == 'land', 'Sideways: a phone held upright goes sideways, once');
+    await x.E(`scrSet(true,'port')`); await x.w(400); d = await x.D(); ok(d.way == 'port', 'changed to Upright in the night'); await x.hold('land'); await x.w(1500); d = await x.D(); ok(d.way == 'port' && !d.flips, 'and it stays upright');
+    await x.E(`scrSet(false)`); await x.w(400); d = await x.D(); ok(d.way == 'land', 'switched off: it is the phone\'s affair again');
+    await x.E(`openSet('display');0`); ok(await x.p.evaluate(() => [...document.querySelectorAll('#pane .sr')].filter(r => /Turn my screen|Turn it/.test(r.textContent)).length) == 1, 'off, there is only the switch'); await x.E(`scrSet(true);drawSet();0`);
+    ok(await x.p.evaluate(() => [...document.querySelectorAll('#pane .sr')].filter(r => /Turn my screen|Turn it/.test(r.textContent)).length) == 2, 'on, the way is there to pick'); await x.c.close() },
+};
+await Promise.all(Object.values(L).map(f => f()));
 await b.close(); console.log(fails ? fails + ' faults' : 'screen-turn ok'); process.exit(fails ? 1 : 0);

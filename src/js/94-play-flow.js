@@ -449,7 +449,7 @@ function lobbyUI() {
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
   document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
-  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
+  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF); $('bMainR').hidden = !LB.host || locked || !!LB.pub; $('bMainR').disabled = sameMain(SET);
   $('bPre').hidden = $('bPre').disabled = locked;
   $('roHint').textContent = $('roHint2').textContent = $('roHintAdv').textContent = LB.host ? 'Locked while the lobby is open. Everyone stays in while you change them.' : 'Only the host can change these.';
   $('bSumEdit').hidden = !LB.host || !!LB.pub;
@@ -593,7 +593,7 @@ $('tBoot').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false
 $('tAutob').onclick = () => { if (LB.host && !setLocked() && SET.opt.ff !== false) { SET.opt = {...SET.opt, autob: !autobSet(SET)}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night' && !mxEach(SET)) mxPut(-1, 'b', !SET.monBack) };
-$('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; svL() } };
+$('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; SET.gf = {...SET.gf, [SET.mode]: SET.opt.gunfull}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
 $('tLate').onclick = lateFlip;
@@ -1386,17 +1386,12 @@ function advSum(c, o) {
   $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', amtSum(o), off ? off + ' off' : '', ['', 'No guns at the start', '', '', '', 'Everybody starts with nothing'][startRule(o)], setLives(c) != 1 ? LIVES_N[setLives(c)] : '', (o.leg ?? 1) != 1 ? 'Legendary finds: ' + pick('sLeg', o.leg).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'spr', 'dark', 'wx', 'kit', 'leg', 'lives'];
+const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'spr', 'dark', 'kit', 'leg', 'lives'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (k == 'kit' ? startRule(o) : o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.ffm !== true && o.boot !== false && o.autob !== true && o.specM !== false && !!o.gunfull == (a.mode == 'hunt') && !Object.values(items).includes(false);
 }
-/* back to the defaults: only what is under Advanced (the main options stay as they are) */
-function advReset() {
-  if (!LB.host || setLocked()) return;
-  const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  mixKeep(); delete o.ff; delete o.ffm; delete o.boot; delete o.autob; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
-}
+/* back to the defaults: 94o-setup-reset setupReset */
 /* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
 function openAdv(at) {
   const from = at && document.activeElement, s = at && $(at); $('adv').hidden = false; openAdv.from = from && $('hostOnly').contains(from) ? from : null;
@@ -1406,4 +1401,4 @@ function openAdv(at) {
 }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) (openAdv.from || $('bAdv')).focus({preventScroll: true}) }
 $('bAdv').onclick = () => openAdv();
-$('bInv').onclick = $('bInvS').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;
+$('bInv').onclick = $('bInvS').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = () => setupReset('adv'); $('bMainR').onclick = () => setupAsk('main');

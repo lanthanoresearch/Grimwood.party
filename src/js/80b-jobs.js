@@ -83,7 +83,7 @@ const jobOf = j => [].concat(j.of);
 /* a control's jobs on a device (Settings shows them) */
 const jobsOf = (a, dev) => JOBS.filter(j => (!j.dev || j.dev.includes(dev)) && jobOf(j).includes(a));
 /* does the job have a filled control of its own on this device */
-const jobOwn = (j, dev) => !!j.own && dev != 'touch' && bindsOf(dev, j.own).some(Boolean);
+const jobOwn = (j, dev) => !!j.own && dev != 'touch' && bindsOf(dev, j.own).some(t => t && !(HOLD_OF[j.own] && jobOf(j).includes(HOLD_OF[j.own][0]) && bindHeld(dev, j.own, t)));   // (the shared one held down is not a control of its own)
 /* does the shared control do this job right now, on this device (the one in use if not said) */
 function jobHere(id, dev = DEV) {
   const m = S.sep && S.sep[id]; if (!m || !JOB[id] || dev == 'touch') return true;/* (a job of before that is no more: sling, tq) */

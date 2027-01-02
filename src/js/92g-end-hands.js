@@ -5,7 +5,7 @@
    - a list the browser does not move under a finger is moved by hand;
    - a finger still down from the night presses nothing when it is lifted. */
 const EH = {b: null, id: 0, x: 0, y: 0, t: 0, on: 0, L: null, y0: 0, s0: 0, own: 0, at: 0, not: null, nt: 0, wait: 0, off: new Set()};
-const EH_NIGHT = ['touch', 'pz', 'pause', 'rot', 'turnB', 'tip', 'spP', 'spN'];
+const EH_NIGHT = ['touch', 'pz', 'pause', 'rot', 'tip', 'spP', 'spN'];
 const ehHide = () => { for (const i of EH_NIGHT) { const e = $(i); if (e && !e.hidden && !$('end').contains(e)) e.hidden = true } };
 const ehUp = () => G.phase == 'res' && !$('end').hidden;
 /* what belongs to the night is put away, and a finger still down on it lets go */

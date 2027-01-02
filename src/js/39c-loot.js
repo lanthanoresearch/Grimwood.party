@@ -10,7 +10,7 @@
    All of it comes from the seed, the same on every page, so nothing of it is ever sent. The host marks the night's setup
    (opt.loot, castNight): a night of a host on an older page has no mark and is filled the way that page fills it. A guest on an
    older page is told the things once (lootTell). */
-const LOOT_V = 2/* 2: maps too (36d mapLoot) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
+const LOOT_V = 4/* 2: maps too (36d mapLoot); 3: more ammunition (LOOT_AM); 4: nobody's favourite places, and two guns keep their distance (LOOT_GE, apart) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
 const LGK = ['nw', 'na', 'nm', 'ng', 'nl'];
 /* things at a place of this kind, at Few, Normal, Many and A lot. wild: in the whole of the woods */
 const LOOT_N = {
@@ -28,7 +28,12 @@ const LOOT_N2 = {
   wild: [12, 45, 130, 380],
 };
 let LOOT_T = LOOT_N;
-/* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1) */
+/* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1). From mark 3 on there is LOOT_AM times as much
+   ammunition on top, since there is a third kind of gun to feed, and more of it is the rifle's (owner message 487) */
+let LOOT_AM = 1;
+/* From mark 4 on a barn, a silo or a wagon holds much the same as a house: until then a silo was three quarters weapons and a barn had twice a
+   house's (owner message 491: native to buildings, never in clumps, not unfair) */
+const LOOT_GE = {barn: [.25, .19, .2, .13, .23], silo: [.27, .19, .2, .12, .22], farm: [.2, .15, .24, .13, .28], wild: [.07, .07, .32, .15, .39]};
 const LOOT_G = {
   house: [.21, .19, .23, .13, .24], cabin: [.21, .19, .23, .13, .24], barn: [.41, .18, .12, .10, .19],
   camp: [.21, .20, .20, .13, .26], wreck: [.20, .23, .21, .12, .24], lamp: [.14, .14, .26, .12, .34], silo: [.75, .1, .05, .05, .05], farm: [.45, .1, .15, .1, .2],
@@ -37,7 +42,7 @@ const LOOT_G = {
 /* of each group: how often each kind (a thing of its own kind's number as near as can be, counted over all the woods), and
    where it rather lies */
 const LOOT_K = {
-  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: .8, fshell: .45}, nm: {tq: 1.1, med: 1},
+  nw: {knife: 2.7, bat: 2.4, bar: 2.4, axe: 2.3, machete: 2, fork: 1.7, spear: .8, revolver: 2.2, shotgun: 2.05, rifle: 1.6}, na: {rounds: 1.15, shells: 1, rrounds: .8/* (1.1 from mark 3 on: lootItems) */, fshell: .45}, nm: {tq: 1.1, med: 1},
   ng: {decoy: 6, helm: 2.6, nvg: .7, thg: .7}, nl: {torch: 1.25, flash: 1, flare: .75},
 };
 const LOOT_LIKE = {barn: {fork: .7, machete: .4, axe: .3, shells: .3, knife: -.4, bat: -.4}, house: {knife: .7, bat: .5, shotgun: .4, med: .2, flash: .2, fork: -1.2, spear: -1.2}, cabin: {rifle: .5, rrounds: .4, axe: .5, knife: .4, machete: .3, shells: .2, fork: -.8, spear: -.4}, wreck: {bat: .5, bar: .5, flare: .5, revolver: .3, flash: .4, fork: -2, spear: -2}, car: {bar: .6, bat: .4, flare: .5, flash: .4, fork: -2, spear: -2},
@@ -113,13 +118,13 @@ function lootLay(k, x, z, yaw) {
 }
 
 function lootItems(o) {
-  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N;
+  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N; LOOT_AM = o.loot >= 3 ? 1.45 : 1; LOOT_K.na.rrounds = o.loot >= 3 ? 1.1 : .8;
   const its = o.items || {}, off = k => its[k] === false || (k == 'flare' || k == 'fshell') && (o.fg == null || k == 'fshell' && !fgOn(o)) || o.guns === false && (GUNS[k] || AMMO_FOR[k]), KS = LGK.map(g => Object.keys(LOOT_K[g]).filter(k => !off(k))), LV = LGK.map((g, i) => KS[i].length ? amtLv(o, g) : 0), full = amtLv(o, 'na') > 0;
   /* (the old gun crates keep what 40b laid in them: all of it, or at Few now and then something) */
   const crate = i => LGK.some((g, j) => LOOT_K[g][i.k] && LV[j] && (LV[j] > 1 || hsh(i.id, 5, 889) < .3)) && GCRATES.some(c => hypot(c.x - i.p[0], c.z - i.p[2]) < .8);
   ITEMS = ITEMS.filter(i => !LGK.some(g => LOOT_K[g][i.k]) || crate(i)); let id = LOOT_ID;
   const put = (k, q, on) => { id++; ITEMS.push({id, k, ...q, ...(k == 'torch' ? {fuel: 300, lit: 0} : k == 'flare' ? {fuel: HFL.T, lit: 0} : k == 'fshell' ? {n: 1} : AMMO_FOR[k] ? {n: AMMO_N[k][2]} : GUNS[k] ? {ammo: full ? GUNS[k].cap : 0} : {})}); lootMark(q.p[0], q.p[2], on) };
-  const want = (t, G_ = LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] : 0);
+  const ev = o.loot >= 4, want = (t, G_ = ev && LOOT_GE[t] || LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] * (g == 1 ? LOOT_AM : 1) : 0);
 
   /* every place: [kind of place (how much), spots, its own frame (to the world, turned, height), a number of its own] */
   const L_ = {};
@@ -134,29 +139,34 @@ function lootItems(o) {
   /* how many of each group and kind there should be by now, less how many there are: the next one is what is most wanting. So the numbers
      come out even over the woods, and two houses are still not alike */
   const dG = LV.map(() => 0), dK = {}; for (const g of LGK) for (const k in LOOT_K[g]) dK[k] = 0;
-  const kind = (g, like, n, j, have) => {
-    const K = KS[g], s = K.reduce((a, k) => a + LOOT_K[LGK[g]][k], 0); for (const k of K) dK[k] += LOOT_K[LGK[g]][k] / s;
-    return K.map(k => [dK[k] + (like[k] || 0) + .5 * hsh(n, j * 13 + g, k.charCodeAt(0) * 31 + k.length) - (have[k] ? .7 : 0), k]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
+  /* mark 4: how close the next one of its sort already lies, 1 right here to 0 far enough away: any gun for a gun, else its own kind; for a group, any of
+     that group. How far is enough follows from how many of them there will be in these woods */
+  const LAID = {}, TOT = LV.map(() => 0); if (ev) for (const t in LOOT_T) if (L_[t]) want(t).forEach((e, g) => TOT[g] += e * L_[t].length);
+  const WA = PI * WR * WR, sort_ = k => GUNS[k] ? 'gun' : k, laid = (k, p) => { for (const q of [sort_(k), LGK.find(g => LOOT_K[g][k])]) (LAID[q] = LAID[q] || []).push(p) };
+  const apart = (q, n, p) => { if (!LAID[q]) return 0; const D = clamp(.75 * sqrt(WA / max(3, n)), 30, 420); let m = D; for (const a of LAID[q]) m = min(m, hypot(a[0] - p[0], a[2] - p[2])); return 1 - m / D };
+  const kind = (g, like, n, j, have, at) => {
+    const K = KS[g], W = k => LOOT_K[LGK[g]][k] * (ev && GUNS[k] ? 1.4/* (as many guns as before: no place has more than its share of them now) */ : 1), s = K.reduce((a, k) => a + W(k), 0); for (const k of K) dK[k] += W(k) / s;
+    return K.map(k => [dK[k] + (like[k] || 0) + .5 * hsh(n, j * 13 + g, k.charCodeAt(0) * 31 + k.length) - (have[k] ? .7 : 0) - (at ? 1.1 * apart(sort_(k), TOT[g] * (GUNS[k] ? K.reduce((a, q) => a + (GUNS[q] ? W(q) : 0), 0) : W(k)) / s, at) : 0), k]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
   };
   for (const t in LOOT_T) {
     const A = L_[t]; if (!A) continue; const E = want(t), m = E.reduce((a, b) => a + b, 0); if (!m) continue;
-    const like = LOOT_LIKE[t] || {}, dP = LV.map(() => 0), sp = m < 1 ? 1 : clamp(m * .8, 1, 4);
+    const like = ev && t == 'silo' ? {} : LOOT_LIKE[t] || {}, dP = LV.map(() => 0), sp = m < 1 ? 1 : clamp(m * .8, 1, 4);
     A.sort((a, b) => a.h - b.h);
     A.forEach((P, i) => {
       /* the number of things: spread evenly over the places of this kind, so that all of them together hold what they should */
       const n = floor(m + ((i + hsh(P.n, 1, 883)) / A.length - .5) * sp + .5); E.forEach((e, g) => { dP[g] += e; dG[g] += e });
-      const have = {}, hg = {}, used = [], rm = {}, free = P.S.map((s, j) => [s, hsh(P.n, j, 885)]);
+      const c0 = P.W(0, 0), at = ev ? [c0[0], 0, c0[1]] : null, have = {}, hg = {}, used = [], rm = {}, free = P.S.map((s, j) => [s, hsh(P.n, j, 885)]);
       for (let j = 0; j < n; j++) {
-        const gs = E.map((e, g) => [e ? dP[g] + .6 * dG[g] + .3 * hsh(P.n, j, 890 + g) - (m < 4 && hg[g] ? .6 : 0) : -1e9, g]).filter(q => q[0] > -1e8).sort((a, b) => b[0] - a[0]);
+        const gs = E.map((e, g) => [e ? dP[g] + .6 * dG[g] + .3 * hsh(P.n, j, 890 + g) - (m < 4 && hg[g] ? .6 : 0) - (ev && g == 1 ? .8 * apart('na', TOT[1], at) : 0) : -1e9, g]).filter(q => q[0] > -1e8).sort((a, b) => b[0] - a[0]);
         let done = 0;
         for (const [, g] of gs) {
           if (done) break;
-          for (const k of kind(g, like, P.n, j, have)) {
+          for (const k of kind(g, like, P.n, j, have, at)) {
             const h = LOOT_H[k] || 0, S = free.filter(([s]) => h ? s[3] == 9 && k != 'torch' || s[3] == 3 || s[3] == 2 && h < .5 : s[3] < 9).map(([s, q]) => [q + (rm[s[5]] || 0) * .8 - (h ? s[3] == 9 ? .8 : 0 : s[2] > .3 ? .45 : 0), s]).sort((a, b) => a[0] - b[0]);
             for (const [, s] of S) {
               const q = lootSet(P, s, k, h, P.n * 97 + j); if (!q) continue;
               if (used.some(u => h || u[4] ? hypot(u[0] - q.p[0], u[2] - q.p[2]) < .30 + (h + u[4]) * .45 && abs(u[1] - q.p[1]) < .7 : hypot(u[0] - q.p[0], u[2] - q.p[2]) < .30 && abs(u[1] - q.p[1]) < .3)) continue;
-              put(k, q, 0); used.push([...q.p, q.lean ? .1 : h]); free.splice(free.findIndex(f => f[0] === s), 1); rm[s[5]] = (rm[s[5]] || 0) + 1; have[k] = hg[g] = 1; dK[k]--; dP[g]--; dG[g]--; done = 1; break;
+              put(k, q, 0); if (ev) laid(k, q.p); used.push([...q.p, q.lean ? .1 : h]); free.splice(free.findIndex(f => f[0] === s), 1); rm[s[5]] = (rm[s[5]] || 0) + 1; have[k] = hg[g] = 1; dK[k]--; dP[g]--; dG[g]--; done = 1; break;
             }
             if (done) break;
           }
@@ -184,20 +194,20 @@ function lootSet(P, s, k, h, n) {
 
 /* ---- out in the woods ---- */
 function lootWild(o, LV, KS, put) {
-  const N = LV.map((lv, g) => lv ? floor(LOOT_G.wild[g] * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
+  const N = LV.map((lv, g) => lv ? floor((o.loot >= 4 ? LOOT_GE : LOOT_G).wild[g] * (g == 1 ? LOOT_AM : 1) * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
   if (!all.length) return;
-  const pick = (g, n) => { const D = LOOT_K[LGK[g]], w = k => D[k] * (GUNS[k] ? .45 : k == 'nvg' ? .4 : 1), s = KS[g].reduce((a, k) => a + w(k), 0); let v = hsh(n, 9, 893) * s; for (const k of KS[g]) if ((v -= w(k)) <= 0) return k; return KS[g][0] };
+  const pick = (g, n) => { const D = LOOT_K[LGK[g]], w = k => D[k] * (GUNS[k] ? (o.loot >= 4 ? .2 : .45) : k == 'nvg' ? .4 : 1), s = KS[g].reduce((a, k) => a + w(k), 0); let v = hsh(n, 9, 893) * s; for (const k of KS[g]) if ((v -= w(k)) <= 0) return k; return KS[g][0] };
   const ok = (x, z) => !structAt(x, z) && lootFree(x, z) && !lootAt(x, z, 5) && !spNear(x, z, .4) && !natNear(x, z, .4) && !ROCKC.some(C => hypot(C.x - x, C.z - z) < C.r + 3), Tr = TRAILS.filter(T => T.pts.length > 1), late = [];
   all.forEach(([, g], n) => {
     const k = pick(g, n), way = hsh(n, 1, 894), yaw = hsh(n, 2, 894) * TAU;
-    if (n % 6 == 5) late.push([k, n, yaw]);
+    if (o.loot >= 4 ? n % 14 == 13 : n % 6 == 5) late.push([k, n, yaw]);
     else for (let t = 0; t < 60; t++) {
       let x, z;
       if (way < .4 && t < 30 && Tr.length) {/* dropped beside a path */
         const T = Tr[floor(hsh(n, t, 895) * Tr.length)].pts, i = floor(hsh(n, t, 896) * (T.length - 1)), f = hsh(n, t, 897), dx = T[i + 1][0] - T[i][0], dz = T[i + 1][1] - T[i][1], l = hypot(dx, dz) || 1, s = (hsh(n, t, 898) < .5 ? -1 : 1) * (1.1 + hsh(n, t, 899) * 1.3);
         x = T[i][0] + dx * f - dz / l * s; z = T[i][1] + dz * f + dx / l * s;
       } else {/* at the foot of a tree, where somebody sat down and never got up; in the open just in the grass. More of them where people are */
-        const a = hsh(n, t, 900) * TAU, d = way < .75 ? 45 + sqrt(hsh(n, t, 901)) * 470 : 60 + sqrt(hsh(n, t, 901)) * (WR - 150); x = cos(a) * d; z = sin(a) * d;
+        const a = hsh(n, t, 900) * TAU, d = way < .75 && !(o.loot >= 4) ? 45 + sqrt(hsh(n, t, 901)) * 470 : 60 + sqrt(hsh(n, t, 901)) * (WR - 150); x = cos(a) * d; z = sin(a) * d;
         const T = treeAt(floor(x / TS), floor(z / TS)), b = hsh(n, t, 902) * TAU; if (T && T.r > .12) { x = T.x + cos(b) * (T.r * 1.25 + .4); z = T.z + sin(b) * (T.r * 1.25 + .4) } else if (t < 25) continue;
       }
       if (hypot(x, z) < 32 || !ok(x, z)) continue; const q = lootLay(k, x, z, yaw); if (!q) continue;
@@ -228,8 +238,10 @@ function itemsFor(o) {
 }
 /* host: somebody plays from an older page (their inputs do not say otherwise, 72 nsTag), which filled the woods its own way. It is told
    once, with the next snapshot, what is not there and all that is; the others hear it too and nothing changes for them */
-function lootTell() {
+function lootTell(lt) {
   if (!LOOT_B || !G.setup || G.lootT === G.setup) return; G.lootT = G.setup;
+  /* (one that knows the places but fills them by an older mark: its numbers run on from the same first one, so whatever is past ours is not there) */
+  if (lt >= 1) { let n = LOOT_ID; for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) { G.dirty.set(i.id, i); n = max(n, i.id) } const here = new Set(G.items.map(i => i.id)); for (let i = LOOT_ID + 1; i < n + 250; i++) if (!here.has(i)) G.dirty.set(i, null); return }
   const now = ITEMS, o = G.setup.opt; ITEMS = [...LOOT_B]; amountItems(o); flareItems({...o, loot: 0}); const was = ITEMS; ITEMS = now;
   const here = new Set(G.items.map(i => i.id)); for (const i of was) if (!here.has(i.id)) G.dirty.set(i.id, null);
   for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) G.dirty.set(i.id, i);

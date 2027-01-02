@@ -6,6 +6,19 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01j', date: '2027-01-01', title: 'Natural maps, black from above, and your screen stays put', items: [
+    'The game no longer turns your screen. Hold your phone upright or sideways, and that is how it stays. If you want it turned for you, switch on "Turn my screen for me" in Settings, Display, and pick which way.',
+    'High up at night there is nothing below you but black. You cannot tell the ground from the edge of the world until you come down. Fires and lamps still show.',
+    'Houses stand the way people really settle: a few together, a stretch of woods, one by itself, then the next few. Before, they were all about as far apart.',
+    'Guns, ammunition and gear belong to the buildings, a fair share in each. No more piles of guns in one spot, and no favourite places.',
+    'The legendary finds can be anywhere on the map now. Each one that is out there is circled roughly on the paper map, the goggles too.',
+    'The flying monster spreads its wings all the way from the first beat, and keeps them spread when it hovers or flies slowly.',
+    'Every action has a key and a controller button from the start. On a controller, press the right stick in and hold it to lie flat, and hold the light button to lower your torch. Anything you changed yourself stays as it was.',
+    'More rifle ammunition is lying around, and it is closer.',
+    '"Invite all my friends" is a button now: one press, and everybody who is not here yet gets an invite.',
+    'The game you set up stays just as you left it on each of your devices, also after you were in the public game or somebody else\'s.',
+    'New buttons put things back to the defaults: one for the main options, one for the advanced ones, and one for your settings. They are in Settings, Game. Nothing resets by itself.'
+  ]},
   {id: '2027-01-01i', date: '2027-01-01', title: 'Caves, a rifle and a moving moon', items: [
     'New gun: the marksman rifle. Five rounds, a little harder than the revolver, and it hits as far as you can see. Hold aim and you look down its barrel, two and a half times nearer, with a dot. A quick tap on fire shoots without zooming. Zooming gives no light: night vision and heat vision work with it. Pick it in your loadout, or find one.',
     'In a timed night the moon crosses the sky: up in the east, high in the middle of the night, low in the west by morning. Every shadow in the woods turns with it.',

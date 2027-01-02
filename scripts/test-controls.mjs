@@ -37,6 +37,7 @@ await E(`Net.send=()=>{};S.tut=1;0`);
   await key('KeyJ'); check((await J(`bindsOf('kb','drop')`))[0] == 'KeyJ' && await J(`S.keys.drop=='KeyJ'&&capt==null`), 'the key pressed is taken, and S.keys follows');
   await p.locator('.key[data-a=drop][data-s="1"]').click(); await p.waitForTimeout(80); await p.mouse.move(400, 300); await p.mouse.down({button: 'middle'}); await p.mouse.up({button: 'middle'});
   check((await J(`bindsOf('kb','drop')`))[1] == 'M1', 'a second one: the middle mouse button');
+  await p.locator('.key[data-a=ask][data-s="0"]').click(); await p.waitForTimeout(80); await key('Backspace');   // (it has one from the start: 488)
   await p.locator('.key[data-a=ask][data-s="0"]').click(); await p.waitForTimeout(80); await p.mouse.move(400, 300); await p.mouse.wheel(0, 120); await p.waitForTimeout(60);
   check(await J(`!!BCON&&BCON.a=='ask'&&BCON.tok=='WD'`), 'the wheel is taken (Torch lower): it asks'); if (shots) await g.shot('taken', OUT);
   await p.locator('.bcon button', {hasText: 'Move it here'}).click(); check(await J(`bindsOf('kb','ask')[0]=='WD'&&bindsOf('kb','torchDn')[0]==null`), 'Move it here moves it');

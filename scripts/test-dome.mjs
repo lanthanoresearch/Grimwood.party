@@ -69,8 +69,8 @@ if (P('heli')) {
   ok(r.every(q => q[2][1] == 1 && q[4][1] > .9 && q[5][1] > .2 && q[5][1] < 1), 'no hole and no cut: past the glass it only grows dim, and then it is gone', r);
 }
 if (P('air')) {
-  const a = J(`(()=>{env.dk=1;const q=[-120,terrainH(-120,150)+1.7,150];farLand(q);const k0=FLND.k;const c=[-120,terrainH(-120,150)+300,150];for(let i=0;i<4e3&&!(FLND.q&&!FLND.q.length);i++)farLand(c);let out=0,mis=0;for(let i=0;i<FLND.n;i+=37){const x=FLND.a[i*12],z=FLND.a[i*12+2];if(rimDist(x,z)>0)out++;let f=0;treesNear(x,z,t=>{if(abs(t.x-x)<.01&&abs(t.z-z)<.01)f=1});if(!f)mis++}return [k0,FLND.k,FLND.n,out,mis]})()`);
-  ok(a[0] == 0 && a[1] == 1 && a[2] > 5000 && a[3] == 0 && a[4] == 0, 'from the air every tree of the world is there, the same ones as on the ground, and none past the edge', a);
+  const a = J(`(()=>{env.dk=1;G.phase='play';const g=terrainH(-120,150),o=[2,15,20,30,45,60,75,300].map(h=>{farLand([-120,g+h,150]);return +FLND.k.toFixed(2)});const e=domeAt(.8,4),y=rimH(...e);farLand([e[0],y-40,e[1]]);o.push(FLND.k);env.dk=.3;farLand([-120,g+300,150]);o.push(FLND.k);env.dk=1;farLand([-120,g+2,150]);return o})()`);
+  ok(a[0] == 0 && a[1] == 0 && a.slice(0, 8).every((v, i) => !i || v >= a[i - 1]) && a[6] == 1 && a[7] == 1, 'the higher, the less there is to see below, and never the other way round', a); ok(a[8] == 0 && a[9] == 0, 'not for whoever falls past the edge, and not by day', a);
   const s = J(`(()=>{const o=[];G.phase='play';for(const d of [-400,-245,-200,-100,-40,-10,-3]){const[x,z]=domeAt(.8,d);const p=[x,terrainH(x,z)+1.7,z];RSK.t=null;rimSkySee({time:1,me:G.me,post:{}},p);o.push([d,RSK.k])}return o})()`);
   ok(s[0][1] == 0 && s.slice(2).every(q => q[1] === s[6][1] && q[1] > .9), 'what you see of the sky beyond depends on where you are, at once, with no line to cross', s);
 }
