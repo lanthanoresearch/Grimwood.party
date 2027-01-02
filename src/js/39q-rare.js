@@ -11,6 +11,8 @@ function rareSet(o) {
   o = o || {}; const h = k => hsh(SEED & 4095, (SEED >> 12) & 4095, k), its = o.items || {}, n = mgOdds(o), noGuns = its.shotgun === false && its.revolver === false && its.rifle === false || o.guns === false || !ammoOf(o);
   return RARE_K.map((k, i) => [h(961 + i), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(k => its[k] !== false && !(k == 'lmg' && noGuns && n < 2)).slice(0, floor(n) + (h(951) < n % 1 ? 1 : 0));
 }
+/* the places the goggles can lie at, tonight's first */
+const duoPlaces = () => REGL.map((r, n) => [hsh(n, 5, 954), r, n]).filter(([, r]) => r.S && ['house', 'cabin', 'barn', 'camp', 'wreck'].includes(r.t) && rimDist(r.x, r.z) < (XS.v > 4 ? -140 : -40) && hypot(r.x, r.z) > 200).sort((a, b) => a[0] - b[0]);
 function rareLay(all) {
   const o = G.setup && G.setup.opt || {}, L0 = rareSet(o), on = k => (all ? (o.items || {})[k] !== false : L0.includes(k)) && !G.items.some(i => i.k == k);
   if (G.items.some(i => i.id > RARE_ID && i.id < RARE_ID + 10)) return;
@@ -21,7 +23,7 @@ function rareLay(all) {
     if (c) { for (const i of inn(c)) { G.items = G.items.filter(x => x !== i); G.dirty.set(i.id, null) } const w = pW(c, 0, 0); put({id: RARE_ID + 1, k: 'armor', p: [w[0], c.y + .19, w[1]], yaw: c.yaw, a: [...ARM_FULL]}) }
   }
   if (on('duo')) {
-    const L = REGL.map((r, n) => [hsh(n, 5, 954), r, n]).filter(([, r]) => r.S && ['house', 'cabin', 'barn', 'camp', 'wreck'].includes(r.t) && rimDist(r.x, r.z) < -40 && hypot(r.x, r.z) > 200).sort((a, b) => a[0] - b[0]);
+    const L = duoPlaces();
     for (const [, r, n] of L) {
       const P = {W: (u, w) => toW(r, u, w), yaw: r.yaw, y: r.h, gu: 0, gw: 0};
       for (const [, s] of LSC[r.t].filter(s => s[3] == 1 && typeof s[2] == 'number' && s[2] > .02).map((s, j) => [hsh(n, j, 955), s]).sort((a, b) => a[0] - b[0])) {
@@ -36,10 +38,11 @@ function rareLay(all) {
    number, so every sheet has the same; it stays when the thing is long gone, whoever drew it does not know */
 const RARE_R = 65;
 function rareMarks() {
-  const o = G.setup && G.setup.opt; if (!o || !GCRATES.length) return [];
+  const o = G.setup && G.setup.opt; if (!o) return [];
   const n = mgLuck(o) ? floor(hsh(SEED & 4095, 5, 78) * GCRATES.length) : -1, M = [], mark = (c, w, k) => { const a = hsh(SEED & 4095, k, 956) * TAU, d = (.25 + .55 * hsh(SEED & 4095, k, 957)) * RARE_R; M.push({k: 'rare', w, p: [c.x + cos(a) * d, 0, c.z + sin(a) * d], done: 0}) };
   if (n >= 0) mark(GCRATES[n], 'BIG GUN?', 1);
-  if (rareSet(o).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
+  if (GCRATES.length && rareSet(o).includes('armor')) { const L = GCRATES.map((c, i) => [hsh(i, SEED & 4095, 953), c, i]).sort((a, b) => a[0] - b[0]).find(q => q[2] != n); if (L) mark(L[1], 'ARMOR?', 2) }
+  if (XS.v > 4 && rareSet(o).includes('duo')) { const L = duoPlaces()[0]; if (L) mark(L[1], 'GOGGLES?', 3) }
   return M;
 }
 /* ---------- the suit: putting it on and off ---------- */

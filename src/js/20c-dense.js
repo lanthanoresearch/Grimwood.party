@@ -11,7 +11,7 @@
    The host marks the night (opt.dens, castNight 94). A night without the mark is made exactly as it always was: nothing here runs. */
 /* the mark of a night's woods (opt.dens). 3: the land itself is the same at every amount (20g-same-land); 2: everything stands on its ground (22g);
    1: more places (this file), as pages from before make them. densOn: which of them a night is, 0 for none of it */
-const DENS_V = 4 /* 4: with rock formations and caves (22i) */, densOn = o => !amtOn(o) ? 0 : o.dens >= 3 ? o.dens : o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
+const DENS_V = 5 /* 4: with rock formations and caves (22i); 5: spread as people settle, not evenly (siteThin) */, densOn = o => !amtOn(o) ? 0 : o.dens >= 3 ? o.dens : o.dens >= 1 && amtLv(o, 'nb') > 0 ? o.dens : 0;
 /* which mark a page must know to make these woods */
 const densNeed = o => o && o.dens >= 2 ? o.dens : densOn(o) ? 1 : 0;
 /* at None, Few, Normal, Many, A lot.  b: metres to the nearest building, on average over the woods; p: to the nearest place of any kind;
@@ -23,6 +23,10 @@ const DENS = {
 };
 /* what the added buildings are, on each land */
 const DENS_K = [{cabin: .6, house: .3, barn: .1}, {cabin: .4, house: .36, barn: .24}, {cabin: .24, house: .4, barn: .36}, {cabin: .3, house: .38, barn: .32}, {cabin: .16, house: .42, barn: .42}];
+/* How thin people are on the ground here, for what c (2 buildings, 3 small places): under 1 they live close together, over 1 it is a long way to
+   the next. Two soft waves over the land, by its own number: a few houses, a bit of woods, one by itself, a wide gap, the next few. Until mark 5
+   the next one always went where the way was longest, so they all stood equally far apart (owner message 492: natural, not a pattern) */
+const siteThin = (x, z, c) => { const o = c == 2 ? 0 : 61, w = 1.05 * n2(x / 290 + 17 + o, z / 290 + 43 - o) + .75 * n2(x / 125 + 71 - o, z / 125 + 5 + o); return c == 2 ? clamp(exp(2.3 * w) * 1.5, .36, 2.3) : clamp(exp(1.1 * w) * 1.1, .5, 1.95) };
 /* round each: half its length and a step (nothing of its own on a path), its level ground, the ground without trees, and where its door leads out */
 const DENS_T = {barn: {f: 9.6, R: 13, clr: 17, door: [0, 9.2]}, house: {f: 9.4, R: 11, clr: 14, door: [0, 8.9]}, cabin: {f: 5.6, R: 8, clr: 9.5, door: [0, 5.2]}, camp: {f: 5.2, R: 6, clr: 9, door: [2.4, 3.4]}, wreck: {f: 3.6, R: 6, clr: 7, door: [2.4, 0]}, lamp: {f: 3, R: 6, clr: 7, door: [1, 2.6]}};
 /* on: this night has them. g: 64 m cells -> the places near; green: the open middles of yards and hamlets */
@@ -82,8 +86,8 @@ function densePlaces(map, lv, v = 1) {
   };
   const add_ = (t, x, z, yaw, h, o_ = {}) => { const r = {i: 100 + floor(nr / 40), j: nr % 40, t, x, z, yaw, h, S: true, R: T[t].R, clr: T[t].clr, xs: 1, ...o_}; nr++; regs.set(r.i * 1000 + r.j, r); REGL.push(r); S.push(r); xsAdd(r); return r };
   /* ---- the way to the nearest place, over the whole of the woods ---- */
-  const G_ = [], st = 46, rG = WR - 60; for (let j = -ceil(rG / st); j <= rG / st; j++) for (let i = -ceil(rG / st); i <= rG / st; i++) { const x = (i + (j & 1) * .5) * st, z = j * st; if (hypot(x, z) < rG) G_.push([x, z, 1e9, 1e9]) }
-  const near = (r, c) => { for (const g of G_) { const d = hypot(g[0] - r.x, g[1] - r.z); if (d < g[c]) g[c] = d } }, mean = c => G_.reduce((a, g) => a + g[c], 0) / G_.length;
+  const G_ = [], st = 46, rG = WR - 60; for (let j = -ceil(rG / st); j <= rG / st; j++) for (let i = -ceil(rG / st); i <= rG / st; i++) { const x = (i + (j & 1) * .5) * st, z = j * st; if (hypot(x, z) < rG) G_.push([x, z, 1e9, 1e9, ...(v > 4 ? [siteThin(x, z, 2), siteThin(x, z, 3)] : [1, 1])]) }
+  const near = (r, c) => { for (const g of G_) { const d = hypot(g[0] - r.x, g[1] - r.z); if (d < g[c]) g[c] = d } }, far = (g, c) => g[c] / g[c + 2], mean = c => G_.reduce((a, g) => a + far(g, c), 0) / G_.length;
   for (const r of S) { if (HOUSE[r.t]) near(r, 2); near(r, 3) }
   const pickK = W => { const s = Object.values(W).reduce((a, b) => a + b, 0); let v = R() * s; for (const k in W) if ((v -= W[k]) <= 0) return k; return Object.keys(W)[0] };
   /* put places of the kinds W where the way is longest until it is down to goal */
@@ -91,8 +95,8 @@ function densePlaces(map, lv, v = 1) {
     for (const k of [1, 1.55]) {
       const bad = new Set(); let m = mean(c);
       for (let n = 0; n < 2600 && m > goal; n++) {
-        let top = 0; for (const g of G_) if (!bad.has(g) && g[c] > top) top = g[c]; if (top < goal * .8) break;
-        const L = G_.filter(g => g[c] > top * .74 && !bad.has(g)), g = L[floor(R() * L.length)]; let r = null;
+        let top = 0; for (const g of G_) if (!bad.has(g) && far(g, c) > top) top = far(g, c); if (top < goal * .8) break;
+        const L = G_.filter(g => far(g, c) > top * (v > 4 ? .2 : .74) && !bad.has(g)), g = L[floor(R() * L.length)]; let r = null;
         const t0 = pickK(W); for (let a = 0; a < 9 && !r; a++) { const t = a > 5 && c == 2 ? 'cabin' : t0, q = R() * TAU, d = sqrt(R()) * 34, x = g[0] + sin(q) * d, z = g[1] + cos(q) * d, h = fits(t, x, z, null, null, k); if (h != null) r = add_(t, x, z, 0, h) }
         if (!r) { bad.add(g); continue }
         /* its door toward the nearest path, else down the slope */
@@ -112,7 +116,7 @@ function densePlaces(map, lv, v = 1) {
   };
   const rad = t => t == 'barn' ? 18 : t == 'house' ? 16.5 : t == 'cabin' ? 12.5 : 7.5, more = DENS.more[lv];
   const village = r => {
-    if (R() > DENS.yard[lv]) return; const n = 1 + floor(R() * more), L = [];
+    const q = v > 4 ? siteThin(r.x, r.z, 2) : 1; if (R() > DENS.yard[lv] * (v > 4 ? min(1.25, .9 / q) : 1)) return; const n = 1 + floor(R() * more + (q < .75 ? R() * .8 : 0)), L = [];
     if (r.t == 'barn') L.push('house', R() < .6 ? 'cabin' : 'barn', 'cabin', 'barn'); else if (r.t == 'house') L.push(R() < .75 ? 'barn' : 'cabin', 'cabin', R() < .5 ? 'house' : 'cabin', 'barn'); else L.push(R() < .3 ? 'barn' : 'cabin', R() < .5 ? 'house' : 'cabin', 'cabin', R() < .4 ? 'barn' : 'cabin');
     yard(r, L.slice(0, n), rad);
   };

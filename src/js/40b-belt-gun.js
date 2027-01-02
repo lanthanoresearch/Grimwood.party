@@ -132,6 +132,15 @@ function gunCrates(R, spot, sites, free, slope) {
   GCRATES = [];
   /* (a night with an older mark, 20c: where they always were, for the pages from before) */
   const near = XS.v >= 4 ? MG.near : 1e5, out = s => max(near, hypot(s.x, s.z));
+  /* (from mark 5 on each stands behind a building somewhere, far from the others, anywhere but the last stretch to the edge: owner message 491) */
+  if (XS.v > 4) {
+    const L = sites.filter(s => HOUSE[s.t] && hypot(s.x, s.z) > 190 && hypot(s.x, s.z) < 760 && rimDist(s.x, s.z) < -140).sort((a, b) => hsh(a.i, a.j, 88) - hsh(b.i, b.j, 88));
+    for (const D of [520, 320, 0]) for (const s of L) {
+      if (GCRATES.length > 2) return; if (GCRATES.some(c => hypot(c.x - s.x, c.z - s.z) < max(D, 60))) continue;
+      for (let k = 0; k < 14; k++) { const a = R() * TAU, d = (s.R || 8) + 3 + R() * 5, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (free(x, z, 1.2) && slope(x, z) < (k < 9 ? .5 : 1.1)) { GCRATES.push(addProp('gcrate', x, z, R() * TAU)); break } }
+    }
+    if (GCRATES.length) return;
+  }
   const add_ = (x, z) => { const p = addProp('gcrate', x, z, R() * TAU); GCRATES.push(p) };
   const S = sites.filter(s => s.t != 'lamp' && hypot(s.x, s.z) > MG.far + 20).sort((a, b) => out(a) - out(b) || hsh(a.i, a.j, 88) - hsh(b.i, b.j, 88));
   for (const s of S) { let ok = 0; for (let k = 0; k < 14 && !ok; k++) { const a = R() * TAU, d = (s.R || 8) + 6 + R() * 5, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (hypot(x, z) > MG.far && free(x, z, 1.2) && slope(x, z) < (k < 9 ? .5 : 1.1)) { add_(x, z); ok = 1 } } if (ok) break }

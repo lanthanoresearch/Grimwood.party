@@ -1516,3 +1516,12 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **491.** (Jan 1, about 7 PM Central)
 > I want ammo and object distribution, including legendary guns and stuff like that, to be evenly distributed. I don't need it clumped around anywhere. The legendary equipment can be spread out or whatever. It might just have a few, and that can show up on a map, and that's its advantage. The guns and stuff and things can show up in houses. So you don't need to clump it around places or make it unfair. Like, it should just be native to buildings and stuff like that.
+
+**491.** (Jan 1, about 7 PM Central)
+> I want ammo and object distribution, including legendary guns and stuff like that, to be evenly distributed. I don't need it clumped around anywhere. The legendary equipment can be spread out or whatever. It might just have a few, and that can show up on a map, and that's its advantage. The guns and stuff and things can show up in houses. So you don't need to clump it around places or make it unfair. Like, it should just be native to buildings and stuff like that.
+
+**492.** (Jan 1, a few minutes later)
+> And I want everything kind of distributed naturally and evenly. So like that doesn't mean an even pattern of houses across if you have a thick, if you want things densely packed or a lot. But some places might have a lot of houses, there might be a little bit of space, and then another one. It should just be natural spreading map.
+
+**493.** (Jan 1, about 6:10 PM Central)
+> And make sure that fly9jg high doesn't ahow you the whole map in detail, but gets harder and harder to see till you see nothing but night. 1 update. And try and make stuff quick if you can without sacrificing anything
