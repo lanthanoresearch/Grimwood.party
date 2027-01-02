@@ -70,7 +70,7 @@ function mcBtn(b, sig, pic, name, say, can) {
   b.dataset.k = sig; b.textContent = ''; b.append(pic(), el('span', 'mcn', name)); b.insertAdjacentHTML('beforeend', '<svg class="mcv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
 }
 function mcCards(B, inLob) {
-  const L = mcNow(), n = L.length, can = mcCan();
+  const L = mcNow(), n = L.length, can = mcCan(), can0 = can;
   if (!B._mc || B._mc.length != n || !B.firstChild) {
     B.textContent = ''; B._mc = [];
     L.forEach((s, i) => {
@@ -85,6 +85,7 @@ function mcCards(B, inLob) {
   L.forEach((s, i) => {
     const [c, t, w, k, note, mx] = B._mc[i], p = mcWho(s), nm = mcNth(i, n), gone = s.w == 'p' && !p;
     t.textContent = nm; c.setAttribute('role', 'group'); c.setAttribute('aria-label', nm);
+    const can = can0 && !(s.w == 'm' && LB.host && setHn(SET) == 0);   // (no humans: whoever hosts is a monster)
     if (p) { mcBtn(w, 'p' + p.id + mcName(p) + JSON.stringify(p.ap || 0), () => mcFace(p), mcName(p), nm + ', who plays it', can); mcMark(w.querySelector('.mcn'), p) }
     else if (s.w == 'a') mcBtn(w, 'a', () => mcIc(MC_AI()), 'AI', nm + ', who plays it', can);
     else if (s.w == '?') mcBtn(w, '?', () => mcKindI('?'), 'Secret', nm + ', who plays it', can);

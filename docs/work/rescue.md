@@ -27,6 +27,9 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - Test: every mode, every way to end, 0-3 creatures, with bodies in water, indoors, on a slope, at the rim: a scene plays, the camera is outside of everything and the results come (Node), then one picture each.
 
 ## As built
+- **Before the flares too, but rarely (owner messages 500, 502).** Over the woods it goes where chance takes it, never toward somebody. Whoever is right under it (`HC.under`, 34 m) with a light, or in its own light (`spot`, 9.5 m), is noticed
+  four times in five (`luck`, once per pass); then its light stays on them, also while a crown goes by between them (`hold`), and it goes down over them or into the nearest gap within 30 m (`heliRoom`, `gap_`): its light and the rope show where.
+  Measured over 144 lone people wandering for 400 s: with a light 26 % got out, in the dark 12 %; of those it came over, 88 %.
 - `54h-heli.js`: what it does and where it is. The host keeps one small record (`G.md.hl`, about 260 bytes, sent with the mode's state and saved with the night); the place, the tilt, the rope and everybody
   on it follow from that record and the night's clock, so every page and the next host work out the same. Over the woods it keeps 52 m above the highest ground about (the tallest trees are 45 m); over a
   flare place it comes down as low as the trees there let it (`heliTops`). Later messages count: no countdown anywhere, it wanders between the places with its light on the ground and zooms off across the map.

@@ -1,0 +1,12 @@
+/* Every slider of the game is one thing (owner messages 500 to 502): a thick square-cornered bar, lit up to where it stands, and a block to hold, like the buttons. --v how far along (0..1).
+   An amount (how loud, how bright) is one solid bar. A number of things (.stp, 94q; --n how many, --k which) is a row of blocks, one for each: the one you hold is one of them and snaps from one to the next.
+   Blocks only where it snaps. */
+:is(.srs,.esz,.cf) input[type=range]{--tw:26px;--th:32px;--bh:22px;--gap:4px;--off:#383a35;--tr:linear-gradient(90deg,var(--em) calc(var(--tw)/2 + (100% - var(--tw))*var(--v,0)),var(--off) 0)}
+.cf input[type=range]{--th:28px;--bh:16px;--tr:linear-gradient(var(--off),var(--off))}
+:is(.srs,.esz,.cf) input[type=range]::-webkit-slider-runnable-track{height:var(--bh);border-radius:3px;background:var(--tr)}
+:is(.srs,.esz,.cf) input[type=range]::-moz-range-track{height:var(--bh);border-radius:3px;background:var(--tr)}
+:is(.srs,.esz,.cf) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:var(--tw);height:var(--th);margin-top:calc((var(--bh) - var(--th))/2);border-radius:7px;background:var(--grip);border:2px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+:is(.srs,.esz,.cf) input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--tw);height:var(--th);border-radius:7px;background:var(--grip);border:2px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+:is(.srs,.esz,.cf) input[type=range]{--grip:linear-gradient(90deg,transparent calc(50% - 4px),rgba(20,18,15,.45) 0 calc(50% - 2px),transparent 0 calc(50% + 2px),rgba(20,18,15,.45) 0 calc(50% + 4px),transparent 0) center/100% 12px no-repeat padding-box,var(--ink)}
+.srs.stp input[type=range]{--tw:calc(100%/var(--n));
+ --tr:repeating-linear-gradient(90deg,var(--em) 0 calc(100%/max(1,var(--k)) - var(--gap)),transparent 0 calc(100%/max(1,var(--k)))) 0 0/calc(100%*var(--k)/var(--n)) 100% no-repeat,repeating-linear-gradient(90deg,var(--off) 0 calc(100%/var(--n) - var(--gap)),transparent 0 calc(100%/var(--n)))}

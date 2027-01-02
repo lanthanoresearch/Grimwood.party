@@ -39,6 +39,19 @@ const m = await mid(`$('bMenu')`); await fake(m[0], m[1], m[0], m[1]); await wai
 await E('__c=0'); await T('touchStart', m); await T('touchEnd'); await wait(700); ok(await E('__c') == 1, 'a real tap presses once: ' + await E('__c'));
 ok(await E('__fs') == 0, 'a tap on the results never asks for full screen');
 await E(`$('bMenu').onclick=$('bMenu').__o;renderScene=()=>{};0`);
+/* zoomed out, the whole sheet lies there at once, sharp; and back at the night that one (owner message 503) */
+ok(await until(`EN.all&&EN.all.full`, 400), 'the whole sheet is drawn out of sight while nobody touches the page');
+const full = `endFills($('enM'),EN.V)`, sharp = `EN.V.k/$('enM').inkV.k>.83&&EN.V.k/$('enM').inkV.k<1.2`, F_ = `EN.V.F.x+EN.V.F.w/2,EN.V.F.y+EN.V.F.h/2`;
+ok(await E(`endZoom(.001,${F_});${full}&&${sharp}`), 'zoomed all the way out the map is there at once'); await wait(700); ok(await E(`${full}&&${sharp}&&!NMAP.busy&&$('enM')===EN.all`), 'and is not drawn again');
+ok(await E(`endZoom(2.2,${F_});${full}`), 'half way in the frame is filled at once'); ok(await E(`endWhole();${full}&&${sharp}`), 'the whole night too'); await wait(400);
+/* one person's path: a button on their row */
+const pb = async n => { await E(`EN.L[${n}].row.scrollIntoView({block:"nearest"});0`); return mid(`EN.L[${n}].lvb`) }, tap = async q => { await T('touchStart', q); await T('touchEnd'); await wait(250) };
+await tap(await pb(0)); ok(await E(`EN.hi==0&&EN.mode=='map'&&EN.L[0].lvb.classList.contains('on')`), 'Path lights the path of that person and goes nowhere');
+await tap(await pb(1)); ok(await E(`EN.hi==1&&!EN.L[0].lvb.classList.contains('on')&&EN.L[1].lvb.classList.contains('on')`), 'then of the next one');
+await E(`endZoom(.001,${F_});0`); await wait(500); await tap(await pb(0)); ok(await E(`EN.hi==0&&endAt0()`), 'zoomed out, the map comes back to where the paths are');
+await tap(await pb(0)); ok(await E(`EN.hi==-1&&EN.mode=='map'`), 'pressed again: all of them');
+ok(await E(`EN.L.every(q=>!q.mon||!q.lvb)`), 'a monster has none');
+ok(await E(`EN.L.filter(q=>q.lvb).every(q=>{const a=q.lvb.getBoundingClientRect(),b=q.row.getBoundingClientRect(),t=q.row.querySelector('.ra b').getBoundingClientRect(),c=q.row.closest('.rwf').querySelector('.rwfa'),d=c&&c.getBoundingClientRect();return b.height>40&&a.height>=32&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&t.right<=a.left+1&&(!d||d.left>=a.right-1||d.top>=a.bottom-3)})`), 'the button covers no name and no other button');
 /* somebody of the list, and back */
 const r = await mid(`document.querySelector('#tbl .rw')`); await T('touchStart', r); await T('touchEnd'); ok(await until(`EN.mode=='look'`, 120), 'a tap on a row goes to them');
 const B = await mid(`$('enB')`); await T('touchStart', B); await T('touchEnd'); ok(await until(`EN.mode=='map'`, 120), 'and the Map button back'); await wait(600);

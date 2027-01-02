@@ -27,7 +27,7 @@ if (only != '3') {
   ok(E(`setMon({mode:'hunt',mon:0})`) == 1 && E(`setMon({mode:'hunt',mon:3})`) == 3, 'the hunt has at least one');
   ok(J(`[0,1,2,3].map(n=>monTxt(n))`).join() == 'no monster,one monster,two monsters,three monsters' && E(`monTxt(2,'tough')`) == 'two tough monsters', 'in words: ' + J(`[0,1,2,3].map(n=>monTxt(n))`).join(', '));
   /* nobody can be made the monster */
-  for (const who of ['me', 'rand', 'pick', 'ai']) ok(E(`(()=>{LB.host=true;LB.solo=false;LB.players=[1,2,3].map(i=>({id:'p'+i,pid:'q'+i,name:'P'+i,ap:ME.ap,role:'m'}));Object.assign(SET,{mode:'night',mon:0,who:'${who}',pick:['q1','q2'],wake:60,len:5});const s=castNight().setup,c=lobCfg();return !s.ents.some(d=>d.mon)&&s.ents.length==CAP()&&s.wake===0&&c.mon===0&&c.cap==CAP()&&!LB.players.some(p=>monWill(p))&&mwText(mwLobby())=='No monster tonight'})()`), `with others, "${who}": nobody is the monster, every place is somebody's`);
+  for (const who of ['me', 'rand', 'pick', 'ai']) ok(E(`(()=>{LB.host=true;LB.solo=false;LB.players=[1,2,3].map(i=>({id:'p'+i,pid:'q'+i,name:'P'+i,ap:ME.ap,role:'m'}));Object.assign(SET,{mode:'night',mon:0,who:'${who}',pick:['q1','q2'],wake:60,len:5});const ph=G.phase;G.phase='menu'/* (in the lobby: no night of its own is running) */;const s=castNight().setup,c=lobCfg();G.phase=ph;return !s.ents.some(d=>d.mon)&&s.ents.length==CAP()&&s.wake===0&&c.mon===0&&c.cap==CAP()&&!LB.players.some(p=>monWill(p))&&mwText(mwLobby())=='No monster tonight'})()`), `with others, "${who}": nobody is the monster, every place is somebody's`);
   E(`LB.solo=true;SET.who='rand';SET.pick=[];LB.players=[{id:Net.id,pid:myPid(),name:myName(),ap:ME.ap,role:'m'}];0`);
   for (const m of MODES) {
     night({mode: m, mon: 0});

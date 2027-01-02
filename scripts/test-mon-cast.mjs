@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
 const js = join(dirname(dirname(fileURLToPath(import.meta.url))), 'src/js'), src = f => readFileSync(join(js, f), 'utf8');
 const rules = src('39b-monsters.js') + src('39ba-mon-cast.js') + src('39bb-mon-each.js');
-const make = all => new Function(`const {min, max, floor, random} = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), lerp = (a, b, t) => a + (b - a) * t, monName = (i, n) => n > 1 ? ['The first monster', 'The second monster', 'The third monster'][i] : 'The monster', setMon = c => c.mon ?? 1, monsters = () => [];
+const make = all => new Function(`const {min, max, floor, random} = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), lerp = (a, b, t) => a + (b - a) * t, monName = (i, n) => n > 1 ? ['The first monster', 'The second monster', 'The third monster'][i] : 'The monster', setMon = c => c.mon ?? 1, setHn = c => c.hn ?? 7, monsters = () => [];
 ${all ? rules.replace(/, soon: 1/g, '') : rules} return {MTYPES, mxEach, mcPlan, mcOld, mcW, mcDraw, mcMay, mcNameless, mcNth, mcEvery, mcNo, mcNoSay, kindName, mkTxt, castKinds}`)();
 const A = make(0), B = make(1);   // A: the table as it is; B: the same with nothing in it held back as not finished yet (39b soon)
 let fails = 0; const ok = (c, what, more) => { console.log((c ? 'ok   ' : 'FAIL ') + what + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };

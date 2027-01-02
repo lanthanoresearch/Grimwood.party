@@ -338,7 +338,7 @@ function achEnd(N, me, R) {
   const dawn = R.w == 'dawn';
   /* a night that ended because players left it or lost their connection is nobody's win, and someone leaving the game is
      nobody's kill (94c-leave) */
-  if (R.w == 'mleft' || R.w == 'away') return;
+  if (R.w == 'mleft' || R.w == 'away' || R.w == 'quiet') return;
   if (m) {
     achCount('monn');
     const won = R.w == 'monster' && P.some(x => !x.ok && x.how != 'left');

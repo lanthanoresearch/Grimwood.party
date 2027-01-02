@@ -6,6 +6,17 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01n', date: '2027-01-01', title: 'The map at the end', items: [
+    'Zooming out on the map at the end of a night shows the whole map right away. On phones it used to take a long time to draw.',
+    'On a phone or tablet, everyone in the list now has a Path button. Press it to see just their path through the woods. Press it again to see everyone\'s.',
+  ]},
+  {id: '2027-01-01m', date: '2027-01-01', title: 'Humans and monsters, counted apart', items: [
+    'Pick 0 to 12 humans and 0 to 3 monsters. Monsters no longer take a human\'s place, so a full game is 12 humans and 3 monsters.',
+    'Play with only humans or with only monsters. With no humans you are a monster yourself.',
+    'The number of players now always means how many real people can be in the game: 12 humans and 1 monster is 1 of 13 players. A monster the AI plays does not count.',
+    'The helicopter can pick you up before you reach the flares, if you are lucky. It is rare that it passes right over you. But if it does and you have a light, or its spotlight finds you, there is a good chance it comes down. It lowers the rope over you, or in the nearest gap between the trees.',
+    'All sliders look alike now: a thick bar with a block to hold. Where you pick a number, like how many humans, it is a row of blocks and snaps from one to the next.',
+  ]},
   {id: '2027-01-01l', date: '2027-01-01', title: 'You never know where it starts', items: [
     'Where a monster begins is random every night. It can be far out in the woods, close by in the dark, or between you and where you have to go. Each monster gets its own spot, and nobody is told.',
     'Fixed: after climbing out of the water onto a bank, you or a monster could not swim any more and walked along the bottom instead.',

@@ -116,13 +116,13 @@ Net.on.kicked = m => {
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
 /* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'cast', 'each', 'no', 'sec', 'fill', 'late', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'hn', 'mon', 'mk', 'who', 'cast', 'each', 'no', 'sec', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return Object.assign(s, mcSaved()) }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
   const tg = mxWord(s, ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '').toLowerCase(), n = setMon(s);
-  return [M.n, ownTxt(s), map, n && !mcAllB(mcKinds(s)) ? [mkTxt(s), tg].filter(Boolean).join(', ') : monTxt(n, n ? tg : ''), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, ownTxt(s), map, n && !mcAllB(mcKinds(s)) ? [mkTxt(s), tg].filter(Boolean).join(', ') : monTxt(n, n ? tg : ''), humTxt(setHn(s))].filter(Boolean).join(' · ');
 }
 /* a setup as a picture: its land under its own moon and weather, its mode's symbol, and how many people and monsters */
 function presetCard(s, name) {
@@ -131,7 +131,7 @@ function presetCard(s, name) {
   th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.dataset.s = seaOf(o) ? 'w' : ''; th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
-  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (seaOf(o)) bit('', 'Winter', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
+  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (seaOf(o)) bit('', 'Winter', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(setHn(s)), humTxt(setHn(s)));
   bit(nm ? mkArt(s) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', nm && !mcAllB(mcKinds(s)) ? mkTxt(s) : monTxt(nm, nm ? tg.toLowerCase() : ''));
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }
@@ -144,7 +144,7 @@ function presetLoad(p) {
   if (typeof s.each != 'boolean') delete SET.each; SET.sec = s.sec === true; SET.no = mcNo(s.no);
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
-  SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.cast = s.cast && Array.isArray(s.cast.L) ? s.cast : null; SET.pick = []; if (SET.who == 'pick') SET.who = 'rand';   // (a setup keeps no names: somebody by chance)
+  SET.hn = setHn({...s, mode: SET.mode}); SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.cast = s.cast && Array.isArray(s.cast.L) ? s.cast : null; SET.pick = []; if (SET.who == 'pick') SET.who = 'rand';   // (a setup keeps no names: somebody by chance)
   SET.opt = optNow(SET.opt && typeof SET.opt == 'object' ? SET.opt : {}); SET.opt = seaPick(SET.opt, seaOf(SET.opt));
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');
 }
@@ -184,7 +184,7 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
-const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: [], no: []};
+const PUB_SET = {len: 0, max: 8, hn: null, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: [], no: []};
 /* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {

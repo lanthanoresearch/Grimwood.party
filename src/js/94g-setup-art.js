@@ -175,14 +175,14 @@ function lobHost() { const h = el('small', 'hst'); h.innerHTML = artSvg(ACH_IC.c
    under Advanced options (.tnr), as symbols. */
 /* a land under a night's moon and weather: .sky with data-d and data-w round it (setup4-tiles.css) */
 const skyArt = map => landArt(map).replace('xMidYMax slice', 'xMidYMax meet') + '<i></i>';
-function toniteUI(c, o, max, who) {
+function toniteUI(c, o, hn, who) {
   const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, sea = seaOf(o), k = [map, dark, wx, sea].join(), A = setupArt.L;
   if (T.dataset.k != k) {
     T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.dataset.s = sea ? 'w' : ''; T.classList.add('sky');
     T.innerHTML = '<div class="tnp">' + skyArt(map) + '</div><div class="tnt"><b></b><span></span><span></span></div><div class="tnr"></div>';
   }
   const M = MODES[c.mode] || MODES.classic, n = setMon(c), L = T.querySelectorAll('.tnt>*');
-  const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + monTxt(n)];
+  const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), humTxt(hn) + ' · ' + monTxt(n)];
   say.forEach((t, i) => { if (L[i].textContent != t) L[i].textContent = t });
   /* the night, the weather, how much there is, the bots: read from the tiles themselves */
   const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Season', 'sSea', sea], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');

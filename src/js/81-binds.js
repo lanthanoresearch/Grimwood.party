@@ -452,7 +452,7 @@ function drawPad(p) {
   p.append(setNote(g ? 'Connected: ' + g.id.replace(/\(.*$/, '').trim().slice(0, 40) : 'Connect a controller and press any button on it.'),
     segCtl('Layout', Object.entries(PLY).map(([k, v]) => [k, v[0]]), S.ply, lay, 'Ready-made button layouts. Pick one, then change anything below.'),
     ...ctlEvery('pad'),
-    sldCtl('Vibration', 0, 1, .1, S.vib, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes.'));
+    sldCtl('Vibration', 0, 1, .05, S.vib, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes.'));
   const z = (k, n, h) => sldCtl(n, 0, .5, .01, ctlOf(k, 'pad'), v => ctlSet(k, 'pad', v), pct, h);
   ctlRest(p, 'pad', [
     segCtl('Walk with', [[false, 'Left stick'], [true, 'Right stick']], padSwap(), v => ctlSet('swap', 'pad', v), 'The other stick looks around.'),

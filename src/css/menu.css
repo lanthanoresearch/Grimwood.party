@@ -51,10 +51,6 @@ button:disabled{cursor:default}
 .sw button:hover{transform:scale(1.08)}.sw button[aria-checked=true]{box-shadow:0 0 0 2px #0a0c0a,0 0 0 4px var(--em)}
 .sw button.none{background:linear-gradient(135deg,transparent 45%,var(--dim) 47%,var(--dim) 53%,transparent 55%),rgba(0,0,0,.3)}
 .cf input[type=range]{-webkit-appearance:none;appearance:none;height:30px;background:none}
-.cf input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(236,229,214,.18),rgba(236,229,214,.32))}
-.cf input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(236,229,214,.25)}
-.cf input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ink);border:3px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
-.cf input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--em)}
 .kitg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* a card is a name (and a picture for what is in your hands): what it does shows in the stats */
 .kc{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;min-height:54px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);transition:border-color .15s,background .15s}

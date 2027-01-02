@@ -343,7 +343,7 @@ function presTxt(f) {
   if (f.st == 'off') return ['Offline', lpTxt(f) || (f.seen ? 'seen ' + ago(Date.now() - f.seen) : '')].filter(Boolean).join(' · ');
   if (f.st == 'on') return ['Online', lpTxt(f)].filter(Boolean).join(' · ');
   if (!f.g) return PRES[f.st] || 'Online';
-  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
+  const n = playTxt(f.g.n || 1, f.g.cap), h = hostOf(f.g), named = cleanTitle(f.g.name);
   const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
   const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
   const keep = t => String(t).replace(/ /g, '\u00a0');   // a line breaks after a dot, never inside "2 of 7"
@@ -395,7 +395,7 @@ function frInvIn(inv) {
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
   ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' ' + invTxt(inv),
-    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
+    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? playTxt(g.n || 1, g.cap) : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();

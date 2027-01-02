@@ -85,7 +85,7 @@ function segCtl(label,opts,val,on,hint){const s=el('div','seg');s.setAttribute('
 function togCtl(label,val,on,hint){if(Array.isArray(hint))hint=hint[val?0:1];const b=el('button','tog sr');b.append(el('span','srl',label),el('i'));b.setAttribute('aria-pressed',!!val);if(hint)b.dataset.hint=hint;b.onclick=()=>{on(!val);drawSet()};return b}
 function sldCtl(label,lo,hi,st,val,on,fmt,hint){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value);sldFill(i)};show(val);sldFill(i);c.append(i,v);return setRow(label,c,hint,'sl')}
 /* the part of the track up to the knob is lit (ui-pages.css) */
-function sldFill(i){const a=+i.min||0,b=i.max===''?100:+i.max;i.style.setProperty('--v',(+i.value-a)/(b-a))}
+function sldFill(i){const a=+i.min||0,b=i.max===''?100:+i.max;const v=(+i.value-a)/(b-a),n=+i.style.getPropertyValue('--n');i.style.setProperty('--v',v);if(n)i.style.setProperty('--k',round(v*(n-1)))}
 function btnCtl(label,text,fn,hint,ic){const b=el('button','sm'+(ic?' ico':''));if(ic)b.innerHTML=ic;b.append(el('span',null,text));b.onclick=fn;return setRow(label,b,hint,'sb')}
 const setHead=t=>el('h3','sh',t);
 const setNote=t=>el('p','dim note',t);
@@ -135,7 +135,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
   togCtl('See where sounds come from',!!S.hear,sv(v=>S.hear=v),['A soft arc shows the side a noise of the monster came from.','Nothing on your screen shows where a noise came from.'])/* 88-hear-cue.js */,
   setHead('Motion and light'),
-  sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
+  sldCtl('Camera shake',0,1,.05,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),['Screens and buttons change at once, without sliding or fading. Lightning is soft, too.','Screens and buttons slide and fade.']),
   togCtl('Soft lightning',!!S.softl,sv(v=>{S.softl=v}),['Lightning in a storm is a slow, dim glow, never a flash.',S.calm?'Lightning is soft already, with Less motion.':'Lightning in a storm flashes brightly.']),
   ...(ageMinor()?[]:[setHead('Words and blood'),togCtl('Family friendly',S.ff!==false,sv(v=>{S.ff=v;npSay()}),['Rude words in names, game names and chat are hidden.','Rude words in names, game names and chat are not hidden.'])/* 71-filter.js */,

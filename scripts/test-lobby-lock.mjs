@@ -19,7 +19,7 @@ ok(tabs.p.join() == 'name,body,points,face' && tabs.l.length == 8 && tabs.n == 1
 await E(`{$('loBtn').click();$('loEdit-l1').click();const i=$('loName');i.value='Winter';i.dispatchEvent(new Event('input'));$('loSet-l1').click();$('loClose').click();}0`);
 ok((await E(`$('loBtnN').textContent`)) == 'Winter', 'setting a new loadout name updates the button that says which loadout this is');
 await E(`menuScene();hostGame(0);LB.stage=1;LB.locked=0;lobbyUI();0`);
-const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), dis:['sMap','sMode','sMax','sWho','tFill'].every(i=>[...$(i).querySelectorAll('button:not([hidden])')].every(b=>!b.disabled)), stage:!$('bStage').hidden, set:!$('bLobbySet').hidden}`);
+const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), dis:['sMap','sMode','sMax','sWho','tFill'].every(i=>[...$(i).querySelectorAll('button:not([hidden]),input')].every(b=>!b.disabled)), stage:!$('bStage').hidden, set:!$('bLobbySet').hidden}`);
 ok(!pre.inlobby && pre.dis && pre.stage && !pre.set, 'before the lobby is opened the host can still set everything up', pre);
 const preEarly = await J(`return {code:LB.code,room:Net.room,loadHidden:$('loadRow').hidden}`);
 ok(!!preEarly.code && preEarly.room==preEarly.code && preEarly.loadHidden, 'the game gets its code as soon as the settings open, so it can be joined, while loadout choice waits for the lobby', preEarly);
@@ -51,7 +51,7 @@ const side = await J(`const sum=$('lobbySum'),cs=getComputedStyle(sum),r=sum.get
 ok(side.show && side.disp != 'none' && side.pos == 'fixed' && side.vis, 'the settings overview pulls up over the lobby', side);
 ok(side.head && side.x && /locked/i.test(side.hint) && side.behind, 'the overview says settings are locked, and the lobby behind it waits', side);
 ok(side.host == 'none' && side.bAdv == 'none' && side.bPre == 'none' && side.inputs == 0 && side.edBtns == 0, 'the sidebar is a read-only summary, not a second copy of the setup form, with no competing Advanced/Saved buttons', side);
-ok(/Last man standing/.test(side.rows) && /Woodland/.test(side.rows) && /PlayersUp to 8 · bots fill/.test(side.rows) && /Monster/.test(side.rows), 'the overview shows the game as it is set: mode, map, players and monsters', side.rows);
+ok(/Last man standing/.test(side.rows) && /Woodland/.test(side.rows) && /HumansUp to 7 · bots fill/.test(side.rows) && /PlayersUp to 8 can join/.test(side.rows) && /Monster/.test(side.rows), 'the overview shows the game as it is set: mode, map, players and monsters', side.rows);
 ok(/When people can join/.test(side.rows) && !/anyone|only with the code|Kind of game|Public|Private/i.test(side.rows), 'the overview never shows who can join: that is chosen only when the game is made', side.rows);
 ok(side.advBtn && side.advOff && side.edit && side.hasAdv, 'the host has Change settings there, and a button to the read-only advanced settings', side);
 await E(`$('bSumAdv').click();0`); await p.waitForTimeout(80);
@@ -107,7 +107,7 @@ ok(/GW/.test(font.f) && !/system-ui/i.test(font.f), 'the countdown uses the site
 await E(`LB.host=false;LB.solo=false;LB.locked=1;LB.in=1;LB.cfg={...lobCfg(),name:"Maple's night"};show('lobby');lobbyUI();$('bLobbySet').click();0`);
 const guest = await J(`return {sum:getComputedStyle($('lobbySum')).display!='none', rows:$('sumList').textContent, nr:$('sumList').children.length, advN:$('sumAdv').children.length, noEdit:$('bSumEdit').hidden&&getComputedStyle($('bSumEdit')).display=='none', advBtn:getComputedStyle($('bSumAdv')).display!='none', host:getComputedStyle($('hostOnly')).display, dis:[...$('hostOnly').querySelectorAll(':scope > section button')].every(b=>b.disabled), inputs:$('lobbySum').querySelectorAll('input,select,textarea,.seg,.tl').length}`);
 ok(guest.sum && /Maple's night/.test(guest.rows) && /Last man standing/.test(guest.rows) && guest.noEdit && guest.advBtn && guest.host == 'none' && guest.dis && guest.inputs == 0, 'a guest can open the same read-only overview and cannot change anything there', guest);
-ok(guest.nr == 6 && !/Gatling|Friendly fire|How dark/.test(guest.rows) && guest.advN >= 6, 'a guest sees only the main settings in the overview; Advanced settings has the rest', guest);
+ok(guest.nr == 7 && !/Gatling|Friendly fire|How dark/.test(guest.rows) && guest.advN >= 6, 'a guest sees only the main settings in the overview; Advanced settings has the rest', guest);
 await E(`$('bSetX').click();LB.cfg={...LB.cfg,name:"Maple's night"};LB.in=1;LB.hold=null;G.phase='menu';Net.on.cd({from:LB.hostId,n:4});0`);
 const gcdn = await J(`return {shown:!$('cd').hidden, num:$('cdNum').textContent, cancel:$('bCdX').hidden, pos:getComputedStyle($('cd')).position}`);
 ok(gcdn.shown && gcdn.num == '4' && gcdn.cancel && gcdn.pos == 'fixed', 'a guest sees the countdown banner without a Cancel button', gcdn);

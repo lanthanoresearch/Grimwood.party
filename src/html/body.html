@@ -140,9 +140,9 @@
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Get every piece</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
     <div class="mown" id="ownBox"><p class="mapd" id="modeD"></p>
-    <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
+    <div class="f" id="lenRow"><span>How long</span><div class="srs stp" id="sLen" aria-label="How long"></div></div>
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
-    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
+    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="srs stp" id="sGoals" aria-label="How many objectives"></div></div>
     <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
     </div>
    </section>
@@ -156,8 +156,9 @@
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
     <p class="fhint" id="amtD">What people built, left or lost. The woods stay the same.</p>
    </section>
-   <section class="osec" id="psec"><h3>People</h3>
-    <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
+   <section class="osec" id="psec"><h3>Humans</h3>
+    <div class="f" id="maxRow"><span>How many</span><div class="srs stp" id="sMax" aria-label="How many humans"></div></div>
+    <p class="fhint" id="seatD"></p>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small data-on="Bots take every empty place. Nobody can join mid-game" data-off="Empty places stay empty"></small></span><i></i></button>
     <button class="tog" id="tLate"><span>Let people join mid-game<small id="lateWhy"></small></span><i></i></button>
    </section>
@@ -175,7 +176,7 @@
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
-   <button class="sm ico advb" id="bMainR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset to defaults</span><small>Mode, map, people, monsters</small></button>
+   <button class="sm ico advb" id="bMainR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset to defaults</span><small>Mode, map, players</small></button>
   </div>
   <!-- the open lobby's people area: the figures stand in the woods behind this card -->
   <div id="lobStage" hidden aria-hidden="true"></div>

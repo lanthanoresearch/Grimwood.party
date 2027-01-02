@@ -17,7 +17,7 @@ await E(`Net.tr=()=>{};if(!$('warn').hidden)$('warn').hidden=true;0`);
 await p.addStyleTag({content: '*,*::before,*::after{animation:none!important;transition:none!important}'});
 const shot = n => out && p.screenshot({path: `${out}/${n}.png`});
 /* a real click on a choice, and what a row shows */
-const tap = async (row, v, force) => { await p.click(`#${row} [data-v="${v}"]`, {timeout: 30000, force}); await p.waitForTimeout(30) };
+const tap = async (row, v, force) => { if (row == 'sLen') { await E(`{const r=$('sLen').querySelector('input');r.value=LENS.indexOf(${v});r.oninput()};0`); return }  await p.click(`#${row} [data-v="${v}"]`, {timeout: 30000, force}); await p.waitForTimeout(30) };
 const row = r => J(`[...$('${r}').querySelectorAll('button[data-v]')].filter(b=>b.getBoundingClientRect().width).map(b=>b.dataset.v)`);
 const on = r => J(`[...$('${r}').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v).join()`);
 await E(`hostGame(1);0`);

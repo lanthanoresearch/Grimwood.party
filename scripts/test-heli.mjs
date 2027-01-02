@@ -129,10 +129,24 @@ await part(4, () => {
 });
 /* ---------- the clock runs out while somebody hangs there ---------- */
 await part(4, () => { const S = night('HELU', 1, {hunters: 1, far: 1}); S.ev(`__at(0);__come(0);0`); S.ev(`for(let i=0;i<5000&&!(G.md.hl&&G.md.hl.up.length);i++)__frame(1/30,{});G.inf=false;G.len=G.t+1;for(let i=0;i<600&&!G.winner;i++)__frame(1/30,{});0`); ok(S.json('G.winner') == 'esc', 'the time is up while the last one is on the rope: they still get out') });
+/* ---------- before the flares (owner messages 500, 502): somebody alone wanders in the woods, with a light and without. It is rare that it comes over them at all; once it does, the chance is good ---------- */
+const TALLY = []; for (const [n_, seed, land] of [[6, 'HWB', 1], [7, 'HWD', 3], [8, 'HWA', 0]]) await part(n_, () => {
+  const S = night(seed, land, {far: 1, hunters: 1}), o = {1: [], 0: []}; let tree = 99; S.ev(`{const f=heliSees;heliSees=(H,h,e)=>{const v=f(H,h,e);if(v)window.__sn=1;return v}}0`);
+  for (let n = 0; n < 24; n++) for (const l of [1, 0]) { const r = S.json(`(()=>{const me=hunters()[0];me.out=0;G.md.out={};G.md.hl=null;G.t=${n * 900 + 50};setState(me,'ok');me.life=100;me.fh=null;me.lt=${l ? "{k:'torch',lit:1,fuel:999}" : 'null'};me.hsn=0;const f=heliSite(curStage().T[0]).f;
+    let x,z,i=${n * 37};do{i++;const a=i*2.4,r=60+(i*67)%430;x=cos(a)*r;z=sin(a)*r}while(!spotOK(x,z)||hypot(x-f[0],z-f[2])<120);let yaw=i,tree=99;window.__sn=0;const from=G.t;me.pos=[x,0,z];
+    while(G.t<from+400&&!G.md.hl?.up.length){G.t+=.1;const h=G.md.hl,near=h&&h.i==9&&(h.go||h.k=='hover')?heliPlace(9).f:null;if(near){const d=hypot(near[0]-me.pos[0],near[2]-me.pos[2]);if(d>1)me.pos=[me.pos[0]+(near[0]-me.pos[0])/d*.3,0,me.pos[2]+(near[2]-me.pos[2])/d*.3];
+        const H=heliAt(G.t);if(H)solids(H.p[0],H.p[2],13,c=>{for(const t of c.trees)if(hypot(t.x-H.p[0],t.z-H.p[2])<11)tree=min(tree,H.p[1]+HC.hull[1]-t.y-t.H)})}
+      else{if(random()<.01)yaw+=random()*2-1;me.pos=[me.pos[0]+sin(yaw)*.15,0,me.pos[2]+cos(yaw)*.15];if(hypot(me.pos[0],me.pos[2])>480)yaw=atan2(-me.pos[0],-me.pos[2])}me.pos[1]=terrainH(me.pos[0],me.pos[2]);heliStep(.1)}
+    return [G.t-from,window.__sn,tree]})()`); o[l].push(r); tree = Math.min(tree, r[2]) }
+  const A = [...o[1], ...o[0]], up = L => L.filter(r => r[0] < 400).length, sn = A.filter(r => r[1]);
+  TALLY.push(...[1, 0].map(l => `${up(o[l])} of ${o[l].length}`), `${up(sn)} of ${sn.length}`);
+  ok(up(o[1]) <= 12, `${seed}: with a light in the woods it is no sure thing (${TALLY[0]} in 400 s; in the dark ${TALLY[1]})`); ok(up(o[0]) <= 6, `${seed}: in the dark it is rare`);
+  ok(sn.length < 4 || up(sn) >= sn.length * .5, `${seed}: whoever comes under it with a light, or into its light, has a good chance (${TALLY[2]})`); ok(tree > .3, `${seed}: and coming down for them it keeps clear of the trees`, tree.toFixed(1) + ' m');
+});
 /* the parts side by side */
 if (!isMainThread) parentPort.postMessage(bad);
 else {
   const run = i => new Promise(r => { let t = '', b = 1; const w = new Worker(fileURLToPath(import.meta.url), {workerData: {part: i}, stdout: true}); w.stdout.on('data', d => t += d); w.on('message', m => { b = m }); w.on('error', x => { t += 'FAIL ' + (x.stack || x) + '\n' }); w.on('exit', () => setTimeout(() => { process.stdout.write(t); bad += b; r() }, 50)) });
-  const L = process.argv[2] ? process.argv[2].split(',').map(Number) : [2, 0, 3, 1, 4, 5]; await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await run(L.shift()) }));
+  const L = process.argv[2] ? process.argv[2].split(',').map(Number) : [2, 0, 3, 1, 4, 5, 6, 7, 8]; await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await run(L.shift()) }));
   console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);
 }

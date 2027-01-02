@@ -73,6 +73,11 @@
  #mapsec>:is(#seaRow,#wxRow,#amtRow){display:contents}#mapsec>:is(#seaRow,#wxRow,#amtRow)>*{grid-column:2}#mapsec>:is(#seaRow,#wxRow,#amtRow)>span{grid-column:1;align-self:center}
  #seaRow>*{grid-row:3}#wxRow>*{grid-row:4}#mapsec>#wxD{grid-row:5}#amtRow>*{grid-row:6}
 }
+/* how many humans is one slider (owner message 498): it takes the whole width, its switches beside each other under it, and the monsters the whole width below */
+@media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
+ #lobby:not(.solo) #hostOnly>:is(#psec,#monsec){grid-column:1/-1}
+ #lobby:not(.solo) #hostOnly>#psec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}#lobby:not(.solo) #hostOnly>#psec>:is(h3,.f,#seatD){grid-column:1/-1}
+}
 /* a computer, alone: one list, everything of the monsters in one row */
 @media (min-width:1080px) and (min-height:501px){
  #lobby.solo #hostOnly{grid-template-columns:minmax(0,1fr)}#lobby.solo #hostOnly>section{grid-column:1}#lobby.solo #hostOnly>#psec{order:1}
