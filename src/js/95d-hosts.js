@@ -101,7 +101,7 @@ function frGameCard(code, fresh, first) {
   /* the friend who went in first, then the rest */
   const names = F.map(f => cleanName(f.name) || 'A friend'), n = names.length, g = F[0].g || {}, night = F.some(f => f.st == 'night');
   const who = n == 1 ? names[0] : n == 2 ? names[0] + ' and ' + names[1] : names[0] + ' and ' + (n - 1) + ' others';
-  const pl = g.cap ? (g.full ? 'Full' : (g.n || 1) + ' of ' + g.cap) : '';
+  const pl = g.cap ? (g.full ? 'Full' : playTxt(g.n || 1, g.cap)) : '';
   const no = () => { NOTNOW[code] = Date.now() };
   /* said the way a person would. A friend's own game: "Ada opened a game", "Ada is hosting Kestrel". Someone else's: "Bram
      and Cleo are in Kestrel", and then who hosts it. No name is said twice. */

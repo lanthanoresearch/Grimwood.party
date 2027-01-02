@@ -100,8 +100,6 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 
 /* numbers are chips of one height, however tall the card beside them is */
 #hostOnly>#psec,#hostOnly>#psec>.f{align-content:start!important;grid-template-rows:none!important}
-#psec #sMax>button{min-height:46px}
-@media (min-width:1080px) and (min-height:501px){#lobby:not(.solo) #psec #sMax{--n:4}#lobby:not(.solo) #psec #sMax>button{min-height:50px}}
 
 /* ---------- Advanced options: cards at their own height, packed into columns (two, or three where there is room) ---------- */
 #advO>section{align-content:start}

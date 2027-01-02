@@ -20,8 +20,8 @@ const MIX = {
 function volBar(label, most, val, set, done) {
   const c = el('div', 'srs vol'), w = el('span', 'volw'), i = el('input'), v = el('b'), show = x => { v.textContent = round(x * 100) + '%'; v.classList.toggle('n', abs(x - 1) < .001) };
   let t = 0, held = 0; const end = ms => { clearTimeout(t); if (done) t = setTimeout(done, ms) };
-  i.type = 'range'; i.min = 0; i.max = most; i.step = .05; i.value = val; i.setAttribute('aria-label', label); w.style.setProperty('--n', 1 / most); show(+i.value); sldFill(i);
-  i.oninput = () => { set(+i.value); show(+i.value); sldFill(i); if (!held) end(350) };
+  i.type = 'range'; i.min = 0; i.max = most; i.step = .05; i.value = val; i.setAttribute('aria-label', label); w.style.setProperty('--n', 1 / most); show(+i.value); sldFill(i); sldTick(i, 1);
+  i.oninput = () => { set(+i.value); show(+i.value); sldFill(i); sldTick(i); if (!held) end(350) };
   i.onpointerdown = () => { held = 1; clearTimeout(t) }; i.onpointerup = i.onpointercancel = () => { held = 0 }; i.onchange = () => { held = 0; end(0) };
   w.append(i); c.append(w, v); return c;
 }

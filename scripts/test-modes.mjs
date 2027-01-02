@@ -148,11 +148,11 @@ try {
     await fresh();
     /* ---------- the lobby: lengths, wake, presets ---------- */
     await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI();return 1})()`);
-    ok(await E(`[...$('sLen').querySelectorAll('[data-v]')].map(b=>b.dataset.v).join()`) == '2,5,10,15,20,25,30,45,60,120', 'lengths: 2 min to 2 hours');
+    ok(await E(`{const r=$('sLen').querySelector('input'),L=[];for(let i=0;i<=+r.max;i++){r.value=i;r.oninput();L.push($('sLen').dataset.v)}window.__l=L.join()};window.__l`) == '2,5,10,15,20,25,30,45,60,120', 'lengths: 2 min to 2 hours');
     await E(`$('sMode').querySelector('[data-v=night]').click()`);
     for (const [m, row] of [['classic', 'lastRow'], ['hunt', 'lenRow'], ['reach', 'flareRow'], ['obj', 'goalRow'], ['night', 'lenRow']]) { await E(`$('sMode').querySelector('[data-v=${m}]').click()`); ok(await E(`['lenRow','lastRow','goalRow','flareRow'].filter(i=>!$(i).hidden).join()`) == row, m + ': shows ' + (row || 'no choice of its own')) }
     ok(await E(`SET.mode=='night'&&$('tLate').disabled`), 'night chosen: late join off and explained: ' + await E(`$('lateWhy').textContent`));
-    await E(`$('sMode').querySelector('[data-v=hunt]').click();$('sLen').querySelector('[data-v="45"]').click();$('sWake').querySelector('[data-v="60"]').click()`);
+    await E(`$('sMode').querySelector('[data-v=hunt]').click();{const r=$('sLen').querySelector('input');r.value=LENS.indexOf(45);r.oninput()};$('sWake').querySelector('[data-v="60"]').click()`);
     ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60&&lobCfg().mode=='hunt'&&lobCfg().wake==60`), 'hunt, 45 min, wakes after 1 min: in the lobby the others see');
     ok(await E(`castNight().setup.len==2700&&castNight().setup.wake==60&&castNight().setup.mode=='hunt'`), 'and in the night that starts');
     await E(`store.set('presets',[]);presetSave('Long hunt')`);

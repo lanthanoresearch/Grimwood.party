@@ -29,7 +29,7 @@ const DATA = process.env.DATA_DIR || join(HERE, 'data');
 const PORT = +process.env.PORT || 8080;
 const HOST = process.env.BIND || '127.0.0.1';
 const MAX_MSG = 1 << 20;            // a full match state for someone rejoining can be a few hundred KB
-const ROOM_MAX = 16;                // sockets per room
+const ROOM_MAX = 20;                // sockets per room
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 /* ---------------- static files ---------------- */
@@ -115,7 +115,7 @@ const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length
 // meta (from the host's 'lob' messages, sent in the lobby and every few seconds during a night) is what the
 // open-games list and a peek show.
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const GAME_MAX = 12;                         // people in one game (of whom up to 3 are monsters)
+const GAME_MAX = 15;                         // people in one game: up to 12 humans and 3 monsters
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
 const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
                                              // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
@@ -490,7 +490,7 @@ wss.on('connection', (ws, req) => {
       r.meta = {open: !!c.open && DOORS.open(r), boot: c.boot === false ? 0 : 1, autob: c.autob ? 1 : 0, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, sea: +c.sea === 1 ? 1 : undefined /* winter */, ph, late: c.late === false ? 0 : 1, pub: c.pub && DOORS.isPub(r) ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined, flares: +c.flares || undefined, pn: c.pub && +c.pn >= 0 ? Math.floor(+c.pn) : undefined, left: Math.max(0, Math.min(3600, +c.left || 0)), shut: c.shut ? 1 : undefined, mo: c.pub && +c.mo >= 0 ? Math.min(3, Math.floor(+c.mo)) : undefined, po: c.pub && +c.po >= 0 ? Math.min(GAME_MAX, Math.floor(+c.po)) : undefined /* the public game: monsters and people an AI plays, free to be taken over */, at: Date.now(),   // (what is played, and that mode's own choice)
-        ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
+        ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 20)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
       // '-' in front: who that person was before they left the game for good (they have nobody to come back to)
       r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;

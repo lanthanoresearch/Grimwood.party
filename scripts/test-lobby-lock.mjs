@@ -19,7 +19,7 @@ ok(tabs.p.join() == 'name,body,points,face' && tabs.l.length == 8 && tabs.n == 1
 await E(`{$('loBtn').click();$('loEdit-l1').click();const i=$('loName');i.value='Winter';i.dispatchEvent(new Event('input'));$('loSet-l1').click();$('loClose').click();}0`);
 ok((await E(`$('loBtnN').textContent`)) == 'Winter', 'setting a new loadout name updates the button that says which loadout this is');
 await E(`menuScene();hostGame(0);LB.stage=1;LB.locked=0;lobbyUI();0`);
-const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), dis:['sMap','sMode','sMax','sWho','tFill'].every(i=>[...$(i).querySelectorAll('button:not([hidden])')].every(b=>!b.disabled)), stage:!$('bStage').hidden, set:!$('bLobbySet').hidden}`);
+const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), dis:['sMap','sMode','sMax','sWho','tFill'].every(i=>[...$(i).querySelectorAll('button:not([hidden]),input')].every(b=>!b.disabled)), stage:!$('bStage').hidden, set:!$('bLobbySet').hidden}`);
 ok(!pre.inlobby && pre.dis && pre.stage && !pre.set, 'before the lobby is opened the host can still set everything up', pre);
 const preEarly = await J(`return {code:LB.code,room:Net.room,loadHidden:$('loadRow').hidden}`);
 ok(!!preEarly.code && preEarly.room==preEarly.code && preEarly.loadHidden, 'the game gets its code as soon as the settings open, so it can be joined, while loadout choice waits for the lobby', preEarly);

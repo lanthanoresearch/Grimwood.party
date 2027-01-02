@@ -151,7 +151,7 @@ function lobMind(h, w, dt) {
 }
 /* once a frame: a full lobby and the start of the night are cheered, once; and who chose nothing changes now and then */
 function lobParty(dt) {
-  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.ppl) || GAME_MAX, 1, GAME_MAX));
+  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.ppl) || SEAT_MAX, 1, SEAT_MAX));
   const all = !LOB_SC.gone.length && R.every(p => { const h = lobScenePlayerEnt(p); return h && h._w && !h._w.come });
   if (full && all && !LOB_SC.full) { LOB_SC.full = 1; if (LOB_SC.ready) LOB_SC.cheer = T0 + 3.6 } else if (!full) LOB_SC.full = 0;
   if (LB.cd && !LOB_SC.cd) { LOB_SC.cd = 1; LOB_SC.cheer = T0 + 3.2 } else if (!LB.cd) LOB_SC.cd = 0;
@@ -218,7 +218,7 @@ function lobNames(dt) {
   LOBN.at = L; const heads = L.map(q => [q.x - q.u * .13, q.y - q.u * .14, q.x + q.u * .13, q.y + q.u * .16, q]), put = [], hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   /* the fire is no place for a name; a small picture has only those of the nearest */
   const f0 = lobPx(add(lobAt(0, 0), [0, .1, 0])), f1 = lobPx(add(lobAt(0, 0), [0, 1.5, 0])); if (f0 && f1) { const w = (f0[1] - f1[1]) * .42; heads.push([f0[0] - w, f1[1], f0[0] + w, f0[1] + w * .4, null]) }
-  let left = clamp(Math.round(st.width / 62), 4, GAME_MAX);
+  let left = clamp(Math.round(st.width / 62), 4, SEAT_MAX);
   for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, ya = q.y - q.u * .19 - o.up - o.h, yb = q.fy + q.u * .05 + 2, sh = min(q.u * .3, o.w * .45), tryAt = [[ya, 0], [ya, -sh], [ya, sh], [yb, 0]]; let y = null, k = 0;
     o.dn = o.pos > 2 ? (o.dn || 0) + dt : 0;   /* (under the feet only while there is no room over the head) */
     if (left > 0 || q.pr > 5) for (const i of o.pos < 3 ? [o.pos, 0, 1, 2, 3] : o.dn > .9 ? [0, 1, 2, 3] : [3, 0, 1, 2]) { const [Y, dx] = tryAt[i], x = clamp(q.x + dx, st.left + w, st.left + st.width - w), r = [x - w, Y - 1, x + w, Y + o.h + 1]; if (abs(x - q.x) > w || r[1] < st.top - 4 || r[3] > st.top + st.height + 2 || heads.some(b => b[4] !== q && hit(r, b)) || put.some(b => hit(r, b))) continue; y = Y; k = i; left--; put.push(r); q.nx = x; break }

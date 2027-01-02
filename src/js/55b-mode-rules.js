@@ -43,6 +43,13 @@ const wakeHold = s => {
    least one. Everything asks here. */
 const monNum = v => { v = Math.round(+(v ?? 1)); return v >= 0 ? min(v, MON_MAX) : 1 };
 const setMon = s => max(modeOf(s).one ? 1 : 0, monNum(s && s.mon));
+/* ---------- how many humans: 0 to 12, and the monsters come on top (owner messages 498, 499) ----------
+   hn: what was asked for. A setup from before has only 'max', everybody together, monsters included: then the humans are the rest of it (the public game
+   too). Three words, the same everywhere: humans and monsters are the two sides; players are the real people who can be in it */
+const setHn = c => c && c.hn != null && isFinite(+c.hn) ? clamp(round(+c.hn), 0, GAME_MAX) : clamp((+(c && c.max) || 8) - setMon(c), 1, GAME_MAX);
+const humTxt = n => (n || 'no') + (n == 1 ? ' human' : ' humans'), playTxt = (n, of) => of ? n + ' of ' + max(of, n) + (max(of, n) == 1 ? ' player' : ' players') : n + (n == 1 ? ' player' : ' players');
+/* tonight there are only monsters */
+const noHum = () => !!(G.setup && G.setup.hn === 0 && G.setup.ents && !G.setup.ents.some(d => !d.mon));
 /* 'no monster', 'two tough monsters' (w: a word for them) */
 const monTxt = (n, w) => (['no', 'one', 'two', 'three'][n] || n) + (w ? ' ' + w : '') + (n > 1 ? ' monsters' : ' monster');
 /* tonight nothing is out there: a night set up without a monster (one that lost its monster is not one) */

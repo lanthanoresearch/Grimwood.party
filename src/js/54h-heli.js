@@ -18,7 +18,9 @@
    Nothing here draws or sounds: 54i-heli-look, 54j-heli-ride (being picked up), 63d-audio-heli. */
 const HC = {
   seats: 4, near: 9,             // people it takes at once, how near the rope they must stand (metres)
-  side: 40, anyN: 6, again: 90, extra: 1, apart: 110, guard: 38, eye: 90, spot: 6.5,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
+  side: 40, anyN: 6, again: 75, extra: 1, apart: 110, guard: 38, eye: 90, far_: 90, spot: 9.5, hold: 2.5, stops: 1, gap_: 30, lights: 200,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
+  /* (owner message 500: it gets people out before they are at the flares) far_ how far off it sees a light somebody carries, spot how wide its own light is, hold how long its light stays where
+     it lost them behind a crown, stops how often between two visits to the flares it goes down for somebody in the woods, gap_ how far from them the rope may come down where there is no room over them, lights: a light from so far off draws it */
   far: 1250,                     // how far beyond the edge of the world it goes before it is gone
   fast: 38, slow: 27,            // metres a second: across the map, coming in
   away: 80,                      // with people aboard, and coming back for the others: as fast as it can (owner message 405: back after about a minute)
@@ -212,12 +214,19 @@ function heliWho(i) { const s = heliPlace(i); return s ? hunters().filter(e => h
 const heliBusy = () => !!(G.md && G.md.hl && G.md.hl.up && G.md.hl.up.length);
 /* the flares nearest to somebody: [which, how far] */
 const heliFlares = p => { let b = [-1, 1e9]; heliStage().T.forEach((x, i) => { const d = hypot(x.p[0] - p[0], x.p[2] - p[2]); if (d < b[1]) b = [i, d] }); return b };
+/* somebody with a light of their own */
+const heliLit = e => !!(e.lt && e.lt.lit || e.fh && e.fh.lit);
+/* where the rope can come down for somebody at p: over them, or else the nearest gap; null: nowhere near */
+function heliRoom(p, R = HC.gap_) {
+  for (let i = 0; i < 70; i++) { const d = i ? 2.5 + (R - 2.5) * sqrt(i / 70) : 0, x = r1(p[0] + cos(i * 2.4) * d), z = r1(p[2] + sin(i * 2.4) * d); if (!spotOK(x, z) || rimDist(x, z) > -25 || abs(terrainH(x, z) - p[1]) > 9) continue; const q = heliSite(heliBeside([x, z])); if (q.y - q.f[1] < 48) return [x, z] }
+  return null;
+}
 /* does whoever flies it see e from H (heliAt)? Near enough, not under a roof or in the water, some light on them, and no crown of a
    living tree in between. Right at the flares only a roof hides anybody: that is where it looks, and it is bright there */
 function heliSees(H, h, e) {
-  const d = hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]); if (d > HC.eye || !heliCan(e) || wxUnder(e.pos)) return false;
-  const [, fd] = heliFlares(e.pos), lit = l => l && l.lit; if (fd < 9) return true;
-  const L = heliAim(H, h, G.t); if (!(fd < 14 || lit(e.lt) || lit(e.fh) || hypot(L[0] - e.pos[0], L[2] - e.pos[2]) < HC.spot)) return false;
+  const d = hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]); if (d > (heliLit(e) ? HC.far_ : HC.eye) || !heliCan(e) || wxUnder(e.pos)) return false;
+  const [, fd] = heliFlares(e.pos); if (fd < 9) return true;
+  const L = heliAim(H, h, G.t); if (!(fd < 14 || heliLit(e) || hypot(L[0] - e.pos[0], L[2] - e.pos[2]) < HC.spot)) return false;
   const y = e.pos[1] + 1.4, u = [(H.p[0] - e.pos[0]) / max(1, H.p[1] - y), (H.p[2] - e.pos[2]) / max(1, H.p[1] - y)]; let free = 1;
   solids(e.pos[0], e.pos[2], 34, c => { if (free) for (const t of c.trees) { if (TREES[t.sp].dead) continue;
     for (const k of [.5, .7, .88]) { const h_ = t.y + t.H * k - y; if (h_ > 0 && hypot(e.pos[0] + u[0] * h_ - t.x, e.pos[2] + u[1] * h_ - t.z) < t.H * .085 * (1.5 - k)) { free = 0; return } } } });
@@ -265,21 +274,21 @@ function heliWatch(h, S) {
       const on = D.includes(e) && heliSees(H, h, e); e.hsn = on ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos); if (e.hsn > 3 && d < 24 && d < best) { best = d; to = i } }
   } else {
   /* (with people aboard and room for more: it stops for somebody it sees as it goes, but not for ever) */
-  const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)); let tr = null;
+  const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)) && !(h.k == 'fly' && h.i0 == 9 && G.t - h.t < 6)/* (first up out of the gap it was in) */; let tr = null;
   if (may) for (const e of hunters()) {
     /* a glance is not enough: a second or so of it */
-    const see = heliSees(H, h, e); e.hsn = see ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
+    const sees = heliSees(H, h, e); if (sees) e.hst = G.t; const see = sees || e.id === h.tr && heliCan(e) && !wxUnder(e.pos) && G.t - (e.hst || -9) < HC.hold && G.t >= (e.hst || 0)/* (a crown goes by between them: its light stays there) */; e.hsn = see ? (e.hsn || 0) + (sees ? 1 : 0) : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
     /* anywhere else (owner message 410): a light down there, or somebody in its own, and it keeps its light on them; whom it still has in it after a moment and a half it goes down to */
-    if (off && ((h.fs || 0) >= (h.cp ? 3 : 1) || G.t < ((h.sk ||= {})[e.id] || 0) || rimDist(e.pos[0], e.pos[2]) > -25)) continue; if (off && see && (!tr || e.id === h.tr)) tr = e;
+    if (off && ((h.fs || 0) >= (h.cp ? HC.stops + 2 : HC.stops) || G.t < ((h.sk ||= {})[e.id] || 0) || rimDist(e.pos[0], e.pos[2]) > -25)) continue; if (off && see && (!tr || e.id === h.tr)) tr = e;
     if (e.hsn < (off ? HC.anyN : 5) || d >= best || off && e.id !== h.tr) continue;
-    let at = i; if (dist2(e.pos, s.f) > HC.near + 2) { const p = [r1(e.pos[0]), r1(e.pos[2])], q = heliSite(heliBeside(p)); if (spotOK(p[0], p[1]) && q.y - q.f[1] < 48) at = p; else if (off) { h.sk[e.id] = G.t + 8; continue } }
+    let at = i; if (dist2(e.pos, s.f) > HC.near + 2) { const p = heliRoom(e.pos, off ? HC.gap_ : 1); if (p) at = p; else if (off) { h.sk[e.id] = G.t + 8; continue } }
     best = d; to = at;
   }
   if (may && (h.tr ?? null) !== (tr && tr.id)) { h.tr = tr && tr.id; ch = 1 }
   }
   if (h.k == 'hover' && h.rs) for (const e of heliWho(h.i)) { e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hangs there with all its noise: what hunts them knows where they stand
   if (ch) modeSend({e: 'heli'});
-  if (to == null) return null; h.sn = 1; if (h.ab.length) h.xs = (h.xs || 0) + 1; if (Array.isArray(to)) { h.at = to; if (heliFlares([to[0], 0, to[1]])[1] > HC.side) h.fs = (h.fs || 0) + 1; to = 9 }
+  if (to == null) return null; h.sn = 1; if (h.ab.length) h.xs = (h.xs || 0) + 1; if (Array.isArray(to)) { heliWas = [h, G.t, heliY(h, G.t)]; h.at = to; if (heliFlares([to[0], 0, to[1]])[1] > HC.side) h.fs = (h.fs || 0) + 1; to = 9 }
   if (h.k == 'hover' && h.i == to) { heliSet(h, {t: h.t, rs: G.t, sn: 0}); return null }
   return to;
 }
@@ -288,12 +297,14 @@ function heliNext(h, S, soon) { const q = h.q.filter(q => G.t - q[2] < 5 && !(so
 const heliFar = a => [cos(a) * (WR + HC.far), sin(a) * (WR + HC.far)];
 /* the record changes: everybody is told */
 function heliSet(h, o) { Object.assign(h, {t: G.t}, o); modeSend({e: 'heli'}) }
+/* how high it was just before it was told of a new place beside the flares: from there it goes down to it, without a jolt */
+let heliWas = null;
 /* a leg from where it is now to b (at speed vb), as fast as sp */
 function heliGo(h, b, vb, sp, o) {
   /* (from where the last leg ended, if it ended within this very step: no hitch between two legs) */
   const e = h.t + h.T, t = h.k != 'hover' && h.k != 'off' && G.t >= e && G.t - e < .5 ? e : G.t, off = h.k == 'off', [x, z, vx, vz] = off ? [...h.a, 0, 0] : heliXZ(h, t), d = hypot(b[0] - x, b[1] - z), v = hypot(vx, vz), slow = (hypot(...vb) < 3 ? 1 : 0) + (v < 3 && !off ? 1 : 0);
   /* (off the map it is already at speed) */
-  const u = norm([b[0] - x, 0, b[1] - z]), va = off ? [u[0] * sp, u[2] * sp] : [vx, vz], H = off ? null : heliAt(t, h), y0 = off ? null : heliY(h, t), back = off || v < 3 ? 0 : (1 - (vx * u[0] + vz * u[2]) / v) * v / 6 /* (a wide turn when it lies behind it) */, at = o.i != 9 && h.i != 9 && h.i0 != 9 ? null : h.at;
+  const u = norm([b[0] - x, 0, b[1] - z]), va = off ? [u[0] * sp, u[2] * sp] : [vx, vz], H = off ? null : heliAt(t, h), y0 = off ? null : heliWas && heliWas[0] === h && heliWas[1] === G.t ? heliWas[2] : heliY(h, t), back = off || v < 3 ? 0 : (1 - (vx * u[0] + vz * u[2]) / v) * v / 6 /* (a wide turn when it lies behind it) */, at = o.i != 9 && h.i != 9 && h.i0 != 9 ? null : h.at;
   const n = {k: 'fly', t, a: [x, z], va, b, vb, T: max(5, d / sp + slow * 3.2 + back), i0: h.i, ya: H ? H.yaw : atan2(u[0], u[2]), yb: atan2(vb[0], vb[1]), go: 0, rs: 0, r: 0, dy: 0, at, ...o};
   if (y0 != null) n.dy = y0 - heliY({...h, ...n}, t); heliSet(h, n);
 }
@@ -305,13 +316,18 @@ function heliCome(h, i, quiet) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), d = hypot(s.f[0] - from[0], s.f[2] - from[1]), yb = d > 4 ? atan2(s.f[0] - from[0], s.f[2] - from[1]) : h.yb || 0, o = {i, go: 1, yb, sn: quiet ? 0 : 1};
   heliGo(h, heliOver({...h, ...o}), [0, 0], d < 110 ? h.dp ? 15 : 11 : HC.slow, o);
 }
+/* a leg from a that goes by about 20 m beside somebody and well on past them (never a short one: it does not turn on the spot) */
+function heliOverfly(a, p) { const u = norm([p[0] - a[0], 0, p[2] - a[1]]), d = hypot(p[0] - a[0], p[2] - a[1]), l = max(360, d + 90), s = (random() < .5 ? -1 : 1) * 20 * l / max(60, d); return [a[0] + u[0] * l + u[2] * s, a[1] + u[2] * l - u[0] * s] }
 /* off over the forest, looking about, by a place well away from here and well inside the world, ahead of it rather than behind; it leaves
    that place toward the flares that are next */
 function heliRoam(h) {
   const [x, z, vx, vz] = heliXZ(h, G.t), v = hypot(vx, vz) || 1, n = heliPlace(heliNext(h, heliStage(), 1)).f; let b = null, bs = -1e9;
-  for (let k = 0; k < 16; k++) {
-    const a = random() * TAU, r = lerp(.15, .8, random()) * WR, q = [cos(a) * r, sin(a) * r], d = hypot(q[0] - x, q[1] - z), far = hypot(n[0] - q[0], n[2] - q[1]);
-    const s = -max(0, 330 - d) - max(0, d - 640) - max(0, 200 - far) - max(0, far - 800) * .5 + (v > 3 ? 160 * min(.3, ((q[0] - x) * vx + (q[1] - z) * vz) / (d * v)) : 0) + random() * 60; if (s > bs) { bs = s; b = q }
+  /* (a light somebody carries under the open sky is seen from far off: now and then it goes that way rather than another. And one leg in six it has a feeling where somebody
+     without one could be, and searches there with its own light) */
+  const W = hunters().filter(e => heliCan(e) && !(G.t < ((h.sk || {})[e.id] || 0)) && !wxUnder(e.pos)), c = random(), L = c < .1 ? W.filter(e => heliLit(e) && hypot(e.pos[0] - x, e.pos[2] - z) < HC.lights) : c > .84 && W.length ? [W[floor(random() * W.length) % W.length]] : [];
+  for (let k = 0; k < 16 + L.length * 2; k++) {
+    const e = k > 15 && L[(k - 16) >> 1], a = random() * TAU, r = lerp(.15, .8, random()) * WR, q = e ? heliOverfly([x, z], e.pos) : [cos(a) * r, sin(a) * r], d = hypot(q[0] - x, q[1] - z), far = hypot(n[0] - q[0], n[2] - q[1]);
+    const s = -max(0, 330 - d) - max(0, d - 640) - max(0, 200 - far) - max(0, far - 800) * .5 + (v > 3 ? 160 * min(.3, ((q[0] - x) * vx + (q[1] - z) * vz) / (d * v)) : 0) + random() * 60 + (e && hypot(q[0], q[1]) < WR * .84 ? 260 : 0); if (s > bs) { bs = s; b = q }
   }
   /* (the flares lie behind it as a rule: it comes round in a wide turn and never stops to turn on the spot) */
   const u = norm([n[0] - b[0], 0, n[2] - b[1]]), l = norm([b[0] - x, 0, b[1] - z]), k = u[0] * l[0] + u[2] * l[2], w = k > .2 ? u : norm(add(mul(norm(sub(u, mul(l, k - .001))), 1), mul(l, .25)));
@@ -350,7 +366,7 @@ function heliHover(h, S) {
     if (e.state != 'ok') setState(e, 'ok'); h.up.push([e.id, r2(G.t), r2(e.pos[0]), r2(e.pos[2])]); modeSend({e: 'heli'}); return }
   /* it waits while it sees more of them coming (not for ever), and a moment in any case */
   const got = h.ab.length > 0, come = room > 0 ? heliComing(h, s, got ? 26 : 65) : 0; if (h.up.length) return;
-  if (come && G.t - h.rs < 75 && !(got && G.t - h.last > 9)) { h.cm = G.t; return } if (G.t - max(h.last || 0, h.cm || 0) > (room > 0 ? got ? 2.5 : 4.5 : .8)) { h.ls = [f[0], f[2]]; for (const e of hunters()) if (dist2(e.pos, f) < 45) (h.sk ||= {})[e.id] = G.t + HC.again; heliSet(h, {t: h.t, r: G.t, tr: null}) }
+  if (come && G.t - h.rs < 75 && !(got && G.t - h.last > 9)) { h.cm = G.t; return } if (G.t - max(h.last || 0, h.cm || 0) > (room > 0 ? got ? 2.5 : h.i == 9 ? 9 : 4.5 : .8)) { h.ls = [f[0], f[2]]; for (const e of hunters()) if (dist2(e.pos, f) < 45) (h.sk ||= {})[e.id] = G.t + HC.again; heliSet(h, {t: h.t, r: G.t, tr: null}) }
 }
 /* over the wire (55 modeWire) and back */
 const heliWire = h => h ? JSON.parse(JSON.stringify(h, (k, v) => k == 'lk' || k == 'nr' || k == 'sk' ? undefined : typeof v == 'number' ? round(v * 1e3) / 1e3 : v)) : null;

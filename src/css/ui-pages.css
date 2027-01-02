@@ -75,11 +75,7 @@ body:has(#fr:not([hidden]),#ach:not([hidden]),#news:not([hidden]),#more:not([hid
 #hl .rw{min-height:60px;padding:10px 16px;border-radius:10px;border-left-width:3px;border-top:0}
 
 /* ---------- sliders: one track, filled up to the knob ---------- */
-.srs input[type=range],.esz input[type=range]{-webkit-appearance:none;appearance:none;display:block;flex:1;width:100%;height:max(44px,var(--hit));margin:0;background:none;cursor:pointer;--tr:linear-gradient(90deg,var(--em) calc(13px + (100% - 26px)*var(--v,0)),rgba(236,229,214,.24) 0)}
-:is(.srs,.esz) input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--tr)}
-:is(.srs,.esz) input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--tr)}
-:is(.srs,.esz) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--ink);border:3px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
-:is(.srs,.esz) input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--em)}
+.srs input[type=range],.esz input[type=range]{-webkit-appearance:none;appearance:none;display:block;flex:1;width:100%;height:max(44px,var(--hit));margin:0;background:none;cursor:pointer}
 :is(.srs,.esz) input[type=range]:disabled{opacity:.4;cursor:default}
 
 /* ---------- buttons: one family, three weights ----------

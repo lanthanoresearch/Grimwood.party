@@ -189,6 +189,7 @@ function modeIntro() {
 /* what this game is about for whoever you are, in one line: said at the start, and always there in the pause screen */
 function goalOf(me) {
   const id = modeId();
+  if (me.mon && noHum()) return 'No humans tonight. The woods are yours.';
   if (me.mon) return id == 'hunt' ? 'Survive' + (G.inf ? '' : ' until dawn') + '. The hunters are after you, and every so often you howl: they hear where you are. Keep moving.' : pcS() ? pcGoal(1) : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : id == 'roam' ? 'Hunt them. They keep coming.' : 'Kill them all before ' + (id == 'night' ? 'morning' : G.inf ? 'they kill you' : 'dawn') + '.';
   if (id == 'classic' && pubEndT()) return noMon() ? 'Stay alive until the time is up.' : 'Stay alive until the time is up, or kill it together. Die and you come back.';
   return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning.' + (coldOn() ? ' Stay near fire.' : ''), hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Find red flares and wait there until the helicopter sees you.', obj: pcS() ? pcGoal() : !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
@@ -198,7 +199,7 @@ const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out t
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
-  if (S.k == 'jobs' && (me.mon || !start)) return;   // (55f: its own words)
+  if (noHum() || S.k == 'jobs' && (me.mon || !start)) return;   // (55f: its own words)
   if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
   if (!alive(me)) return;
   let t = start ? S.say : '';
@@ -658,6 +659,8 @@ function modeResult(out) {
 /* the host decides whether the night is over (40-sim, after every step); false: the usual rules */
 function modeEnd() {
   const id = modeId(), H = hunters(), M = monsters(), dead = M.length && !M.some(alive), bad = M.length ? 'monster' : 'lost' /* a night without a monster is won by none */, live = H.filter(inIt), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len || pubUp(), over = pubDone(H);   // (over: the public game, everyone really there is done)
+  /* only monsters tonight: nobody to win against. Until the time is up, or they have killed each other */
+  if (noHum()) { if (dead && !monReturnOn() || up) endGame('quiet'); return true }
   /* Last man standing: no more than so many are left (55b lastN), and they have won */
   if (id == 'classic') { const n = G.inf && !pubEndT() ? lastN(H) : 0;/* (the public game: the clock ends it, and everybody plays till then) */ if (live.length && !dead && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } if (M.length) { if (!pubEndT()) return false; if (dead) endGame('people'); return true/* (everybody dead at once: they come back) */ } if (!live.length) endGame('lost'); else if (up) endGame('dawn'); return true }
   if (id == 'roam') return true;

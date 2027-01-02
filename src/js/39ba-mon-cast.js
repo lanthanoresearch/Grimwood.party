@@ -15,7 +15,7 @@ const mcW = (c, solo) => (solo ? c.soloWho : c.who || 'rand') + '|' + (c.who == 
 function mcPlan(c, solo) {
   const n = setMon(c), who = solo ? c.soloWho : c.who || 'rand', mk = mkOf(c), C = c.cast && Array.isArray(c.cast.L) ? c.cast : null, pk = who == 'pick' ? c.pick || c.pickIds || [] : [];
   const W = C && (C.w == null || C.w == mcW(c, solo)) ? C.L : null, K = C && (C.k == null || C.k == c.mk) ? C.L : null;
-  return Array.from({length: n}, (_, i) => {
+  const P = Array.from({length: n}, (_, i) => {
     const w = W && W[i], k = K && K[i], x = C && mxClean((C.L[c.each === false ? 0 : i] || {}).x), s = {...(x ? {x} : {}), k: k && mcKind(k.k) >= 0 ? k.k : k ? 'r' : mk == 'o' ? (MTYPES[i] || {k: 'r'}).k : mk};
     if (w && ['r', 'a', 'm'].includes(w.w)) return {...s, w: w.w};
     if (w && w.w == 'p' && (w.p || w.id)) return {...s, w: 'p', ...(w.p ? {p: String(w.p)} : {id: String(w.id)}), n: String(w.n || '')};
@@ -23,6 +23,9 @@ function mcPlan(c, solo) {
     if (who == 'me' && !i) return {...s, w: 'm'};
     return !W && pk[i] ? {...s, w: 'p', p: String(pk[i]), id: String(pk[i])} : {...s, w: 'a'};
   });
+  /* no humans: whoever hosts plays a monster, whatever was chosen; somebody real always plays (owner message 498) */
+  if (n && setHn(c) == 0 && !P.some(s => s.w == 'm')) { const i = max(0, P.findIndex(s => s.w != 'p')), {p, id, n: _, ...s} = P[i]; P[i] = {...s, w: 'm'} }
+  return P;
 }
 /* the older settings that say the same as a plan, or the nearest there is. me: the host's account */
 function mcOld(L, me, solo) {
@@ -61,8 +64,11 @@ function mcDraw(L, P, o) {
     return {k: s.k, x: s.x, w: s.w == 'a' ? 'a' : 'r', p: null};
   });
   const may = P.filter(p => !used.has(p) && (o.solo || mcMay(p, o.bar))), Q = [...sh(may.filter(p => p.role == 'm')), ...sh(may.filter(p => p.role != 'm'))];
+  /* more people than there are humans tonight (o.hn): then they have to be monsters, whatever they asked for (owner message 498) */
+  const over = () => o.hn != null && P.length - used.size > o.hn;
+  for (const s of S) if (s.w == 'r' && !Q.length && over()) Q.push(...sh(P.filter(p => !used.has(p) && !(o.bar || []).includes(key(p)))), ...sh(P.filter(p => !used.has(p) && (o.bar || []).includes(key(p)))));
   for (const s of S) if (s.w == 'r' && Q.length) {
-    if ((o.solo || Q[0].role != 'm') && P.length - used.size < 2 && (P.length > 1 || r() < .5)) break;
+    if (!over() && (o.solo || Q[0].role != 'm') && P.length - used.size < 2 && (P.length > 1 || r() < .5)) break;
     s.p = Q.shift(); used.add(s.p);
   }
   let ai = S.filter(s => !s.p).length; const room = max(0, o.cap - P.length), n = S.length;

@@ -156,7 +156,7 @@ for (const [m, row] of [['classic', 'lastRow'], ['night', 'lenRow'], ['hunt', 'l
 /* a thing to find, off and on; the picture of tonight follows */
 ok(await E(`openAdv();const b=$('opts').querySelector('[data-k=revolver]');b.click();const a=b.getAttribute('aria-pressed')=='false'&&SET.opt.items.revolver===false;b.click();closeAdv();a&&b.getAttribute('aria-pressed')=='true'`), 'a thing to find is switched off and on again');
 await p.setViewportSize({width: 1280, height: 720});
-ok(await E(`$('sMap').querySelector('[data-v="4"]').click();$('sMode').querySelector('[data-v=obj]').click();$('sGoals').querySelector('[data-v="6"]').click();$('tonite').textContent`).then(t => /Objectives.*6 objectives.*Farmland/.test(t)), 'the picture of tonight says what is set up');
+ok(await E(`$('sMap').querySelector('[data-v="4"]').click();$('sMode').querySelector('[data-v=obj]').click();{const r=$('sGoals').querySelector('input');r.value=5;r.oninput()};$('tonite').textContent`).then(t => /Objectives.*6 objectives.*Farmland/.test(t)), 'the picture of tonight says what is set up');
 /* arrow keys and a controller go along a row and down to the next; Enter chooses */
 await E(`$('sMode').querySelector('[data-v=classic]').focus();0`);
 await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');

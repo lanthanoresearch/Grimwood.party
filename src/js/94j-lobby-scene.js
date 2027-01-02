@@ -30,7 +30,7 @@ function lobSceneActive() {
 }
 /* everybody here in the order of the lobby (the same on every page, so neighbours are neighbours for everyone), you first */
 function lobRoster() {
-  const P = Array.isArray(LB.players) ? LB.players.slice(0, GAME_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
+  const P = Array.isArray(LB.players) ? LB.players.slice(0, SEAT_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
   const say = p => p.id == me ? (typeof myName == 'function' ? myName() : p.name) : (p.name || '');
   const L = P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), st: lobStClean(p.st), po: p.id == me ? lobPo() : lobPoOf(p), li: P.indexOf(p)}));
   const i = L.findIndex(p => p.me); return i > 0 ? [...L.slice(i), ...L.slice(0, i)] : L;

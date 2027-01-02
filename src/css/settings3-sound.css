@@ -1,5 +1,5 @@
 /* the volumes (80c-sound-mix.js): the slider of ui-pages.css with a mark at 100 % */
-.vol .volw::before{content:"";position:absolute;left:calc(13px + (100% - 26px)*var(--n));top:50%;width:2px;height:20px;margin:-10px 0 0 -1px;border-radius:1px;background:rgba(236,229,214,.6);pointer-events:none}
+.vol .volw::before{content:"";position:absolute;left:calc(13px + (100% - 26px)*var(--n));top:50%;width:3px;height:32px;margin:-16px 0 0 -1.5px;border-radius:1px;background:rgba(236,229,214,.55);pointer-events:none}
 .vol input[type=range]{position:relative}
 .srs.vol b.n{color:var(--dim)}
 /* the same in the chat's voice tab: one for everybody, one for each person (no number there: the mark says enough) */

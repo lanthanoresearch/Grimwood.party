@@ -140,7 +140,7 @@ function levelTag(st, role, mode) {
    of the people (its share, with two of them). Leaving early is never a win */
 function nightWin(R, id) {
   const p = R.P.find(p => p.id == id), m = R.M.find(m => m.id == id), mo = R.md && R.md.m;
-  if (!R.M.length || R.w == 'away' || mo == 'roam' || !p && !m) return -1;
+  if (!R.M.length || !R.P.length || R.w == 'away' || mo == 'roam' || !p && !m) return -1;
   if (m) return !m.ok || m.lv ? 0 : ['monster', 'time', 'lost'].includes(R.w) || (m.k || 0) * 2 * R.M.length >= R.P.length && R.P.length ? 1 : 0;
   if (p.how == 'left' || ['monster', 'time', 'lost'].includes(R.w)) return 0;
   if (R.w == 'set') return 1;   // (all the pieces: everybody's, also of who died for it, 55f)
