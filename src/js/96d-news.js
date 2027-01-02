@@ -13,7 +13,7 @@ const NEWS = [
     'Guns, ammunition and gear belong to the buildings, a fair share in each. No more piles of guns in one spot, and no favourite places.',
     'The legendary finds can be anywhere on the map now. Each one that is out there is circled roughly on the paper map, the goggles too.',
     'The flying monster spreads its wings all the way from the first beat, and keeps them spread when it hovers or flies slowly.',
-    'Every action has a key and a controller button from the start. On a controller, hold the right stick down to lie flat, and hold the light button to lower your torch. Anything you changed yourself stays as it was.',
+    'Every action has a key and a controller button from the start. On a controller, press the right stick in and hold it to lie flat, and hold the light button to lower your torch. Anything you changed yourself stays as it was.',
     'More rifle ammunition is lying around, and it is closer.',
     '"Invite all my friends" is a button now: one press, and everybody who is not here yet gets an invite.',
     'The game you set up stays just as you left it on each of your devices, also after you were in the public game or somebody else\'s.',
