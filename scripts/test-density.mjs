@@ -77,7 +77,7 @@ ok(!shut.length, `${doors} doors tried: all can be walked in at${shut.length ? '
 { const o = JSON.stringify(N(4, {map: 3})), a = (E(`__land('TWICE',${o},1)`), J('__sum()').join(' ')); E(`__land('OTHER',${JSON.stringify(N(2, {map: 1}))},1);for(let i=0;i<4;i++)chunk(i,2)`); E(`__land('TWICE',${o},1)`); const b = J('__sum()').join(' '); ok(a == b, `the same seed and amounts: the same woods (${a})`);
   ok(E(`new Set(REGL.map(r=>r.i+','+r.j)).size==REGL.length&&REGL.every(r=>reg(r.i,r.j)===r)&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'every place and every thing has a number of its own');
   const r = J(`(()=>{const P0=LB.players,o=SET.opt,s0=LB.solo;LB.solo=false;const c=P=>{LB.players=[{id:Net.id,pid:'me',name:'Me',ap:{},role:'h',dn:DENS_V},...P];return castNight().setup.opt.dens||0},p=(id,dn)=>({id,pid:id,name:id,ap:{},role:'h',dn});const r=[c([]),c([p('a',DENS_V)]),c([p('a',DENS_V),p('b')])];LB.players=P0;LB.solo=s0;return r})()`);
-  ok(r.join() == '4,4,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
+  ok(r.join() == '5,5,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
 
 /* ---- another browser works out sin, cos and the like with another last digit now and then: still the same woods ---- */
 { const cm = `JSON.stringify([REGL.map(r=>[r.t,r.x,r.z,r.lamp||0,r.smk||0]),PROPS.map(p=>[p.k,p.x,p.z]),ITEMS.map(i=>[i.id,i.k,i.p[0],i.p[2]])])`, W = [['LIBM1', 1, 4], ['LIBM2', 3, 2], ['LIBM3', 0, 3]];
