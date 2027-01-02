@@ -12,7 +12,7 @@ const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every w
 const {chromium} = require('playwright');
 let fails = 0;
 const ONLY = (process.argv[2] || '').split(',').filter(Boolean), want = k => !ONLY.length || ONLY.includes(k);   // e.g. node scripts/test-modes.mjs reach,obj
-const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
+const ok = (c, what, x) => { console.log((c ? 'ok   ' : 'FAIL ') + what + (c || x == null ? '' : ' :: ' + x)); if (!c) fails++ };
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 let p = null;
 const errs = [];
@@ -147,8 +147,8 @@ try {
   if (want('lobby')) {
     await fresh();
     /* ---------- the lobby: lengths, wake, presets ---------- */
-    await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI();return 1})()`);
-    ok(await E(`{const r=$('sLen').querySelector('input'),L=[];for(let i=0;i<=+r.max;i++){r.value=i;r.oninput();L.push($('sLen').dataset.v)}window.__l=L.join()};window.__l`) == '2,5,10,15,20,25,30,45,60,120', 'lengths: 2 min to 2 hours');
+    await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}Net.kind='online';SET.mode='night';hostGame(0);LB.code='WXYZ';lobbyUI();return 1})()`);   // (a night has a length; Last man standing has none)
+    ok(await E(`{const r=$('sLen').querySelector('input'),L=[];for(let i=0;i<=+r.max;i++){r.value=i;r.oninput();L.push($('sLen').dataset.v)}window.__l=L.join()};window.__l`) == '2,5,10,15,20,25,30,45,60,120', 'lengths: 2 min to 2 hours', await E('window.__l'));
     await E(`$('sMode').querySelector('[data-v=night]').click()`);
     for (const [m, row] of [['classic', 'lastRow'], ['hunt', 'lenRow'], ['reach', 'flareRow'], ['obj', 'goalRow'], ['night', 'lenRow']]) { await E(`$('sMode').querySelector('[data-v=${m}]').click()`); ok(await E(`['lenRow','lastRow','goalRow','flareRow'].filter(i=>!$(i).hidden).join()`) == row, m + ': shows ' + (row || 'no choice of its own')) }
     ok(await E(`SET.mode=='night'&&$('tLate').disabled`), 'night chosen: late join off and explained: ' + await E(`$('lateWhy').textContent`));
