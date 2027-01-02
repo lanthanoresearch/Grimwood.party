@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="23a3aafec242">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="8cf622434e57">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c7f5204c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=c7f5204c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=c7f5204c">
 <style>
@@ -210,10 +210,6 @@ button:disabled{cursor:default}
 .sw button:hover{transform:scale(1.08)}.sw button[aria-checked=true]{box-shadow:0 0 0 2px #0a0c0a,0 0 0 4px var(--em)}
 .sw button.none{background:linear-gradient(135deg,transparent 45%,var(--dim) 47%,var(--dim) 53%,transparent 55%),rgba(0,0,0,.3)}
 .cf input[type=range]{-webkit-appearance:none;appearance:none;height:30px;background:none}
-.cf input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(236,229,214,.18),rgba(236,229,214,.32))}
-.cf input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(236,229,214,.25)}
-.cf input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ink);border:3px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
-.cf input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--em)}
 .kitg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* a card is a name (and a picture for what is in your hands): what it does shows in the stats */
 .kc{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;min-height:54px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);transition:border-color .15s,background .15s}
@@ -810,7 +806,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .stabs .kbm{white-space:pre}
 @media (max-width:359px){.stabs .kbm{display:none}}
 /* the volumes (80c-sound-mix.js): the slider of ui-pages.css with a mark at 100 % */
-.vol .volw::before{content:"";position:absolute;left:calc(13px + (100% - 26px)*var(--n));top:50%;width:2px;height:20px;margin:-10px 0 0 -1px;border-radius:1px;background:rgba(236,229,214,.6);pointer-events:none}
+.vol .volw::before{content:"";position:absolute;left:calc(13px + (100% - 26px)*var(--n));top:50%;width:3px;height:32px;margin:-16px 0 0 -1.5px;border-radius:1px;background:rgba(236,229,214,.55);pointer-events:none}
 .vol input[type=range]{position:relative}
 .srs.vol b.n{color:var(--dim)}
 /* the same in the chat's voice tab: one for everybody, one for each person (no number there: the mark says enough) */
@@ -1077,6 +1073,11 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #mapsec>:is(#seaRow,#wxRow,#amtRow){display:contents}#mapsec>:is(#seaRow,#wxRow,#amtRow)>*{grid-column:2}#mapsec>:is(#seaRow,#wxRow,#amtRow)>span{grid-column:1;align-self:center}
  #seaRow>*{grid-row:3}#wxRow>*{grid-row:4}#mapsec>#wxD{grid-row:5}#amtRow>*{grid-row:6}
 }
+/* how many humans is one slider (owner message 498): it takes the whole width, its switches beside each other under it, and the monsters the whole width below */
+@media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
+ #lobby:not(.solo) #hostOnly>:is(#psec,#monsec){grid-column:1/-1}
+ #lobby:not(.solo) #hostOnly>#psec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}#lobby:not(.solo) #hostOnly>#psec>:is(h3,.f,#seatD){grid-column:1/-1}
+}
 /* a computer, alone: one list, everything of the monsters in one row */
 @media (min-width:1080px) and (min-height:501px){
  #lobby.solo #hostOnly{grid-template-columns:minmax(0,1fr)}#lobby.solo #hostOnly>section{grid-column:1}#lobby.solo #hostOnly>#psec{order:1}
@@ -1270,20 +1271,18 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #sMode>button,#sMap>button{grid-column:span 2}#sMode>button:nth-child(n+4),#sMap>button:nth-child(n+4){grid-column:span 3}
 #sMap>button:nth-child(n+4) .land{aspect-ratio:120/43;object-fit:cover}
 #sMode small{display:none}
-.tl[style*="--n"],#sLen,#sMax,#sGoals{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-#sLen{--n:5}#sMax{--n:6}#sGoals{--n:5}
+.tl[style*="--n"]{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+/* a row that is a slider (94q) */
+.srs.stp{width:100%}.srs.stp b{min-width:62px;font-size:17px}
 @container osec (min-width:430px){
  #sMode,#sMap{grid-template-columns:repeat(5,minmax(0,1fr))}
  #sMode>button:nth-child(n),#sMap>button:nth-child(n){grid-column:auto}#sMap>button:nth-child(n) .land{aspect-ratio:120/62}
  .mown>.f:not([hidden]){grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px}
 }
-@container osec (min-width:510px){#sMax{--n:11}}
-@container osec (min-width:560px){#sGoals{--n:9}}
 @container osec (min-width:600px){
  #sMode small{display:block}#sMode>button{padding:10px 4px 9px}
  .mown>.f>span{min-width:76px;white-space:nowrap}
 }
-@container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
 /* (a narrow column: three kinds of weather, then two wider ones) */
 @container osec (max-width:375px){#sWx{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}#sWx>button{grid-column:span 2}#sWx>button:nth-child(n+4){grid-column:span 3}}
 /* (six kinds in winter: two rows of three while there is no room for one) */
@@ -2616,7 +2615,10 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end .rwlv i{width:6px;height:6px;border-right:1.800px solid currentColor;border-bottom:1.800px solid currentColor;transform:rotate(-45deg)}
 #end .rwlv:hover{border-color:#ece4d0}#end .rwlv.on{background:var(--pg-sel,rgba(232,105,43,.2));border-color:var(--pg-selb,#e8692b)}
 #end:is(.look,.fly) .rwlv{display:none}
-@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px;top:50%}}
+/* one life: a button for their path, where there is a touch screen (92e endLives) */
+#end .rwlv.one{display:none;min-width:84px}#end .rwlv.one i{width:18px;height:18px;border:0;transform:none}#end .rwlv.one svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#end.thumb:not(.look,.fly) .rwlv.one{display:inline-flex}#end.thumb .rwf.rwpath>.rw{padding-right:102px}#end.thumb .rwf.rwpath.ai>.rw{padding-right:160px}#end.thumb .rwf.rwpath.ai .rwlv{right:70px;top:50%;translate:0 -50%}#end.thumb .rwf.rwpath.has:not(.ai)>.rw{min-height:82px}#end.thumb .rwf.rwpath.has:not(.ai)>.rw .rs{padding-right:60px}
+@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px;top:50%}#end.thumb .rwf.rwpath.ai .rwlv{right:66px;top:50%}}
 /* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
 #tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
@@ -3148,11 +3150,7 @@ body:has(#fr:not([hidden]),#ach:not([hidden]),#news:not([hidden]),#more:not([hid
 #hl .rw{min-height:60px;padding:10px 16px;border-radius:10px;border-left-width:3px;border-top:0}
 
 /* ---------- sliders: one track, filled up to the knob ---------- */
-.srs input[type=range],.esz input[type=range]{-webkit-appearance:none;appearance:none;display:block;flex:1;width:100%;height:max(44px,var(--hit));margin:0;background:none;cursor:pointer;--tr:linear-gradient(90deg,var(--em) calc(13px + (100% - 26px)*var(--v,0)),rgba(236,229,214,.24) 0)}
-:is(.srs,.esz) input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--tr)}
-:is(.srs,.esz) input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--tr)}
-:is(.srs,.esz) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--ink);border:3px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
-:is(.srs,.esz) input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--em)}
+.srs input[type=range],.esz input[type=range]{-webkit-appearance:none;appearance:none;display:block;flex:1;width:100%;height:max(44px,var(--hit));margin:0;background:none;cursor:pointer}
 :is(.srs,.esz) input[type=range]:disabled{opacity:.4;cursor:default}
 
 /* ---------- buttons: one family, three weights ----------
@@ -3390,8 +3388,6 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 
 /* numbers are chips of one height, however tall the card beside them is */
 #hostOnly>#psec,#hostOnly>#psec>.f{align-content:start!important;grid-template-rows:none!important}
-#psec #sMax>button{min-height:46px}
-@media (min-width:1080px) and (min-height:501px){#lobby:not(.solo) #psec #sMax{--n:4}#lobby:not(.solo) #psec #sMax>button{min-height:50px}}
 
 /* ---------- Advanced options: cards at their own height, packed into columns (two, or three where there is room) ---------- */
 #advO>section{align-content:start}
@@ -3779,6 +3775,18 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
 @media (max-height:500px) and (min-aspect-ratio:4/5){.pmain:has(#pcar:not([hidden])) .lsm{display:none}.pmain{gap:4px}}
 /* a switch realistic mode goes before */
 .sr.over>*{opacity:.5}.sr.over .srl,.sr.over .srl small{color:var(--dim)}.sr.over,.sr.over button{cursor:default}
+/* Every slider of the game is one thing (owner messages 500 to 502): a thick square-cornered bar, lit up to where it stands, and a block to hold, like the buttons. --v how far along (0..1).
+   An amount (how loud, how bright) is one solid bar. A number of things (.stp, 94q; --n how many, --k which) is a row of blocks, one for each: the one you hold is one of them and snaps from one to the next.
+   Blocks only where it snaps. */
+:is(.srs,.esz,.cf) input[type=range]{--tw:26px;--th:32px;--bh:22px;--gap:4px;--off:#383a35;--tr:linear-gradient(90deg,var(--em) calc(var(--tw)/2 + (100% - var(--tw))*var(--v,0)),var(--off) 0)}
+.cf input[type=range]{--th:28px;--bh:16px;--tr:linear-gradient(var(--off),var(--off))}
+:is(.srs,.esz,.cf) input[type=range]::-webkit-slider-runnable-track{height:var(--bh);border-radius:3px;background:var(--tr)}
+:is(.srs,.esz,.cf) input[type=range]::-moz-range-track{height:var(--bh);border-radius:3px;background:var(--tr)}
+:is(.srs,.esz,.cf) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:var(--tw);height:var(--th);margin-top:calc((var(--bh) - var(--th))/2);border-radius:7px;background:var(--grip);border:2px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+:is(.srs,.esz,.cf) input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--tw);height:var(--th);border-radius:7px;background:var(--grip);border:2px solid var(--em);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+:is(.srs,.esz,.cf) input[type=range]{--grip:linear-gradient(90deg,transparent calc(50% - 4px),rgba(20,18,15,.45) 0 calc(50% - 2px),transparent 0 calc(50% + 2px),rgba(20,18,15,.45) 0 calc(50% + 4px),transparent 0) center/100% 12px no-repeat padding-box,var(--ink)}
+.srs.stp input[type=range]{--tw:calc(100%/var(--n));
+ --tr:repeating-linear-gradient(90deg,var(--em) 0 calc(100%/max(1,var(--k)) - var(--gap)),transparent 0 calc(100%/max(1,var(--k)))) 0 0/calc(100%*var(--k)/var(--n)) 100% no-repeat,repeating-linear-gradient(90deg,var(--off) 0 calc(100%/var(--n) - var(--gap)),transparent 0 calc(100%/var(--n)))}
 /* ===== The small phones, upright (320 to 430 px wide): what was cut off, hidden or hard against the edge there =====
    Nothing here changes what a screen is or does; scripts/measure-small-phones.mjs looks at every one of them. Letters are never
    under 12 px on a phone (--fs-xs in main.css). */
@@ -3967,9 +3975,9 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Get every piece</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
     <div class="mown" id="ownBox"><p class="mapd" id="modeD"></p>
-    <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
+    <div class="f" id="lenRow"><span>How long</span><div class="srs stp" id="sLen" aria-label="How long"></div></div>
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
-    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
+    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="srs stp" id="sGoals" aria-label="How many objectives"></div></div>
     <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
     </div>
    </section>
@@ -3983,8 +3991,9 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
     <p class="fhint" id="amtD">What people built, left or lost. The woods stay the same.</p>
    </section>
-   <section class="osec" id="psec"><h3>People</h3>
-    <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
+   <section class="osec" id="psec"><h3>Humans</h3>
+    <div class="f" id="maxRow"><span>How many</span><div class="srs stp" id="sMax" aria-label="How many humans"></div></div>
+    <p class="fhint" id="seatD"></p>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small data-on="Bots take every empty place. Nobody can join mid-game" data-off="Empty places stay empty"></small></span><i></i></button>
     <button class="tog" id="tLate"><span>Let people join mid-game<small id="lateWhy"></small></span><i></i></button>
    </section>
@@ -4002,7 +4011,7 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
-   <button class="sm ico advb" id="bMainR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset to defaults</span><small>Mode, map, people, monsters</small></button>
+   <button class="sm ico advb" id="bMainR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset to defaults</span><small>Mode, map, players</small></button>
   </div>
   <!-- the open lobby's people area: the figures stand in the woods behind this card -->
   <div id="lobStage" hidden aria-hidden="true"></div>
@@ -24211,7 +24220,7 @@ const mcW = (c, solo) => (solo ? c.soloWho : c.who || 'rand') + '|' + (c.who == 
 function mcPlan(c, solo) {
   const n = setMon(c), who = solo ? c.soloWho : c.who || 'rand', mk = mkOf(c), C = c.cast && Array.isArray(c.cast.L) ? c.cast : null, pk = who == 'pick' ? c.pick || c.pickIds || [] : [];
   const W = C && (C.w == null || C.w == mcW(c, solo)) ? C.L : null, K = C && (C.k == null || C.k == c.mk) ? C.L : null;
-  return Array.from({length: n}, (_, i) => {
+  const P = Array.from({length: n}, (_, i) => {
     const w = W && W[i], k = K && K[i], x = C && mxClean((C.L[c.each === false ? 0 : i] || {}).x), s = {...(x ? {x} : {}), k: k && mcKind(k.k) >= 0 ? k.k : k ? 'r' : mk == 'o' ? (MTYPES[i] || {k: 'r'}).k : mk};
     if (w && ['r', 'a', 'm'].includes(w.w)) return {...s, w: w.w};
     if (w && w.w == 'p' && (w.p || w.id)) return {...s, w: 'p', ...(w.p ? {p: String(w.p)} : {id: String(w.id)}), n: String(w.n || '')};
@@ -24219,6 +24228,9 @@ function mcPlan(c, solo) {
     if (who == 'me' && !i) return {...s, w: 'm'};
     return !W && pk[i] ? {...s, w: 'p', p: String(pk[i]), id: String(pk[i])} : {...s, w: 'a'};
   });
+  /* no humans: whoever hosts plays a monster, whatever was chosen; somebody real always plays (owner message 498) */
+  if (n && setHn(c) == 0 && !P.some(s => s.w == 'm')) { const i = max(0, P.findIndex(s => s.w != 'p')), {p, id, n: _, ...s} = P[i]; P[i] = {...s, w: 'm'} }
+  return P;
 }
 /* the older settings that say the same as a plan, or the nearest there is. me: the host's account */
 function mcOld(L, me, solo) {
@@ -24257,8 +24269,11 @@ function mcDraw(L, P, o) {
     return {k: s.k, x: s.x, w: s.w == 'a' ? 'a' : 'r', p: null};
   });
   const may = P.filter(p => !used.has(p) && (o.solo || mcMay(p, o.bar))), Q = [...sh(may.filter(p => p.role == 'm')), ...sh(may.filter(p => p.role != 'm'))];
+  /* more people than there are humans tonight (o.hn): then they have to be monsters, whatever they asked for (owner message 498) */
+  const over = () => o.hn != null && P.length - used.size > o.hn;
+  for (const s of S) if (s.w == 'r' && !Q.length && over()) Q.push(...sh(P.filter(p => !used.has(p) && !(o.bar || []).includes(key(p)))), ...sh(P.filter(p => !used.has(p) && (o.bar || []).includes(key(p)))));
   for (const s of S) if (s.w == 'r' && Q.length) {
-    if ((o.solo || Q[0].role != 'm') && P.length - used.size < 2 && (P.length > 1 || r() < .5)) break;
+    if (!over() && (o.solo || Q[0].role != 'm') && P.length - used.size < 2 && (P.length > 1 || r() < .5)) break;
     s.p = Q.shift(); used.add(s.p);
   }
   let ai = S.filter(s => !s.p).length; const room = max(0, o.cap - P.length), n = S.length;
@@ -37895,7 +37910,10 @@ function burnHear(cam) { let k = 0; for (const e of G.ents) if (e.brn > 0 && !e.
    Nothing here draws or sounds: 54i-heli-look, 54j-heli-ride (being picked up), 63d-audio-heli. */
 const HC = {
   seats: 4, near: 9,             // people it takes at once, how near the rope they must stand (metres)
-  side: 40, anyN: 6, again: 90, extra: 1, apart: 110, guard: 38, eye: 90, spot: 6.5,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
+  side: 40, anyN: 6, again: 75, extra: 1, apart: 110, guard: 38, eye: 90, under: 34, luck: .8, spot: 9.5, hold: 2.5, stops: 1, gap_: 30,  // how far beside the flares it takes somebody at a glance, anywhere else whom it has had in its light for so many looks (a quarter of a second each), not round the same spot again for so long, and with people aboard so many more stops, so far from the last; a monster so near the flares keeps it from lingering there; how far it sees people; how wide its light is on the ground
+  /* (owner messages 500, 502: away from the flares it is rare to be found, for it goes where chance takes it. But whoever is under it with a light, or in its own light, has a good chance) under how near
+     under it a light somebody carries is noticed, luck how likely it is that they notice at all as it goes by, spot how wide its own light is, hold how long its light stays where it lost them behind a crown,
+     stops how often between two visits to the flares it goes down for somebody in the woods, gap_ how far from them the rope may come down where there is no room over them */
   far: 1250,                     // how far beyond the edge of the world it goes before it is gone
   fast: 38, slow: 27,            // metres a second: across the map, coming in
   away: 80,                      // with people aboard, and coming back for the others: as fast as it can (owner message 405: back after about a minute)
@@ -37967,7 +37985,7 @@ function heliOver(h) { const p = heliPlace(h.i, h), y = h.yb || 0, c = cos(y), s
 function heliY(h, t) {
   const go = h.k == 'fly', W = go ? min(1.6, hypot(...h.va) > 3 ? 9 : t - h.t, h.i < 0 ? 9 : h.t + h.T - t) : 0/* (past the ends of a leg that others follow: straight on) */, S = heliStage(); let sum = 0, n = 0;
   for (let q = W > .02 ? -3 : 0; q <= (W > .02 ? 3 : 0); q++) {
-    const T_ = t + q / 3 * W, over = go ? T_ - clamp(T_, h.t, h.t + h.T) : 0, [x0, z0, vx, vz] = heliXZ(h, T_), x = x0 + vx * over, z = z0 + vz * over, sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z);
+    const T_ = t + q / 3 * W, over = go ? T_ - clamp(T_, h.t, h.t + h.T) : 0, [x0, z0, vx, vz] = heliXZ(h, T_), x = x0 + vx * over, z = z0 + vz * over, sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z) + 8 * smooth(42, 84, hypot(vx, vz))/* (racing off it looks less closely where the ridges are: higher over them) */;
     if (sl > 0) for (const T of h.at ? [...S.T, heliBeside(h.at)] : S.T) { const p = heliSite(T), d = hypot(x - p.f[0], z - p.f[2]); if (d < 74) y = lerp(y, min(y, heliNear(p, d)), sl * (1 - smooth(38, 74, d))) }
     y = lerp(y, -260, smooth(WR + 380, WR + HC.far - 80, hypot(x, z)));   // (out over the edge it goes down behind the world)
     const w = 4 - abs(q); sum += y * w; n += w;
@@ -38089,12 +38107,19 @@ function heliWho(i) { const s = heliPlace(i); return s ? hunters().filter(e => h
 const heliBusy = () => !!(G.md && G.md.hl && G.md.hl.up && G.md.hl.up.length);
 /* the flares nearest to somebody: [which, how far] */
 const heliFlares = p => { let b = [-1, 1e9]; heliStage().T.forEach((x, i) => { const d = hypot(x.p[0] - p[0], x.p[2] - p[2]); if (d < b[1]) b = [i, d] }); return b };
+/* somebody with a light of their own */
+const heliLit = e => !!(e.lt && e.lt.lit || e.fh && e.fh.lit);
+/* where the rope can come down for somebody at p: over them, or else the nearest gap; null: nowhere near */
+function heliRoom(p, R = HC.gap_) {
+  for (let i = 0; i < 70; i++) { const d = i ? 2.5 + (R - 2.5) * sqrt(i / 70) : 0, x = r1(p[0] + cos(i * 2.4) * d), z = r1(p[2] + sin(i * 2.4) * d); if (!spotOK(x, z) || rimDist(x, z) > -25 || abs(terrainH(x, z) - p[1]) > 9) continue; const q = heliSite(heliBeside([x, z])); if (q.y - q.f[1] < 48) return [x, z] }
+  return null;
+}
 /* does whoever flies it see e from H (heliAt)? Near enough, not under a roof or in the water, some light on them, and no crown of a
    living tree in between. Right at the flares only a roof hides anybody: that is where it looks, and it is bright there */
 function heliSees(H, h, e) {
   const d = hypot(H.p[0] - e.pos[0], H.p[2] - e.pos[2]); if (d > HC.eye || !heliCan(e) || wxUnder(e.pos)) return false;
-  const [, fd] = heliFlares(e.pos), lit = l => l && l.lit; if (fd < 9) return true;
-  const L = heliAim(H, h, G.t); if (!(fd < 14 || lit(e.lt) || lit(e.fh) || hypot(L[0] - e.pos[0], L[2] - e.pos[2]) < HC.spot)) return false;
+  const [, fd] = heliFlares(e.pos); if (fd < 9) return true;
+  const L = heliAim(H, h, G.t); if (!(fd < 14 || heliLit(e) && (fd < HC.side || d < HC.under) || hypot(L[0] - e.pos[0], L[2] - e.pos[2]) < HC.spot)) return false;
   const y = e.pos[1] + 1.4, u = [(H.p[0] - e.pos[0]) / max(1, H.p[1] - y), (H.p[2] - e.pos[2]) / max(1, H.p[1] - y)]; let free = 1;
   solids(e.pos[0], e.pos[2], 34, c => { if (free) for (const t of c.trees) { if (TREES[t.sp].dead) continue;
     for (const k of [.5, .7, .88]) { const h_ = t.y + t.H * k - y; if (h_ > 0 && hypot(e.pos[0] + u[0] * h_ - t.x, e.pos[2] + u[1] * h_ - t.z) < t.H * .085 * (1.5 - k)) { free = 0; return } } } });
@@ -38142,21 +38167,24 @@ function heliWatch(h, S) {
       const on = D.includes(e) && heliSees(H, h, e); e.hsn = on ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos); if (e.hsn > 3 && d < 24 && d < best) { best = d; to = i } }
   } else {
   /* (with people aboard and room for more: it stops for somebody it sees as it goes, but not for ever) */
-  const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)); let tr = null;
+  const may = H && !h.up.length && h.ab.length < HC.seats && !(h.k == 'fly' && (h.go && h.sn || h.ab.length && ((h.xs || 0) >= HC.extra || hypot(H.p[0], H.p[2]) > WR - 30 || h.ls && hypot(H.p[0] - h.ls[0], H.p[2] - h.ls[1]) < HC.apart))) && !(h.k == 'hover' && (h.rs || h.r)) && !(h.k == 'fly' && h.i0 == 9 && G.t - h.t < 6)/* (first up out of the gap it was in) */; let tr = null;
   if (may) for (const e of hunters()) {
     /* a glance is not enough: a second or so of it */
-    const see = heliSees(H, h, e); e.hsn = see ? (e.hsn || 0) + 1 : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
+    let sees = heliSees(H, h, e);
+    /* (in the woods: as it goes by they notice somebody, or they do not) */
+    if (sees && e.id !== h.tr && heliFlares(e.pos)[1] > HC.side) { const q = e.hrl; if (!q || G.t - q[0] > 15 || G.t < q[0]) e.hrl = [G.t, random() < HC.luck]; else q[0] = G.t; sees = e.hrl[1] }
+    if (sees) e.hst = G.t; const see = sees || e.id === h.tr && heliCan(e) && !wxUnder(e.pos) && G.t - (e.hst || -9) < HC.hold && G.t >= (e.hst || 0)/* (a crown goes by between them: its light stays there) */; e.hsn = see ? (e.hsn || 0) + (sees ? 1 : 0) : 0; const [i, d] = heliFlares(e.pos), s = heliSite(S.T[i]), off = d > HC.side;
     /* anywhere else (owner message 410): a light down there, or somebody in its own, and it keeps its light on them; whom it still has in it after a moment and a half it goes down to */
-    if (off && ((h.fs || 0) >= (h.cp ? 3 : 1) || G.t < ((h.sk ||= {})[e.id] || 0) || rimDist(e.pos[0], e.pos[2]) > -25)) continue; if (off && see && (!tr || e.id === h.tr)) tr = e;
+    if (off && ((h.fs || 0) >= (h.cp ? HC.stops + 2 : HC.stops) || G.t < ((h.sk ||= {})[e.id] || 0) || rimDist(e.pos[0], e.pos[2]) > -25)) continue; if (off && see && (!tr || e.id === h.tr)) tr = e;
     if (e.hsn < (off ? HC.anyN : 5) || d >= best || off && e.id !== h.tr) continue;
-    let at = i; if (dist2(e.pos, s.f) > HC.near + 2) { const p = [r1(e.pos[0]), r1(e.pos[2])], q = heliSite(heliBeside(p)); if (spotOK(p[0], p[1]) && q.y - q.f[1] < 48) at = p; else if (off) { h.sk[e.id] = G.t + 8; continue } }
+    let at = i; if (dist2(e.pos, s.f) > HC.near + 2) { const p = heliRoom(e.pos, off ? HC.gap_ : 1); if (p) at = p; else if (off) { h.sk[e.id] = G.t + 8; continue } }
     best = d; to = at;
   }
   if (may && (h.tr ?? null) !== (tr && tr.id)) { h.tr = tr && tr.id; ch = 1 }
   }
   if (h.k == 'hover' && h.rs) for (const e of heliWho(h.i)) { e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hangs there with all its noise: what hunts them knows where they stand
   if (ch) modeSend({e: 'heli'});
-  if (to == null) return null; h.sn = 1; if (h.ab.length) h.xs = (h.xs || 0) + 1; if (Array.isArray(to)) { h.at = to; if (heliFlares([to[0], 0, to[1]])[1] > HC.side) h.fs = (h.fs || 0) + 1; to = 9 }
+  if (to == null) return null; h.sn = 1; if (h.ab.length) h.xs = (h.xs || 0) + 1; if (Array.isArray(to)) { heliWas = [h, G.t, heliY(h, G.t)]; h.at = to; if (heliFlares([to[0], 0, to[1]])[1] > HC.side) h.fs = (h.fs || 0) + 1; to = 9 }
   if (h.k == 'hover' && h.i == to) { heliSet(h, {t: h.t, rs: G.t, sn: 0}); return null }
   return to;
 }
@@ -38165,12 +38193,14 @@ function heliNext(h, S, soon) { const q = h.q.filter(q => G.t - q[2] < 5 && !(so
 const heliFar = a => [cos(a) * (WR + HC.far), sin(a) * (WR + HC.far)];
 /* the record changes: everybody is told */
 function heliSet(h, o) { Object.assign(h, {t: G.t}, o); modeSend({e: 'heli'}) }
+/* how high it was just before it was told of a new place beside the flares: from there it goes down to it, without a jolt */
+let heliWas = null;
 /* a leg from where it is now to b (at speed vb), as fast as sp */
 function heliGo(h, b, vb, sp, o) {
   /* (from where the last leg ended, if it ended within this very step: no hitch between two legs) */
   const e = h.t + h.T, t = h.k != 'hover' && h.k != 'off' && G.t >= e && G.t - e < .5 ? e : G.t, off = h.k == 'off', [x, z, vx, vz] = off ? [...h.a, 0, 0] : heliXZ(h, t), d = hypot(b[0] - x, b[1] - z), v = hypot(vx, vz), slow = (hypot(...vb) < 3 ? 1 : 0) + (v < 3 && !off ? 1 : 0);
   /* (off the map it is already at speed) */
-  const u = norm([b[0] - x, 0, b[1] - z]), va = off ? [u[0] * sp, u[2] * sp] : [vx, vz], H = off ? null : heliAt(t, h), y0 = off ? null : heliY(h, t), back = off || v < 3 ? 0 : (1 - (vx * u[0] + vz * u[2]) / v) * v / 6 /* (a wide turn when it lies behind it) */, at = o.i != 9 && h.i != 9 && h.i0 != 9 ? null : h.at;
+  const u = norm([b[0] - x, 0, b[1] - z]), va = off ? [u[0] * sp, u[2] * sp] : [vx, vz], H = off ? null : heliAt(t, h), y0 = off ? null : heliWas && heliWas[0] === h && heliWas[1] === G.t ? heliWas[2] : heliY(h, t), back = off || v < 3 ? 0 : (1 - (vx * u[0] + vz * u[2]) / v) * v / 6 /* (a wide turn when it lies behind it) */, at = o.i != 9 && h.i != 9 && h.i0 != 9 ? null : h.at;
   const n = {k: 'fly', t, a: [x, z], va, b, vb, T: max(5, d / sp + slow * 3.2 + back), i0: h.i, ya: H ? H.yaw : atan2(u[0], u[2]), yb: atan2(vb[0], vb[1]), go: 0, rs: 0, r: 0, dy: 0, at, ...o};
   if (y0 != null) n.dy = y0 - heliY({...h, ...n}, t); heliSet(h, n);
 }
@@ -38227,7 +38257,7 @@ function heliHover(h, S) {
     if (e.state != 'ok') setState(e, 'ok'); h.up.push([e.id, r2(G.t), r2(e.pos[0]), r2(e.pos[2])]); modeSend({e: 'heli'}); return }
   /* it waits while it sees more of them coming (not for ever), and a moment in any case */
   const got = h.ab.length > 0, come = room > 0 ? heliComing(h, s, got ? 26 : 65) : 0; if (h.up.length) return;
-  if (come && G.t - h.rs < 75 && !(got && G.t - h.last > 9)) { h.cm = G.t; return } if (G.t - max(h.last || 0, h.cm || 0) > (room > 0 ? got ? 2.5 : 4.5 : .8)) { h.ls = [f[0], f[2]]; for (const e of hunters()) if (dist2(e.pos, f) < 45) (h.sk ||= {})[e.id] = G.t + HC.again; heliSet(h, {t: h.t, r: G.t, tr: null}) }
+  if (come && G.t - h.rs < 75 && !(got && G.t - h.last > 9)) { h.cm = G.t; return } if (G.t - max(h.last || 0, h.cm || 0) > (room > 0 ? got ? 2.5 : h.i == 9 ? 9 : 4.5 : .8)) { h.ls = [f[0], f[2]]; for (const e of hunters()) if (dist2(e.pos, f) < 45) (h.sk ||= {})[e.id] = G.t + HC.again; heliSet(h, {t: h.t, r: G.t, tr: null}) }
 }
 /* over the wire (55 modeWire) and back */
 const heliWire = h => h ? JSON.parse(JSON.stringify(h, (k, v) => k == 'lk' || k == 'nr' || k == 'sk' ? undefined : typeof v == 'number' ? round(v * 1e3) / 1e3 : v)) : null;
@@ -38965,6 +38995,7 @@ function modeIntro() {
 /* what this game is about for whoever you are, in one line: said at the start, and always there in the pause screen */
 function goalOf(me) {
   const id = modeId();
+  if (me.mon && noHum()) return 'No humans tonight. The woods are yours.';
   if (me.mon) return id == 'hunt' ? 'Survive' + (G.inf ? '' : ' until dawn') + '. The hunters are after you, and every so often you howl: they hear where you are. Keep moving.' : pcS() ? pcGoal(1) : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : id == 'roam' ? 'Hunt them. They keep coming.' : 'Kill them all before ' + (id == 'night' ? 'morning' : G.inf ? 'they kill you' : 'dawn') + '.';
   if (id == 'classic' && pubEndT()) return noMon() ? 'Stay alive until the time is up.' : 'Stay alive until the time is up, or kill it together. Die and you come back.';
   return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning.' + (coldOn() ? ' Stay near fire.' : ''), hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Find red flares and wait there until the helicopter sees you.', obj: pcS() ? pcGoal() : !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
@@ -38974,7 +39005,7 @@ const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out t
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
-  if (S.k == 'jobs' && (me.mon || !start)) return;   // (55f: its own words)
+  if (noHum() || S.k == 'jobs' && (me.mon || !start)) return;   // (55f: its own words)
   if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
   if (!alive(me)) return;
   let t = start ? S.say : '';
@@ -39434,6 +39465,8 @@ function modeResult(out) {
 /* the host decides whether the night is over (40-sim, after every step); false: the usual rules */
 function modeEnd() {
   const id = modeId(), H = hunters(), M = monsters(), dead = M.length && !M.some(alive), bad = M.length ? 'monster' : 'lost' /* a night without a monster is won by none */, live = H.filter(inIt), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len || pubUp(), over = pubDone(H);   // (over: the public game, everyone really there is done)
+  /* only monsters tonight: nobody to win against. Until the time is up, or they have killed each other */
+  if (noHum()) { if (dead && !monReturnOn() || up) endGame('quiet'); return true }
   /* Last man standing: no more than so many are left (55b lastN), and they have won */
   if (id == 'classic') { const n = G.inf && !pubEndT() ? lastN(H) : 0;/* (the public game: the clock ends it, and everybody plays till then) */ if (live.length && !dead && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } if (M.length) { if (!pubEndT()) return false; if (dead) endGame('people'); return true/* (everybody dead at once: they come back) */ } if (!live.length) endGame('lost'); else if (up) endGame('dawn'); return true }
   if (id == 'roam') return true;
@@ -39500,6 +39533,13 @@ const wakeHold = s => {
    least one. Everything asks here. */
 const monNum = v => { v = Math.round(+(v ?? 1)); return v >= 0 ? min(v, MON_MAX) : 1 };
 const setMon = s => max(modeOf(s).one ? 1 : 0, monNum(s && s.mon));
+/* ---------- how many humans: 0 to 12, and the monsters come on top (owner messages 498, 499) ----------
+   hn: what was asked for. A setup from before has only 'max', everybody together, monsters included: then the humans are the rest of it (the public game
+   too). Three words, the same everywhere: humans and monsters are the two sides; players are the real people who can be in it */
+const setHn = c => c && c.hn != null && isFinite(+c.hn) ? clamp(round(+c.hn), 0, GAME_MAX) : clamp((+(c && c.max) || 8) - setMon(c), 1, GAME_MAX);
+const humTxt = n => (n || 'no') + (n == 1 ? ' human' : ' humans'), playTxt = (n, of) => of ? n + ' of ' + max(of, n) + (max(of, n) == 1 ? ' player' : ' players') : n + (n == 1 ? ' player' : ' players');
+/* tonight there are only monsters */
+const noHum = () => !!(G.setup && G.setup.hn === 0 && G.setup.ents && !G.setup.ents.some(d => !d.mon));
 /* 'no monster', 'two tough monsters' (w: a word for them) */
 const monTxt = (n, w) => (['no', 'one', 'two', 'three'][n] || n) + (w ? ' ' + w : '') + (n > 1 ? ' monsters' : ' monster');
 /* tonight nothing is out there: a night set up without a monster (one that lost its monster is not one) */
@@ -43882,7 +43922,7 @@ function levelTag(st, role, mode) {
    of the people (its share, with two of them). Leaving early is never a win */
 function nightWin(R, id) {
   const p = R.P.find(p => p.id == id), m = R.M.find(m => m.id == id), mo = R.md && R.md.m;
-  if (!R.M.length || R.w == 'away' || mo == 'roam' || !p && !m) return -1;
+  if (!R.M.length || !R.P.length || R.w == 'away' || mo == 'roam' || !p && !m) return -1;
   if (m) return !m.ok || m.lv ? 0 : ['monster', 'time', 'lost'].includes(R.w) || (m.k || 0) * 2 * R.M.length >= R.P.length && R.P.length ? 1 : 0;
   if (p.how == 'left' || ['monster', 'time', 'lost'].includes(R.w)) return 0;
   if (R.w == 'set') return 1;   // (all the pieces: everybody's, also of who died for it, 55f)
@@ -43986,7 +44026,7 @@ function segCtl(label,opts,val,on,hint){const s=el('div','seg');s.setAttribute('
 function togCtl(label,val,on,hint){if(Array.isArray(hint))hint=hint[val?0:1];const b=el('button','tog sr');b.append(el('span','srl',label),el('i'));b.setAttribute('aria-pressed',!!val);if(hint)b.dataset.hint=hint;b.onclick=()=>{on(!val);drawSet()};return b}
 function sldCtl(label,lo,hi,st,val,on,fmt,hint){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value);sldFill(i)};show(val);sldFill(i);c.append(i,v);return setRow(label,c,hint,'sl')}
 /* the part of the track up to the knob is lit (ui-pages.css) */
-function sldFill(i){const a=+i.min||0,b=i.max===''?100:+i.max;i.style.setProperty('--v',(+i.value-a)/(b-a))}
+function sldFill(i){const a=+i.min||0,b=i.max===''?100:+i.max;const v=(+i.value-a)/(b-a),n=+i.style.getPropertyValue('--n');i.style.setProperty('--v',v);if(n)i.style.setProperty('--k',round(v*(n-1)))}
 function btnCtl(label,text,fn,hint,ic){const b=el('button','sm'+(ic?' ico':''));if(ic)b.innerHTML=ic;b.append(el('span',null,text));b.onclick=fn;return setRow(label,b,hint,'sb')}
 const setHead=t=>el('h3','sh',t);
 const setNote=t=>el('p','dim note',t);
@@ -44036,7 +44076,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
   togCtl('See where sounds come from',!!S.hear,sv(v=>S.hear=v),['A soft arc shows the side a noise of the monster came from.','Nothing on your screen shows where a noise came from.'])/* 88-hear-cue.js */,
   setHead('Motion and light'),
-  sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
+  sldCtl('Camera shake',0,1,.05,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),['Screens and buttons change at once, without sliding or fading. Lightning is soft, too.','Screens and buttons slide and fade.']),
   togCtl('Soft lightning',!!S.softl,sv(v=>{S.softl=v}),['Lightning in a storm is a slow, dim glow, never a flash.',S.calm?'Lightning is soft already, with Less motion.':'Lightning in a storm flashes brightly.']),
   ...(ageMinor()?[]:[setHead('Words and blood'),togCtl('Family friendly',S.ff!==false,sv(v=>{S.ff=v;npSay()}),['Rude words in names, game names and chat are hidden.','Rude words in names, game names and chat are not hidden.'])/* 71-filter.js */,
@@ -44954,7 +44994,7 @@ function drawPad(p) {
   p.append(setNote(g ? 'Connected: ' + g.id.replace(/\(.*$/, '').trim().slice(0, 40) : 'Connect a controller and press any button on it.'),
     segCtl('Layout', Object.entries(PLY).map(([k, v]) => [k, v[0]]), S.ply, lay, 'Ready-made button layouts. Pick one, then change anything below.'),
     ...ctlEvery('pad'),
-    sldCtl('Vibration', 0, 1, .1, S.vib, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes.'));
+    sldCtl('Vibration', 0, 1, .05, S.vib, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes.'));
   const z = (k, n, h) => sldCtl(n, 0, .5, .01, ctlOf(k, 'pad'), v => ctlSet(k, 'pad', v), pct, h);
   ctlRest(p, 'pad', [
     segCtl('Walk with', [[false, 'Left stick'], [true, 'Right stick']], padSwap(), v => ctlSet('swap', 'pad', v), 'The other stick looks around.'),
@@ -51626,7 +51666,7 @@ const livesPack = L => { const n = clamp(floor(260 / L.length), 10, LIFE_PTS); r
 const nmLives = e => [...(e.lvs || []), e];
 
 /* ---- where it is on the screen ---- */
-const NMAP = {land: 0, job: 0};   // land: there is a drawing of this night (it may still be growing)
+const NMAP = {land: 0, job: 0, busy: 0, sheet: 0};   // land: there is a drawing of this night (it may still be growing)
 /* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
    outside the world once made the land kilometres wide, and drawing it stopped the page for minutes: no button of the
    results answered (owner message 216). So whatever comes in is looked at once, here, before anything uses it */
@@ -51664,17 +51704,29 @@ function nmView(R, F, W, H) {
 /* ---- the land ----
    The very sheet that people carry (36c inkSheetGen), a few milliseconds at a time and never while a finger is on the page (92e endTurn). The first
    drawing of a night grows where it can be seen; a later one (nearer, or further along) takes the place of the one before when
-   it is done */
-function nmLand(V, sw, sh, q, done) {
-  const job = ++NMAP.job, wc = G.worldCode, first = !NMAP.land, cv = first ? $('enM') : document.createElement('canvas'); cv.width = sw; cv.height = sh; cv.inkV = V;
-  let it; const on = () => job == NMAP.job && G.worldCode == wc;   // (stops if another drawing begins or another night's woods are loaded)
-  const later = () => setTimeout(() => {
-    if (!on()) return; if (!endTurnMap()) return later();
-    const t = performance.now(), ms = G.phase == 'rise' ? 4 : first ? 8 : 5; let end = false;
+   it is done. Nothing else is done on the page while the map lies there, so most of the time goes into it (owner message 503: zoomed out on a
+   phone it took half a minute, and two thirds of that was waiting between two strokes) */
+function nmDraw(cv, V, q, on, turn, done) {
+  let it; const later = () => setTimeout(() => {
+    if (!on()) return; if (!turn()) return later();
+    const t = performance.now(), ms = G.phase == 'rise' ? 4 : 12; let end = false;
     try { it = it || inkSheetGen(cv.getContext('2d'), V, q); do end = it.next().done; while (!end && performance.now() - t < ms) } catch (x) { oops('night map', x); end = true }   // (what is drawn by then stays)
-    endSpent(performance.now() - t, first ? .6 : 1); if (end) done(cv, first); else later();
-  }, 12);
-  if (first) NMAP.land = 1; later();
+    endSpent(performance.now() - t, .4); if (end) done(); else later();
+  }, G.phase == 'rise' ? 12 : 4);
+  later();
+}
+const nmCanvas = (V, sw, sh, cv = document.createElement('canvas')) => { cv.width = sw; cv.height = sh; cv.inkV = V; cv.full = 0; return cv };
+/* (stops if another drawing begins or another night's woods are loaded) */
+function nmLand(V, sw, sh, q, done) {
+  const job = ++NMAP.job, wc = G.worldCode, first = !NMAP.land, cv = nmCanvas(V, sw, sh, first ? $('enM') : undefined);
+  NMAP.busy = 1; if (first) NMAP.land = 1; nmDraw(cv, V, q, () => job == NMAP.job && G.worldCode == wc, endTurnMap, () => { NMAP.busy = 0; done(cv, first) });
+}
+const nmStop = () => { NMAP.job++; NMAP.busy = 0 };
+/* The whole sheet, out of sight, as soon as the map of the night is there: zoomed out it only has to be laid down (92e endBest). It waits
+   for whatever is being drawn for the view itself */
+function nmSheet(V, sw, sh, q, done) {
+  const job = ++NMAP.sheet, wc = G.worldCode, cv = nmCanvas(V, sw, sh);
+  nmDraw(cv, V, q, () => job == NMAP.sheet && G.worldCode == wc, () => !NMAP.busy && endTurnMap(), () => done(cv));
 }
 /* ---- the ways ----
    Everybody's way through the night over the land, on cv (its own view V, NM_OVER round the screen), each one unbroken line. Never a
@@ -52193,7 +52245,7 @@ function endPlaces() {
 /* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
 function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
 /* the results are gone: nothing of the map stays in memory */
-function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; EN.peek = 0; EN.L = []; EN.V = EN.V0 = EN.ink0 = null; clearTimeout(EN.zt); EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = 0; for (const i of ['enM', 'enY']) $(i).width = $(i).height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+function endShut() { if (!EN.R) return; EN.R = null; nmStop(); endNoSheet(); EN.cut = null; EN.peek = 0; EN.L = []; EN.V = EN.V0 = EN.ink0 = null; clearTimeout(EN.zt); EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.land = 0; for (const i of ['enM', 'enY']) $(i).width = $(i).height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
@@ -52219,17 +52271,33 @@ function endDate(R) { const e = $('ek'); for (let n = 0; n < 5; n++) { resWords(
 function endLand(R) {
   const [W, H] = enBox(), F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
   EN.key = key; if (EN.at_ != R.at) { EN.at_ = R.at; NMAP.land = 0 }   // (another size of the same night: the old drawing stays until the new one is there)
-  EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endInk();
+  EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endNoSheet(); endInk();
+}
+/* C takes the place of the drawing that lies there; the one of the whole night is kept */
+function endLay(C) { const old = $('enM'); if (C === old) return; if (old.full && old.inkV === EN.V0) EN.ink0 = old; old.removeAttribute('id'); C.id = 'enM'; old.replaceWith(C) }
+/* does a drawing fill the frame in view V? */
+const endFills = (C, V) => { const o = C && C.full && C.inkV; if (!o) return false; const F = V.F, x = V.wx + (F.x - V.W / 2) / V.k, z = V.wz + (F.y - V.H / 2) / V.k; return x >= o.x0 - .5 && z >= o.z0 - .5 && x + F.w / V.k <= o.x0 + o.w + .5 && z + F.h / V.k <= o.z0 + o.h + .5 };
+/* the whole sheet (92b nmSheet), once for a night and a size of the screen. EN.VA: its view; EN.all: the drawing, when it is done */
+const endNoSheet = () => { NMAP.sheet++; EN.all = EN.VA = null };
+function endSheet() {
+  const A = EN.V0; if (!A || EN.VA || A.k <= endK0() * 1.02) return; const k = endK0(), V = EN.VA = endPu(nmAt(A.F, A.W, A.H, k, ...endKeep(k, A.wx, A.wz))), o = 1 + 2 * NM_OVER, q = EN.q;
+  nmSheet(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, cv => { cv.full = 1; EN.all = cv; if (EN.R && EN.V && EN.mode == 'map') { endBest(); enMapAt(1, null); endRest() } });
+}
+/* the map was moved past what is drawn for it: the nearest drawing that fills the frame lies there at once, until the one for just this
+   view is done (it used to be bare paper round the old one) */
+function endBest() {
+  const V = EN.V; if (!V) return; endLand0(); if (endFills($('enM'), V)) return;
+  const C = [EN.ink0, EN.all].find(C => C && C !== $('enM') && endFills(C, V)); if (!C) return; nmStop(); NMAP.land = 2; EN.ik = C.inkV; endLay(C);
 }
 /* back at the whole night: its drawing is still there, whole, and is laid down at once instead of being drawn again before your eyes */
 function endLand0() {
   const V = EN.V, A = EN.V0, C = EN.ink0; if (!V || !A || !C || C.inkV !== A || C === $('enM') || abs(V.k / A.k - 1) > 1e-6 || hypot(V.wx - A.wx, V.wz - A.wz) * A.k > .1) return;
-  NMAP.job++; NMAP.land = 2; EN.ik = null; const old = $('enM'); old.removeAttribute('id'); C.id = 'enM'; old.replaceWith(C);
+  nmStop(); NMAP.land = 2; EN.ik = null; endLay(C);
 }
 /* the drawing for the view the map is in now. q: pixels of it to a pixel of the page */
 function endInk() {
   const V = endPu(EN.V), o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
-  nmLand(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
+  nmLand(V, round(V.W * o * q), round(V.H * o * q), q * V.pu, (cv, first) => { NMAP.land = 2; cv.full = 1; endSheet(); if (first || !EN.R) return; endLay(cv); if (EN.mode == 'map') enMapAt(1, null) });
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
@@ -52287,34 +52355,47 @@ function endHi(i, lf = -1) {
 /* Somebody who had more than one life: a small button on their row goes through the ways of them on the map, all together, then
    the first, the second and so on, and all together again (owner message 276) */
 function endLives(q, say) {
-  const n = q.mon ? 0 : (q.p.lvs || []).length + 1; if (n < 2 || !q.row) return;
+  const n = q.mon ? 0 : (q.p.lvs || []).length + 1; if (!n || !q.row || n < 2 && !(q.p.tr && q.p.tr.length > 3)) return;
   let b = q.lvb; const k = EN.hi == q.i && EN.lf >= 0 ? EN.lf : -1;
   if (!say) {
-    const W = q.row.closest('.rwf') || (() => { const w = el('div', 'rwf'); q.row.replaceWith(w); w.append(q.row); return w })(); W.classList.add('lvs');
-    b = q.lvb = el('button', 'rwlv'); b.type = 'button'; b.append(el('span'), el('i')); b.lastChild.setAttribute('aria-hidden', 'true');
-    b.onclick = e => { e.stopPropagation(); if (EN.mode != 'map') return; const k = EN.hi == q.i ? EN.lf : -1; endHi(q.i, k + 1 < n ? k + 1 : -1) };
+    const W = q.row.closest('.rwf') || (() => { const w = el('div', 'rwf'); q.row.replaceWith(w); w.append(q.row); return w })(); W.classList.add(n < 2 ? 'rwpath' : 'lvs');
+    b = q.lvb = el('button', n < 2 ? 'rwlv one' : 'rwlv'); b.type = 'button'; b.append(el('span'), el('i')); b.lastChild.setAttribute('aria-hidden', 'true'); if (n < 2) b.lastChild.innerHTML = EN_PATH;
+    b.onclick = e => { e.stopPropagation(); if (EN.mode != 'map') return; if (n < 2) { endHi(EN.hi == q.i && b.classList.contains('on') ? -1 : q.i); if (EN.hi == q.i) endSee(q); return } const k = EN.hi == q.i ? EN.lf : -1; endHi(q.i, k + 1 < n ? k + 1 : -1); endSee(q) };
     b.addEventListener('focus', () => { if (DEV != 'touch' && EN.hi != q.i) endHi(q.i) }); b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch' && !EN.g && EN.hi != q.i) endHi(q.i) });
     b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && !EN.g && EN.lf < 0 && EN.hi == q.i) endHi(-1) });   // (one of their lives stays lit until another row is)
     q.row.after(b);
   }
-  if (!b) return; const t = k < 0 ? n + ' lives' : 'Life ' + (k + 1) + ' of ' + n; if (b.firstChild.textContent != t) b.firstChild.textContent = t;
+  if (!b) return; if (n < 2) { const on = EN.hi == q.i; b.firstChild.textContent = 'Path'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', q.name + ': path on the map'); return } const t = k < 0 ? n + ' lives' : 'Life ' + (k + 1) + ' of ' + n; if (b.firstChild.textContent != t) b.firstChild.textContent = t;
   b.classList.toggle('on', k >= 0); b.setAttribute('aria-label', q.name + ': ' + (k < 0 ? 'show each of the ' + n + ' lives on the map' : t));
 }
+/* On a touch screen nothing lights up under a pointer, and a tap on a row goes to the person: so each person's row has a button for their
+   path (owner message 503). Pressed again, or with a tap on the map, all of them are there as before. */
+const EN_PATH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c9 0 1-8 7-9 4-.700 5-2 5-4"/><circle cx="5" cy="20" r="1.600"/><path d="M14.500 2.500l5 5M19.500 2.500l-5 5"/></svg>';
+/* the map shows all of that path: the whole night again if it lies outside, or is too small to follow */
+function endSee(q) {
+  const V = EN.V, F = V.F, o = (x, z) => { const a = V.X(x), b = V.Y(z); return a < F.x || b < F.y || a > F.x + F.w || b > F.y + F.h }; let off = V.k < EN.V0.k * .8;
+  for (const e of nmLives(q.p)) for (let i = 0, t = e.tr || []; i + 1 < t.length && !off; i += 2) off = o(t[i], t[i + 1]); if (off && !endAt0()) { EN.nr = null; endWhole() }
+}
 /* ---------- moving the map ---------- */
+/* the middle of the frame stays where the frame shows nothing past the sheet, or past what the night itself takes up */
+function endKeep(k, wx, wz) {
+  const A = EN.V0, F = A.F, fx = F.x + F.w / 2 - A.W / 2, fy = F.y + F.h / 2 - A.H / 2, keep = (v, c, h0, h) => { const a = min(-INK_SHEET, c - h0) + h, b = max(INK_SHEET, c + h0) - h; return a > b ? (a + b) / 2 : clamp(v, a, b) };
+  return [keep(wx + fx / k, A.wx + fx / A.k, F.w / 2 / A.k, F.w / 2 / k) - fx / k, keep(wz + fy / k, A.wz + fy / A.k, F.h / 2 / A.k, F.h / 2 / k) - fy / k];
+}
 /* k px a metre with (wx, wz) in the middle (mid: of the free part, not of the screen), kept to the sheet */
 function endMove(k, wx, wz, mid) {
   const A = EN.V0; if (!A || EN.mode != 'map') return; const F = A.F, fx = F.x + F.w / 2 - A.W / 2, fy = F.y + F.h / 2 - A.H / 2; k = clamp(k, endK0(), endK1()); if (!isFinite(k + wx + wz)) return;
   if (mid) { wx -= fx / k; wz -= fy / k }
-  /* the middle of the frame stays where the frame shows nothing past the sheet, or past what the night itself takes up */
-  const keep = (v, c, h0, h) => { const a = min(-INK_SHEET, c - h0) + h, b = max(INK_SHEET, c + h0) - h; return a > b ? (a + b) / 2 : clamp(v, a, b) };
-  wx = keep(wx + fx / k, A.wx + fx / A.k, F.w / 2 / A.k, F.w / 2 / k) - fx / k; wz = keep(wz + fy / k, A.wz + fy / A.k, F.h / 2 / A.k, F.h / 2 / k) - fy / k;
-  EN.V = nmAt(F, A.W, A.H, k, wx, wz); endLand0();
+  [wx, wz] = endKeep(k, wx, wz);
+  EN.V = nmAt(F, A.W, A.H, k, wx, wz); endBest();
   /* at rest: the ways at once, the land anew when it has become too coarse or ends in the picture */
   clearTimeout(EN.zt); EN.zt = setTimeout(endRest, 160); if (EN.mv) return; EN.mv = requestAnimationFrame(() => { EN.mv = 0; if (EN.R && EN.V && EN.mode == 'map') fenced('night map', () => { enMapAt(1, null); endMarks() }) });
 }
 function endRest() {
   if (!EN.R || !EN.V || EN.mode != 'map') return; if (EN.pts.size) { EN.zt = setTimeout(endRest, 160); return } fenced('night map', endDraw);
   const V = EN.V, o = EN.ik || EN.V0, r = V.k / o.k, F = V.F, a = [V.wx + (F.x - V.W / 2) / V.k, V.wz + (F.y - V.H / 2) / V.k], b = [a[0] + F.w / V.k, a[1] + F.h / V.k];
+  /* the whole sheet or nearly: that one is on its way already (or begins now), and nothing else is drawn */
+  if (V.k < endK0() * 1.2 && !EN.all && EN.V0.k > endK0() * 1.02) { nmStop(); endSheet(); return }
   if (r > 1.2 || r < .83 || a[0] < o.x0 || a[1] < o.z0 || b[0] > o.x0 + o.w || b[1] > o.z0 + o.h) { EN.ik = V; endInk() }
 }
 /* nearer or further round the point (x, y) of the screen */
@@ -52393,11 +52474,11 @@ function enMapAt(op, cam) {
    never while a finger or the wheel is on the page or just was, and after each turn the page has at least as long again
    for itself. Without this it was busy without a pause for as long as a slow phone needed, and the list, the marks and
    the buttons did not answer (owner messages 214 and 216; scripts/test-end-freeze.mjs) */
-const ENHAND = {n: new Set(), t: -1e9, next: 0};
-const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
+const ENHAND = {n: new Set(), t: -1e9, next: 0, tn: 0};   // tn: fingers on the glass
+const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || (ENHAND.n.size || ENHAND.tn) > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
 /* (the map itself, for whoever looks at it: it goes on being drawn between one push and the next) */
-const endTurnMap = () => endTurn() || G.phase == 'res' && performance.now() >= ENHAND.next && !ENHAND.n.size && performance.now() - ENHAND.t > 90 && performance.now() - EN.t0 > 250;
+const endTurnMap = () => endTurn() || G.phase == 'res' && performance.now() >= ENHAND.next && !ENHAND.n.size && !(ENHAND.tn && performance.now() - ENHAND.t < 4000) && performance.now() - ENHAND.t > 90 && performance.now() - EN.t0 > 250;
 /* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
    map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
    that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
@@ -52407,6 +52488,8 @@ const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms *
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
   if (d > 0) { if (e.isPrimary) ENHAND.n.clear(); ENHAND.n.add(e.pointerId) } else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
 }, {capture: true, passive: true});
+/* (a finger that scrolls the list is no pointer any more as soon as the browser takes it over, but it is still on the glass) */
+for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) $('end').addEventListener(n, e => { ENHAND.tn = e.touches.length; ENHAND.t = performance.now() }, {capture: true, passive: true});
 /* one frame. If anything in it throws, the map with its list is still there and everything on it can be pressed: the
    flight or the view that failed is given up */
 function endStage(dt) {
@@ -54439,8 +54522,8 @@ const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => 
 /* a mix of the player's own (SET.mix) is kept while Few, Normal, Many or A lot is chosen, and Custom has it again
    (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
-const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'e', max: 8, fill: true, mon: 1, mk: 'b', who: 'rand', soloWho: 'ai', pick: [], cast: null, bar: [], no: [], sec: false, len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, spr: 0, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, lg: 1, gunfull: false, gunfullSet: false, lives: 1, fg: true}};
+const GAME_MAX = 12, MON_MAX = 3, SEAT_MAX = GAME_MAX + MON_MAX;   // humans in one game, monsters on top of them, and both (owner message 498)
+const SET_DEF = {role: 'e', max: 8, hn: null, fill: true, mon: 1, mk: 'b', who: 'rand', soloWho: 'ai', pick: [], cast: null, bar: [], no: [], sec: false, len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, spr: 0, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, lg: 1, gunfull: false, gunfullSet: false, lives: 1, fg: true}};
 /* do starting guns hold full magazines? On for Hunt, otherwise only when the host turns it on. */
 const fullGuns = c => !!c && !!(c.opt && c.opt.gunfull);
 /* a game's options from anywhere (a save, a saved setup, another host): what is missing as it usually is, the amounts and
@@ -54478,8 +54561,8 @@ const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked && !LB.stage;
 /* The lobby stays open while the host goes back to setup (LB.stage = 1 with a code): then the settings are editable,
    and the code, the players and the server room are kept. */
 const setLocked = () => !LB.host || (!LB.solo && !!LB.locked && !LB.stage);
-const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one game, monsters included: the Players option
-/* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
+const CAP = () => LB.pub ? clamp(SET.max, 2, GAME_MAX) : max(1, setHn(SET) + setMon(SET));   // everybody in one game, humans and monsters
+/* the real players a game lets in: every human, and every monster the AI does not play */
 const ROOM = () => max(1, CAP() - (LB.pub ? 0 : mcPlan(SET, LB.solo).filter(s => s.w == 'a').length));   // (in the public game a person may be the monster: 94f-pub-role)
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 /* ---------- loadouts (93-customize): each player may pick one in the lobby ----------
@@ -54641,8 +54724,8 @@ function joinMsg(t, kind = '', meta) {
   }
   if (t) j.append(el('p', null, t));
 }
-/* a night counts places (bots and AI monsters take them too); a lobby counts the people in it */
-const gameMeta = m => [MODES[m.mode] && !MODES[m.mode].pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.sea ? 'Winter' : '', m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), monTxt(monNum(m.mon)), m.pub ? 'join any time' : m.last && MODES[m.mode] ? ownTxt(m) : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
+/* real people in it, of how many can be (an AI takes no player's place), in a lobby and in a night: the same number everywhere (owner message 499) */
+const gameMeta = m => [MODES[m.mode] && !MODES[m.mode].pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.sea ? 'Winter' : '', playTxt(m.n || 1, m.cap || m.max), monTxt(monNum(m.mon)), m.pub ? 'join any time' : m.last && MODES[m.mode] ? ownTxt(m) : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -54760,11 +54843,14 @@ function askCode(lv) {
 }
 function useCode(c) { if (LB.code) return; LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
 /* Players: 2 to 12 */
-for (let i = 2; i <= GAME_MAX; i++) { const b = el('button', null, i); b.dataset.v = i; b.setAttribute('aria-label', i + ' players'); $('sMax').append(b) }
+/* many numbers in a row are a slider (owner message 498): 94q-setup-slider */
+stepSlider('sMax', Array.from({length: GAME_MAX + 1}, (_, i) => i), v => v ? String(v) : 'None', v => { SET.hn = v; svL() });
+stepSlider('sLen', LENS, v => lenTxt(v), v => { SET.len = v; svL() });
+stepSlider('sGoals', [1, 2, 3, 4, 5, 6, 7, 8], v => String(v), v => { SET.goals = v; svL() });
 /* (a switch with data-on and data-off says only what goes for it as it stands: owner message 422) */
 const togSay = b => { const t = b.querySelector('small[data-on]'), s = t && t.dataset[b.getAttribute('aria-pressed') == 'true' ? 'on' : 'off']; if (t && t.textContent != s) t.textContent = s };
 const tog = (id, v) => { const b = $(id); b.setAttribute('aria-pressed', !!v); togSay(b) };
-const pressed = (id, v) => $(id).querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
+const pressed = (id, v) => $(id)._set ? $(id)._set(+v) /* (a slider: 94q) */ : $(id).querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
 /* who will be the monster, as the lobby list shows it (the host's choice; 'rand' is drawn when the night starts) */
 function monWill(p) {
   return mcNow().some(s => (mcWho(s) || {}).id == p.id);   // (94l-mon-pick)
@@ -54779,7 +54865,7 @@ function sumRows(wrap, rows) {
     const d = el('div', 'sumrow'); d.append(el('span', 'sumk', k), el('b', 'sumv', v)); wrap.append(d);
   }
 }
-function lobbySumUI(c, o, max, who, al) {
+function lobbySumUI(c, o, hn, who, al) {
   if (!LB.host && !LB.cfg) return;
   const up = s => s.replace(/^./, x => x.toUpperCase());
   const val = (id, v) => { const g = $(id), b = g && g.querySelector(`button[data-v="${v}"]`); return b ? tileName(b) : '' };
@@ -54791,8 +54877,9 @@ function lobbySumUI(c, o, max, who, al) {
     ['Name', nm],
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
-    ['Players', 'Up to ' + max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
+    ['Humans', (hn ? 'Up to ' + hn + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots') : 'None')],
     ['Monsters', n ? [monHid() ? up(monTxt(n)) + ', kept secret' : up(mcAllB(mcKinds(c)) ? monTxt(n) : mkTxt(c)), monHid() ? '' : mcWhoSay(), wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (B => B.every(Boolean) ? 'comes back a minute later if killed' : B.some(Boolean) ? 'not all of them come back if killed' : 'killing it ends the night')(mcPlan(c).map(s => mxV({mx: s.x}, 'b') ?? !!c.monBack)) : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Players', al ? 'Only you' : 'Up to ' + clamp(LB.host ? ROOM() : +c.cap || hn + n, 1, SEAT_MAX) + ' can join'],
     ['When people can join', lateOn(c) ? 'Before and during the night' : 'Before the night'],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
@@ -54849,8 +54936,8 @@ function lobbyUI() {
   $('codeRow').classList.toggle('open', opn); $('code').hidden = $('bCopy').hidden = opn;
   $('codeL').textContent = opn ? 'Anyone can join' : 'Friends join with this code';
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
-  const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', mcQuick()], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sLeg', o.leg ?? 1], ['sLives', setLives(c)], ['sComp', o.comp ?? 1], ['sSpr', o.spr ?? 0], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
+  const hn = setHn(c);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', hn], ['sMon', nm], ['sWho', mcQuick()], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sLeg', o.leg ?? 1], ['sLives', setLives(c)], ['sComp', o.comp ?? 1], ['sSpr', o.spr ?? 0], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
   seaUI(o);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
@@ -54867,15 +54954,16 @@ function lobbyUI() {
   }
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
-  document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
+  document.querySelectorAll('#hostOnly section button:not(.osh),#hostOnly section input,#psec input,#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
   $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF); $('bMainR').hidden = !LB.host || locked || !!LB.pub; $('bMainR').disabled = sameMain(SET);
   $('bPre').hidden = $('bPre').disabled = locked;
   $('roHint').textContent = $('roHint2').textContent = $('roHintAdv').textContent = LB.host ? 'Locked while the lobby is open. Everyone stays in while you change them.' : 'Only the host can change these.';
   $('bSumEdit').hidden = !LB.host || !!LB.pub;
-  if (inlobby) lobbySumUI(c, o, max, who, al);
-  advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
-  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
-  $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
+  if (inlobby) lobbySumUI(c, o, hn, who, al);
+  advSum(c, o); toniteUI(c, o, hn, who); partsUI(c, o, hn, who, al); seatUI(c, al);
+  const why0 = LB.host && !LB.pub ? nobodySet(SET) || tooMany() : '';   // (a game needs somebody in it, and room for those who are here: 94q)
+  $('bStage').hidden = !stg; $('bStage').disabled = !!why0; $('bStage').textContent = why0 || LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
+  $('bGo').hidden = !LB.host || stg; $('bGo').disabled = !!why0 || (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = why0 ? why0 : lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
   $('poseRow').hidden = !inlobby; if (!inlobby) lobPoseBox(false);
@@ -54922,8 +55010,8 @@ function lobbyUI() {
   /* many people: symbols without their words, and two to a row where the list is wide (ui-play2-lobby.css) */
   ul.classList.toggle('many', LB.players.length > 4);
   /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
-  const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
-  $('pcount').textContent = al ? '' : n + ' of ' + room + ' here';
+  const room = LB.host ? roomNow() : clamp(+c.cap || hn + nm, 1, SEAT_MAX), n = LB.players.length;
+  $('pcount').textContent = al ? '' : playTxt(n, room);
   /* friends into this game: the Friends panel, with Invite next to each friend */
   { const no = al || Net.kind != 'online' || !LB.code; $('bInv').hidden = no || stg; $('bInvS').hidden = no || !stg } if (typeof invAllUI == 'function') { invAllGo(); invAllUI() }   // (while it is being set up: beside the code)
   modesUI(c, al);
@@ -54959,13 +55047,15 @@ function placesNow() {
      place of someone who left is free (94c-leave). The open woods say how many people are in them */
   const held = !byNight ? 0 : LB.pub ? roleReal().length : G.ents.filter(e => !e.left && (e.mon || !aiIsBot(e.id))).length;
   const taken = byNight ? (LB.pub ? G.ents.filter(e => !e.left && !aiIsBot(e.id)).length : modeOf().late ? held : nightTaken()) : LB.players.length, room = byNight ? nightMax() : ROOM();
-  return {taken, full: (byNight && LB.pub ? held : taken) >= room};
+  return {taken, full: (byNight && LB.pub ? held : taken) >= room || byNight && !LB.pub && humFull(!modeOf().late)};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
 /* may people come in while the night is on: only if the host lets them, and never into places that bots have taken (owner message
    299). The public game is there to be jumped into: a bot always makes way (94b) */
 const lateOn = c => !!c.pub || c.late !== false && !c.fill, lateSet = () => !!LB.pub || lateOn({late: SET.late, fill: SET.fill});
-const lobCfgAll = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), mk: SET.mk, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), ...(LB.pub ? {} : mcCfg()), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), monBack: SET.mode == 'night' && !!SET.monBack, pub: LB.pub ? 1 : 0, ...pubCfg(), ...roleCfg(), opt: SET.opt, open: !!SET.open, boot: bootSet(SET), autob: autobSet(SET), late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)}), lobCfg = () => secOut(lobCfgAll());   // (what of it stays with the host: 94n)
+/* how many real people can be in it now: while a night is on, the humans and the monsters that somebody really plays */
+const roomNow = () => G.phase != 'menu' && G.setup && G.setup.hn != null && G.setup.code == LB.code && !LB.pub ? max(1, G.setup.hn + G.setup.ents.filter(d => d.mon && d.own).length) : ROOM();
+const lobCfgAll = () => ({ppl: roomNow(), max: CAP(), hn: LB.pub ? undefined : setHn(SET), ...placesNow(), fill: SET.fill, mon: setMon(SET), mk: SET.mk, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), ...(LB.pub ? {} : mcCfg()), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), monBack: SET.mode == 'night' && !!SET.monBack, pub: LB.pub ? 1 : 0, ...pubCfg(), ...roleCfg(), opt: SET.opt, open: !!SET.open, boot: bootSet(SET), autob: autobSet(SET), late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: roomNow(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)}), lobCfg = () => secOut(lobCfgAll());   // (what of it stays with the host: 94n)
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -54986,8 +55076,8 @@ const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (N
 setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby() }, 3000);
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v, to: LB.hostId || undefined}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
-for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { const L = k == 'mon' && mcPlan({...SET, mon: +v}, LB.solo); SET[k] = +v; if (L && L.length) mcPut(L); svL() } };
-$('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) mcSet(mcPlan(SET, LB.solo).map((s, i) => ({k: s.k, w: v == 'rand' ? LB.solo && i ? 'a' : 'r' : v == 'me' && !i ? 'm' : 'a', x: s.x}))) };
+for (const [i, k] of [['sMon', 'mon'], ['sLast', 'last'], ['sFlares', 'flares'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { if (k == 'mon') SET.hn = setHn(SET); /* (the humans stay as many) */ const L = k == 'mon' && mcPlan({...SET, mon: +v}, LB.solo); SET[k] = +v; if (L && L.length) mcPut(L); svL() } };
+$('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(setHn(SET) == 0 && (v == 'ai' || v == 'rand' && setMon(SET) < 2))) mcSet(mcPlan(SET, LB.solo).map((s, i) => ({k: s.k, w: v == 'rand' ? LB.solo && i ? 'a' : 'r' : v == 'me' && !i ? 'm' : 'a', x: s.x}))) };
 for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sSpr', 'spr'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sLives', 'lives'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
 $('sAll').onclick = e => {
   const v = segV(e); if (!v || !LB.host || setLocked()) return;
@@ -55058,10 +55148,10 @@ function castNight() {
   if (LB.pub) {   // who said they want to be it, in turns (94f-pub-role)
     const mons = roleCast(P, nm).slice(0, nm), n = nm && mons.length + max(mons.length ? 0 : 1, min(nm - mons.length, CAP() - P.length));
     D = castKinds(mkOf(SET), n, random, mcEvery(P, Net.id)).map((k, i) => ({p: mons[i] || null, t: mons[i] && k > mcEvery([mons[i]], Net.id) ? 0 : k}));
-  } else D = mcDraw(mcPlan(SET, LB.solo), P, {cap: CAP(), bar: SET.bar, no: SET.no, me: Net.id, solo: LB.solo});
+  } else D = mcDraw(mcPlan(SET, LB.solo), P, {cap: max(CAP(), P.length), hn: setHn(SET), bar: SET.bar, no: SET.no, me: Net.id, solo: LB.solo});
   const mons = D.map(d => d.p), hum = P.filter(p => !mons.includes(p));
-  const nmAll = D.length, want = max(1, CAP() - nmAll);
-  let ai = SET.fill || LB.solo ? max(0, want - hum.length) : 0; if (hum.length + ai < 1) ai = 1;
+  const nmAll = D.length, want = LB.pub ? max(1, CAP() - nmAll) : setHn(SET);
+  let ai = SET.fill || LB.solo ? max(0, want - hum.length) : 0; if (want && hum.length + ai < 1) ai = 1;
   const ents = [], pids = {}; let id = 1;
   hum.forEach(p => { pids[p.pid] = id; ents.push({id: id++, own: p.id, name: nOK(p.name), ap: outAp(p.ap), fc: p.fc}) });
   const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June', 'Hale', 'Petra']).filter(n => !P.some(p => nOK(p.name) == n));
@@ -55069,7 +55159,7 @@ function castNight() {
   const KD = D.map(d => d.t);
   for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, mtype: KD[i] || undefined, mx: LB.pub ? undefined : mxClean(D[i].x), own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : kindName(i, KD), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
-  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), pcs: 2/* they are brought to the flares (55f),  all at once (55f-pieces) */, flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: {...seaPick(SET.opt, seaOf(SET.opt)), lives: LB.pub ? 0 : setLives(SET)}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo, sec: secOn() ? 1 : undefined};
+  const setup = {mid: 'm' + rid(20), max: CAP(), hn: LB.pub ? undefined : want, code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), pcs: 2/* they are brought to the flares (55f),  all at once (55f-pieces) */, flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: {...seaPick(SET.opt, seaOf(SET.opt)), lives: LB.pub ? 0 : setLives(SET)}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo, sec: secOn() ? 1 : undefined};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
   /* and how many places there are in them (20c-dense). Somebody here on a page from before cannot make those: then the woods of before */
   { const v = P.reduce((v, p, i) => i ? min(v, p.dn | 0) : v, DENS_V); if (v >= 1) setup.opt.dens = v; else delete setup.opt.dens }
@@ -55138,7 +55228,7 @@ function lobLoOpen() {
 $('bLobLoX').onclick = () => lobPop('');
 /* from setting up to the lobby: who is here, and Start */
 function createLobbyNow() {
-  if (!LB.host || LB.solo || !LB.stage) return;
+  if (!LB.host || LB.solo || !LB.stage || $('bStage').disabled) return;
   const had = !!LB.code;   // (back from editing settings: the lobby, its code and its people stay as they are)
   LB.stage = 0; LB.locked = 1; meFresh(); saveSet();
   if (had) pushLobby(); else askCode();
@@ -55188,6 +55278,7 @@ function beginCountdown() {
 }
 $('bCdX').onclick = () => { if (LB.host && LB.cd) cancelCountdown() };
 function startNight() {
+  if (!LB.pub && nobodySet(SET)) { toast(nobodySet(SET), 4); return }
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null }
   cdHide();
   const {setup, pids} = castNight();
@@ -55446,9 +55537,11 @@ const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
 const newId = () => G.setup.top = max(+G.setup.top || 0, ...G.ents.map(e => e.id), ...G.setup.ents.map(d => +d.id || 0), ...Object.values(G.pids || {}).map(v => +v || 0)) + 1;
 /* host: nothing this person's page sent counts any more */
 function inDrop(id) { if (G.rin) delete G.rin[id]; if (G.inp) delete G.inp[id]; NSI.delete(id) }
-const nightMax = () => clamp(+(G.setup && G.setup.max) || CAP(), 2, GAME_MAX);
+const nightMax = () => clamp(+(G.setup && G.setup.max) || CAP(), 1, SEAT_MAX);
+/* the humans' places are all held (bots: theirs too); somebody new in a night is always a human. hn: not in the public game, nor in a night from before */
+const humFull = bots => !!G.ents && G.setup && G.setup.hn != null && hunters().filter(h => !h.left && (bots || !aiIsBot(h.id))).length >= G.setup.hn;
 const nightTaken = () => G.ents ? G.ents.filter(e => !e.left).length : 0;
-const nightFull = () => nightTaken() >= nightMax();
+const nightFull = () => nightTaken() >= nightMax() || humFull(1);
 /* who someone is: their account (the server stamps it on 'join' and 'back', a page cannot make it up), else the
    page's own lasting id */
 const pidFrom = m => /^[a-z0-9]{6,40}$/i.test(String(m.acc || '')) ? 'a' + m.acc : String(m.pid || m.from).slice(0, 60);
@@ -55583,7 +55676,7 @@ function becomeHost(old, who, sec) {
   const {c, lost} = secTake(LB.cfg || {}, sec);   // (with what the others did not know: 94n)
   setKeep(); LB.pub = c.pub ? 1 : 0;   // the public game stays the public game (94e-public)
   if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
-  if (c.mon != null) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: monNum(c.mon), mk: MK_KEYS.includes(c.mk) ? c.mk : 'b', who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], cast: null, bar: [], no: mcNo(c.no), sec: !!c.sec, len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), flares: setFlares(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKE_PICK.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: optNow(c.opt || {})});
+  if (c.mon != null) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), hn: c.pub ? null : setHn(c), mon: monNum(c.mon), mk: MK_KEYS.includes(c.mk) ? c.mk : 'b', who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], cast: null, bar: [], no: mcNo(c.no), sec: !!c.sec, len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), flares: setFlares(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKE_PICK.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: optNow(c.opt || {})});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   /* (we were the second device of the one who hosted, joinPid: here the person we play is the one we come back to) */
   if (G.me && G.phase != 'menu') { const k = Object.keys(G.pids).find(k => G.pids[k] == G.me.id && k.endsWith('+')); if (k) { delete G.pids[k]; G.pids[myPid()] = G.me.id } }
@@ -55939,13 +56032,13 @@ Net.on.kicked = m => {
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
 /* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'cast', 'each', 'no', 'sec', 'fill', 'late', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'hn', 'mon', 'mk', 'who', 'cast', 'each', 'no', 'sec', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return Object.assign(s, mcSaved()) }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
   const tg = mxWord(s, ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '').toLowerCase(), n = setMon(s);
-  return [M.n, ownTxt(s), map, n && !mcAllB(mcKinds(s)) ? [mkTxt(s), tg].filter(Boolean).join(', ') : monTxt(n, n ? tg : ''), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, ownTxt(s), map, n && !mcAllB(mcKinds(s)) ? [mkTxt(s), tg].filter(Boolean).join(', ') : monTxt(n, n ? tg : ''), humTxt(setHn(s))].filter(Boolean).join(' · ');
 }
 /* a setup as a picture: its land under its own moon and weather, its mode's symbol, and how many people and monsters */
 function presetCard(s, name) {
@@ -55954,7 +56047,7 @@ function presetCard(s, name) {
   th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.dataset.s = seaOf(o) ? 'w' : ''; th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
-  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (seaOf(o)) bit('', 'Winter', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
+  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (seaOf(o)) bit('', 'Winter', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(setHn(s)), humTxt(setHn(s)));
   bit(nm ? mkArt(s) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', nm && !mcAllB(mcKinds(s)) ? mkTxt(s) : monTxt(nm, nm ? tg.toLowerCase() : ''));
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }
@@ -55967,7 +56060,7 @@ function presetLoad(p) {
   if (typeof s.each != 'boolean') delete SET.each; SET.sec = s.sec === true; SET.no = mcNo(s.no);
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
-  SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.cast = s.cast && Array.isArray(s.cast.L) ? s.cast : null; SET.pick = []; if (SET.who == 'pick') SET.who = 'rand';   // (a setup keeps no names: somebody by chance)
+  SET.hn = setHn({...s, mode: SET.mode}); SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.cast = s.cast && Array.isArray(s.cast.L) ? s.cast : null; SET.pick = []; if (SET.who == 'pick') SET.who = 'rand';   // (a setup keeps no names: somebody by chance)
   SET.opt = optNow(SET.opt && typeof SET.opt == 'object' ? SET.opt : {}); SET.opt = seaPick(SET.opt, seaOf(SET.opt));
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');
 }
@@ -56007,7 +56100,7 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
-const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: [], no: []};
+const PUB_SET = {len: 0, max: 8, hn: null, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: [], no: []};
 /* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {
@@ -56277,10 +56370,11 @@ function lvResult(out) {
 const lvOut = R => R.P.filter(p => p.ok && !p.aw).length;
 /* the results' words for those two (92-cutscenes riseHead, riseLine) */
 const lvWho = R => (R.M || []).filter(m => m.lv).map(m => cleanName(m.n) || kindName(m.sk ?? R.M.indexOf(m), resKinds(R)));
-const lvHead = R => R.w == 'mleft' ? (R.M || []).length > 1 ? 'The monsters left' : 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
+const lvHead = R => R.w == 'quiet' ? 'The night is over' : R.w == 'mleft' ? (R.M || []).length > 1 ? 'The monsters left' : 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
 function lvLine(R) {
   const s = lvOut(R), n = lvWho(R);
   if (R.w == 'mleft') return (n.length > 1 ? n.join(' and ') : n[0] || 'The monster') + ' left the game after ' + clk(R.t) + ', so the night ends here.' + (s ? ' ' + (s == 1 ? 'One person' : s + ' people') + ' walked out.' : '');
+  if (R.w == 'quiet') return (R.M.some(m => m.ok) ? 'No humans were out here. The night lasted ' : 'No humans were out here, and no monster was left alive after ') + clk(R.t) + '.';
   if (R.w == 'away') return 'The players it was waiting for had lost their connection, so the night ended after ' + clk(R.t) + '.';
   return lvHead(R) ? 'There was nobody left in the woods after ' + clk(R.t) + '.' : null;
 }
@@ -57137,14 +57231,14 @@ function lobHost() { const h = el('small', 'hst'); h.innerHTML = artSvg(ACH_IC.c
    under Advanced options (.tnr), as symbols. */
 /* a land under a night's moon and weather: .sky with data-d and data-w round it (setup4-tiles.css) */
 const skyArt = map => landArt(map).replace('xMidYMax slice', 'xMidYMax meet') + '<i></i>';
-function toniteUI(c, o, max, who) {
+function toniteUI(c, o, hn, who) {
   const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, sea = seaOf(o), k = [map, dark, wx, sea].join(), A = setupArt.L;
   if (T.dataset.k != k) {
     T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.dataset.s = sea ? 'w' : ''; T.classList.add('sky');
     T.innerHTML = '<div class="tnp">' + skyArt(map) + '</div><div class="tnt"><b></b><span></span><span></span></div><div class="tnr"></div>';
   }
   const M = MODES[c.mode] || MODES.classic, n = setMon(c), L = T.querySelectorAll('.tnt>*');
-  const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + monTxt(n)];
+  const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), humTxt(hn) + ' · ' + monTxt(n)];
   say.forEach((t, i) => { if (L[i].textContent != t) L[i].textContent = t });
   /* the night, the weather, how much there is, the bots: read from the tiles themselves */
   const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Season', 'sSea', sea], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');
@@ -57175,16 +57269,16 @@ function partFold() {
   }
 }
 /* what is chosen in each part, in a few words; the monster's first, as it is what people look for */
-function partSay(id, c, o, max, who, al) {
+function partSay(id, c, o, hn, who, al) {
   const nm = setMon(c), up = s => s.replace(/^./, x => x.toUpperCase());
   if (id == 'modesec') return [MODES[c.mode] ? MODES[c.mode].n : MODES.classic.n, ownTxt(c)];
   if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], seaOf(o) ? 'winter' : 'summer', v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
-  if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
+  if (id == 'psec') return [humTxt(hn).replace(/^n/, 'N'), !hn ? '' : al || c.fill ? 'bots fill empty places' : 'no bots'];
   if (nm && monHid()) return [up(monTxt(nm)), 'kept secret', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'];
   return nm ? [up(mcAllB(mcKinds(c)) ? monTxt(nm) : mkTxt(c)), mcWhoSay(), mxEach(c) ? 'each its own strength' : mxAny(c) ? mxLine(mcPlan(c)[0]).toLowerCase() : '', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
 }
-function partsUI(c, o, max, who, al) {
-  for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, max, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }
+function partsUI(c, o, hn, who, al) {
+  for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, hn, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }
 }
 /* ===== Your own amounts: Custom in the row "Buildings and gear" (owner messages 153 and 225) =====
    "The custom shouldn't go away ... when you tap custom, it should have that pop up": the last choice of the row, always
@@ -57267,7 +57361,7 @@ function lobSceneActive() {
 }
 /* everybody here in the order of the lobby (the same on every page, so neighbours are neighbours for everyone), you first */
 function lobRoster() {
-  const P = Array.isArray(LB.players) ? LB.players.slice(0, GAME_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
+  const P = Array.isArray(LB.players) ? LB.players.slice(0, SEAT_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
   const say = p => p.id == me ? (typeof myName == 'function' ? myName() : p.name) : (p.name || '');
   const L = P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), st: lobStClean(p.st), po: p.id == me ? lobPo() : lobPoOf(p), li: P.indexOf(p)}));
   const i = L.findIndex(p => p.me); return i > 0 ? [...L.slice(i), ...L.slice(0, i)] : L;
@@ -57696,7 +57790,7 @@ function lobMind(h, w, dt) {
 }
 /* once a frame: a full lobby and the start of the night are cheered, once; and who chose nothing changes now and then */
 function lobParty(dt) {
-  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.ppl) || GAME_MAX, 1, GAME_MAX));
+  const R = LOB_SC.roster; if (!R) return; const n = R.length, full = n > 1 && n >= (LB.host ? ROOM() : clamp(+(LB.cfg && LB.cfg.ppl) || SEAT_MAX, 1, SEAT_MAX));
   const all = !LOB_SC.gone.length && R.every(p => { const h = lobScenePlayerEnt(p); return h && h._w && !h._w.come });
   if (full && all && !LOB_SC.full) { LOB_SC.full = 1; if (LOB_SC.ready) LOB_SC.cheer = T0 + 3.6 } else if (!full) LOB_SC.full = 0;
   if (LB.cd && !LOB_SC.cd) { LOB_SC.cd = 1; LOB_SC.cheer = T0 + 3.2 } else if (!LB.cd) LOB_SC.cd = 0;
@@ -57763,7 +57857,7 @@ function lobNames(dt) {
   LOBN.at = L; const heads = L.map(q => [q.x - q.u * .13, q.y - q.u * .14, q.x + q.u * .13, q.y + q.u * .16, q]), put = [], hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   /* the fire is no place for a name; a small picture has only those of the nearest */
   const f0 = lobPx(add(lobAt(0, 0), [0, .1, 0])), f1 = lobPx(add(lobAt(0, 0), [0, 1.5, 0])); if (f0 && f1) { const w = (f0[1] - f1[1]) * .42; heads.push([f0[0] - w, f1[1], f0[0] + w, f0[1] + w * .4, null]) }
-  let left = clamp(Math.round(st.width / 62), 4, GAME_MAX);
+  let left = clamp(Math.round(st.width / 62), 4, SEAT_MAX);
   for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, ya = q.y - q.u * .19 - o.up - o.h, yb = q.fy + q.u * .05 + 2, sh = min(q.u * .3, o.w * .45), tryAt = [[ya, 0], [ya, -sh], [ya, sh], [yb, 0]]; let y = null, k = 0;
     o.dn = o.pos > 2 ? (o.dn || 0) + dt : 0;   /* (under the feet only while there is no room over the head) */
     if (left > 0 || q.pr > 5) for (const i of o.pos < 3 ? [o.pos, 0, 1, 2, 3] : o.dn > .9 ? [0, 1, 2, 3] : [3, 0, 1, 2]) { const [Y, dx] = tryAt[i], x = clamp(q.x + dx, st.left + w, st.left + st.width - w), r = [x - w, Y - 1, x + w, Y + o.h + 1]; if (abs(x - q.x) > w || r[1] < st.top - 4 || r[3] > st.top + st.height + 2 || heads.some(b => b[4] !== q && hit(r, b)) || put.some(b => hit(r, b))) continue; y = Y; k = i; left--; put.push(r); q.nx = x; break }
@@ -57979,7 +58073,7 @@ function mcBtn(b, sig, pic, name, say, can) {
   b.dataset.k = sig; b.textContent = ''; b.append(pic(), el('span', 'mcn', name)); b.insertAdjacentHTML('beforeend', '<svg class="mcv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
 }
 function mcCards(B, inLob) {
-  const L = mcNow(), n = L.length, can = mcCan();
+  const L = mcNow(), n = L.length, can = mcCan(), can0 = can;
   if (!B._mc || B._mc.length != n || !B.firstChild) {
     B.textContent = ''; B._mc = [];
     L.forEach((s, i) => {
@@ -57994,6 +58088,7 @@ function mcCards(B, inLob) {
   L.forEach((s, i) => {
     const [c, t, w, k, note, mx] = B._mc[i], p = mcWho(s), nm = mcNth(i, n), gone = s.w == 'p' && !p;
     t.textContent = nm; c.setAttribute('role', 'group'); c.setAttribute('aria-label', nm);
+    const can = can0 && !(s.w == 'm' && LB.host && setHn(SET) == 0);   // (no humans: whoever hosts is a monster)
     if (p) { mcBtn(w, 'p' + p.id + mcName(p) + JSON.stringify(p.ap || 0), () => mcFace(p), mcName(p), nm + ', who plays it', can); mcMark(w.querySelector('.mcn'), p) }
     else if (s.w == 'a') mcBtn(w, 'a', () => mcIc(MC_AI()), 'AI', nm + ', who plays it', can);
     else if (s.w == '?') mcBtn(w, '?', () => mcKindI('?'), 'Secret', nm + ', who plays it', can);
@@ -58289,8 +58384,8 @@ const monKnown = () => monVeil() ? monsters().filter(m => MW.met.has(m.id)) : mo
    SET is kept on the device with every change (94-play-flow saveSet): the next game there begins as the last one was set up. Nothing but these two puts it
    back: the main options, and the ones under Advanced. They are on the setup itself and in Settings, Game.
    (Its name, who can join and what you want to be are not options: they stay.) */
-const MAIN_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'soloWho', 'pick', 'cast', 'bar', 'no', 'sec', 'fill', 'late'], MAIN_OPT = ['map', 'sea', 'wx', 'tough', 'hard', ...AMTS.map(a => a[0])];
-const sameMain = s => MAIN_KEYS.every(k => k == 'pick' || JSON.stringify(s[k] ?? null) == JSON.stringify(SET_DEF[k] ?? null) || k == 'cast' && mcDef(s)) && MAIN_OPT.every(k => (s.opt[k] ?? SET_DEF.opt[k]) == SET_DEF.opt[k]) && !s.each && s.opt.mnv == null;
+const MAIN_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'hn', 'mon', 'mk', 'who', 'soloWho', 'pick', 'cast', 'bar', 'no', 'sec', 'fill', 'late'], MAIN_OPT = ['map', 'sea', 'wx', 'tough', 'hard', ...AMTS.map(a => a[0])];
+const sameMain = s => MAIN_KEYS.every(k => k == 'pick' || k == 'max' || k == 'hn' && setHn(s) == setHn(SET_DEF) || JSON.stringify(s[k] ?? null) == JSON.stringify(SET_DEF[k] ?? null) || k == 'cast' && mcDef(s)) && MAIN_OPT.every(k => (s.opt[k] ?? SET_DEF.opt[k]) == SET_DEF.opt[k]) && !s.each && s.opt.mnv == null;
 /* one Beast, anybody's, with nothing of its own changed (the setup writes its monsters down as soon as it is looked at) */
 const mcDef = s => { const L = s.cast && s.cast.L; return !L || L.length == 1 && L[0].k == 'b' && /^[ra]$/.test(L[0].w || 'r') && !Object.keys(L[0].x || {}).length };
 /* the player's own setup: while they run a game that is not theirs it waits in LB.mine */
@@ -58308,7 +58403,7 @@ function setupReset(part) {
   if (s === SET && LB.host && !$('lobby').hidden) svL(); else saveSet();
   toast(part == 'adv' ? 'Advanced options are back to the defaults' : 'The game setup is back to the defaults');
 }
-const setupAsk = (part, then) => dlgOpen({title: part == 'adv' ? 'Reset the advanced options?' : 'Reset the game setup?', text: part == 'adv' ? 'Everything under Advanced options goes back to how the game comes. The main options stay.' : 'Mode, map, people and monsters go back to how the game comes. The advanced options and your saved setups stay.',
+const setupAsk = (part, then) => dlgOpen({title: part == 'adv' ? 'Reset the advanced options?' : 'Reset the game setup?', text: part == 'adv' ? 'Everything under Advanced options goes back to how the game comes. The main options stay.' : 'Mode, map, humans and monsters go back to how the game comes. The advanced options and your saved setups stay.',
   buttons: [['Cancel', 'txt'], ['Reset', 'big', () => { setupReset(part); then && then() }]], cls: 'ask', focus: 0});
 
 /* ---------- in Settings, Game ---------- */
@@ -58320,9 +58415,37 @@ function setsReset() {
 }
 function resetRows() {
   return [setHead('Back to the defaults'),
-    btnCtl('Game setup', 'Reset', () => setupAsk('main'), 'Mode, map, people and monsters of the games you make. They stay as you left them on this device until you reset them.'),
+    btnCtl('Game setup', 'Reset', () => setupAsk('main'), 'Mode, map, humans and monsters of the games you make. They stay as you left them on this device until you reset them.'),
     btnCtl('Advanced options of a game', 'Reset', () => setupAsk('adv'), 'Everything under Advanced options when you make a game.'),
     btnCtl('All settings', 'Reset', () => dlgOpen({title: 'Reset all settings?', text: 'Game, graphics, display, audio and accessibility go back to how the game comes, on this device. Your controls, your account and your person stay.', buttons: [['Cancel', 'txt'], ['Reset', 'big', setsReset]], cls: 'ask', focus: 0}), 'Everything here on this device. Each way of playing has its own button under Controls.')];
+}
+/* ===== The setup's sliders, and what a game needs to be one (owner messages 498, 499) =====
+   A row with many numbers in it (how many humans, how long, how many objectives) is one slider with its number beside it, not a wall of buttons: a row of blocks, one for each number (ui-slider.css).
+   stepSlider(id, V, say, put): V the values from left to right, say(v) the words for one, put(v) when somebody chose it. pressed() shows it. */
+function stepSlider(id, V, say, put) {
+  const B = $(id), i = el('input'), b = el('b'); i.type = 'range'; i.min = 0; i.max = V.length - 1; i.step = 1; i.setAttribute('aria-label', B.getAttribute('aria-label') || ''); B.append(i, b);
+  const show = k => { b.textContent = say(V[k]); i.setAttribute('aria-valuetext', say(V[k])); i.style.setProperty('--n', V.length); sldFill(i) };
+  B._set = v => { const k = V.reduce((a, x, q) => abs(x - v) < abs(V[a] - v) ? q : a, 0); if (+i.value != k) i.value = k; B.dataset.v = V[k]; show(k) };
+  i.oninput = () => { const v = V[+i.value]; if (!LB.host || setLocked()) { B._set(+B.dataset.v); return } show(+i.value); if (String(v) != B.dataset.v) { B.dataset.v = v; stepClick(); put(v) } };
+  i.value = 0; show(0);
+}
+/* each number is a little click, heard and felt */
+function stepClick() { buzz(.3, 16); try { if (typeof sfx == 'function') sfx('click', null, .35) } catch (e) {} }
+/* why this cannot be a game: nobody on either side. '' when it can */
+const nobodySet = s => setHn(s) + setMon(s) ? '' : 'Pick a human or a monster';
+/* more players are here than can be in it, since the host made it smaller */
+const tooMany = () => !LB.solo && LB.players.length > ROOM() ? 'Room for ' + ROOM() + ', but ' + LB.players.length + ' are here' : '';
+/* under the slider: the sum, in words. 12 humans + 1 monster = room for 13 players */
+function seatSay(c, al) {
+  const h = setHn(c), m = setMon(c), hid = monHid(), ai = al || hid ? 0 : mcPlan(c).filter(s => s.w == 'a').length, room = h + m - ai, tm = m == 1 ? 'the monster' : 'the monsters';
+  if (!h && !m) return 'Pick at least 1 human or 1 monster.';
+  if (al) return !h ? 'No humans, so you play ' + (m > 1 ? 'a monster.' : 'the monster.') : 'You and the AI.';
+  return humTxt(h).replace(/^n/, 'N') + (m ? ' + ' + monTxt(m).replace(/^one/, '1').replace(/^two/, '2').replace(/^three/, '3') : ', no monster') + (ai ? ', ' + (ai == m ? tm + ' played by AI' : ai + ' of them AI') : '') + ': room for ' + playTxt(room) + '.' + (!h ? ' You play ' + (m > 1 ? 'a monster.' : 'the monster.') : '');
+}
+function seatUI(c, al) {
+  const t = seatSay(c, al), D = $('seatD'), none = setHn(c) == 0; if (D.textContent != t) D.textContent = t;
+  for (const [v, no] of [['ai', none], ['rand', none && setMon(c) < 2]]) { const b = $('sWho').querySelector('[data-v=' + v + ']'); b.classList.toggle('na', no); b.setAttribute('aria-disabled', no) }
+  for (const i of ['tFill', 'tLate']) { const q = al || none; if (q) $(i).hidden = true }   // (no humans: nothing to fill, and nobody can come in later)
 }
 /* ===== Depth of field for the character screen =====
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
@@ -58703,7 +58826,7 @@ function presTxt(f) {
   if (f.st == 'off') return ['Offline', lpTxt(f) || (f.seen ? 'seen ' + ago(Date.now() - f.seen) : '')].filter(Boolean).join(' · ');
   if (f.st == 'on') return ['Online', lpTxt(f)].filter(Boolean).join(' · ');
   if (!f.g) return PRES[f.st] || 'Online';
-  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
+  const n = playTxt(f.g.n || 1, f.g.cap), h = hostOf(f.g), named = cleanTitle(f.g.name);
   const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
   const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
   const keep = t => String(t).replace(/ /g, '\u00a0');   // a line breaks after a dot, never inside "2 of 7"
@@ -58755,7 +58878,7 @@ function frInvIn(inv) {
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
   ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' ' + invTxt(inv),
-    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
+    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? playTxt(g.n || 1, g.cap) : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
@@ -60468,7 +60591,7 @@ function frGameCard(code, fresh, first) {
   /* the friend who went in first, then the rest */
   const names = F.map(f => cleanName(f.name) || 'A friend'), n = names.length, g = F[0].g || {}, night = F.some(f => f.st == 'night');
   const who = n == 1 ? names[0] : n == 2 ? names[0] + ' and ' + names[1] : names[0] + ' and ' + (n - 1) + ' others';
-  const pl = g.cap ? (g.full ? 'Full' : (g.n || 1) + ' of ' + g.cap) : '';
+  const pl = g.cap ? (g.full ? 'Full' : playTxt(g.n || 1, g.cap)) : '';
   const no = () => { NOTNOW[code] = Date.now() };
   /* said the way a person would. A friend's own game: "Ada opened a game", "Ada is hosting Kestrel". Someone else's: "Bram
      and Cleo are in Kestrel", and then who hosts it. No name is said twice. */
@@ -61821,7 +61944,7 @@ function achEnd(N, me, R) {
   const dawn = R.w == 'dawn';
   /* a night that ended because players left it or lost their connection is nobody's win, and someone leaving the game is
      nobody's kill (94c-leave) */
-  if (R.w == 'mleft' || R.w == 'away') return;
+  if (R.w == 'mleft' || R.w == 'away' || R.w == 'quiet') return;
   if (m) {
     achCount('monn');
     const won = R.w == 'monster' && P.some(x => !x.ok && x.how != 'left');
@@ -62560,6 +62683,17 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2027-01-01n', date: '2027-01-01', title: 'The map at the end', items: [
+    'Zooming out on the map at the end of a night shows the whole map right away. On phones it used to take a long time to draw.',
+    'On a phone or tablet, everyone in the list now has a Path button. Press it to see just their path through the woods. Press it again to see everyone\'s.',
+  ]},
+  {id: '2027-01-01m', date: '2027-01-01', title: 'Humans and monsters, counted apart', items: [
+    'Pick 0 to 12 humans and 0 to 3 monsters. Monsters no longer take a human\'s place, so a full game is 12 humans and 3 monsters.',
+    'Play with only humans or with only monsters. With no humans you are a monster yourself.',
+    'The number of players now always means how many real people can be in the game: 12 humans and 1 monster is 1 of 13 players. A monster the AI plays does not count.',
+    'The helicopter can pick you up before you reach the flares, if you are lucky. It is rare that it passes right over you. But if it does and you have a light, or its spotlight finds you, there is a good chance it comes down. It lowers the rope over you, or in the nearest gap between the trees.',
+    'All sliders look alike now: a thick bar with a block to hold. Where you pick a number, like how many humans, it is a row of blocks and snaps from one to the next.',
+  ]},
   {id: '2027-01-01l', date: '2027-01-01', title: 'You never know where it starts', items: [
     'Where a monster begins is random every night. It can be far out in the woods, close by in the dark, or between you and where you have to go. Each monster gets its own spot, and nobody is told.',
     'Fixed: after climbing out of the water onto a bank, you or a monster could not swim any more and walked along the bottom instead.',
