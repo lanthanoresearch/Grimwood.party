@@ -1525,3 +1525,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **493.** (Jan 1, about 6:10 PM Central)
 > And make sure that fly9jg high doesn't ahow you the whole map in detail, but gets harder and harder to see till you see nothing but night. 1 update. And try and make stuff quick if you can without sacrificing anything
+
+**494.** (Jan 1, about 6:20 PM Central)
+> And change the invite all my friends toggle into a button.

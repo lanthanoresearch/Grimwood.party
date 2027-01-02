@@ -18,7 +18,7 @@ const ACTS = [
   {id: 'run', g: 'Move', n: 'Run', c: 'a', k: ['ShiftLeft'], p: ['b10']},
   {id: 'jump', g: 'Move', n: 'Jump', c: 'a', k: ['Space'], p: ['b0']},
   {id: 'crouch', g: 'Move', n: 'Crouch, crawl, stand', c: 'a', k: ['KeyC'], p: ['b1']},
-  {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ'], p: ['b1']},
+  {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ'], p: ['b11']},
   {id: 'use', g: 'Hands', n: 'Use', c: 'a', k: ['M0', 'Slash'], p: ['b7']},
   {id: 'aim', g: 'Hands', n: 'Aim', c: 'a', k: ['M2', 'ShiftRight'], p: ['b6']},
   {id: 'cancel', g: 'Hands', n: 'Cancel', c: 'a', k: ['Tab'], p: ['b11']},
@@ -58,9 +58,9 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 const ACT_OF = {gogg: 'sight', grab: 'light'};
 /* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
    long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down, the phone or your voice (owner message 358),
-   your light on or off or held lower. Crouch and Pick up do their own part at once; held on, the one lies you down and the other asks the teammate before you (owner message
-   488: nothing is without a control) */
-const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240], torchDn: ['light', 400], prone: ['crouch', 420], ask: ['act', 500]};
+   your light on or off or held lower, and Cancel, which does nothing while nothing is held back, or lie down. Pick up does its own part at once; held on, it asks the
+   teammate before you (owner message 488: nothing is without a control. Not on Crouch: each press of that is one step, however long it is held, message 284) */
+const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240], torchDn: ['light', 400], prone: ['cancel', 380], ask: ['act', 500]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
 const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
@@ -114,19 +114,19 @@ function bindMove() {
    new ones keep off everything you had changed */
 const SLOT_KEYS = ['KeyR', 'KeyY', 'KeyU', 'KeyO', 'KeyJ', 'KeyK', 'KeyL', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
 function bindMove2() {
-  if (S.bv >= 2) return; S.bv = 2; const later = !S.kb.ask; if (later) S.kb = {...S.kb, ask: [null, null]};/* (it came after these two: bindMove3) */ delete S.kb.hflare; delete S.pb.hflare;
+  if (S.bv >= 2) return; S.bv = 2; const later = [['kb', 'ask'], ['pb', 'prone']].filter(([k, a]) => !S[k][a]); for (const [k, a] of later) S[k] = {...S[k], [a]: [null, null]};/* (they came after these two: bindMove3) */ delete S.kb.hflare; delete S.pb.hflare;
   for (const j of ['sling', 'tq']) { if (S.sep[j]) { S.sep = {...S.sep}; delete S.sep[j] } const o = j == 'tq' ? 'oTq' : 'oSling'; delete S.kb[o]; delete S.pb[o] }
   for (const [dev, F] of [['kb', SLOT_KEYS], ['pad', ['b15', 'b14', 'b13', 'b12', 'b11']]]) for (const a of ['flare', 'sback']) {
     const b = bindsOf(dev, a), n = b.map(t => t && bindClash(dev, a, t).length ? null : t); if (n[0] == b[0] && n[1] == b[1]) continue;
     if (!n[0]) n[0] = F.find(t => !bindClash(dev, a, t).length) || null; bindSet_(dev, a, n);
   }
-  if (later) { S.kb = {...S.kb}; delete S.kb.ask }
+  for (const [k, a] of later) { S[k] = {...S[k]}; delete S[k][a] }
 }
 
 /* and then (S.bv 3, owner message 488) everything got a control from the start: the ones that had none keep off what you had changed */
 function bindMove3() {
   if (S.bv >= 3) return; S.bv = 3;
-  for (const [dev, a, F] of [['kb', 'ask', SLOT_KEYS], ['pad', 'grab', ['b5', 'b15', 'b14', 'b13']], ['pad', 'torchDn', ['b3', 'b13', 'b15']], ['pad', 'prone', ['b1', 'b13']], ['pad', 'ask', ['b2', 'b15']]]) {
+  for (const [dev, a, F] of [['kb', 'ask', SLOT_KEYS], ['pad', 'grab', ['b5', 'b15', 'b14', 'b13']], ['pad', 'torchDn', ['b3', 'b13', 'b15']], ['pad', 'prone', ['b11', 'b13', 'b15']], ['pad', 'ask', ['b2', 'b15']]]) {
     const b = bindsOf(dev, a); if (!b.some(t => t && bindClash(dev, a, t).length)) continue;
     const t = F.find(t => !bindClash(dev, a, t).length); bindSet_(dev, a, [t || null, null]);
   }
@@ -179,10 +179,11 @@ function actLive(a) {
 /* an input went down (on 1) or up (on 0). dev: 'kb' (keys, mouse, wheel) or 'pad'. Returns whether it did something */
 function bindTok(dev, tok, on) {
   const key = dev + ':' + tok; let any = false;
-  if (!on) { for (const [a, h] of BH) if (h.delete(key)) { any = true; if (!h.size) { BH.delete(a); actOff(a, dev) } } return any }
+  if (!on) { if (IN.cpk == key) IN.cp = 0; for (const [a, h] of BH) if (h.delete(key)) { any = true; if (!h.size) { BH.delete(a); actOff(a, dev) } } return any }
   const L = ACTS.filter(A => jobShown(A) && bindHas(dev, A.id, tok) && actLive(A.id)).map(A => A.id), spec = L.some(a => ACT[a].c == 's');
   /* something being held back is called off, and that is all this press does (85b) */
-  if (L.includes('cancel')) { if (BLT.on) { beltShut(); return true } const alone = L.length < 2; if ((alone ? cancelLoad : padCancel)()) return true }
+  if (L.includes('cancel')) { if (BLT.on) { beltShut(); return true } const alone = L.filter(a => a != 'prone').length < 2; if ((alone ? cancelLoad : padCancel)()) return true }
+  if (L.includes('cancel') && L.includes('prone')) { IN.cp = performance.now(); IN.cpk = key; any = true }   // (bindTick: held long enough, it lies you down)
   for (const a of L) {
     if (a == 'cancel' || spec && ACT[a].c != 's') continue;
     /* two on one input, one tapped and one held (HOLD_OF): the held one waits for bindTick, the tapped one for letting go.
@@ -191,7 +192,6 @@ function bindTok(dev, tok, on) {
     if (HOLD_OF[a] && L.includes(HOLD_OF[a][0]) && (holdHas(a, G.me) || a != 'head') || a == 'gogg' && hd && !wait) continue;
     let h = BH.get(a); if (!h) BH.set(a, h = new Set);
     const first = !h.size || h.has(key)/* its going up was never seen */; h.add(key); any = true;
-    if (first && a == 'crouch') IN.cp = dev == 'pad' && hd == 'prone' ? performance.now() : 0;
     if (first) if (wait) IN.hp = {...IN.hp, [a]: [hd, performance.now(), tok]}; else actOn(a, dev, tok);
   }
   /* dead: the keys you walked left and right with go from one person to the next */
@@ -211,7 +211,7 @@ function padTalk(B, was) {
 function padTalkEnd() { if (PTK.on) { PTK.on = 0; vPttUp() } }
 /* the controller is gone, or another way of playing took over: nobody is left talking */
 function padTalkTick() { if (PTK.on && (DEV != 'pad' || !padOf())) padTalkEnd() }
-function bindFree() { padTalkEnd(); beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
+function bindFree() { padTalkEnd(); beltShut(); letGoAll(); IN.cp = 0; if (BH.has('talk')) vPttUp(); BH.clear() }
 /* what each action does when its input goes down */
 function actOn(a, dev, tok) {
   const me = G.me, j = ACT[a].job; if (j) { jobOn(j); return }
@@ -256,7 +256,7 @@ function actOff(a, dev) {
   /* let go before it was held long enough: the tap */
   if (IN.hp && a in IN.hp) { const t = IN.hp[a][2]; delete IN.hp[a]; actOn(a, dev, t) }
   switch (a) {
-    case 'crouch': IN.cp = 0; if (dev != 'pad') crUp(); else IN.d.crouch = 0; break;
+    case 'crouch': if (dev != 'pad') crUp(); else IN.d.crouch = 0; break;
     case 'use': useUp(); break;
     case 'flare': beltUp(); break;
     case 'aim': aimUp(); break;
@@ -274,8 +274,8 @@ function bindTick(dt) {
   beltTick();   // the row of things on the belt (86d)
   keyLook(dt);  // turning with keys or buttons (97e)
   for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; if (h == 'talk') { const k = (/^b\d/.test(tok) ? 'pad:' : 'kb:') + tok; BH.set('talk', new Set([k])) }/* (it lasts until that button is let go) */ actOn(h, DEV, tok) } }
-  /* Crouch held on, where lying down is on it too: from crouched on down (47 crStep has done the first step) */
-  if (IN.cp && performance.now() - IN.cp > HOLD_OF.prone[1]) { IN.cp = 0; if (BH.has('crouch') && G.me && !G.me.mon && IN.st == 1) stanceSet(2) }
+  /* lie down or get up, on one button with Cancel */
+  if (IN.cp && performance.now() - IN.cp > HOLD_OF.prone[1]) { IN.cp = 0; if (actLive('prone')) actOn('prone', DEV, IN.cpk.split(':')[1]) }
   padTalkTick();
 }
 

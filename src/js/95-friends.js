@@ -280,27 +280,27 @@ function frUninvite(f) {
   delete FR.invTo[f.id]; Net.send('fr', {op: 'uninv', id: f.id, code: i.code}); toast('Invite to ' + (cleanName(f.name) || 'your friend') + ' taken back'); frChanged();
 }
 const invOut = (f, c) => { const i = FR.invTo[f.id]; return i && i.code == c && Date.now() - i.at < 900e3 };
-/* a private game being set up: one box for all friends (owner message 374). It is on while everybody who is not here has an invite,
-   so it is always true, whoever was invited or taken back by hand. Off for each new game: nobody is asked by surprise. */
+/* a private game being set up: one button for all friends (owner messages 374, 494). It says how many it reaches and how many have an
+   invite, whoever was invited or taken back by hand, and there is nothing to press while they all have one. One taken back: on the Friends page */
 const invOff = (f, c) => !invOut(f, c) && (FR.invNo && FR.invNo.code == c && FR.invNo.ids.includes(f.id) || LB.kicked && LB.kickedIn == c && LB.kicked.has('a' + f.id));   // (cannot come into this game)
 function invLot(c) { const here = new Set(inGamePeople().map(p => p.fc)); return FR.fr.filter(f => !here.has(f.fc) && !(c && f.code == c) && !invOff(f, c)) }
 function invAllUI() {
   const b = $('tInvAll'), c = myGameCode(), can = LB.host && !LB.solo && LB.stage && !LB.pub && !SET.open && Net.kind == 'online' && ACCT.ready, L = can ? invLot(c) : [], n = L.length, k = c ? L.filter(f => invOut(f, c)).length : 0, w = FR.lot;
   b.hidden = !n; { const t = can && FR.got && !FR.fr.length ? 'Add friends' : 'Invite friends'; $('bInvS').querySelector('span').textContent = t; $('bInvS').setAttribute('aria-label', t) }   // (none yet: the same button, and its page says how)
   if (!n) return;
-  b.setAttribute('aria-pressed', w ? !!w.on : k == n); b.querySelector('small').textContent = w && w.on ? 'Inviting ' + n + '...' : k ? (k < n ? k + ' of ' + n : n > 1 ? n + ' friends' : '1 friend') + ' invited' : n + (n > 1 ? ' friends' : ' friend');
+  b.disabled = !!w || k == n; b.querySelector('small').textContent = w ? 'Inviting ' + n + '...' : k ? (k < n ? k + ' of ' + n : n > 1 ? n + ' friends' : '1 friend') + ' invited' : n + (n > 1 ? ' friends' : ' friend');
 }
 /* sent once the game has its code, as only then somebody can come in; the server does the lot in one go and says so once */
 function invAllGo() {
   const w = FR.lot, c = myGameCode(); if (!w || w.sent) return;
   if (!LB.host || LB.solo || SET.open || w.key != LB.key) { FR.lot = null; return }
   if (!c) return;
-  w.sent = c; Net.send('fr', w.on ? {op: 'invall', code: c} : {op: 'uninvall', code: c, ids: FR.fr.filter(f => invOut(f, c)).map(f => f.id)});
+  w.sent = c; Net.send('fr', {op: 'invall', code: c});
   setTimeout(() => { if (FR.lot == w) { FR.lot = null; if (myGameCode() == c) toast('That did not get through. Try again.', 4); frChanged() } }, 6000);
 }
 $('tInvAll').onclick = () => {
-  if (FR.lot && FR.lot.sent) return;   // (on its way)
-  FR.lot = FR.lot ? null : {on: $('tInvAll').getAttribute('aria-pressed') != 'true', key: LB.key}; invAllGo(); invAllUI();
+  if (FR.lot) return;   // (on its way)
+  FR.lot = {key: LB.key}; invAllGo(); invAllUI();
 };
 function invAllGot(m) {
   FR.lot = null; if (m.code != myGameCode()) return;   // (an answer that took too long still counts)
