@@ -1528,3 +1528,6 @@ make sure the rifle actually reads as rifle when you see it on the ground, and m
 
 **494.** (Jan 1, about 6:20 PM Central)
 > And change the invite all my friends toggle into a button.
+
+**495.** (Jan 1, about 7:15 PM Central)
+> No, I don't need you to start any of those new stuff or whatever. Leave version X alone or whatever, and don't work on the dev controls or anything like that. So just finish up everything you have for the current update, and that'll be it.
